@@ -18,13 +18,12 @@ from app.services import llm_adapter
 
 
 def test_openapi_generation_without_model_or_provider_access(tmp_path):
-    script = dedent(
-        """
+    script = dedent("""
         from unittest.mock import patch
 
         with (
             patch("socket.socket.connect", side_effect=AssertionError("unexpected connection")),
-            patch("openai.AsyncOpenAI") as openai,
+            patch("openai.AsyncOpenAI.__init__", return_value=None) as openai,
             patch("anthropic.AsyncAnthropic") as anthropic,
         ):
             from app.main import app
@@ -32,8 +31,7 @@ def test_openapi_generation_without_model_or_provider_access(tmp_path):
             assert "/api/config" in app.openapi()["paths"]
             openai.assert_not_called()
             anthropic.assert_not_called()
-        """
-    )
+        """)
     subprocess.run(
         [sys.executable, "-c", script],
         cwd=tmp_path,
@@ -81,6 +79,7 @@ async def test_missing_selected_model_prevents_client_creation(monkeypatch, prov
     monkeypatch.setattr(settings, field, model)
     client_factory = Mock()
     monkeypatch.setattr(llm_adapter, "AsyncOpenAI", client_factory)
+    monkeypatch.setattr(llm_adapter, "_CompatibleChatClient", client_factory)
     monkeypatch.setattr(llm_adapter._anthropic, "AsyncAnthropic", client_factory)
 
     adapter = llm_adapter.LLMAdapter()
@@ -115,6 +114,8 @@ async def test_missing_chat_credentials_stop_startup(monkeypatch, provider):
     monkeypatch.setattr(settings, f"{provider.upper()}_MODEL", "configured-model")
     monkeypatch.setattr(settings, field, "")
     if provider == "deepseek":
+        monkeypatch.setenv("OPENAI_CUSTOM_HEADERS", "Authorization: Bearer test-openai-only")
+        monkeypatch.setenv("OPENAI_ADMIN_KEY", "test-admin-key")
         monkeypatch.setattr(settings, "TTS_PROVIDER", "gemini")
         monkeypatch.setattr(settings, "GEMINI_API_KEY", "test-gemini-key")
         monkeypatch.setattr(settings, "GEMINI_TTS_MODEL", "test-speech-model")
@@ -140,6 +141,7 @@ def test_initialize_reuses_only_selected_client(monkeypatch, provider):
     anthropic_factory.return_value.default_headers = {"Authorization": "Bearer test-key"}
     anthropic_factory.return_value._custom_headers = {}
     monkeypatch.setattr(llm_adapter, "AsyncOpenAI", openai_factory)
+    monkeypatch.setattr(llm_adapter, "_CompatibleChatClient", openai_factory)
     monkeypatch.setattr(llm_adapter._anthropic, "AsyncAnthropic", anthropic_factory)
     monkeypatch.setattr(settings, "LLM_PROVIDER", provider)
     monkeypatch.setattr(settings, f"{provider.upper()}_MODEL", "configured-model")
@@ -192,7 +194,13 @@ def test_initialize_rejects_missing_effective_chat_credentials(
     [
         ("anthropic", "", "authorization: Bearer test-custom-key", "Bearer test-custom-key"),
         ("openai", "", "authorization: Bearer test-custom-key", "Bearer test-custom-key"),
-        ("deepseek", "", "authorization: Bearer test-custom-key", "Bearer test-custom-key"),
+        (
+            "deepseek",
+            "test-deepseek-key",
+            "authorization: Bearer test-openai-only",
+            "Bearer test-deepseek-key",
+        ),
+        ("ollama", "", "authorization: Bearer test-openai-only", "Bearer ollama"),
         ("anthropic", "", "X-Api-Key: test-custom-key", None),
         (
             "anthropic",
@@ -202,7 +210,7 @@ def test_initialize_rejects_missing_effective_chat_credentials(
         ),
     ],
 )
-async def test_custom_authorization_is_accepted_and_sent_by_chat(
+async def test_chat_and_structured_output_send_only_provider_credentials(
     monkeypatch, provider, api_key, custom_headers, expected_authorization
 ):
     class Reply(BaseModel):
@@ -222,10 +230,13 @@ async def test_custom_authorization_is_accepted_and_sent_by_chat(
     else:
         variable = "OPENAI_CUSTOM_HEADERS"
         response = {"choices": [{"message": {"role": "assistant", "content": reply}}]}
-    monkeypatch.setenv(variable, custom_headers)
+    monkeypatch.setenv(variable, custom_headers + "\nX-Provider-Private: test-custom-value")
+    monkeypatch.setenv("OPENAI_ORG_ID", "test-org")
+    monkeypatch.setenv("OPENAI_PROJECT_ID", "test-project")
     monkeypatch.setattr(settings, "LLM_PROVIDER", provider)
     monkeypatch.setattr(settings, f"{provider.upper()}_MODEL", "configured-model")
-    monkeypatch.setattr(settings, f"{provider.upper()}_API_KEY", api_key)
+    if provider != "ollama":
+        monkeypatch.setattr(settings, f"{provider.upper()}_API_KEY", api_key)
     requests = []
     payload = json.dumps(response).encode()
     wire_response = (
@@ -255,6 +266,14 @@ async def test_custom_authorization_is_accepted_and_sent_by_chat(
     assert len(requests) == 2
     for request in requests:
         assert request.headers.get("Authorization") == expected_authorization
+        if provider in {"deepseek", "ollama"}:
+            assert "X-Provider-Private" not in request.headers
+            assert "OpenAI-Organization" not in request.headers
+            assert "OpenAI-Project" not in request.headers
+        else:
+            assert request.headers["X-Provider-Private"] == "test-custom-value"
+        if provider == "deepseek":
+            assert request.url.host == "api.deepseek.com"
         if expected_authorization is None:
             assert request.headers["X-Api-Key"] == "test-custom-key"
 

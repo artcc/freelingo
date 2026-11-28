@@ -6,6 +6,7 @@ from collections.abc import AsyncGenerator, Awaitable, Callable
 from contextlib import aclosing
 from dataclasses import dataclass
 from functools import cached_property
+from typing import Any
 
 import anthropic as _anthropic
 import httpx2
@@ -619,6 +620,19 @@ class LLMToolStream(LLMStream):
                     yield text
 
 
+class _CompatibleChatClient(AsyncOpenAI):
+    """Use the chat protocol, not OpenAI's ambient headers, for other providers."""
+
+    def __init__(self, **options: Any) -> None:
+        super().__init__(**options)
+        # The SDK reads OPENAI_CUSTOM_HEADERS even with an explicit base URL.
+        # with_options() constructs the same class, so copies are isolated as well.
+        self._custom_headers = {}
+        self.organization = None
+        self.project = None
+        self.admin_api_key = None
+
+
 class LLMAdapter:
     def __init__(self) -> None:
         self._settings = settings.model_copy()
@@ -636,7 +650,7 @@ class LLMAdapter:
             headers, _ = build_anthropic_headers(client.default_headers, client._custom_headers)
         else:
             client = self.client
-            if self.provider == "ollama":
+            if self.provider in {"ollama", "deepseek"}:
                 return
             headers = {
                 name.lower(): value
@@ -661,7 +675,7 @@ class LLMAdapter:
     @cached_property
     def client(self) -> AsyncOpenAI | None:
         if self.provider == "ollama":
-            return AsyncOpenAI(
+            return _CompatibleChatClient(
                 base_url=f"{self._settings.OLLAMA_BASE_URL}/v1",
                 api_key="ollama",
             )
@@ -670,10 +684,12 @@ class LLMAdapter:
             # initialize() checks the resulting inference headers instead.
             return AsyncOpenAI(api_key=self._settings.OPENAI_API_KEY, _enforce_credentials=False)
         if self.provider == "deepseek":
-            return AsyncOpenAI(
+            api_key = self._settings.DEEPSEEK_API_KEY.strip()
+            if not api_key:
+                raise ValueError("LLM_PROVIDER=deepseek requires DEEPSEEK_API_KEY to be set")
+            return _CompatibleChatClient(
                 base_url="https://api.deepseek.com/v1",
-                api_key=self._settings.DEEPSEEK_API_KEY,
-                _enforce_credentials=False,
+                api_key=api_key,
             )
         return None
 

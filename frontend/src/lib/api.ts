@@ -12,12 +12,28 @@ let accessTokenRequest: {
   promise: Promise<string>
 } | null = null
 
-function currentSession(sessionVersion: number) {
+function currentSession(sessionVersion: number, expectedUserId?: number) {
   const state = useAuthStore.getState()
-  if (state.sessionVersion !== sessionVersion) {
+  if (
+    state.sessionVersion !== sessionVersion ||
+    (expectedUserId !== undefined && state.user?.id !== expectedUserId)
+  ) {
     throw new DOMException('Authentication session changed', 'AbortError')
   }
   return state
+}
+
+// Scheduling hint only. Opaque tokens and unrecognised claims still go to the server.
+export function accessTokenExpiresSoon(token: string): boolean {
+  const parts = token.split('.')
+  if (parts.length !== 3) return false
+  try {
+    const payload = atob(parts[1].replace(/-/g, '+').replace(/_/g, '/'))
+    const exp = JSON.parse(payload)?.exp
+    return Number.isFinite(exp) && exp * 1000 <= Date.now() + 10_000
+  } catch {
+    return false
+  }
 }
 
 // Share the HTTP rotation between session restoration and API recovery. Consumers
@@ -37,7 +53,7 @@ export function requestAccessToken(): Promise<string> {
       ...(Object.keys(headers).length ? { headers } : {}),
     })
     if (res.status === 409) {
-      const state = currentSession(sessionVersion)
+      const state = currentSession(sessionVersion, user?.id)
       // Clear only local state, not the shared cookie belonging to the other tab.
       state.logout()
       // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- Full reload discards stale session state.
@@ -46,7 +62,10 @@ export function requestAccessToken(): Promise<string> {
     }
     if (!res.ok) throw new Error('refresh failed')
     const { access_token } = await res.json()
-    currentSession(sessionVersion)
+    currentSession(sessionVersion, user?.id)
+    if (typeof access_token !== 'string' || !access_token) {
+      throw new Error('refresh failed')
+    }
     return access_token
   })().finally(() => {
     if (accessTokenRequest?.promise === promise) accessTokenRequest = null
@@ -71,19 +90,21 @@ export async function restoreAccessToken(
 }
 
 async function refreshToken(sessionVersion: number): Promise<string | null> {
-  const { accessToken } = currentSession(sessionVersion)
+  const { accessToken, user } = currentSession(sessionVersion)
   if (refreshRequest?.sessionVersion === sessionVersion) {
     return refreshRequest.promise
   }
   const promise = (async () => {
     try {
       const access_token = await requestAccessToken()
-      const state = currentSession(sessionVersion)
+      const state = currentSession(sessionVersion, user?.id)
       if (state.accessToken !== accessToken) return state.accessToken
       state.setTokens(access_token)
       return access_token
-    } catch {
-      const state = currentSession(sessionVersion)
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError')
+        throw error
+      const state = currentSession(sessionVersion, user?.id)
       if (state.accessToken !== accessToken) return state.accessToken
       state.logout()
       if (typeof window !== 'undefined') {

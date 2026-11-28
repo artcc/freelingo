@@ -23,8 +23,11 @@ The frontend startup order is:
 3. Request and own a mono microphone stream.
 4. Supply that stream to VAD and await serialized `vad.start()`.
 5. Call `POST /api/conversation/warmup` with a 75-second abortable client timeout.
-6. Refresh the access token reference.
-7. Open `/ws/conversation` and send the authentication payload.
+6. Read the current access token. If its JWT expires within ten seconds, await the shared
+   rotation for this authentication session before opening `/ws/conversation`.
+7. Read the token again when the socket opens, then send the authentication payload. If the
+   handshake used up the token's remaining lifetime, close the unauthenticated socket and
+   renew before opening one replacement. Do not repeat the warmup or retry an arbitrary `1008`.
 
 Warmup requires authentication, voice access, and absence of maintenance for non-admin users. TTS
 and STT probes run in parallel with a shared 60-second budget. Individual failures and exhaustion of

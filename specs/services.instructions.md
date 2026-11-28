@@ -24,8 +24,10 @@ Anthropic uses its native API. `LLM_PROVIDER` selects the adapter; `OLLAMA_MODEL
 for the active provider in the deployment environment; there is no built-in fallback model.
 At application startup, the adapter validates the model and initializes only the selected LLM
 client before the lifespan's migrations. Cloud chat requires credentials for the inference endpoint:
-a blank key or an OpenAI admin key alone is insufficient. The check respects the SDK's effective
-authorization headers, including operator overrides. It is independent of the speech providers.
+a blank key or an OpenAI admin key alone is insufficient. OpenAI and Anthropic honor their own
+SDK authorization header overrides. DeepSeek requires `DEEPSEEK_API_KEY`; neither DeepSeek nor
+Ollama inherits OpenAI custom headers, organization or project, including on per-request client
+copies. Chat credential validation is independent of the speech providers.
 The client is reused for requests; startup does not contact the provider to
 verify the key or model. Importing the app to generate OpenAPI does not initialize the client.
 Unknown provider names are rejected. `.env.example` is the operator template. Optional

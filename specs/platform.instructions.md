@@ -80,6 +80,10 @@ an earlier session raises an abort error rather than renewing, retrying under, o
 session. These checks protect client state; backend authentication and refresh-cookie rotation remain
 authoritative.
 
+Voice startup also uses the shared renewal request if the access token is about to expire.
+The client uses `exp` only to schedule that renewal; the WebSocket still verifies the token.
+A transient proactive renewal failure ends the voice attempt without logging the user out.
+
 `requestAccessToken()` shares one in-flight refresh HTTP request between shell initialization and
 `apiFetch` recovery within the same session version. It sends the known access token as bearer context
 and the known profile ID as `X-Expected-User-ID`. The backend compares both supplied expectations with

@@ -129,6 +129,7 @@ async def openai_http(monkeypatch):
         http_client=httpx2.AsyncClient(transport=httpx2.MockTransport(http.handle)),
     ) as client:
         monkeypatch.setattr(llm, "AsyncOpenAI", lambda **kwargs: client)
+        monkeypatch.setattr(llm, "_CompatibleChatClient", lambda **kwargs: client)
         monkeypatch.setattr(llm, "RETRY_DELAY_SECONDS", 0)
         monkeypatch.setattr(settings, "LLM_PROVIDER", "openai")
         monkeypatch.setattr(settings, "OPENAI_MODEL", "gpt-6-luna")
@@ -498,6 +499,8 @@ def test_settings_reasoning_validation(monkeypatch):
 async def test_other_compatible_providers_keep_chat_completions(openai_http, monkeypatch, provider):
     monkeypatch.setattr(settings, "LLM_PROVIDER", provider)
     monkeypatch.setattr(settings, f"{provider.upper()}_MODEL", "compatible-test-model")
+    if provider == "deepseek":
+        monkeypatch.setattr(settings, "DEEPSEEK_API_KEY", "test-deepseek-key")
     monkeypatch.setattr(settings, "OPENAI_REASONING_EFFORT", "high")
     openai_http.json({"choices": [{"message": {"role": "assistant", "content": "Hello"}}]})
     assert await llm.LLMAdapter().chat(MESSAGES) == "Hello"
