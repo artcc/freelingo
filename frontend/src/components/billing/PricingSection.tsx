@@ -1,16 +1,20 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { PremiumBenefits } from '@/components/billing/PremiumBenefits'
 import { SubscriptionPlanOptions } from '@/components/billing/SubscriptionPlanButtons'
 import { PageLoading } from '@/components/ui/page-loading'
+import { useBillingPortal } from '@/hooks/useBillingPortal'
 import { restoreAccessToken } from '@/lib/api'
 import { createCheckout } from '@/lib/billing'
 import type { BillingInterval } from '@/lib/billing-copy'
 import { getLandingSubscriptionState } from '@/lib/landing-subscription'
-import { useAuthStore } from '@/store/auth'
+import { isSubscribed, needsPaymentRecovery, useAuthStore } from '@/store/auth'
+
+type LandingLookup = Awaited<ReturnType<typeof getLandingSubscriptionState>> & {
+  sessionVersion: number
+}
 
 interface PricingSectionProps {
   allowRegistration: boolean
@@ -31,12 +35,13 @@ export default function PricingSection({
 }: PricingSectionProps) {
   const tBilling = useTranslations('billing')
   const sessionVersion = useAuthStore((s) => s.sessionVersion)
-  const [lookupVersion, setLookupVersion] = useState<number | null>(null)
-  const [subscribed, setSubscribed] = useState<boolean | null>(
-    hasSession ? null : false
-  )
-  const [trialUsed, setTrialUsed] = useState<boolean | null>(false)
-  const [paymentRecovery, setPaymentRecovery] = useState(false)
+  const [lookup, setLookup] = useState<LandingLookup | null>(null)
+  const paymentRecovery =
+    lookup?.sessionVersion === sessionVersion && lookup.paymentRecovery
+  const portal = useBillingPortal({
+    paymentRecovery: stripeEnabled && hasSession && paymentRecovery,
+    restoreSession: true,
+  })
   const [checkoutLoading, setCheckoutLoading] =
     useState<BillingInterval | null>(null)
   const [checkoutError, setCheckoutError] = useState<string | null>(null)
@@ -45,39 +50,47 @@ export default function PricingSection({
     setCheckoutLoading(null)
     setCheckoutError(null)
     return () => checkoutRequest.current?.abort()
-  }, [sessionVersion])
+  }, [sessionVersion, portal.canChoosePlan])
 
   useEffect(() => {
-    if (!hasSession) {
-      setSubscribed(false)
-      setTrialUsed(false)
-      setPaymentRecovery(false)
-      setLookupVersion(null)
-      return
-    }
+    setLookup(null)
+    if (!stripeEnabled || !hasSession) return
     let cancelled = false
-    setSubscribed(null)
-    async function checkSubscription() {
-      const state = await getLandingSubscriptionState()
+    void getLandingSubscriptionState().then((state) => {
       if (
         cancelled ||
         useAuthStore.getState().sessionVersion !== sessionVersion
       )
         return
-      setSubscribed(state.subscribed)
-      setTrialUsed(state.trialUsed)
-      setPaymentRecovery(state.paymentRecovery)
-      setLookupVersion(sessionVersion)
-    }
-    void checkSubscription()
+      setLookup({ ...state, sessionVersion })
+    })
+    // A newer authenticated profile (e.g. a Checkout conflict) supersedes the lookup.
+    const unsubscribe = useAuthStore.subscribe((current, previous) => {
+      const user = current.user
+      if (
+        current.sessionVersion !== sessionVersion ||
+        !user?.subscription_status ||
+        (user.id === previous.user?.id &&
+          user.subscription_status === previous.user?.subscription_status)
+      )
+        return
+      cancelled = true
+      setLookup({
+        subscribed: isSubscribed(user, true),
+        paymentRecovery: needsPaymentRecovery(user),
+        trialUsed: user.trial_used ?? null,
+        sessionVersion,
+      })
+    })
     return () => {
       cancelled = true
+      unsubscribe()
     }
-  }, [hasSession, sessionVersion])
+  }, [stripeEnabled, hasSession, sessionVersion])
 
   if (!stripeEnabled) return null
 
-  if (hasSession && (subscribed === null || lookupVersion !== sessionVersion)) {
+  if (hasSession && lookup?.sessionVersion !== sessionVersion) {
     return (
       <section className="mx-auto flex min-h-80 w-full max-w-5xl items-center justify-center px-6 pb-24">
         <PageLoading fullScreen={false} />
@@ -85,9 +98,9 @@ export default function PricingSection({
     )
   }
 
-  if (hasSession && subscribed) return null
+  if (hasSession && lookup?.subscribed) return null
 
-  if (hasSession && paymentRecovery) {
+  if (hasSession && paymentRecovery && !portal.canChoosePlan) {
     return (
       <section className="mx-auto w-full max-w-5xl px-6 pb-24">
         <div className="border-fl-border bg-fl-surface mx-auto max-w-2xl space-y-3 border p-6 font-sans">
@@ -97,12 +110,19 @@ export default function PricingSection({
           <p className="text-fl-muted-1 text-sm leading-relaxed">
             {tBilling('pastDueDesc')}
           </p>
-          <Link
-            href="/settings#plan"
-            className="text-fl-accent focus-visible:outline-fl-accent inline-block text-sm font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+          <button
+            type="button"
+            onClick={portal.openPortal}
+            disabled={portal.loading}
+            className="text-fl-accent focus-visible:outline-fl-accent inline-block text-sm font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
           >
-            {tBilling('updatePayment')}
-          </Link>
+            {portal.loading ? '...' : tBilling('updatePayment')}
+          </button>
+          {portal.error && (
+            <p className="text-fl-error text-sm" role="alert">
+              {portal.error}
+            </p>
+          )}
         </div>
       </section>
     )
@@ -128,7 +148,7 @@ export default function PricingSection({
       const url = await createCheckout(plan, controller.signal)
       if (obsolete()) return
       if (url) window.location.assign(url)
-      else setSubscribed(true)
+      else setLookup((state) => state && { ...state, subscribed: true })
     } catch {
       if (obsolete()) return
       setCheckoutError(tBilling('checkoutError'))
@@ -153,7 +173,9 @@ export default function PricingSection({
           priceMonthly={priceMonthly}
           priceYearly={priceYearly}
           trialDays={trialDays}
-          trialUsed={hasSession || allowRegistration ? trialUsed : null}
+          trialUsed={
+            hasSession ? lookup?.trialUsed : allowRegistration ? false : null
+          }
           preferredPlan="monthly"
           showPlanDetails
           action={

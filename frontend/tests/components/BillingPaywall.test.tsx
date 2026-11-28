@@ -143,15 +143,20 @@ describe('billing paywall UI', () => {
   it.each(['paywall', 'plans'])(
     'hides the fixed savings claim for unmatched prices in %s',
     (component) => {
-      localeState.yearlyLabel = 'Annual · €110/year · 2 months free →'
+      localeState.yearlyLabel = 'Best value · €{price}/year · 2 months free →'
       useConfigStore.setState({ priceMonthly: 10, priceYearly: 110 })
       render(component === 'paywall' ? <PaywallBanner /> : <SubscriptionPlanButtons />)
       expect(screen.queryByText('2 months free')).not.toBeInTheDocument()
-      expect(screen.getByText('Annual · €110/year →')).toBeInTheDocument()
+      expect(screen.getByText('Best value · €110/year →')).toBeInTheDocument()
       act(() => {
         useConfigStore.setState({ priceYearly: 100 })
       })
       expect(screen.getByText('2 months free')).toBeInTheDocument()
+      act(() => {
+        useConfigStore.setState({ priceYearly: 130 })
+      })
+      expect(screen.getByText('Annual · €130/year →')).toBeInTheDocument()
+      expect(screen.queryByText(/Best value|2 months free/)).not.toBeInTheDocument()
     }
   )
 
@@ -263,7 +268,10 @@ describe('billing paywall UI', () => {
     }
   )
 
-  it('directs landing visitors needing payment recovery to Settings instead of checkout', async () => {
+  it('opens the portal from the landing even when onboarding is incomplete', async () => {
+    useAuthStore.getState().setUser(
+      user({ learning_goals: null, subscription_status: 'past_due' })
+    )
     mockLandingSubscriptionState.mockResolvedValueOnce({
       subscribed: false,
       paymentRecovery: true,
@@ -283,12 +291,17 @@ describe('billing paywall UI', () => {
       await screen.findByRole('heading', { name: 'pastDueTitle' })
     ).toBeVisible()
     expect(screen.getByText('pastDueDesc')).toBeVisible()
-    expect(screen.getByRole('link', { name: 'updatePayment' })).toHaveAttribute(
-      'href',
-      '/settings#plan'
-    )
-    expect(screen.queryByRole('button')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
     expect(screen.queryByText('pricingTitle')).not.toBeInTheDocument()
+    expect(mockApiFetch).not.toHaveBeenCalled()
+    const url = 'https://billing.stripe.com/session/recovery'
+    mockApiFetch.mockResolvedValueOnce(jsonResponse({ url }))
+    fireEvent.click(screen.getByRole('button', { name: 'updatePayment' }))
+    await waitFor(() => expect(window.location.assign).toHaveBeenCalledWith(url))
+    expect(mockApiFetch).toHaveBeenCalledWith('/api/billing/portal', {
+      method: 'POST',
+      signal: expect.any(AbortSignal),
+    })
   })
 
   it.each([

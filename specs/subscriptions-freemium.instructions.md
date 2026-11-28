@@ -355,7 +355,9 @@ requires logging in with an existing account.
 
 “Two months free” is shown only when finite positive configured prices represent whole cents and
 the yearly amount is exactly ten monthly amounts. Other annual prices retain their plan CTA without
-that savings claim.
+that savings claim. Across the landing, Settings, onboarding and paywalls, “best value” requires an
+annual price strictly below twelve monthly payments. These comparisons use the installation's
+configured display prices and do not change Stripe pricing or trial eligibility.
 
 The Stripe card trial and the freemium no-card trial are independent. A Stripe `trialing` status has
 subscription precedence and does not consume freemium counters.
@@ -585,9 +587,11 @@ The anonymous free-signup notes describe initial no-card Premium access when the
 With the flag off, they describe limited free access directly. No fixed signup-trial duration is
 promised because public config does not expose `FREEMIUM_TRIAL_DAYS`. Pricing presents the same
 Premium benefits, general limits and detailed monthly and annual choices as Settings, with monthly
-first. Both choices show the current price. The annual choice is labelled best value only if it
-costs less than twelve monthly payments. Accounts with a recoverable payment status see a link
-to the plan section in Settings to update payment instead of purchase options.
+first. Both choices show the current price. The landing rechecks the account on each visit and
+shares an in-flight lookup with its navigation. Accounts with a recoverable payment status can
+open billing management directly from either screen. The landing action does not require completed
+onboarding. If billing management confirms that no subscription was found, the learner can
+select a plan explicitly. A temporary portal failure only offers a retry.
 The card-based subscription trial uses the configured duration
 and eligibility above. Public FAQ
 copy distinguishes initial no-card Premium access from the optional additional subscription trial.

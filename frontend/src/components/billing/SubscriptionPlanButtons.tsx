@@ -4,11 +4,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { createCheckout } from '@/lib/billing'
-import {
-  getAnnualDiscount,
-  splitYearlyCta,
-  type BillingInterval,
-} from '@/lib/billing-copy'
+import { getYearlyPlanCta, type BillingInterval } from '@/lib/billing-copy'
 import { useConfigStore } from '@/store/config'
 import { useAuthStore } from '@/store/auth'
 import { checkoutNavigationHref } from '@/lib/checkout-navigation'
@@ -100,15 +96,14 @@ export function SubscriptionPlanOptions({
     trialDays >= 0 &&
     typeof trialUsed === 'boolean'
   const trialEligible = trialEligibilityKnown && trialDays > 0 && !trialUsed
-  const annualDiscount = getAnnualDiscount(priceMonthly, priceYearly)
   const priceFormat = new Intl.NumberFormat(locale)
   const annualPrice = { price: priceFormat.format(priceYearly) }
-  const yearlyCta = annualDiscount
-    ? splitYearlyCta(
-        tBilling('planYearly', annualPrice),
-        annualDiscount === 'two-months-free'
-      )
-    : { main: tBilling('planYearlyStandard', annualPrice), savings: null }
+  const yearlyCta = getYearlyPlanCta(
+    priceMonthly,
+    priceYearly,
+    tBilling('planYearly', annualPrice),
+    tBilling('planYearlyStandard', annualPrice)
+  )
   const plans: BillingInterval[] =
     preferredPlan === 'monthly' ? ['monthly', 'yearly'] : ['yearly', 'monthly']
 

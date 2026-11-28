@@ -27,15 +27,17 @@ export function BillingSection() {
   const locale = useLocale()
   const user = useAuthStore((s) => s.user)
   const stripeEnabled = useConfigStore((s) => s.stripeEnabled)
+  const paymentRecovery = needsPaymentRecovery(user)
   const {
     openPortal,
     loading: portalLoading,
     error: portalError,
-  } = useBillingPortal()
-  const paymentRecovery = needsPaymentRecovery(user)
-  const canManageBilling = isSubscribed(user, stripeEnabled) || paymentRecovery
+    canChoosePlan,
+  } = useBillingPortal({ paymentRecovery: stripeEnabled && paymentRecovery })
+  const subscribed = isSubscribed(user, stripeEnabled)
+  const showPortal = subscribed || (paymentRecovery && !canChoosePlan)
   const { freemiumTrialActive } = useTrialStatus()
-  const noCardTrial = freemiumTrialActive && !canManageBilling
+  const noCardTrial = freemiumTrialActive && !subscribed && !paymentRecovery
 
   if (!stripeEnabled) return null
 
@@ -130,7 +132,7 @@ export function BillingSection() {
             </div>
           )}
 
-        {paymentRecovery && (
+        {paymentRecovery && !canChoosePlan && (
           <div className="border border-yellow-500/30 bg-yellow-500/5 p-3">
             <p className="text-sm font-semibold text-yellow-500">
               {tBilling('pastDueTitle')}
@@ -141,14 +143,14 @@ export function BillingSection() {
           </div>
         )}
 
-        {!canManageBilling && (
+        {!showPortal && (
           <div className="border-fl-border border-t pt-4">
             <PremiumBenefits />
           </div>
         )}
 
         {/* Manage or subscribe button */}
-        {canManageBilling ? (
+        {showPortal ? (
           <button
             onClick={openPortal}
             disabled={portalLoading}

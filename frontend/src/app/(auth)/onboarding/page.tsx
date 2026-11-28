@@ -7,11 +7,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { Loader2 } from 'lucide-react'
 import { apiFetch, restoreAccessToken } from '@/lib/api'
 import { createCheckout } from '@/lib/billing'
-import {
-  hasTwoMonthsFree,
-  splitYearlyCta,
-  type BillingInterval,
-} from '@/lib/billing-copy'
+import { getYearlyPlanCta, type BillingInterval } from '@/lib/billing-copy'
 import {
   checkoutNavigationHref,
   getSelectedPlan,
@@ -42,6 +38,7 @@ type LearningGoal = (typeof LEARNING_GOALS)[number]
 
 export default function OnboardingPage() {
   const t = useTranslations('onboarding')
+  const tBilling = useTranslations('billing')
   const tCommon = useTranslations('common')
   const tLang = useTranslations('targetLanguages')
   const locale = useLocale()
@@ -244,11 +241,17 @@ export default function OnboardingPage() {
     Number.isInteger(stripeTrialDays) &&
     stripeTrialDays > 0 &&
     user?.trial_used === false
-  const yearlyCta = splitYearlyCta(
-    t(trialEligible ? 'trialCtaYearly' : 'trialCtaYearlyTrialUsed', {
-      price: new Intl.NumberFormat(locale).format(priceYearly),
-    }),
-    hasTwoMonthsFree(priceMonthly, priceYearly)
+  const annualPrice = {
+    price: new Intl.NumberFormat(locale).format(priceYearly),
+  }
+  const yearlyCta = getYearlyPlanCta(
+    priceMonthly,
+    priceYearly,
+    t(
+      trialEligible ? 'trialCtaYearly' : 'trialCtaYearlyTrialUsed',
+      annualPrice
+    ),
+    trialEligible ? undefined : tBilling('planYearlyStandard', annualPrice)
   )
 
   return (

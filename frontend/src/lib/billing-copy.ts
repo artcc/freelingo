@@ -17,18 +17,22 @@ export function getAnnualDiscount(monthly: number, yearly: number) {
   return yearlyCents < monthlyCents * 12 ? 'discounted' : null
 }
 
-export function hasTwoMonthsFree(monthly: number, yearly: number): boolean {
-  return getAnnualDiscount(monthly, yearly) === 'two-months-free'
-}
-
-export function splitYearlyCta(label: string, showSavings = true) {
+export function getYearlyPlanCta(
+  monthly: number,
+  yearly: number,
+  label: string,
+  standardLabel?: string
+) {
+  const discount = getAnnualDiscount(monthly, yearly)
+  if (!discount && standardLabel) return { main: standardLabel, savings: null }
   const parts = label.split(' · ')
   if (parts.length < 2) return { main: label, savings: null }
 
   return {
     main: `${parts.slice(0, -1).join(' · ')} →`,
-    savings: showSavings
-      ? (parts.at(-1)?.replace('→', '').trim() ?? null)
-      : null,
+    savings:
+      discount === 'two-months-free'
+        ? (parts.at(-1)?.replace('→', '').trim() ?? null)
+        : null,
   }
 }

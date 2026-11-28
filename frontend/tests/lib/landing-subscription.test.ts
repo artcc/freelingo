@@ -31,12 +31,14 @@ describe('landing subscription authentication', () => {
         }
         return json({}, 404)
       })
-      expect(await getLandingSubscriptionState()).toEqual({
+      const state = getLandingSubscriptionState()
+      const navigation = hasActiveLandingSubscription()
+      expect(await state).toEqual({
         subscribed: true,
         paymentRecovery: false,
         trialUsed: true,
       })
-      expect(await hasActiveLandingSubscription()).toBe(true)
+      expect(await navigation).toBe(true)
       expect(fetch).toHaveBeenCalledTimes(2)
       expect(fetch).toHaveBeenNthCalledWith(1, '/api/auth/refresh', {
         method: 'POST',
@@ -107,7 +109,7 @@ describe('landing subscription authentication', () => {
     }
   )
 
-  it('does not replace or clear a newer session cache when an old body completes', async () => {
+  it('does not clear a newer pending read when an old body completes', async () => {
     let finish!: (data: unknown) => void
     const response = json({})
     const readBody = vi.spyOn(response, 'json').mockReturnValue(
@@ -121,30 +123,43 @@ describe('landing subscription authentication', () => {
     const old = getLandingSubscriptionState()
     await vi.waitFor(() => expect(readBody).toHaveBeenCalled())
     useAuthStore.getState().startSession('second-token')
+    let finishCurrent!: (response: Response) => void
     vi.mocked(fetch)
       .mockResolvedValueOnce(json({ access_token: 'second-fresh-token' }))
-      .mockResolvedValueOnce(json({ subscription_status: 'active' }))
-    expect(await hasActiveLandingSubscription()).toBe(true)
+      .mockReturnValueOnce(
+        new Promise((resolve) => {
+          finishCurrent = resolve
+        })
+      )
+    const current = getLandingSubscriptionState()
+    await vi.waitFor(() => expect(fetch).toHaveBeenCalledTimes(4))
     finish({ subscription_status: 'paused' })
     expect(await old).toEqual({
       subscribed: false,
       paymentRecovery: false,
       trialUsed: null,
     })
-    expect(await hasActiveLandingSubscription()).toBe(true)
+    const navigation = hasActiveLandingSubscription()
+    finishCurrent(json({ subscription_status: 'active' }))
+    expect(await navigation).toBe(true)
+    expect(await current).toMatchObject({ subscribed: true })
     expect(fetch).toHaveBeenCalledTimes(4)
     expect(useAuthStore.getState().accessToken).toBe('second-token')
   })
 
-  it('caches a successfully authenticated non-subscriber', async () => {
+  it('rechecks payment recovery when the same session returns after cancellation', async () => {
     vi.mocked(fetch)
       .mockResolvedValueOnce(json({ access_token: 'fresh-token' }))
       .mockResolvedValueOnce(
-        json({ subscription_status: 'none', trial_used: true })
+        json({ subscription_status: 'past_due', trial_used: true })
+      )
+      .mockResolvedValueOnce(json({ access_token: 'next-token' }))
+      .mockResolvedValueOnce(
+        json({ subscription_status: 'canceled', trial_used: true })
       )
     expect(await getLandingSubscriptionState()).toEqual({
       subscribed: false,
-      paymentRecovery: false,
+      paymentRecovery: true,
       trialUsed: true,
     })
     expect(await getLandingSubscriptionState()).toEqual({
@@ -152,7 +167,7 @@ describe('landing subscription authentication', () => {
       paymentRecovery: false,
       trialUsed: true,
     })
-    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(fetch).toHaveBeenCalledTimes(4)
   })
 
   it.each(['past_due', 'unpaid', 'paused'])(
@@ -162,8 +177,10 @@ describe('landing subscription authentication', () => {
         .mockResolvedValueOnce(json({ access_token: 'fresh-token' }))
         .mockResolvedValueOnce(json({ subscription_status: status }))
 
-      expect(await hasActiveLandingSubscription()).toBe(false)
-      expect(await getLandingSubscriptionState()).toEqual({
+      const navigation = hasActiveLandingSubscription()
+      const state = getLandingSubscriptionState()
+      expect(await navigation).toBe(false)
+      expect(await state).toEqual({
         subscribed: false,
         paymentRecovery: true,
         trialUsed: null,

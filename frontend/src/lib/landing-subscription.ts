@@ -39,11 +39,17 @@ export async function getLandingSubscriptionState(): Promise<LandingSubscription
       paymentRecovery: needsPaymentRecovery(me),
       trialUsed: typeof me.trial_used === 'boolean' ? me.trial_used : null,
     }
-  })().catch(() => {
-    // A failed lookup is a temporary fallback, not a cached subscription state.
-    if (subscriptionStatusPromise === promise) subscriptionStatusPromise = null
-    return { subscribed: false, paymentRecovery: false, trialUsed: null }
-  })
+  })()
+    .catch(() => ({
+      subscribed: false,
+      paymentRecovery: false,
+      trialUsed: null,
+    }))
+    .finally(() => {
+      // Share the in-flight read with navigation, but recheck billing on the next visit.
+      if (subscriptionStatusPromise === promise)
+        subscriptionStatusPromise = null
+    })
   subscriptionStatusPromise = promise
 
   return subscriptionStatusPromise

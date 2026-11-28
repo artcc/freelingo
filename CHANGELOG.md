@@ -8,13 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Changed
 
-- The home page now presents Premium as in Settings: monthly first, with the same benefits, prices, and trial and payment terms for both billing intervals.
+- The home page now presents Premium as in Settings: monthly first, with the same benefits, prices, and trial and payment terms for both billing intervals. Annual savings are described consistently through signup and paywalls.
 - Use `gpt-transcribe` for OpenAI speech recognition and `gpt-realtime-2.1-mini` for speech synthesis. New Realtime audio uses WAV; existing Listening recordings remain playable.
 - Update the OpenAI and Anthropic Python SDKs to 3.60.0 and 2.14.0 respectively, together with their HTTP, WebSocket and JSON parsing dependencies.
 - Lower the default weekly voice allowance from 90 to 60 minutes. Existing accounts with a 90-minute limit move to 60 without resetting usage or changing other limits.
 
 ### Fixed
 
+- Let learners update a pending payment from the home page before completing onboarding, and choose a plan if billing management confirms there is no subscription to manage.
 - Prevent Listening from publishing exercises with a blank transcript or an empty audio file.
 - Show which voice allowance a post-assessment conversation will use and when the one-time demo is still available.
 - Apply daily and weekly voice balances to the second and show the remaining time and reset schedule in conversation.

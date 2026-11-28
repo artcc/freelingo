@@ -12,11 +12,7 @@ import {
 } from 'lucide-react'
 import { useBillingPortal } from '@/hooks/useBillingPortal'
 import { createCheckout } from '@/lib/billing'
-import {
-  hasTwoMonthsFree,
-  splitYearlyCta,
-  type BillingInterval,
-} from '@/lib/billing-copy'
+import { getYearlyPlanCta, type BillingInterval } from '@/lib/billing-copy'
 import { useConfigStore } from '@/store/config'
 import { useAuthStore, isSubscribed, needsPaymentRecovery } from '@/store/auth'
 
@@ -93,11 +89,14 @@ export function PaywallBanner({
   const checkoutRequest = useRef<AbortController | null>(null)
   useEffect(() => () => checkoutRequest.current?.abort(), [])
   const paymentRecovery = needsPaymentRecovery(user)
-  const yearlyCta = splitYearlyCta(
-    t('planYearly', {
-      price: new Intl.NumberFormat(locale).format(priceYearly),
-    }),
-    hasTwoMonthsFree(priceMonthly, priceYearly)
+  const annualPrice = {
+    price: new Intl.NumberFormat(locale).format(priceYearly),
+  }
+  const yearlyCta = getYearlyPlanCta(
+    priceMonthly,
+    priceYearly,
+    t('planYearly', annualPrice),
+    t('planYearlyStandard', annualPrice)
   )
 
   if (!stripeEnabled || isSubscribed(user, stripeEnabled)) return null

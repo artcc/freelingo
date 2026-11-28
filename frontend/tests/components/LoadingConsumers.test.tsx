@@ -184,6 +184,25 @@ describe('Language settings loading', () => {
 })
 
 describe('Landing pricing lookup', () => {
+  it('skips the authenticated lookup while Stripe is disabled', async () => {
+    const view = render(
+      <PricingSection {...pricingProps} stripeEnabled={false} />
+    )
+    expect(mocks.subscription).not.toHaveBeenCalled()
+    expect(screen.queryByRole('status')).toBeNull()
+    mocks.subscription.mockResolvedValueOnce({
+      subscribed: false,
+      paymentRecovery: true,
+      trialUsed: false,
+    })
+    view.rerender(<PricingSection {...pricingProps} />)
+    expect(
+      await screen.findByRole('button', { name: 'updatePayment' })
+    ).toBeVisible()
+    expect(mocks.subscription).toHaveBeenCalledOnce()
+    expect(mocks.apiFetch).not.toHaveBeenCalled()
+  })
+
   it('reserves only its section while the session lookup is pending', async () => {
     const lookup = deferred<{ subscribed: boolean; trialUsed: boolean }>()
     mocks.subscription.mockReturnValueOnce(lookup.promise)
