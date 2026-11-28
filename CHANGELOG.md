@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Changed
 
+- The home page now presents Premium as in Settings: monthly first, with the same benefits, prices, and trial and payment terms for both billing intervals.
 - Use `gpt-transcribe` for OpenAI speech recognition and `gpt-realtime-2.1-mini` for speech synthesis. New Realtime audio uses WAV; existing Listening recordings remain playable.
 - Update the OpenAI and Anthropic Python SDKs to 3.60.0 and 2.14.0 respectively, together with their HTTP, WebSocket and JSON parsing dependencies.
 - Lower the default weekly voice allowance from 90 to 60 minutes. Existing accounts with a 90-minute limit move to 60 without resetting usage or changing other limits.

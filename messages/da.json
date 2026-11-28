@@ -2043,6 +2043,7 @@
     "trialDays": "{days, plural, one {# prøvedag} other {# prøvedage}}",
     "planMonthly": "Fleksibelt månedsabonnement · €{price}/måned →",
     "planYearly": "Mest for pengene · €{price}/år · 2 måneder gratis →",
+    "planYearlyStandard": "Årligt · €{price}/år →",
     "checkoutError": "Betalingen kunne ikke startes. Prøv igen.",
     "pricingTitle": "Planer og priser",
     "pricingContext": "Disse planer gælder denne installation. Egen hosting kræver ikke et FreeLingo Cloud-abonnement; administratoren indstiller adgang og grænser.",
@@ -2163,7 +2164,7 @@
     "noCardTrialDescription": "Din Premium-prøveperiode varer indtil {date}, uden kort eller automatisk betaling. Derefter gælder den gratis plans grænser, medmindre du tegner et abonnement.",
     "monthlyCommitment": "Betal månedligt med en mindre økonomisk forpligtelse fra start.",
     "yearlyCommitment": "Én betaling for hele året.",
-    "cardTrialTerms": "Når du tegner et abonnement, starter en separat prøveperiode på {days} dage. Den lægges ikke til de resterende dage i din nuværende prøveperiode. Kort er påkrævet. Derefter opkræves prisen for den valgte plan, medmindre du opsiger abonnementet, inden dets prøveperiode slutter.",
+    "cardTrialTerms": "Når du tegner et abonnement, starter en separat prøveperiode på {days} dage. Dagene lægges ikke til de dage, du eventuelt har tilbage af en prøveperiode uden kort. Kort er påkrævet. Derefter opkræves prisen for den valgte plan, medmindre du opsiger abonnementet, inden dets prøveperiode slutter.",
     "paidTerms": "Kort er påkrævet. Dit betalte abonnement starter ved købet. Det fornyes med det valgte interval, medmindre du opsiger det."
   },
   "freemium": {

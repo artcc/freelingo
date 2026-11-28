@@ -1,8 +1,9 @@
 import { requestAccessToken } from '@/lib/api'
-import { useAuthStore } from '@/store/auth'
+import { needsPaymentRecovery, useAuthStore, type User } from '@/store/auth'
 
 interface LandingSubscriptionState {
   subscribed: boolean
+  paymentRecovery: boolean
   trialUsed: boolean | null
 }
 
@@ -28,18 +29,20 @@ export async function getLandingSubscriptionState(): Promise<LandingSubscription
     })
     if (!meRes.ok) throw new Error('Subscription lookup failed')
 
-    const me = await meRes.json()
+    const me: Pick<User, 'subscription_status' | 'trial_used'> =
+      await meRes.json()
     if (useAuthStore.getState().sessionVersion !== sessionVersion)
       throw new DOMException('Authentication session changed', 'AbortError')
-    const status: string = me.subscription_status ?? 'none'
+    const status = me.subscription_status
     return {
       subscribed: status === 'active' || status === 'trialing',
+      paymentRecovery: needsPaymentRecovery(me),
       trialUsed: typeof me.trial_used === 'boolean' ? me.trial_used : null,
     }
   })().catch(() => {
     // A failed lookup is a temporary fallback, not a cached subscription state.
     if (subscriptionStatusPromise === promise) subscriptionStatusPromise = null
-    return { subscribed: false, trialUsed: null }
+    return { subscribed: false, paymentRecovery: false, trialUsed: null }
   })
   subscriptionStatusPromise = promise
 

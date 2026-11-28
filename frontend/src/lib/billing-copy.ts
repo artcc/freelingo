@@ -1,24 +1,24 @@
 export type BillingInterval = 'monthly' | 'yearly'
 
+function priceInCents(price: number): number | null {
+  const cents = Math.round(price * 100)
+  return Number.isSafeInteger(cents) &&
+    cents > 0 &&
+    Math.abs(price * 100 - cents) < 0.000001
+    ? cents
+    : null
+}
+
+export function getAnnualDiscount(monthly: number, yearly: number) {
+  const monthlyCents = priceInCents(monthly)
+  const yearlyCents = priceInCents(yearly)
+  if (monthlyCents === null || yearlyCents === null) return null
+  if (yearlyCents === monthlyCents * 10) return 'two-months-free'
+  return yearlyCents < monthlyCents * 12 ? 'discounted' : null
+}
+
 export function hasTwoMonthsFree(monthly: number, yearly: number): boolean {
-  if (
-    !Number.isFinite(monthly) ||
-    !Number.isFinite(yearly) ||
-    monthly <= 0 ||
-    yearly <= 0
-  ) {
-    return false
-  }
-  const monthlyCents = Math.round(monthly * 100)
-  const yearlyCents = Math.round(yearly * 100)
-  return (
-    Number.isSafeInteger(monthlyCents) &&
-    Number.isSafeInteger(yearlyCents) &&
-    monthlyCents > 0 &&
-    Math.abs(monthly * 100 - monthlyCents) < 0.000001 &&
-    Math.abs(yearly * 100 - yearlyCents) < 0.000001 &&
-    yearlyCents === monthlyCents * 10
-  )
+  return getAnnualDiscount(monthly, yearly) === 'two-months-free'
 }
 
 export function splitYearlyCta(label: string, showSavings = true) {

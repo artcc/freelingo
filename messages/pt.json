@@ -2043,6 +2043,7 @@
     "trialDays": "{days, plural, one {# dia de teste} other {# dias de teste}}",
     "planMonthly": "Mensal flexível · {price} €/mês →",
     "planYearly": "Melhor oferta · {price} €/ano · 2 meses grátis →",
+    "planYearlyStandard": "Anual · {price} €/ano →",
     "checkoutError": "Não foi possível iniciar o pagamento. Tente novamente.",
     "pricingTitle": "Planos e preços",
     "pricingContext": "Estes planos se aplicam a esta instalação. Auto-hospedar não exige assinatura do FreeLingo Cloud; o administrador configura o acesso e os limites.",
@@ -2163,7 +2164,7 @@
     "noCardTrialDescription": "O teu período de teste Premium dura até {date}, sem cartão nem cobrança automática. Depois, aplicam-se os limites do plano gratuito, a menos que subscrevas.",
     "monthlyCommitment": "Paga mês a mês, com um compromisso inicial menor.",
     "yearlyCommitment": "Um único pagamento para o ano inteiro.",
-    "cardTrialTerms": "Ao subscreveres, começa um período de teste independente de {days} dias; não se soma aos dias restantes do teu teste atual. É necessário cartão. Depois, é cobrado o preço do plano escolhido, a menos que canceles antes do fim do período de teste da subscrição.",
+    "cardTrialTerms": "Ao subscreveres, começa um período de teste independente de {days} dias. Estes dias não se somam aos que te possam restar de um período de teste sem cartão. É necessário cartão. Depois, é cobrado o preço do plano escolhido, a menos que canceles antes do fim do período de teste da subscrição.",
     "paidTerms": "É necessário cartão. A tua subscrição paga começa no momento da compra. Renova-se com a periodicidade escolhida, a menos que canceles."
   },
   "freemium": {

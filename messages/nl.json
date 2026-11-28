@@ -2043,6 +2043,7 @@
     "trialDays": "{days, plural, one {# dag proefperiode} other {# dagen proefperiode}}",
     "planMonthly": "Flexibel maandelijks · €{price}/maand →",
     "planYearly": "Beste waarde · €{price}/jaar · 2 maanden gratis →",
+    "planYearlyStandard": "Jaarlijks · €{price}/jaar →",
     "checkoutError": "Betaling kon niet worden gestart. Probeer opnieuw.",
     "pricingTitle": "Plannen en prijzen",
     "pricingContext": "Deze plannen gelden voor deze installatie. Zelf hosten vereist geen FreeLingo Cloud-abonnement; de beheerder stelt toegang en limieten in.",
@@ -2163,7 +2164,7 @@
     "noCardTrialDescription": "Je Premium-proefperiode loopt tot {date}, zonder betaalkaart of automatische afschrijving. Daarna gelden de limieten van het gratis plan, tenzij je een abonnement neemt.",
     "monthlyCommitment": "Betaal per maand, met een kleinere financiële verplichting vooraf.",
     "yearlyCommitment": "Eén betaling voor het hele jaar.",
-    "cardTrialTerms": "Wanneer je een abonnement neemt, start een aparte proefperiode van {days} dagen; deze wordt niet opgeteld bij de resterende dagen van je huidige proefperiode. Een betaalkaart is vereist. Daarna wordt de prijs van het gekozen abonnement in rekening gebracht, tenzij je opzegt voordat de proefperiode van het abonnement afloopt.",
+    "cardTrialTerms": "Wanneer je een abonnement neemt, start een aparte proefperiode van {days} dagen. Deze dagen worden niet opgeteld bij de dagen die je eventueel nog over hebt van een proefperiode zonder betaalkaart. Een betaalkaart is vereist. Daarna wordt de prijs van het gekozen abonnement in rekening gebracht, tenzij je opzegt voordat de proefperiode van het abonnement afloopt.",
     "paidTerms": "Een betaalkaart is vereist. Je betaalde abonnement gaat in bij aankoop. Het wordt met de gekozen frequentie verlengd, tenzij je opzegt."
   },
   "freemium": {

@@ -3,12 +3,12 @@
 import { Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import { Check } from 'lucide-react'
 import { useBillingPortal } from '@/hooks/useBillingPortal'
 import { useTrialStatus } from '@/hooks/useTrialStatus'
 import { useAuthStore, isSubscribed, needsPaymentRecovery } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
 import { SubscriptionPlanButtons } from '@/components/billing/SubscriptionPlanButtons'
+import { PremiumBenefits } from '@/components/billing/PremiumBenefits'
 import { getSelectedPlan } from '@/lib/checkout-navigation'
 
 function SelectedPlanButtons() {
@@ -142,38 +142,8 @@ export function BillingSection() {
         )}
 
         {!canManageBilling && (
-          <div className="border-fl-border space-y-3 border-t pt-4">
-            <div>
-              <h3 className="text-fl-fg text-lg font-semibold">
-                {tOffer('benefitsTitle')}
-              </h3>
-              <p className="text-fl-muted-1 mt-1 text-sm leading-relaxed">
-                {tOffer('benefitsDescription')}
-              </p>
-            </div>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {[
-                'benefitsVoice',
-                'benefitsChat',
-                'benefitsComprehension',
-                'benefitsLessonsGames',
-                'benefitsLanguages',
-              ].map((benefit) => (
-                <li
-                  key={benefit}
-                  className="text-fl-muted-1 flex items-start gap-2 text-sm leading-relaxed"
-                >
-                  <Check
-                    className="text-fl-accent mt-0.5 h-4 w-4 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span>{tOffer(benefit)}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="text-fl-muted-2 text-sm leading-relaxed">
-              {tOffer('generalLimits')}
-            </p>
+          <div className="border-fl-border border-t pt-4">
+            <PremiumBenefits />
           </div>
         )}
 

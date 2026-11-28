@@ -53,7 +53,9 @@ export function isSubscribed(
   )
 }
 
-export function needsPaymentRecovery(user: User | null): boolean {
+export function needsPaymentRecovery(
+  user: Pick<User, 'subscription_status'> | null
+): boolean {
   return (
     user?.subscription_status === 'past_due' ||
     user?.subscription_status === 'unpaid' ||

@@ -2043,6 +2043,7 @@
     "trialDays": "{days, plural, one {# Tag Testphase} other {# Tage Testphase}}",
     "planMonthly": "Flexibel monatlich · {price}€/Monat →",
     "planYearly": "Bester Wert · {price}€/Jahr · 2 Monate gratis →",
+    "planYearlyStandard": "Jährlich · {price}€/Jahr →",
     "checkoutError": "Der Zahlungsvorgang konnte nicht gestartet werden. Bitte versuche es erneut.",
     "pricingTitle": "Tarife und Preise",
     "pricingContext": "Diese Tarife gelten für diese Installation. Self-Hosting erfordert kein FreeLingo-Cloud-Abo; der Administrator konfiguriert Zugang und Limits.",
@@ -2163,7 +2164,7 @@
     "noCardTrialDescription": "Deine Premium-Testphase läuft bis zum {date}, ohne Karte und ohne automatische Abbuchung. Danach gelten die Limits des kostenlosen Tarifs, sofern du kein Abonnement abschließt.",
     "monthlyCommitment": "Zahle monatlich, mit einer geringeren finanziellen Bindung zu Beginn.",
     "yearlyCommitment": "Eine Zahlung für das ganze Jahr.",
-    "cardTrialTerms": "Beim Abschluss eines Abonnements beginnt eine separate Testphase von {days} Tagen. Sie wird nicht zu den verbleibenden Tagen deiner aktuellen Testphase addiert. Eine Karte ist erforderlich. Danach wird der Preis des gewählten Tarifs berechnet, sofern du nicht vor Ende der Testphase des Abonnements kündigst.",
+    "cardTrialTerms": "Beim Abschluss eines Abonnements beginnt eine separate Testphase von {days} Tagen. Diese Tage werden nicht zu den Tagen addiert, die dir eventuell aus einer Testphase ohne Karte verbleiben. Eine Karte ist erforderlich. Danach wird der Preis des gewählten Tarifs berechnet, sofern du nicht vor Ende der Testphase des Abonnements kündigst.",
     "paidTerms": "Eine Karte ist erforderlich. Dein kostenpflichtiges Abonnement beginnt mit dem Kauf. Es verlängert sich im gewählten Abrechnungsintervall, sofern du nicht kündigst."
   },
   "freemium": {

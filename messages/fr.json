@@ -2043,6 +2043,7 @@
     "trialDays": "{days, plural, one {# jour d'essai} other {# jours d'essai}}",
     "planMonthly": "Mensuel flexible · {price}€/mois →",
     "planYearly": "Meilleure offre · {price}€/an · 2 mois offerts →",
+    "planYearlyStandard": "Annuel · {price}€/an →",
     "checkoutError": "Impossible de lancer le paiement. Veuillez réessayer.",
     "pricingTitle": "Offres et tarifs",
     "pricingContext": "Ces offres concernent cette installation. Auto-héberger FreeLingo ne nécessite pas d'abonnement à FreeLingo Cloud ; l'administrateur configure l'accès et les limites.",
@@ -2163,7 +2164,7 @@
     "noCardTrialDescription": "Votre essai Premium dure jusqu'au {date}, sans carte ni prélèvement automatique. Ensuite, les limites de la formule gratuite s'appliquent, sauf si vous vous abonnez.",
     "monthlyCommitment": "Payez chaque mois, avec un engagement financier initial plus faible.",
     "yearlyCommitment": "Un seul paiement pour toute l'année.",
-    "cardTrialTerms": "Un essai distinct de {days} jours commence lors de votre souscription ; il ne s'ajoute pas aux jours restants de votre essai actuel. Une carte est requise. Le prix de la formule choisie est ensuite prélevé, sauf si vous résiliez avant la fin de l'essai de l'abonnement.",
+    "cardTrialTerms": "Un essai distinct de {days} jours commence lors de votre souscription. Ces jours ne s'ajoutent pas à ceux qu'il pourrait vous rester d'un essai sans carte. Une carte est requise. Le prix de la formule choisie est ensuite prélevé, sauf si vous résiliez avant la fin de l'essai de l'abonnement.",
     "paidTerms": "Une carte est requise. Votre abonnement payant commence dès la souscription. Il se renouvelle à la fréquence choisie, sauf si vous résiliez."
   },
   "freemium": {

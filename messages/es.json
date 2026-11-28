@@ -2043,6 +2043,7 @@
     "trialDays": "{days, plural, one {# día de prueba} other {# días de prueba}}",
     "planMonthly": "Mensual flexible · {price} €/mes →",
     "planYearly": "Mejor oferta · {price} €/año · 2 meses gratis →",
+    "planYearlyStandard": "Anual · {price} €/año →",
     "checkoutError": "No se pudo iniciar el pago. Inténtalo de nuevo.",
     "pricingTitle": "Planes y precios",
     "pricingContext": "Estos planes corresponden a esta instalación. Autoalojar FreeLingo no requiere una suscripción a FreeLingo Cloud; el administrador configura el acceso y los límites.",
@@ -2163,7 +2164,7 @@
     "noCardTrialDescription": "Tu prueba Premium dura hasta el {date}, sin tarjeta ni cobro automático. Después se aplican los límites del plan gratuito, salvo que te suscribas.",
     "monthlyCommitment": "Paga mes a mes, con un menor compromiso inicial.",
     "yearlyCommitment": "Un único pago por todo el año.",
-    "cardTrialTerms": "Al suscribirte comienza una prueba independiente de {days} días; no se suma a los días restantes de tu prueba actual. Requiere tarjeta. Después se cobra el precio del plan elegido, salvo que canceles antes de que termine la prueba de suscripción.",
+    "cardTrialTerms": "Al suscribirte comienza una prueba independiente de {days} días. Estos días no se suman a los que puedan quedarte de una prueba sin tarjeta. Requiere tarjeta. Después se cobra el precio del plan elegido, salvo que canceles antes de que termine la prueba de suscripción.",
     "paidTerms": "Requiere tarjeta. Tu suscripción de pago comienza al contratarla. Se renueva con la periodicidad elegida, salvo que canceles."
   },
   "freemium": {

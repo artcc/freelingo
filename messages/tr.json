@@ -2043,6 +2043,7 @@
     "trialDays": "{days, plural, one {# günlük deneme} other {# günlük deneme}}",
     "planMonthly": "Esnek aylık · aylık €{price} →",
     "planYearly": "En avantajlı · yıllık €{price} · 2 ay ücretsiz →",
+    "planYearlyStandard": "Yıllık · yıllık €{price} →",
     "checkoutError": "Ödeme başlatılamadı. Lütfen tekrar deneyin.",
     "pricingTitle": "Planlar ve fiyatlar",
     "pricingContext": "Bu planlar bu kurulum için geçerlidir. Kendi sunucunuzda barındırma FreeLingo Cloud aboneliği gerektirmez; erişim ve sınırları yönetici yapılandırır.",
@@ -2163,7 +2164,7 @@
     "noCardTrialDescription": "Premium denemeniz {date} tarihine kadar sürer; kart gerekmez ve otomatik ücret alınmaz. Sonrasında abone olmadığınız sürece ücretsiz planın sınırları geçerli olur.",
     "monthlyCommitment": "Daha düşük bir başlangıç ödemesiyle aylık ödeme yapın.",
     "yearlyCommitment": "Tüm yıl için tek ödeme.",
-    "cardTrialTerms": "Abone olduğunuzda ayrı bir {days} günlük deneme başlar; mevcut denemenizin kalan günlerine eklenmez. Kart gerekir. Abonelik denemesi sona ermeden iptal etmezseniz ardından seçtiğiniz planın ücreti alınır.",
+    "cardTrialTerms": "Abone olduğunuzda ayrı bir {days} günlük deneme başlar. Bu günler, kartsız bir denemeden kalmış olabilecek günlere eklenmez. Kart gerekir. Abonelik denemesi sona ermeden iptal etmezseniz ardından seçtiğiniz planın ücreti alınır.",
     "paidTerms": "Kart gerekir. Ücretli aboneliğiniz satın aldığınızda başlar. İptal etmediğiniz sürece seçtiğiniz ödeme döneminde yenilenir."
   },
   "freemium": {

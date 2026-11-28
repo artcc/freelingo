@@ -33,6 +33,7 @@ describe('landing subscription authentication', () => {
       })
       expect(await getLandingSubscriptionState()).toEqual({
         subscribed: true,
+        paymentRecovery: false,
         trialUsed: true,
       })
       expect(await hasActiveLandingSubscription()).toBe(true)
@@ -85,6 +86,7 @@ describe('landing subscription authentication', () => {
           .mockResolvedValueOnce(json({}, failure === 'me-401' ? 401 : 503))
       expect(await getLandingSubscriptionState()).toEqual({
         subscribed: false,
+        paymentRecovery: false,
         trialUsed: null,
       })
       expect(useAuthStore.getState()).toMatchObject({
@@ -98,6 +100,7 @@ describe('landing subscription authentication', () => {
         )
       expect(await getLandingSubscriptionState()).toEqual({
         subscribed: true,
+        paymentRecovery: false,
         trialUsed: true,
       })
       expect(useAuthStore.getState().sessionVersion).toBe(sessionVersion)
@@ -122,8 +125,12 @@ describe('landing subscription authentication', () => {
       .mockResolvedValueOnce(json({ access_token: 'second-fresh-token' }))
       .mockResolvedValueOnce(json({ subscription_status: 'active' }))
     expect(await hasActiveLandingSubscription()).toBe(true)
-    finish({ subscription_status: 'none' })
-    expect(await old).toEqual({ subscribed: false, trialUsed: null })
+    finish({ subscription_status: 'paused' })
+    expect(await old).toEqual({
+      subscribed: false,
+      paymentRecovery: false,
+      trialUsed: null,
+    })
     expect(await hasActiveLandingSubscription()).toBe(true)
     expect(fetch).toHaveBeenCalledTimes(4)
     expect(useAuthStore.getState().accessToken).toBe('second-token')
@@ -137,14 +144,33 @@ describe('landing subscription authentication', () => {
       )
     expect(await getLandingSubscriptionState()).toEqual({
       subscribed: false,
+      paymentRecovery: false,
       trialUsed: true,
     })
     expect(await getLandingSubscriptionState()).toEqual({
       subscribed: false,
+      paymentRecovery: false,
       trialUsed: true,
     })
     expect(fetch).toHaveBeenCalledTimes(2)
   })
+
+  it.each(['past_due', 'unpaid', 'paused'])(
+    'keeps the pricing link available for %s payment recovery',
+    async (status) => {
+      vi.mocked(fetch)
+        .mockResolvedValueOnce(json({ access_token: 'fresh-token' }))
+        .mockResolvedValueOnce(json({ subscription_status: status }))
+
+      expect(await hasActiveLandingSubscription()).toBe(false)
+      expect(await getLandingSubscriptionState()).toEqual({
+        subscribed: false,
+        paymentRecovery: true,
+        trialUsed: null,
+      })
+      expect(fetch).toHaveBeenCalledTimes(2)
+    }
+  )
 
   it('keeps missing trial eligibility unknown instead of promising a free trial', async () => {
     vi.mocked(fetch)
@@ -153,6 +179,7 @@ describe('landing subscription authentication', () => {
 
     expect(await getLandingSubscriptionState()).toEqual({
       subscribed: false,
+      paymentRecovery: false,
       trialUsed: null,
     })
   })

@@ -2043,6 +2043,7 @@
     "trialDays": "{days, plural, one {# kokeilupäivä} other {# kokeilupäivää}}",
     "planMonthly": "Joustava kuukausitilaus · €{price}/kk →",
     "planYearly": "Paras vastine · €{price}/vuosi · 2 kuukautta ilmaiseksi →",
+    "planYearlyStandard": "Vuosittain · €{price}/vuosi →",
     "checkoutError": "Maksua ei voitu aloittaa. Yritä uudelleen.",
     "pricingTitle": "Tilaukset ja hinnat",
     "pricingContext": "Nämä tilaukset koskevat tätä asennusta. Oma palvelin ei vaadi FreeLingo Cloud -tilausta; ylläpitäjä määrittää pääsyn ja käyttörajat.",
@@ -2163,7 +2164,7 @@
     "noCardTrialDescription": "Premium-kokeilusi jatkuu {date} asti ilman korttia tai automaattista veloitusta. Sen jälkeen ilmaisen paketin rajoitukset tulevat voimaan, ellet tee tilausta.",
     "monthlyCommitment": "Maksa kuukausittain ja sitoudu aluksi pienempään maksuun.",
     "yearlyCommitment": "Yksi maksu koko vuodeksi.",
-    "cardTrialTerms": "Kun teet tilauksen, alkaa erillinen {days} päivän kokeilu. Sitä ei lisätä nykyisen kokeilusi jäljellä oleviin päiviin. Kortti vaaditaan. Sen jälkeen veloitetaan valitun paketin hinta, ellet peru tilausta ennen tilaukseen liittyvän kokeilun päättymistä.",
+    "cardTrialTerms": "Kun teet tilauksen, alkaa erillinen {days} päivän kokeilu. Näitä päiviä ei lisätä päiviin, joita sinulla saattaa olla jäljellä kortittomasta kokeilusta. Kortti vaaditaan. Sen jälkeen veloitetaan valitun paketin hinta, ellet peru tilausta ennen tilaukseen liittyvän kokeilun päättymistä.",
     "paidTerms": "Kortti vaaditaan. Maksullinen tilauksesi alkaa ostohetkellä. Se uusiutuu valitsemasi laskutusvälin mukaisesti, ellet peru tilausta."
   },
   "freemium": {

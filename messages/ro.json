@@ -2043,6 +2043,7 @@
     "trialDays": "{days, plural, one {# zi de probă} few {# zile de probă} other {# zile de probă}}",
     "planMonthly": "Lunar flexibil · {price}€/lună →",
     "planYearly": "Cea mai bună ofertă · {price}€/an · 2 luni gratuite →",
+    "planYearlyStandard": "Anual · {price}€/an →",
     "checkoutError": "Nu s-a putut iniția plata. Încearcă din nou.",
     "pricingTitle": "Planuri și prețuri",
     "pricingContext": "Aceste planuri se aplică acestei instalări. Găzduirea proprie nu necesită abonament FreeLingo Cloud; administratorul configurează accesul și limitele.",
@@ -2163,7 +2164,7 @@
     "noCardTrialDescription": "Perioada ta de probă Premium durează până la {date}, fără card sau debitare automată. După aceea se aplică limitele planului gratuit, dacă nu te abonezi.",
     "monthlyCommitment": "Plătește lunar, cu un angajament financiar inițial mai mic.",
     "yearlyCommitment": "O singură plată pentru întregul an.",
-    "cardTrialTerms": "Când te abonezi, începe o perioadă de probă separată de {days} zile; aceasta nu se adaugă zilelor rămase din perioada ta de probă actuală. Este necesar un card. Ulterior se percepe prețul planului ales, dacă nu anulezi înainte de încheierea perioadei de probă a abonamentului.",
+    "cardTrialTerms": "Când te abonezi, începe o perioadă de probă separată de {days} zile. Aceste zile nu se adaugă celor care ți-ar putea rămâne dintr-o perioadă de probă fără card. Este necesar un card. Ulterior se percepe prețul planului ales, dacă nu anulezi înainte de încheierea perioadei de probă a abonamentului.",
     "paidTerms": "Este necesar un card. Abonamentul tău plătit începe la achiziție. Se reînnoiește la intervalul ales, dacă nu îl anulezi."
   },
   "freemium": {

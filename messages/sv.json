@@ -2043,6 +2043,7 @@
     "trialDays": "{days, plural, one {# provdag} other {# provdagar}}",
     "planMonthly": "Flexibel månadsplan · €{price}/månad →",
     "planYearly": "Bästa värdet · €{price}/år · 2 månader gratis →",
+    "planYearlyStandard": "Årsvis · €{price}/år →",
     "checkoutError": "Det gick inte att starta betalningen. Försök igen.",
     "pricingTitle": "Planer och priser",
     "pricingContext": "Dessa planer gäller denna installation. Egen server kräver inget FreeLingo Cloud-abonnemang; administratören ställer in åtkomst och gränser.",
@@ -2163,7 +2164,7 @@
     "noCardTrialDescription": "Din provperiod med Premium varar till {date}, utan kort eller automatisk debitering. Därefter gäller gratisplanens gränser om du inte tecknar en prenumeration.",
     "monthlyCommitment": "Betala månadsvis med ett mindre ekonomiskt åtagande från början.",
     "yearlyCommitment": "En betalning för hela året.",
-    "cardTrialTerms": "När du tecknar en prenumeration börjar en separat provperiod på {days} dagar. Den läggs inte till de återstående dagarna i din nuvarande provperiod. Kort krävs. Därefter debiteras priset för den valda planen om du inte säger upp prenumerationen innan dess provperiod tar slut.",
+    "cardTrialTerms": "När du tecknar en prenumeration börjar en separat provperiod på {days} dagar. Dagarna läggs inte till de dagar du eventuellt har kvar av en provperiod utan kort. Kort krävs. Därefter debiteras priset för den valda planen om du inte säger upp prenumerationen innan dess provperiod tar slut.",
     "paidTerms": "Kort krävs. Din betalda prenumeration börjar vid köpet. Den förnyas med det valda intervallet om du inte säger upp den."
   },
   "freemium": {

@@ -2043,6 +2043,7 @@
     "trialDays": "{days, plural, one {# giorno di prova} other {# giorni di prova}}",
     "planMonthly": "Mensile flessibile · {price}€/mese →",
     "planYearly": "Miglior offerta · {price}€/anno · 2 mesi gratis →",
+    "planYearlyStandard": "Annuale · {price}€/anno →",
     "checkoutError": "Impossibile avviare il pagamento. Riprova.",
     "pricingTitle": "Piani e prezzi",
     "pricingContext": "Questi piani si applicano a questa installazione. Il self-hosting non richiede un abbonamento a FreeLingo Cloud; l'amministratore configura accesso e limiti.",
@@ -2163,7 +2164,7 @@
     "noCardTrialDescription": "La tua prova Premium dura fino al {date}, senza carta né addebiti automatici. Dopo si applicano i limiti del piano gratuito, a meno che tu non ti abboni.",
     "monthlyCommitment": "Paga mese per mese, con un impegno iniziale minore.",
     "yearlyCommitment": "Un unico pagamento per tutto l'anno.",
-    "cardTrialTerms": "Quando ti abboni inizia una prova separata di {days} giorni, che non si somma ai giorni rimanenti della tua prova attuale. È richiesta una carta. Al termine viene addebitato il prezzo del piano scelto, salvo disdetta prima della fine della prova dell'abbonamento.",
+    "cardTrialTerms": "Quando ti abboni inizia una prova separata di {days} giorni. Questi giorni non si sommano agli eventuali giorni residui di una prova senza carta. È richiesta una carta. Al termine viene addebitato il prezzo del piano scelto, salvo disdetta prima della fine della prova dell'abbonamento.",
     "paidTerms": "È richiesta una carta. Il tuo abbonamento a pagamento inizia al momento dell'acquisto. Si rinnova con la periodicità scelta, salvo disdetta."
   },
   "freemium": {

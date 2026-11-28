@@ -204,12 +204,10 @@ async function showCheckout(component: string) {
       trialDays={0}
       priceMonthly={10}
       priceYearly={100}
-      totalPriceMonthly={120}
-      totalPriceYearly={100}
     />
   )
-  await screen.findAllByText('ctaRegisterTrialUsed')
-  return { ...view, button: 'ctaRegisterTrialUsed', error: 'checkoutError' }
+  await screen.findByRole('button', { name: 'planMonthly' })
+  return { ...view, button: 'planMonthly', error: 'checkoutError' }
 }
 
 describe.each(['onboarding', 'landing'])(

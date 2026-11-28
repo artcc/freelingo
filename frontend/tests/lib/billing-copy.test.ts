@@ -1,7 +1,24 @@
 import { describe, expect, it } from 'vitest'
-import { hasTwoMonthsFree, splitYearlyCta } from '@/lib/billing-copy'
+import {
+  getAnnualDiscount,
+  hasTwoMonthsFree,
+  splitYearlyCta,
+} from '@/lib/billing-copy'
 
 describe('annual savings claims', () => {
+  it.each([
+    [4.99, 59.88, null],
+    [4.99, 59.87, 'discounted'],
+    [4.99, 49.9, 'two-months-free'],
+    [4.999, 49.9, null],
+    [Infinity, 1, null],
+  ] as const)(
+    'compares %s per month and %s per year in cents',
+    (monthly, yearly, discount) => {
+      expect(getAnnualDiscount(monthly, yearly)).toBe(discount)
+    }
+  )
+
   it.each([
     [4.99, 49.9],
     [9.99, 99.9],

@@ -2043,6 +2043,7 @@
     "trialDays": "{days, plural, one {# dan probnog razdoblja} few {# dana probnog razdoblja} other {# dana probnog razdoblja}}",
     "planMonthly": "Fleksibilni mjesečni plan · €{price}/mjesečno →",
     "planYearly": "Najbolja vrijednost · €{price}/godišnje · 2 mjeseca gratis →",
+    "planYearlyStandard": "Godišnje · €{price}/godišnje →",
     "checkoutError": "Plaćanje nije bilo moguće pokrenuti. Pokušaj ponovno.",
     "pricingTitle": "Planovi i cijene",
     "pricingContext": "Ovi planovi vrijede za ovu instalaciju. Vlastiti hosting ne zahtijeva pretplatu na FreeLingo Cloud; administrator konfigurira pristup i ograničenja.",
@@ -2163,7 +2164,7 @@
     "noCardTrialDescription": "Tvoje Premium probno razdoblje traje do {date}, bez kartice i automatske naplate. Nakon toga vrijede ograničenja besplatnog plana, osim ako se pretplatiš.",
     "monthlyCommitment": "Plaćaj mjesečno uz manju početnu financijsku obvezu.",
     "yearlyCommitment": "Jedna uplata za cijelu godinu.",
-    "cardTrialTerms": "Kad se pretplatiš, počinje zasebno probno razdoblje u trajanju od {days} dana; ne dodaje se preostalim danima tvog trenutačnog probnog razdoblja. Potrebna je kartica. Nakon toga naplaćuje se cijena odabranog plana, osim ako otkažeš pretplatu prije završetka probnog razdoblja pretplate.",
+    "cardTrialTerms": "Kad se pretplatiš, počinje zasebno probno razdoblje u trajanju od {days} dana. Ti se dani ne pribrajaju danima koji su ti možda preostali od probnog razdoblja bez kartice. Potrebna je kartica. Nakon toga naplaćuje se cijena odabranog plana, osim ako otkažeš pretplatu prije završetka probnog razdoblja pretplate.",
     "paidTerms": "Potrebna je kartica. Tvoja plaćena pretplata počinje kupnjom. Obnavlja se u odabranim intervalima, osim ako je otkažeš."
   },
   "freemium": {

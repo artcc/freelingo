@@ -50,8 +50,6 @@ const pricingProps = {
   trialDays: 0,
   priceMonthly: 10,
   priceYearly: 100,
-  totalPriceMonthly: 120,
-  totalPriceYearly: 100,
 }
 
 beforeEach(() => {

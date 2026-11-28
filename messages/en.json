@@ -2043,6 +2043,7 @@
     "trialDays": "{days, plural, one {# day of trial} other {# days of trial}}",
     "planMonthly": "Flexible monthly · €{price}/month →",
     "planYearly": "Best value · €{price}/year · 2 months free →",
+    "planYearlyStandard": "Yearly · €{price}/year →",
     "checkoutError": "Unable to start checkout. Please try again.",
     "pricingTitle": "Plans and pricing",
     "pricingContext": "These plans apply to this installation. Self-hosting FreeLingo does not require a FreeLingo Cloud subscription; the administrator configures access and limits.",
@@ -2163,7 +2164,7 @@
     "noCardTrialDescription": "Your Premium trial lasts until {date}, with no card or automatic charge. After that, free-plan limits apply unless you subscribe.",
     "monthlyCommitment": "Pay monthly, with less upfront commitment.",
     "yearlyCommitment": "One payment for the full year.",
-    "cardTrialTerms": "A separate {days}-day trial starts when you subscribe; it does not add to the remaining days of your current trial. Card required. Then the selected plan price is charged unless you cancel before the subscription trial ends.",
+    "cardTrialTerms": "A separate {days}-day trial starts when you subscribe. These days are not added to any days you may have left on a trial without a card. Card required. Then the selected plan price is charged unless you cancel before the subscription trial ends.",
     "paidTerms": "Card required. Your paid subscription starts on purchase. It renews at the selected interval unless you cancel."
   },
   "freemium": {

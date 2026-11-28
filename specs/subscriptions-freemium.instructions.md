@@ -346,18 +346,16 @@ Landing pricing, dashboard, paywall, shared plan buttons, and onboarding adverti
 with a positive integer duration and known eligibility. An authenticated profile lookup failure or missing
 `trial_used` leaves eligibility unknown, not unused: these surfaces require `trial_used === false`.
 Store-based eligibility also waits for loaded configuration. Missing configured days default to zero.
-Otherwise, the landing subtitle uses the monthly/yearly plan-selection text, the monthly badge says
-Premium, and paid-plan CTAs use
-the plan-selection label. When a trial is available, the subtitle displays its configured duration,
-identifying it as additional trial days on subscription, with the card requirement and the paid
-plan price applying afterwards. Without a subscription trial, the subtitle states that the paid
-subscription starts on purchase. Paid cards also show the existing trial/payment terms next to
-their CTAs. The landing defaults missing Stripe trial days to zero.
+The landing and Settings show detailed terms alongside the plan choices. An eligible card trial
+starts on subscription, independently of any remaining no-card trial days. The terms state its
+duration, the card requirement, and when charging starts. When the account is known to be
+ineligible, the terms explain immediate payment and renewal. Unknown eligibility uses neutral
+payment and cancellation copy, including on the anonymous landing when closed registration
+requires logging in with an existing account.
 
 “Two months free” is shown only when finite positive configured prices represent whole cents and
 the yearly amount is exactly ten monthly amounts. Other annual prices retain their plan CTA without
-that savings claim. Landing strikethrough prices require finite amounts, a positive current price,
-and an original price strictly greater than the current price.
+that savings claim.
 
 The Stripe card trial and the freemium no-card trial are independent. A Stripe `trialing` status has
 subscription precedence and does not consume freemium counters.
@@ -582,12 +580,16 @@ Landing pricing exists only when Stripe is enabled and the visitor is not known 
 Its heading is deployment-neutral and its context identifies prices as belonging to the current
 installation. Self-hosting does not require an official FreeLingo Cloud subscription; the operator
 configures access and limits. Stripe being enabled must not label an arbitrary installation as Cloud.
-The free card and anonymous signup notes describe initial no-card Premium access when the public
+The anonymous free-signup notes describe initial no-card Premium access when the public
 `freemium_trial_enabled` flag is true, followed by limited free access unless the learner subscribes.
 With the flag off, they describe limited free access directly. No fixed signup-trial duration is
-promised because public config does not expose `FREEMIUM_TRIAL_DAYS`. The comparison separates
-the ungated study plan from limited lesson completion and lists games among limited features.
-The card-based subscription trial uses the configured duration and eligibility above. Public FAQ
+promised because public config does not expose `FREEMIUM_TRIAL_DAYS`. Pricing presents the same
+Premium benefits, general limits and detailed monthly and annual choices as Settings, with monthly
+first. Both choices show the current price. The annual choice is labelled best value only if it
+costs less than twelve monthly payments. Accounts with a recoverable payment status see a link
+to the plan section in Settings to update payment instead of purchase options.
+The card-based subscription trial uses the configured duration
+and eligibility above. Public FAQ
 copy distinguishes initial no-card Premium access from the optional additional subscription trial.
 It explains that
 subscribing starts the paid subscription unless additional trial days are explicitly offered, and

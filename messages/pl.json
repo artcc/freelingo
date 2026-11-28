@@ -2043,6 +2043,7 @@
     "trialDays": "{days, plural, one {# dzień okresu próbnego} few {# dni okresu próbnego} many {# dni okresu próbnego} other {# dni okresu próbnego}}",
     "planMonthly": "Elastycznie co miesiąc · {price}€/miesiąc →",
     "planYearly": "Najlepsza oferta · {price}€/rok · 2 miesiące gratis →",
+    "planYearlyStandard": "Roczny · {price}€/rok →",
     "checkoutError": "Nie można uruchomić płatności. Spróbuj ponownie.",
     "pricingTitle": "Plany i ceny",
     "pricingContext": "Te plany dotyczą tej instalacji. Własny hosting nie wymaga subskrypcji FreeLingo Cloud; administrator konfiguruje dostęp i limity.",
@@ -2163,7 +2164,7 @@
     "noCardTrialDescription": "Twój okres próbny Premium trwa do {date}, bez karty i automatycznych opłat. Potem obowiązują limity planu bezpłatnego, chyba że wykupisz subskrypcję.",
     "monthlyCommitment": "Płać co miesiąc, z mniejszym zobowiązaniem finansowym na początek.",
     "yearlyCommitment": "Jedna płatność za cały rok.",
-    "cardTrialTerms": "Po wykupieniu subskrypcji rozpoczyna się osobny okres próbny na {days} dni; nie jest on dodawany do dni pozostałych w obecnym okresie próbnym. Wymagana jest karta. Następnie zostanie pobrana opłata za wybrany plan, chyba że anulujesz subskrypcję przed końcem jej okresu próbnego.",
+    "cardTrialTerms": "Po wykupieniu subskrypcji rozpoczyna się osobny okres próbny na {days} dni. Te dni nie sumują się z dniami, które mogły ci jeszcze zostać z okresu próbnego bez karty. Wymagana jest karta. Następnie zostanie pobrana opłata za wybrany plan, chyba że anulujesz subskrypcję przed końcem jej okresu próbnego.",
     "paidTerms": "Wymagana jest karta. Płatna subskrypcja rozpoczyna się w momencie zakupu. Odnawia się z wybraną częstotliwością, chyba że ją anulujesz."
   },
   "freemium": {
