@@ -364,11 +364,8 @@ it('keeps an immediate checkout alive when the landing first offers plan selecti
       />
     </React.Profiler>
   )
-  await act(async () => {
-    fireEvent.click(await screen.findByText('updatePayment'))
-  })
-  expect(clicked).toBe(true)
-  console.info('Checkout signal aborted:', apiFetch.mock.lastCall?.[1].signal.aborted)
+  fireEvent.click(await screen.findByRole('button', { name: 'updatePayment' }))
+  await waitFor(() => expect(window.location.assign).toHaveBeenCalledWith(url))
 })
 
 it('restores the landing access token before requesting the portal', async () => {
