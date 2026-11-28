@@ -387,6 +387,8 @@
     }
   },
   "common": {
+    "yes": "Ja",
+    "no": "Nee",
     "loading": "Laden...",
     "error": "Fout",
     "errorMessage": "Er ging iets mis. Probeer opnieuw.",

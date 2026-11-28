@@ -387,6 +387,8 @@
     }
   },
   "common": {
+    "yes": "Evet",
+    "no": "Hayır",
     "loading": "Yükleniyor...",
     "error": "Hata",
     "errorMessage": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",

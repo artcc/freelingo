@@ -15,6 +15,7 @@ import { LandingNav } from '@/components/ui/landing-nav'
 import OnboardingPage from '@/app/(auth)/onboarding/page'
 import DashboardPage from '@/app/(app)/dashboard/page'
 import { restoreAccessToken } from '@/lib/api'
+import { useBillingPortal } from '@/hooks/useBillingPortal'
 import { useAuthStore, type User } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
 import { useLanguageStore } from '@/store/language'
@@ -113,6 +114,8 @@ async function renderPortal(component: string) {
         trialDays={0}
         priceMonthly={10}
         priceYearly={100}
+        totalPriceMonthly={0}
+        totalPriceYearly={0}
       />
     ) : (
       <DashboardPage />
@@ -203,21 +206,56 @@ describe.each(['paywall', 'settings', 'dashboard', 'landing'])(
 
 const missingSubscription = { detail: 'No active subscription found' }
 
+it('keeps the first portal request alive when recovery becomes available', async () => {
+  function PortalAction({ recovery }: { recovery: boolean }) {
+    const { openPortal } = useBillingPortal({ paymentRecovery: recovery })
+    const button = React.useRef<HTMLButtonElement>(null)
+    // Click as soon as the landing's profile lookup makes recovery available.
+    React.useLayoutEffect(() => {
+      if (recovery) button.current?.click()
+    }, [recovery])
+    return recovery ? <button ref={button} onClick={openPortal} /> : null
+  }
+
+  useAuthStore
+    .getState()
+    .setUser({ ...profile, subscription_status: 'past_due' })
+  apiFetch.mockResolvedValueOnce(
+    json({ url: 'https://billing.stripe.com/session/current' })
+  )
+  const view = render(<PortalAction recovery={false} />)
+  view.rerender(<PortalAction recovery />)
+  expect(apiFetch.mock.lastCall?.[1].signal.aborted).toBe(false)
+  await waitFor(() =>
+    expect(window.location.assign).toHaveBeenCalledWith(
+      'https://billing.stripe.com/session/current'
+    )
+  )
+})
+
 describe.each(['landing', 'settings'])('plan fallback in %s', (component) => {
+  const monthlyLabel =
+    component === 'landing' ? /^ctaRegisterTrialUsed\b/ : 'planMonthly'
+
   it('requires a separate plan choice after the portal confirms no subscription', async () => {
     await renderPortal(component)
-    expect(screen.queryByText('planMonthly')).toBeNull()
+    expect(screen.queryAllByText(monthlyLabel)).toHaveLength(0)
     apiFetch.mockResolvedValueOnce(json(missingSubscription, 400))
     fireEvent.click(screen.getByRole('button', { name: 'updatePayment' }))
-    const monthly = await screen.findByRole('button', { name: 'planMonthly' })
-    expect(screen.getByRole('button', { name: /planYearly/ })).toBeEnabled()
+    const buttons = await screen.findAllByRole('button', { name: monthlyLabel })
+    if (component === 'landing') {
+      expect(buttons).toHaveLength(3)
+      buttons.forEach((button) => expect(button).toBeEnabled())
+    } else {
+      expect(screen.getByRole('button', { name: /planYearly/ })).toBeEnabled()
+    }
     expect(apiFetch.mock.calls.map(([path]) => path)).toEqual([
       '/api/billing/portal',
     ])
     expect(window.location.assign).not.toHaveBeenCalled()
     const url = 'https://checkout.stripe.com/pay/monthly'
     apiFetch.mockResolvedValueOnce(json({ url }))
-    fireEvent.click(monthly)
+    fireEvent.click(buttons[0])
     await waitFor(() => expect(window.location.assign).toHaveBeenCalledWith(url))
     expect(apiFetch).toHaveBeenLastCalledWith('/api/billing/checkout', {
       method: 'POST',
@@ -236,7 +274,7 @@ describe.each(['landing', 'settings'])('plan fallback in %s', (component) => {
     fireEvent.click(screen.getByRole('button', { name: 'updatePayment' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('portalError')
     expect(screen.getByRole('button', { name: 'updatePayment' })).toBeEnabled()
-    expect(screen.queryByText('planMonthly')).toBeNull()
+    expect(screen.queryAllByText(monthlyLabel)).toHaveLength(0)
   })
 
   it.each(['session', 'status'])(
@@ -245,7 +283,7 @@ describe.each(['landing', 'settings'])('plan fallback in %s', (component) => {
       await renderPortal(component)
       apiFetch.mockResolvedValueOnce(json(missingSubscription, 400))
       fireEvent.click(screen.getByRole('button', { name: 'updatePayment' }))
-      await screen.findByRole('button', { name: 'planMonthly' })
+      await screen.findAllByRole('button', { name: monthlyLabel })
       act(() => {
         if (change === 'session') {
           useAuthStore.getState().startSession('other-session')
@@ -264,7 +302,7 @@ describe.each(['landing', 'settings'])('plan fallback in %s', (component) => {
       expect(
         await screen.findByRole('button', { name: 'updatePayment' })
       ).toBeEnabled()
-      expect(screen.queryByText('planMonthly')).toBeNull()
+      expect(screen.queryAllByText(monthlyLabel)).toHaveLength(0)
     }
   )
 
@@ -286,7 +324,7 @@ describe.each(['landing', 'settings'])('plan fallback in %s', (component) => {
     expect(
       await screen.findByRole('button', { name: 'updatePayment' })
     ).toBeEnabled()
-    expect(screen.queryByText('planMonthly')).toBeNull()
+    expect(screen.queryAllByText(monthlyLabel)).toHaveLength(0)
     expect(window.location.assign).not.toHaveBeenCalled()
   })
 })
@@ -336,10 +374,14 @@ async function showCheckout(component: string) {
       trialDays={0}
       priceMonthly={10}
       priceYearly={100}
+      totalPriceMonthly={0}
+      totalPriceYearly={0}
     />
   )
-  await screen.findByRole('button', { name: 'planMonthly' })
-  return { ...view, button: 'planMonthly', error: 'checkoutError' }
+  await screen.findByRole('button', {
+    name: 'ctaRegisterTrialUsed planMonthlyName',
+  })
+  return { ...view, button: 'ctaRegisterTrialUsed', error: 'checkoutError' }
 }
 
 it('removes both the landing offer and its navigation link when Checkout confirms Premium', async () => {
@@ -368,6 +410,8 @@ it('removes both the landing offer and its navigation link when Checkout confirm
         trialDays={0}
         priceMonthly={10}
         priceYearly={100}
+        totalPriceMonthly={0}
+        totalPriceYearly={0}
       />
     </>
   )
@@ -378,7 +422,9 @@ it('removes both the landing offer and its navigation link when Checkout confirm
   apiFetch
     .mockResolvedValueOnce(json({ detail: 'subscription_already_active' }, 409))
     .mockResolvedValueOnce(json(savedProfile('active')))
-  fireEvent.click(screen.getByRole('button', { name: 'planMonthly' }))
+  fireEvent.click(
+    screen.getByRole('button', { name: 'ctaRegisterTrialUsed planMonthlyName' })
+  )
   await waitFor(() => expect(screen.queryByText('pricingTitle')).toBeNull())
   expect(screen.queryByRole('link', { name: 'Prices' })).toBeNull()
   expect(window.location.assign).not.toHaveBeenCalled()
@@ -530,14 +576,11 @@ describe.each(['onboarding', 'paywall', 'dashboard'])(
             .mockResolvedValueOnce(json({}))
             .mockResolvedValueOnce(json({ lessons: [] }))
           render(<DashboardPage />)
-          await screen.findByText(
-            eligible ? 'premiumBannerDesc' : 'premiumBannerDescTrialUsed'
-          )
+          const terms = eligible ? 'cardTrialTerms' : 'paidTerms'
+          expect(await screen.findByText(terms)).toBeVisible()
           expect(
-            screen.getByText(
-              eligible ? 'premiumBannerCta' : 'premiumBannerCtaTrialUsed'
-            )
-          ).toBeInTheDocument()
+            screen.getByRole('button', { name: 'planMonthly' })
+          ).toHaveAccessibleDescription(`monthlyCommitment ${terms}`)
         }
       }
     )

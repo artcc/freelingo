@@ -387,6 +387,8 @@
     }
   },
   "common": {
+    "yes": "Да",
+    "no": "Нет",
     "loading": "Загрузка...",
     "error": "Ошибка",
     "errorMessage": "Что-то пошло не так. Попробуйте снова.",
@@ -2122,9 +2124,9 @@
     "openSourceDesc": "Бесплатно разверните на своём сервере",
     "openSourceCta": "Посмотреть на GitHub",
     "planFreeBadge": "Бесплатно навсегда",
-    "priceAmount": "{amount} ₽",
+    "priceAmount": "{amount} €",
     "pricePerPeriod": "/ {period}",
-    "priceOriginal": "{price} ₽ / {period}",
+    "priceOriginal": "{price} € / {period}",
     "planFreeDesc": "Без карты. Бесплатный доступ с лимитами использования; подключите Premium, когда нужно больше.",
     "planFreeCta": "Начать",
     "limitedLabel": "Ограничено"

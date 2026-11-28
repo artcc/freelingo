@@ -131,6 +131,8 @@ describe.each(['es', 'en'] as const)('localized billing errors (%s)', (locale) =
             trialDays={0}
             priceMonthly={10}
             priceYearly={100}
+            totalPriceMonthly={0}
+            totalPriceYearly={0}
           />
         ),
       }

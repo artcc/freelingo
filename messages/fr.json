@@ -387,6 +387,8 @@
     }
   },
   "common": {
+    "yes": "Oui",
+    "no": "Non",
     "loading": "Chargement...",
     "error": "Erreur",
     "errorMessage": "Une erreur s'est produite. Veuillez réessayer.",

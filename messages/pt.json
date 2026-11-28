@@ -387,6 +387,8 @@
     }
   },
   "common": {
+    "yes": "Sim",
+    "no": "Não",
     "loading": "Carregando...",
     "error": "Erro",
     "errorMessage": "Algo deu errado. Por favor, tente novamente.",

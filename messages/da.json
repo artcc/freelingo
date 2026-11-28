@@ -387,6 +387,8 @@
     }
   },
   "common": {
+    "yes": "Ja",
+    "no": "Nej",
     "loading": "Indlæser...",
     "error": "Fejl",
     "errorMessage": "Noget gik galt. Prøv igen.",

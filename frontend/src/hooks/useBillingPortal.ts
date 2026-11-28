@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { apiFetch, restoreAccessToken } from '@/lib/api'
 import { useAuthStore } from '@/store/auth'
@@ -23,7 +23,8 @@ export function useBillingPortal({
     string | null
   >(null)
 
-  useEffect(() => {
+  // Cancel the previous scope before the newly rendered portal button can be used.
+  useLayoutEffect(() => {
     setLoading(false)
     setError(null)
     setMissingSubscriptionFor(null)

@@ -387,6 +387,8 @@
     }
   },
   "common": {
+    "yes": "Ja",
+    "no": "Nein",
     "loading": "Laden...",
     "error": "Fehler",
     "errorMessage": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",

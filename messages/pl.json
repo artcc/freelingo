@@ -387,6 +387,8 @@
     }
   },
   "common": {
+    "yes": "Tak",
+    "no": "Nie",
     "loading": "Ładowanie...",
     "error": "Błąd",
     "errorMessage": "Coś poszło nie tak. Spróbuj ponownie.",
@@ -2122,9 +2124,9 @@
     "openSourceDesc": "Bezpłatnie hostuj na własnym serwerze",
     "openSourceCta": "Zobacz na GitHubie",
     "planFreeBadge": "Darmowy na zawsze",
-    "priceAmount": "{amount} zł",
+    "priceAmount": "{amount} €",
     "pricePerPeriod": "/ {period}",
-    "priceOriginal": "{price} zł / {period}",
+    "priceOriginal": "{price} € / {period}",
     "planFreeDesc": "Bez karty. Bezpłatny dostęp z limitami użytkowania; wybierz Premium, gdy potrzebujesz więcej.",
     "planFreeCta": "Zacznij",
     "limitedLabel": "Limitowane"

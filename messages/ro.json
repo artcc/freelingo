@@ -387,6 +387,8 @@
     }
   },
   "common": {
+    "yes": "Da",
+    "no": "Nu",
     "loading": "Se încarcă...",
     "error": "Eroare",
     "errorMessage": "Ceva a mers greșit. Încearcă din nou.",
@@ -2122,9 +2124,9 @@
     "openSourceDesc": "Găzduieşte-l gratuit pe propriul server",
     "openSourceCta": "Vezi pe GitHub",
     "planFreeBadge": "Gratuit pentru totdeauna",
-    "priceAmount": "{amount} lei",
+    "priceAmount": "{amount} €",
     "pricePerPeriod": "/ {period}",
-    "priceOriginal": "{price} lei / {period}",
+    "priceOriginal": "{price} € / {period}",
     "planFreeDesc": "Fără card. Acces gratuit cu limite de utilizare; treci la Premium când ai nevoie de mai mult.",
     "planFreeCta": "Începe",
     "limitedLabel": "Limitat"

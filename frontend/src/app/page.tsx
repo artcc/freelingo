@@ -69,6 +69,8 @@ export default async function Home() {
   let trialDays = 0
   let priceMonthly = 0.0
   let priceYearly = 0.0
+  let totalPriceMonthly = 0.0
+  let totalPriceYearly = 0.0
   let reviews: ReviewPublic[] = []
   let reviewSummary: ReviewPublicSummary | null = null
   try {
@@ -100,6 +102,8 @@ export default async function Home() {
       trialDays = cfg.stripe_trial_days ?? 0
       priceMonthly = cfg.price_monthly ?? 0.0
       priceYearly = cfg.price_yearly ?? 0.0
+      totalPriceMonthly = cfg.total_price_monthly ?? 0.0
+      totalPriceYearly = cfg.total_price_yearly ?? 0.0
     }
   } catch {
     /* non-fatal */
@@ -457,10 +461,13 @@ export default async function Home() {
             <PricingSection
               allowRegistration={allowRegistration}
               stripeEnabled={stripeEnabled}
+              freemiumTrialEnabled={freemiumTrialEnabled}
               trialDays={trialDays}
               hasSession={hasSession}
               priceMonthly={priceMonthly}
               priceYearly={priceYearly}
+              totalPriceMonthly={totalPriceMonthly}
+              totalPriceYearly={totalPriceYearly}
             />
           </div>
         </ScrollReveal>

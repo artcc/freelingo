@@ -30,8 +30,12 @@ vi.mock('next/link', () => ({
 
 vi.mock('next-intl', () => ({
   useLocale: () => 'en',
-  useTranslations: () => (key: string, values?: { days?: number }) =>
-    key === 'cardTrialTerms' ? `${key} ${values?.days}` : key,
+  useTranslations: () => (key: string, values?: Record<string, unknown>) => {
+    if (key === 'priceOriginal') return `${values?.price}/${values?.period}`
+    if (key === 'priceAmount') return `${values?.amount} EUR`
+    if (key === 'pricingDesc') return `${key} ${values?.days}`
+    return key
+  },
 }))
 
 vi.mock('@/lib/landing-subscription', () => ({
@@ -270,65 +274,60 @@ describe('Landing Home', () => {
     links.forEach((link) => expect(link).toHaveAttribute('href', '/register'))
   })
 
-  it.each([true, false])(
-    'preserves the two entry CTAs and selected pricing interval with registration=%s',
-    async (open) => {
-      config.stripe_enabled = true
-      config.allow_registration = open
-      const { container } = render(await Home())
-      const destination = open ? '/register' : '/login'
-      const section = container.querySelector<HTMLElement>('#pricing')!
-      const pricing = within(section)
-      expect(pricing.getAllByRole('link')).toHaveLength(2)
-      expect(
-        pricing.getByRole('link', { name: 'planMonthly' })
-      ).toHaveAttribute('href', `${destination}?plan=monthly`)
-      expect(pricing.getByRole('link', { name: 'planYearly' })).toHaveAttribute(
-        'href',
-        `${destination}?plan=yearly`
-      )
-      const links = screen.getAllByRole('link', {
-        name: open ? 'startFree' : 'signIn',
-      })
-      expect(links).toHaveLength(2)
-      links.forEach((link) => {
-        expect(section).not.toContainElement(link)
-        expect(link).toHaveAttribute('href', destination)
-      })
-      if (!open) {
-        expect(container.querySelector('a[href^="/register"]')).toBeNull()
-        expect(screen.queryByText('startFree')).not.toBeInTheDocument()
-        expect(screen.queryByText('freeNote')).not.toBeInTheDocument()
-        expect(pricing.getByText('paywallNoChargeTrialUsed')).toBeVisible()
-        expect(pricing.queryByText(/^cardTrialTerms/)).not.toBeInTheDocument()
-      }
-    }
-  )
-
-  it('presents the Premium benefits and limits from Settings in the pricing section', async () => {
+  it('preserves all public pricing signup links and plan selection when enabled', async () => {
     config.stripe_enabled = true
-    config.total_price_monthly = 20
-    config.price_monthly = 10
+    render(await Home())
+    const links = screen.getAllByRole('link', { name: 'startFree' })
+    expect(links).toHaveLength(2)
+    links.forEach((link) => expect(link).toHaveAttribute('href', '/register'))
+    expect(screen.getByRole('link', { name: 'planFreeCta' })).toHaveAttribute(
+      'href',
+      '/register'
+    )
+    expect(
+      screen.getByRole('link', { name: 'ctaRegister planMonthlyName' })
+    ).toHaveAttribute('href', '/register?plan=monthly')
+    const yearly = screen.getAllByRole('link', {
+      name: 'ctaRegister planYearlyName',
+    })
+    expect(yearly).toHaveLength(2)
+    yearly.forEach((link) =>
+      expect(link).toHaveAttribute('href', '/register?plan=yearly')
+    )
+  })
+
+  it('distinguishes the study plan from limited lessons and games', async () => {
+    config.stripe_enabled = true
+    render(await Home())
+
+    const table = screen.getByRole('table')
+    expect(screen.getByText('pricingContext')).toBeInTheDocument()
+    for (const [feature, expected] of [
+      ['freeFeature.lessons', ['limitedLabel', 'yes', 'yes']],
+      ['freeFeature.games', ['limitedLabel', 'yes', 'yes']],
+      ['freeFeature.f2', ['yes', 'yes', 'yes']],
+      ['planFeature.feature1', ['no', 'yes', 'yes']],
+      ['planFeature.feature2', ['no', 'no', 'yes']],
+    ] as const) {
+      const header = within(table).getByRole('rowheader', { name: feature })
+      expect(header).toHaveAttribute('scope', 'row')
+      const cells = within(header.closest('tr')!).getAllByRole('cell')
+      expect(cells).toHaveLength(3)
+      cells.forEach((cell, i) => expect(cell).toHaveAccessibleName(expected[i]))
+    }
+    expect(within(table).queryByText('freeFeature.l5')).toBeNull()
+  })
+
+  it('renders the configured prices and strikes out only higher reference prices', async () => {
+    config.stripe_enabled = true
+    config.total_price_monthly = 12
+    config.total_price_yearly = 100
     const { container } = render(await Home())
     const pricing = within(container.querySelector<HTMLElement>('#pricing')!)
-    expect(pricing.getByRole('heading', { name: 'pricingTitle' })).toBeVisible()
-    expect(pricing.getByText('pricingContext')).toBeVisible()
-    expect(
-      pricing.getByRole('heading', { name: 'benefitsTitle' })
-    ).toBeVisible()
-    expect(pricing.getByText('benefitsDescription')).toBeVisible()
-    const benefits = pricing.getAllByRole('listitem')
-    expect(benefits.map((item) => item.textContent)).toEqual([
-      'benefitsVoice',
-      'benefitsChat',
-      'benefitsComprehension',
-      'benefitsLessonsGames',
-      'benefitsLanguages',
-    ])
-    expect(pricing.getByText('generalLimits')).toBeVisible()
-    expect(pricing.queryByRole('table')).not.toBeInTheDocument()
-    expect(pricing.queryByText('planFreeBadge')).not.toBeInTheDocument()
-    expect(pricing.queryByText('priceOriginal')).not.toBeInTheDocument()
+    expect(pricing.getByText('10 EUR')).toBeVisible()
+    expect(pricing.getByText('100 EUR')).toBeVisible()
+    expect(pricing.getByText('12/month')).toHaveClass('line-through')
+    expect(pricing.queryByText('100/year')).toBeNull()
   })
 
   it.each([0, 7])(
@@ -338,17 +337,20 @@ describe('Landing Home', () => {
       config.stripe_trial_days = days
       render(await Home())
 
-      const terms = days > 0 ? `cardTrialTerms ${days}` : 'paidTerms'
-      expect(screen.getByText(terms)).toBeVisible()
       expect(
-        screen.getByRole('link', { name: 'planMonthly' })
-      ).toHaveAccessibleDescription(`monthlyCommitment ${terms}`)
-      expect(
-        screen.getByRole('link', { name: 'planYearly' })
-      ).toHaveAccessibleDescription(`yearlyCommitment ${terms}`)
-      expect(
-        screen.queryByText(days > 0 ? 'paidTerms' : /^cardTrialTerms/)
-      ).toBeNull()
+        screen.getByText(
+          days > 0 ? `pricingDesc ${days}` : 'pricingDescTrialUsed'
+        )
+      ).toBeVisible()
+      expect(screen.queryAllByText('paywallNoCharge')).toHaveLength(
+        days > 0 ? 2 : 0
+      )
+      expect(screen.queryAllByText('paywallNoChargeTrialUsed')).toHaveLength(
+        days > 0 ? 0 : 2
+      )
+      expect(screen.queryAllByText('ctaRegister')).toHaveLength(
+        days > 0 ? 3 : 0
+      )
     }
   )
 
@@ -366,8 +368,15 @@ describe('Landing Home', () => {
       expect(screen.queryAllByText('freeNote')).toHaveLength(
         freemiumTrialEnabled ? 0 : 2
       )
-      expect(screen.getByText('paidTerms')).toBeVisible()
-      expect(screen.queryByText(/^cardTrialTerms/)).toBeNull()
+      expect(
+        screen.getByText(
+          freemiumTrialEnabled ? 'planFreeTrialDesc' : 'planFreeDesc'
+        )
+      ).toBeInTheDocument()
+      expect(screen.getByText('pricingDescTrialUsed')).toBeInTheDocument()
+      expect(screen.queryByText('trialBadge')).toBeNull()
+      expect(screen.queryByText('ctaRegister')).toBeNull()
+      expect(screen.queryByText('paywallNoCharge')).toBeNull()
     }
   )
 
@@ -376,6 +385,7 @@ describe('Landing Home', () => {
     render(await Home())
 
     expect(screen.queryByText('freeTrialNote')).toBeNull()
+    expect(screen.queryByText('planFreeTrialDesc')).toBeNull()
     expect(screen.queryByText('pricingTitle')).toBeNull()
   })
 
@@ -384,8 +394,8 @@ describe('Landing Home', () => {
     delete config.stripe_trial_days
     render(await Home())
 
-    expect(screen.queryByText(/^cardTrialTerms/)).toBeNull()
-    expect(screen.getByText('paidTerms')).toBeVisible()
+    expect(screen.queryByText('trialBadge')).toBeNull()
+    expect(screen.getAllByText('ctaRegisterTrialUsed')).toHaveLength(3)
   })
 
   it('keeps Cloud access distinct from closed registration on the current instance', async () => {
@@ -402,6 +412,41 @@ describe('Landing Home', () => {
       within(modes).getByRole('link', { name: 'modes.selfHosted.cta' })
     ).toHaveAttribute('href', 'https://github.com/artcc/freelingo#quick-start')
     expect(container.querySelector('a[href^="/register"]')).toBeNull()
+  })
+
+  it('preserves pricing plan selection when closed signup CTAs become Sign in', async () => {
+    config.allow_registration = false
+    config.stripe_enabled = true
+    config.freemium_trial_enabled = true
+    const { container } = render(await Home())
+    expect(container.querySelector('a[href^="/register"]')).toBeNull()
+    const links = screen.getAllByRole('link', { name: /^signIn\b/ })
+    expect(links).toHaveLength(6)
+    const pricing = container.querySelector<HTMLElement>('#pricing')!
+    const pricingLinks = within(pricing).getAllByRole('link', {
+      name: /^signIn\b/,
+    })
+    expect(pricingLinks).toHaveLength(4)
+    const [freePlan, monthlyPlan, yearlyPlan, pricingCta] = pricingLinks
+    expect(freePlan).toHaveAccessibleName('signIn')
+    expect(monthlyPlan).toHaveAccessibleName('signIn planMonthlyName')
+    expect(yearlyPlan).toHaveAccessibleName('signIn planYearlyName')
+    expect(pricingCta).toHaveAccessibleName('signIn planYearlyName')
+    expect(freePlan).toHaveAttribute('href', '/login')
+    expect(monthlyPlan).toHaveAttribute('href', '/login?plan=monthly')
+    expect(yearlyPlan).toHaveAttribute('href', '/login?plan=yearly')
+    expect(pricingCta).toHaveAttribute('href', '/login?plan=yearly')
+    const genericLinks = links.filter((link) => !pricing.contains(link))
+    expect(genericLinks).toHaveLength(2)
+    genericLinks.forEach((link) =>
+      expect(link).toHaveAttribute('href', '/login')
+    )
+    expect(screen.queryByText('startFree')).not.toBeInTheDocument()
+    expect(screen.queryByText('freeNote')).not.toBeInTheDocument()
+    expect(screen.queryByText('ctaRegister')).not.toBeInTheDocument()
+    expect(screen.queryByText('trialBadge')).toBeNull()
+    expect(screen.queryByText('planFreeTrialDesc')).toBeNull()
+    expect(screen.queryByText('pricingDescTrialUsed')).toBeNull()
   })
 
   it.each(['missing flag', 'HTTP error', 'network error'])(

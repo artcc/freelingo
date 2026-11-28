@@ -387,6 +387,8 @@
     }
   },
   "common": {
+    "yes": "Ja",
+    "no": "Nej",
     "loading": "Laddar...",
     "error": "Fel",
     "errorMessage": "Något gick fel. Försök igen.",

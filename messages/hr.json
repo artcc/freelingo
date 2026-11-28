@@ -387,6 +387,8 @@
     }
   },
   "common": {
+    "yes": "Da",
+    "no": "Ne",
     "loading": "Učitavanje...",
     "error": "Pogreška",
     "errorMessage": "Nešto je pošlo po zlu. Pokušaj ponovno.",

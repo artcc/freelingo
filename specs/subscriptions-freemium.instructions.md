@@ -346,7 +346,7 @@ Landing pricing, dashboard, paywall, shared plan buttons, and onboarding adverti
 with a positive integer duration and known eligibility. An authenticated profile lookup failure or missing
 `trial_used` leaves eligibility unknown, not unused: these surfaces require `trial_used === false`.
 Store-based eligibility also waits for loaded configuration. Missing configured days default to zero.
-The landing and Settings show detailed terms alongside the plan choices. An eligible card trial
+The dashboard and Settings show detailed terms alongside the plan choices. An eligible card trial
 starts on subscription, independently of any remaining no-card trial days. The terms state its
 duration, the card requirement, and when charging starts. When the account is known to be
 ineligible, the terms explain immediate payment and renewal. Unknown eligibility uses neutral
@@ -585,15 +585,18 @@ configures access and limits. Stripe being enabled must not label an arbitrary i
 The anonymous free-signup notes describe initial no-card Premium access when the public
 `freemium_trial_enabled` flag is true, followed by limited free access unless the learner subscribes.
 With the flag off, they describe limited free access directly. No fixed signup-trial duration is
-promised because public config does not expose `FREEMIUM_TRIAL_DAYS`. Pricing presents the same
-Premium benefits, general limits and detailed monthly and annual choices as Settings, with monthly
-first. Both choices show the current price. The landing rechecks the account on each visit and
-shares an in-flight lookup with its navigation. The pricing link and offer respond to the same
-profile updates, including a subscription confirmed by Checkout. If the lookup fails, they use the
+promised because public config does not expose `FREEMIUM_TRIAL_DAYS`. The public landing shows
+Free, Monthly and Annual cards, followed by a feature comparison table and an annual signup or
+checkout action. Paid cards show the configured price per period and a crossed-out reference price
+only when it exceeds the positive current price and both are finite.
+The landing rechecks the account on each visit and shares an in-flight lookup with its navigation.
+The pricing link and offer both reflect profile updates, including a subscription confirmed by
+Checkout. If the lookup fails, they use the
 last status verified on the landing or a newer authenticated profile in the same session. This
-fallback never promises a trial or skips the lookup on a later visit. Accounts with a recoverable payment status can
-open billing management directly from either screen. The landing action does not require completed
-onboarding. If billing management confirms that no subscription was found, the learner can
+fallback never promises a trial or skips the lookup on a later visit. Accounts with a recoverable
+payment status can open billing management from the landing, dashboard or Settings.
+The landing action does not require completed onboarding. If billing management confirms that no
+subscription was found, the learner can
 select a plan explicitly. A temporary portal failure only offers a retry.
 The card-based subscription trial uses the configured duration
 and eligibility above. Public FAQ
@@ -613,8 +616,9 @@ no-card trial. Navigation details belong to `platform.instructions.md`.
 With loaded billing configuration and a known unsubscribed account, desktop navigation and the closed
 mobile header expose a permanent Premium link to `/settings#plan`. Navigation trial countdowns also
 link there. The Settings section is named Plan and subscription while billing is enabled; deployments
-without billing retain the usage-limits label. The dashboard's existing Premium banner retains its
-position and purchase actions.
+without billing retain the usage-limits label. Before its quick actions, the signed-in dashboard
+renders the same subscription card as Settings when Stripe is enabled and the account is not
+subscribed. Active and trialing subscribers can manage billing in Settings.
 
 Settings explains Premium's voice, chat, comprehension, lesson, game, and multi-language benefits
 alongside the general account limits. An active no-card trial shows its localized expiration date and

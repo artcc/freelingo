@@ -387,6 +387,8 @@
     }
   },
   "common": {
+    "yes": "Sì",
+    "no": "No",
     "loading": "Caricamento...",
     "error": "Errore",
     "errorMessage": "Qualcosa è andato storto. Per favore riprova.",

@@ -387,6 +387,8 @@
     }
   },
   "common": {
+    "yes": "Kyllä",
+    "no": "Ei",
     "loading": "Ladataan...",
     "error": "Virhe",
     "errorMessage": "Jokin meni pieleen. Yritä uudelleen.",
