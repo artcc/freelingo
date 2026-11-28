@@ -117,9 +117,11 @@ conflicts always follow the shared session-invalidation rule.
 Avatar renewal failures fall back to the image placeholder. Avatar cache publication checks session
 identity after reading the blob, and obsolete completion cannot clear newer pending work.
 Landing subscription checks refresh before reading `/me`, including when the stored access token may
-have expired while browsing public pages. They cache successful reads by session identity, not failed
-authentication/network responses. Ordinary failures retain the public-page fallback without logout or redirect;
-an obsolete response cannot clear a newer session's cached lookup.
+have expired while browsing public pages. Navigation and pricing share the in-flight read for the
+current session; a later visit reads the profile again. After `/me` succeeds, its verified access
+token is kept in memory for subsequent billing actions without overwriting a newer token or session.
+Ordinary failures do not log out or redirect the visitor. An obsolete result cannot clear a newer
+request. Subscription display rules are defined in `subscriptions-freemium.instructions.md`.
 
 Login, conversation-trial profile refresh, billing confirmation, onboarding profile updates, and profile/
 conversation settings check session identity before publishing the returned user. Login and conversation

@@ -6,15 +6,11 @@ import { PremiumBenefits } from '@/components/billing/PremiumBenefits'
 import { SubscriptionPlanOptions } from '@/components/billing/SubscriptionPlanButtons'
 import { PageLoading } from '@/components/ui/page-loading'
 import { useBillingPortal } from '@/hooks/useBillingPortal'
+import { useLandingSubscription } from '@/hooks/useLandingSubscription'
 import { restoreAccessToken } from '@/lib/api'
 import { createCheckout } from '@/lib/billing'
 import type { BillingInterval } from '@/lib/billing-copy'
-import { getLandingSubscriptionState } from '@/lib/landing-subscription'
-import { isSubscribed, needsPaymentRecovery, useAuthStore } from '@/store/auth'
-
-type LandingLookup = Awaited<ReturnType<typeof getLandingSubscriptionState>> & {
-  sessionVersion: number
-}
+import { useAuthStore } from '@/store/auth'
 
 interface PricingSectionProps {
   allowRegistration: boolean
@@ -35,9 +31,8 @@ export default function PricingSection({
 }: PricingSectionProps) {
   const tBilling = useTranslations('billing')
   const sessionVersion = useAuthStore((s) => s.sessionVersion)
-  const [lookup, setLookup] = useState<LandingLookup | null>(null)
-  const paymentRecovery =
-    lookup?.sessionVersion === sessionVersion && lookup.paymentRecovery
+  const lookup = useLandingSubscription(stripeEnabled && hasSession)
+  const paymentRecovery = lookup?.paymentRecovery === true
   const portal = useBillingPortal({
     paymentRecovery: stripeEnabled && hasSession && paymentRecovery,
     restoreSession: true,
@@ -52,45 +47,9 @@ export default function PricingSection({
     return () => checkoutRequest.current?.abort()
   }, [sessionVersion, portal.canChoosePlan])
 
-  useEffect(() => {
-    setLookup(null)
-    if (!stripeEnabled || !hasSession) return
-    let cancelled = false
-    void getLandingSubscriptionState().then((state) => {
-      if (
-        cancelled ||
-        useAuthStore.getState().sessionVersion !== sessionVersion
-      )
-        return
-      setLookup({ ...state, sessionVersion })
-    })
-    // A newer authenticated profile (e.g. a Checkout conflict) supersedes the lookup.
-    const unsubscribe = useAuthStore.subscribe((current, previous) => {
-      const user = current.user
-      if (
-        current.sessionVersion !== sessionVersion ||
-        !user?.subscription_status ||
-        (user.id === previous.user?.id &&
-          user.subscription_status === previous.user?.subscription_status)
-      )
-        return
-      cancelled = true
-      setLookup({
-        subscribed: isSubscribed(user, true),
-        paymentRecovery: needsPaymentRecovery(user),
-        trialUsed: user.trial_used ?? null,
-        sessionVersion,
-      })
-    })
-    return () => {
-      cancelled = true
-      unsubscribe()
-    }
-  }, [stripeEnabled, hasSession, sessionVersion])
-
   if (!stripeEnabled) return null
 
-  if (hasSession && lookup?.sessionVersion !== sessionVersion) {
+  if (hasSession && !lookup) {
     return (
       <section className="mx-auto flex min-h-80 w-full max-w-5xl items-center justify-center px-6 pb-24">
         <PageLoading fullScreen={false} />
@@ -148,7 +107,6 @@ export default function PricingSection({
       const url = await createCheckout(plan, controller.signal)
       if (obsolete()) return
       if (url) window.location.assign(url)
-      else setLookup((state) => state && { ...state, subscribed: true })
     } catch {
       if (obsolete()) return
       setCheckoutError(tBilling('checkoutError'))

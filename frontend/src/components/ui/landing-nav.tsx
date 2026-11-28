@@ -1,11 +1,11 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Menu, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
-import { hasActiveLandingSubscription } from '@/lib/landing-subscription'
+import { useLandingSubscription } from '@/hooks/useLandingSubscription'
 
 interface LandingNavProps {
   hasSession: boolean
@@ -32,32 +32,9 @@ export function LandingNav({
 }: LandingNavProps) {
   const tCommon = useTranslations('common')
   const [open, setOpen] = useState(false)
-  const [showPricing, setShowPricing] = useState(stripeEnabled && !hasSession)
-
-  useEffect(() => {
-    let canceled = false
-
-    if (!stripeEnabled) {
-      setShowPricing(false)
-      return
-    }
-
-    if (!hasSession) {
-      setShowPricing(true)
-      return
-    }
-
-    setShowPricing(false)
-    async function checkSubscription() {
-      const subscribed = await hasActiveLandingSubscription()
-      if (!canceled) setShowPricing(!subscribed)
-    }
-    checkSubscription()
-
-    return () => {
-      canceled = true
-    }
-  }, [hasSession, stripeEnabled])
+  const lookup = useLandingSubscription(stripeEnabled && hasSession)
+  const showPricing =
+    stripeEnabled && (!hasSession || lookup?.subscribed === false)
 
   const links = (
     <>

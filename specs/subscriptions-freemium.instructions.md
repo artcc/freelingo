@@ -588,7 +588,10 @@ With the flag off, they describe limited free access directly. No fixed signup-t
 promised because public config does not expose `FREEMIUM_TRIAL_DAYS`. Pricing presents the same
 Premium benefits, general limits and detailed monthly and annual choices as Settings, with monthly
 first. Both choices show the current price. The landing rechecks the account on each visit and
-shares an in-flight lookup with its navigation. Accounts with a recoverable payment status can
+shares an in-flight lookup with its navigation. The pricing link and offer respond to the same
+profile updates, including a subscription confirmed by Checkout. If the lookup fails, they use the
+last status verified on the landing or a newer authenticated profile in the same session. This
+fallback never promises a trial or skips the lookup on a later visit. Accounts with a recoverable payment status can
 open billing management directly from either screen. The landing action does not require completed
 onboarding. If billing management confirms that no subscription was found, the learner can
 select a plan explicitly. A temporary portal failure only offers a retry.

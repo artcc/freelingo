@@ -11,6 +11,7 @@ import {
 import { PaywallBanner } from '@/components/billing/PaywallBanner'
 import { BillingSection } from '@/components/settings/BillingSection'
 import PricingSection from '@/components/billing/PricingSection'
+import { LandingNav } from '@/components/ui/landing-nav'
 import OnboardingPage from '@/app/(auth)/onboarding/page'
 import DashboardPage from '@/app/(app)/dashboard/page'
 import { restoreAccessToken } from '@/lib/api'
@@ -340,6 +341,48 @@ async function showCheckout(component: string) {
   await screen.findByRole('button', { name: 'planMonthly' })
   return { ...view, button: 'planMonthly', error: 'checkoutError' }
 }
+
+it('removes both the landing offer and its navigation link when Checkout confirms Premium', async () => {
+  landingState.mockResolvedValue({
+    subscribed: false,
+    paymentRecovery: false,
+    trialUsed: false,
+  })
+  render(
+    <>
+      <LandingNav
+        hasSession
+        stripeEnabled
+        navFeatures="Features"
+        navReviews="Reviews"
+        navPricing="Prices"
+        navFAQ="FAQ"
+        signIn="Sign in"
+        dashboard="Dashboard"
+        showReviews={false}
+      />
+      <PricingSection
+        hasSession
+        allowRegistration
+        stripeEnabled
+        trialDays={0}
+        priceMonthly={10}
+        priceYearly={100}
+      />
+    </>
+  )
+  expect(await screen.findByRole('link', { name: 'Prices' })).toHaveAttribute(
+    'href',
+    '#pricing'
+  )
+  apiFetch
+    .mockResolvedValueOnce(json({ detail: 'subscription_already_active' }, 409))
+    .mockResolvedValueOnce(json(savedProfile('active')))
+  fireEvent.click(screen.getByRole('button', { name: 'planMonthly' }))
+  await waitFor(() => expect(screen.queryByText('pricingTitle')).toBeNull())
+  expect(screen.queryByRole('link', { name: 'Prices' })).toBeNull()
+  expect(window.location.assign).not.toHaveBeenCalled()
+})
 
 describe.each(['onboarding', 'landing'])(
   'Checkout recovery in %s',
