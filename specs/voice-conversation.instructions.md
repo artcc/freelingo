@@ -23,8 +23,11 @@ The frontend startup order is:
 3. Request and own a mono microphone stream.
 4. Supply that stream to VAD and await serialized `vad.start()`.
 5. Call `POST /api/conversation/warmup` with a 75-second abortable client timeout.
-6. Refresh the access token reference.
-7. Open `/ws/conversation` and send the authentication payload.
+6. Read the current access token. If its JWT expires within ten seconds, await the shared
+   rotation for this authentication session before opening `/ws/conversation`.
+7. Read the token again when the socket opens, then send the authentication payload. If the
+   handshake used up the token's remaining lifetime, close the unauthenticated socket and
+   renew before opening one replacement. Do not repeat the warmup or retry an arbitrary `1008`.
 
 Warmup requires authentication, voice access, and absence of maintenance for non-admin users. TTS
 and STT probes run in parallel with a shared 60-second budget. Individual failures and exhaustion of
@@ -89,7 +92,7 @@ reference, even when another language has an active plan. It does not create a l
 The pipeline converts the resolved target language to ISO 639-1 and declares it in every STT call.
 TTS receives the full resolved BCP-47 target language so regional distinctions such as `en-GB` and
 `en-US` remain available. Gemini supplies explicit regional language in `speech_config`; OpenAI
-Realtime and instruction-capable Speech API models use it for pronunciation guidance.
+Realtime uses it for pronunciation guidance.
 
 ### Lesson practice context
 
@@ -195,7 +198,7 @@ items and the pipeline starts with the last 10 accepted messages.
   send does not establish client receipt, provider readiness, or successful audio output.
 - `transcript`: final user or assistant text with `turn_id`.
 - Binary: one complete synthesized assistant audio fragment, without turn metadata: WAV for OpenAI
-  Realtime or Gemini, MP3 for the OpenAI Speech API or Kokoro. Provider WebSocket events are never
+  Realtime or Gemini, MP3 for Kokoro. Provider WebSocket events are never
   forwarded to the client; the same public frames and turn sequencing apply to all adapters.
 - `barge_in`: active generation was cancelled by new binary input.
 - `interrupted`: acknowledgement of an explicit interrupt; current frontend ignores it.

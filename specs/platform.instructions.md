@@ -67,6 +67,8 @@ The refresh token is an opaque `secrets.token_urlsafe(64)` value stored in an `h
 under `refresh:{token}` in Redis. Cookie lifetime and Redis TTL derive from
 `REFRESH_TOKEN_EXPIRE_DAYS` in the same settings, measured in days. Refresh rotation deletes the old
 Redis token before issuing a replacement. Logout deletes the current token and clears the cookie.
+Both lifetimes must be positive integers. Changes apply to newly issued tokens, including rotated
+refresh tokens; they do not alter the expiration of tokens already issued.
 
 `apiFetch` adds the bearer token. When a request that had an access token returns 401 within the same
 authentication session, it shares one refresh request, stores the new access token, and retries. A
@@ -77,6 +79,10 @@ profile. Logout also advances this version; normal `setTokens` rotation preserve
 an earlier session raises an abort error rather than renewing, retrying under, or altering a newer
 session. These checks protect client state; backend authentication and refresh-cookie rotation remain
 authoritative.
+
+Voice startup also uses the shared renewal request if the access token is about to expire.
+The client uses `exp` only to schedule that renewal; the WebSocket still verifies the token.
+A transient proactive renewal failure ends the voice attempt without logging the user out.
 
 `requestAccessToken()` shares one in-flight refresh HTTP request between shell initialization and
 `apiFetch` recovery within the same session version. It sends the known access token as bearer context

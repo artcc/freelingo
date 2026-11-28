@@ -15,7 +15,7 @@ import { FreemiumQuotaBanner } from '@/components/billing/FreemiumQuotaBanner'
 import { PremiumResultOffer } from '@/components/billing/PremiumResultOffer'
 import { SubscriptionPlanButtons } from '@/components/billing/SubscriptionPlanButtons'
 import { useTrialStatus } from '@/hooks/useTrialStatus'
-import { apiFetch } from '@/lib/api'
+import { accessTokenExpiresSoon, apiFetch, requestAccessToken } from '@/lib/api'
 import {
   getFreemiumAccessFailure,
   useFreemiumAccessRecovery,
@@ -941,12 +941,41 @@ export default function ConversationMode({
 
   // ─── WebSocket ────────────────────────────────────────────────────────────
   const connectWs = useCallback(
-    (token: string, context?: ChatContextItem[], voice?: string) => {
-      const owner = sessionOwnerRef.current
+    async function openSocket(
+      owner: SessionOwner,
+      context?: ChatContextItem[],
+      voice?: string,
+      retryHandshake = true
+    ) {
       if (!isCurrentSession(owner)) return
-      convLogger.info('opening conversation websocket')
-      const url = buildConversationWsUrl()
-      const ws = new WebSocket(url)
+      const failConnection = (message: string) => {
+        setErrorMsg(message)
+        setStatus('error')
+        finalizeSession()
+      }
+      const token = useAuthStore.getState().accessToken
+      if (!token) {
+        failConnection(t('errorUnauthorized'))
+        return
+      }
+      let ws: WebSocket
+      let expiringAtIssue: string | undefined
+      try {
+        if (accessTokenExpiresSoon(token)) {
+          const renewed = await requestAccessToken()
+          if (!isCurrentSession(owner)) return
+          const auth = useAuthStore.getState()
+          if (auth.accessToken === token) auth.setTokens(renewed)
+          // A freshly issued token can already look expired on a fast client clock.
+          if (accessTokenExpiresSoon(renewed)) expiringAtIssue = renewed
+        }
+        if (!isCurrentSession(owner)) return
+        convLogger.info('opening conversation websocket')
+        ws = new WebSocket(buildConversationWsUrl())
+      } catch {
+        if (isCurrentSession(owner)) failConnection(t('errorConnection'))
+        return
+      }
       ws.binaryType = 'arraybuffer'
       wsRef.current = ws
       const isCurrent = () => isCurrentSession(owner) && wsRef.current === ws
@@ -955,6 +984,22 @@ export default function ConversationMode({
 
       ws.onopen = () => {
         if (!isCurrent()) return
+        const token = useAuthStore.getState().accessToken
+        if (!token) {
+          failConnection(t('errorUnauthorized'))
+          return
+        }
+        if (
+          retryHandshake &&
+          token !== expiringAtIssue &&
+          accessTokenExpiresSoon(token)
+        ) {
+          // Refresh outside the server's first-frame deadline if the handshake ran long.
+          wsRef.current = null
+          ws.close()
+          void openSocket(owner, context, voice, false)
+          return
+        }
         const authPayload: Record<string, unknown> = { type: 'auth', token }
         if (voice) authPayload.voice = voice
         if (context?.length && situationId === undefined)
@@ -971,9 +1016,7 @@ export default function ConversationMode({
         try {
           ws.send(JSON.stringify(authPayload))
         } catch {
-          setErrorMsg(t('errorConnection'))
-          setStatus('error')
-          finalizeSession()
+          failConnection(t('errorConnection'))
           return
         }
         sessionStartedAtRef.current = Date.now()
@@ -1464,21 +1507,7 @@ export default function ConversationMode({
       return
     }
 
-    const latestToken = useAuthStore.getState().accessToken
-    if (!latestToken) {
-      setErrorMsg(t('errorUnauthorized'))
-      setStatus('error')
-      finalizeSession()
-      convLogger.error('no access token for websocket connect')
-      return
-    }
-    try {
-      connectWs(latestToken, topicContext ?? initialContext, voice)
-    } catch {
-      setErrorMsg(t('errorConnection'))
-      setStatus('error')
-      finalizeSession()
-    }
+    await connectWs(owner, topicContext ?? initialContext, voice)
   }
 
   function handleStop() {

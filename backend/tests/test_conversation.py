@@ -7,6 +7,7 @@ from datetime import UTC, datetime, timedelta
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
+from fastapi import WebSocket
 from httpx import ASGITransport, AsyncClient
 from httpx_ws import aconnect_ws
 
@@ -168,6 +169,27 @@ async def _create_user_and_token(db_session) -> tuple:
 # ---------------------------------------------------------------------------
 
 
+@pytest.mark.parametrize("disconnected", [False, True])
+async def test_ws_disconnect_before_auth_is_not_an_invalid_token(disconnected):
+    first_event = (
+        {"type": "websocket.disconnect", "code": 1000}
+        if disconnected
+        else {"type": "websocket.receive", "text": '{"type":"auth","token":"invalid"}'}
+    )
+    receive = AsyncMock(side_effect=[{"type": "websocket.connect"}, first_event])
+    send = AsyncMock()
+    await conversation_router.conversation_ws(WebSocket({"type": "websocket"}, receive, send))
+    frames = [args.args[0] for args in send.await_args_list]
+    assert frames[0]["type"] == "websocket.accept"
+    if disconnected:
+        assert len(frames) == 1
+    else:
+        assert frames[1]["type"] == "websocket.send"
+        assert '"auth_failed"' in frames[1]["text"]
+        assert frames[2]["type"] == "websocket.close"
+        assert frames[2]["code"] == 1008
+
+
 @pytest.mark.asyncio
 async def test_ws_rejects_invalid_token(client: AsyncClient) -> None:
     """Invalid auth frame must emit auth_failed and close."""
@@ -237,7 +259,7 @@ async def test_warmup_tts_uses_health_for_openai() -> None:
         (object,),
         {},
     )()
-    tts_service.model = "tts-1"
+    tts_service.model = "gpt-realtime-2.1-mini"
     tts_service.health = AsyncMock()
     tts_service.synthesize = AsyncMock()
 
