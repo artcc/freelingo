@@ -168,6 +168,7 @@ class ConversationPipeline:
         else:
             self.history = []
         self._session_start = time.monotonic()
+        self._duration_deadline: float | None = None
         self._last_activity = time.monotonic()
         self._timer_tasks: list[asyncio.Task] = []
         self._pending_saves: list[asyncio.Task] = []
@@ -211,7 +212,10 @@ class ConversationPipeline:
             await asyncio.shield(send_task)
         except asyncio.CancelledError:
             try:
-                await send_task
+                # A normal interruption still delivers a confirmed memory update,
+                # but its write cannot outlive the session's hard deadline.
+                async with asyncio.timeout_at(self._duration_deadline):
+                    await send_task
             except Exception as exc:
                 logger.debug(
                     "[pipeline] Memory update notification failed during cancellation: %s",
@@ -492,42 +496,20 @@ class ConversationPipeline:
     async def run(self, ws: WebSocket) -> None:
         """Main loop: starts timeout watchers then handles incoming messages."""
         logger.info("[pipeline] Conversation loop starting")
+        deadline = asyncio.get_running_loop().time() + self.max_duration
+        self._duration_deadline = deadline
+        duration = asyncio.timeout_at(deadline)
         self._timer_tasks = [
-            asyncio.create_task(self._max_duration_watcher(ws)),
+            asyncio.create_task(self._warn_before_deadline(ws, deadline)),
             asyncio.create_task(self._inactivity_watcher(ws)),
         ]
         self.current_task = asyncio.create_task(self._greet(ws))
         try:
-            while True:
-                try:
-                    data = await ws.receive()
-                except RuntimeError:
-                    # Client disconnected — ws.receive() raises RuntimeError after disconnect
-                    logger.info("[pipeline] ws.receive raised RuntimeError — disconnect")
-                    break
-                except Exception as exc:
-                    logger.error("[pipeline] ws.receive failed: %s", self._fmt_exc(exc))
-                    break
-                if data.get("type") == "websocket.disconnect":
-                    logger.info("[pipeline] websocket.disconnect event received")
-                    break
-                if "bytes" in data:
-                    await self.handle_audio(data["bytes"], ws)
-                elif "text" in data:
-                    msg = json.loads(data["text"])
-                    if msg.get("type") == "client_event":
-                        if msg.get("event") == "session_close_request":
-                            self._client_close_reason = msg.get("reason", "manual")
-                            logger.info(
-                                "[pipeline] Client requested session close: reason=%s",
-                                self._client_close_reason,
-                            )
-                            break
-                        logger.debug("[pipeline] Received unknown client_event: %s", msg)
-                        continue
-                    if msg.get("type") == "interrupt":
-                        await self.cancel_current()
-                        await self._send_json(ws, {"type": "interrupted"})
+            async with duration:
+                await self._receive_messages(ws)
+        except TimeoutError:
+            if not duration.expired():
+                raise
         finally:
             logger.info(
                 "[pipeline] Conversation loop ending: current_task=%s",
@@ -537,9 +519,44 @@ class ConversationPipeline:
                 "[pipeline] Session close reason=%s",
                 self._client_close_reason or "peer_disconnect/unknown",
             )
+            self._duration_deadline = asyncio.get_running_loop().time()
+            for task in self._timer_tasks:
+                task.cancel()
             await self.cancel_current()
-            for t in self._timer_tasks:
-                t.cancel()
+            await asyncio.gather(*self._timer_tasks, return_exceptions=True)
+
+        if duration.expired():
+            await self._end_at_duration_limit(ws)
+
+    async def _receive_messages(self, ws: WebSocket) -> None:
+        while True:
+            try:
+                data = await ws.receive()
+            except RuntimeError:
+                logger.info("[pipeline] ws.receive raised RuntimeError — disconnect")
+                return
+            except Exception as exc:
+                logger.error("[pipeline] ws.receive failed: %s", self._fmt_exc(exc))
+                return
+            if data.get("type") == "websocket.disconnect":
+                logger.info("[pipeline] websocket.disconnect event received")
+                return
+            if "bytes" in data:
+                await self.handle_audio(data["bytes"], ws)
+            elif "text" in data:
+                msg = json.loads(data["text"])
+                if msg.get("type") == "client_event":
+                    if msg.get("event") == "session_close_request":
+                        self._client_close_reason = msg.get("reason", "manual")
+                        logger.info(
+                            "[pipeline] Client requested session close: reason=%s",
+                            self._client_close_reason,
+                        )
+                        return
+                    logger.debug("[pipeline] Received unknown client_event: %s", msg)
+                elif msg.get("type") == "interrupt":
+                    await self.cancel_current()
+                    await self._send_json(ws, {"type": "interrupted"})
 
     def _reset_inactivity(self) -> None:
         self._last_activity = time.monotonic()
@@ -948,18 +965,15 @@ class ConversationPipeline:
                 self._task_state(self.current_task),
             )
             self.current_task.cancel()
-            try:
-                await self.current_task
-            except asyncio.CancelledError:
-                pass
-            except Exception as exc:
-                logger.debug("[pipeline] cancel_current await failed: %s", self._fmt_exc(exc))
+            (result,) = await asyncio.gather(self.current_task, return_exceptions=True)
+            if isinstance(result, Exception):
+                logger.debug("[pipeline] cancel_current await failed: %s", self._fmt_exc(result))
 
     async def cleanup(self) -> None:
         # Record actual session duration once, best-effort
         if not self._recorded:
             self._recorded = True
-            elapsed = int(time.monotonic() - self._session_start)
+            elapsed = min(self.max_duration, int(time.monotonic() - self._session_start))
             if self._redis is not None and self._user_id is not None and elapsed > 0:
                 try:
                     await record_session_seconds(self._redis, self._user_id, elapsed)
@@ -983,12 +997,11 @@ class ConversationPipeline:
 
     # --- Timeout watchers ---
 
-    async def _max_duration_watcher(self, ws: WebSocket) -> None:
-        """Closes session after max_duration seconds, with a 60s warning."""
+    async def _warn_before_deadline(self, ws: WebSocket, deadline: float) -> None:
+        """Notify the learner during the final minute without extending the session."""
         loop = asyncio.get_running_loop()
-        deadline = loop.time() + self.max_duration
         warning_window = min(self.max_duration, WARNING_ADVANCE_SECONDS)
-        warning_delay = self.max_duration - warning_window
+        warning_delay = deadline - loop.time() - warning_window
         if warning_delay > 0:
             await asyncio.sleep(warning_delay)
         remaining = deadline - loop.time()
@@ -1007,15 +1020,22 @@ class ConversationPipeline:
                     )
             except TimeoutError:
                 logger.debug("[pipeline] Max duration warning timed out")
-        remaining = deadline - loop.time()
-        if remaining > 0:
-            await asyncio.sleep(remaining)
+
+    async def _end_at_duration_limit(self, ws: WebSocket) -> None:
         logger.info("[pipeline] Session ended by max_duration")
         end_event = {"type": "session_end", "reason": "max_duration"}
         if self._duration_limit is not None:
             end_event["limit"] = self._duration_limit
-        await self._send_json(ws, end_event)
-        await self._close_ws(ws, code=1000)
+        try:
+            async with asyncio.timeout(1):
+                await self._send_json(ws, end_event)
+        except TimeoutError:
+            logger.debug("[pipeline] Session end notification timed out")
+        try:
+            async with asyncio.timeout(1):
+                await self._close_ws(ws, code=1000)
+        except TimeoutError:
+            logger.debug("[pipeline] WebSocket close timed out")
 
     async def _inactivity_watcher(self, ws: WebSocket) -> None:
         """Closes session if user is silent for inactivity_timeout seconds."""

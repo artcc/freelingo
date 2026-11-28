@@ -82,7 +82,9 @@ authoritative.
 
 Voice startup also uses the shared renewal request if the access token is about to expire.
 The client uses `exp` only to schedule that renewal; the WebSocket still verifies the token.
-A transient proactive renewal failure ends the voice attempt without logging the user out.
+A transient proactive renewal failure or a 30-second wait ends the voice attempt without logging
+the user out. Timing out the voice attempt leaves the shared HTTP rotation in progress so that
+the browser can still receive its replacement refresh cookie.
 
 `requestAccessToken()` shares one in-flight refresh HTTP request between shell initialization and
 `apiFetch` recovery within the same session version. It sends the known access token as bearer context

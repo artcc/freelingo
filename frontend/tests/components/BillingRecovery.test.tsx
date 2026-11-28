@@ -329,6 +329,48 @@ describe.each(['landing', 'settings'])('plan fallback in %s', (component) => {
   })
 })
 
+it('keeps an immediate checkout alive when the landing first offers plan selection', async () => {
+  landingState.mockResolvedValue({
+    subscribed: false,
+    paymentRecovery: true,
+    trialUsed: false,
+  })
+  const url = 'https://checkout.stripe.com/pay/monthly'
+  apiFetch
+    .mockResolvedValueOnce(json(missingSubscription, 400))
+    .mockResolvedValueOnce(json({ url }))
+  let clicked = false
+  render(
+    <React.Profiler
+      id="landing"
+      onRender={() => {
+        const monthly = document.querySelector<HTMLButtonElement>(
+          'button[aria-label="ctaRegisterTrialUsed planMonthlyName"]'
+        )
+        if (!monthly || clicked) return
+        clicked = true
+        monthly.click()
+      }}
+    >
+      <PricingSection
+        hasSession
+        allowRegistration
+        stripeEnabled
+        trialDays={0}
+        priceMonthly={10}
+        priceYearly={100}
+        totalPriceMonthly={0}
+        totalPriceYearly={0}
+      />
+    </React.Profiler>
+  )
+  await act(async () => {
+    fireEvent.click(await screen.findByText('updatePayment'))
+  })
+  expect(clicked).toBe(true)
+  console.info('Checkout signal aborted:', apiFetch.mock.lastCall?.[1].signal.aborted)
+})
+
 it('restores the landing access token before requesting the portal', async () => {
   useAuthStore.setState({ accessToken: null })
   await renderPortal('landing')

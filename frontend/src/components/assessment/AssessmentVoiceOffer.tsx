@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useTrialStatus } from '@/hooks/useTrialStatus'
 import { apiFetch } from '@/lib/api'
 import { formatVoiceDuration } from '@/lib/voice-duration'
+import { onVoiceQuotaReset } from '@/lib/voice-quota'
 import { isSubscribed, useAuthStore } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
 import { useFreemiumStore } from '@/store/freemium'
@@ -13,6 +14,8 @@ import { type QuotaStatus } from '@/types/api'
 function isCount(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
 }
+
+export type AssessmentVoiceAction = 'ordinary' | 'start-demo' | 'check-demo'
 
 function remainingTime(quota: QuotaStatus | null): number | undefined {
   if (!quota) return
@@ -54,7 +57,7 @@ export default function AssessmentVoiceOffer({
   onOpen,
 }: {
   demoSeconds?: number
-  onOpen: (useDemo: boolean) => void
+  onOpen: (action: AssessmentVoiceAction) => void
 }) {
   const t = useTranslations('assessment')
   const tConversation = useTranslations('conversation')
@@ -71,13 +74,12 @@ export default function AssessmentVoiceOffer({
 
   useEffect(() => {
     let controller: AbortController
-    async function refresh() {
+    async function refreshQuota() {
       controller?.abort()
       controller = new AbortController()
       const { signal } = controller
       const owner = useAuthStore.getState()
       setQuota(null)
-      void fetchStatus(true)
       try {
         const response = await apiFetch('/api/auth/quota', { signal })
         if (!response.ok) return
@@ -93,10 +95,16 @@ export default function AssessmentVoiceOffer({
         // The offer remains usable without a duration estimate.
       }
     }
-    void refresh()
+    function refresh() {
+      void fetchStatus(true)
+      void refreshQuota()
+    }
+    refresh()
+    const stopWatching = onVoiceQuotaReset(refreshQuota)
     window.addEventListener('focus', refresh)
     return () => {
       window.removeEventListener('focus', refresh)
+      stopWatching()
       controller.abort()
     }
   }, [fetchStatus])
@@ -117,17 +125,17 @@ export default function AssessmentVoiceOffer({
   let action = t('voiceOpen')
   // If a balance read fails, let the server resolve access with the valid token.
   // An explicitly offered ordinary session must not spend it if access changes.
-  let useDemo = true
+  let voiceAction: AssessmentVoiceAction = 'check-demo'
   if (
     subscribed ||
     (!status && freemiumTrialActive) ||
     (status?.trial_active && Date.parse(status.trial_ends_at ?? '') > lastFetch)
   ) {
-    useDemo = false
+    voiceAction = 'ordinary'
     description = t('voiceIncludedDemoSaved')
   } else if (status?.trial_active === false && isCount(balance)) {
     if (balance > 0) {
-      useDemo = false
+      voiceAction = 'ordinary'
       const balanceLabel = tConversation('freeBalance', {
         duration: formatVoiceDuration(balance, locale),
       })
@@ -142,12 +150,13 @@ export default function AssessmentVoiceOffer({
       }
     } else {
       // The backend uses the token duration instead of the regular session limit for a demo.
-      description =
-        cap && isCount(demoSeconds) && demoSeconds > 0
-          ? t('voiceDemoOffer', {
-              duration: formatVoiceDuration(Math.min(demoSeconds, cap), locale),
-            })
-          : t('voiceDemoCheck')
+      description = t('voiceDemoCheck')
+      if (cap && isCount(demoSeconds) && demoSeconds > 0) {
+        voiceAction = 'start-demo'
+        description = t('voiceDemoOffer', {
+          duration: formatVoiceDuration(Math.min(demoSeconds, cap), locale),
+        })
+      }
     }
   }
 
@@ -167,7 +176,7 @@ export default function AssessmentVoiceOffer({
         )}
       </div>
       <button
-        onClick={() => onOpen(useDemo)}
+        onClick={() => onOpen(voiceAction)}
         className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
       >
         {action} →

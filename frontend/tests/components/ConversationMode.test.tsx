@@ -1122,6 +1122,35 @@ describe('ConversationMode session lifecycle', () => {
       })
     })
 
+    it('releases the microphone on timeout while the shared rotation completes', async () => {
+      vi.useFakeTimers()
+      useAuthStore.getState().setTokens(oneMinuteToken())
+      await vi.advanceTimersByTimeAsync(55_000)
+      const mic = microphone()
+      mocks.getUserMedia.mockResolvedValueOnce(mic.stream)
+      const timeout = new AbortController()
+      const originalTimeout = AbortSignal.timeout.bind(AbortSignal)
+      vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) =>
+        ms === 30_000 ? timeout.signal : originalTimeout(ms)
+      )
+      const renewal = deferred<Response>()
+      vi.stubGlobal('fetch', vi.fn().mockReturnValueOnce(renewal.promise))
+      render(<ConversationMode />)
+      await act(async () =>
+        fireEvent.click(screen.getByRole('button', { name: 'start' }))
+      )
+      await act(async () =>
+        timeout.abort(new DOMException('Timed out', 'TimeoutError'))
+      )
+      expect(screen.getByText(/errorConnection/)).toBeVisible()
+      expect(MockWebSocket.instances).toHaveLength(0)
+      expect(mic.stop).toHaveBeenCalledOnce()
+      const shared = requestAccessToken()
+      renewal.resolve(Response.json({ access_token: 'renewed' }))
+      expect(await shared).toBe('renewed')
+      expect(fetch).toHaveBeenCalledTimes(1)
+    })
+
     describe.each(['resume', 'microphone', 'vad', 'config', 'warmup'] as const)(
       'pending %s',
       (stage) => {

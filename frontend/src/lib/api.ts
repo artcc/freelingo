@@ -38,10 +38,11 @@ export function accessTokenExpiresSoon(token: string): boolean {
 
 // Share the HTTP rotation between session restoration and API recovery. Consumers
 // own ordinary state changes. A cross-tab account conflict invalidates this session.
-export function requestAccessToken(): Promise<string> {
+export function requestAccessToken(signal?: AbortSignal): Promise<string> {
+  signal?.throwIfAborted()
   const { sessionVersion, accessToken, user } = useAuthStore.getState()
   if (accessTokenRequest?.sessionVersion === sessionVersion) {
-    return accessTokenRequest.promise
+    return waitForToken(accessTokenRequest.promise, signal)
   }
   const promise = (async () => {
     const headers: Record<string, string> = {}
@@ -71,7 +72,7 @@ export function requestAccessToken(): Promise<string> {
     if (accessTokenRequest?.promise === promise) accessTokenRequest = null
   })
   accessTokenRequest = { sessionVersion, promise }
-  return promise
+  return waitForToken(promise, signal)
 }
 
 // Restore without logging out on failure; public/checkout pages own their error UI.
@@ -178,7 +179,13 @@ function waitForRefresh(
   signal?: AbortSignal | null
 ): Promise<string | null> {
   signal?.throwIfAborted()
-  const pending = refreshToken(sessionVersion)
+  return waitForToken(refreshToken(sessionVersion), signal)
+}
+
+function waitForToken<T>(
+  pending: Promise<T>,
+  signal?: AbortSignal | null
+): Promise<T> {
   if (!signal) return pending
   // Cancel this consumer's wait, not the token rotation shared by other requests.
   return new Promise((resolve, reject) => {

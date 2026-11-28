@@ -8,6 +8,7 @@ import {
 } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import AssessmentPage from '@/app/(app)/assessment/page'
+import AssessmentVoiceOffer from '@/components/assessment/AssessmentVoiceOffer'
 import { useLanguageStore } from '@/store/language'
 import { useAuthStore } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
@@ -259,6 +260,7 @@ describe('Assessment voice offer', () => {
       const payload = JSON.parse(handoff!)
       expect(payload).toMatchObject({
         token: 'offer',
+        autoStart: Boolean(demo),
         planId: 8,
         targetLanguage: 'en-GB',
       })
@@ -268,9 +270,31 @@ describe('Assessment voice offer', () => {
     } else {
       expect(handoff).toBeNull()
       expect(JSON.parse(sessionStorage.getItem('voice_context')!)).toEqual({
+        sessionVersion: useAuthStore.getState().sessionVersion,
+        userId: learner.id,
+        planId: 8,
+        targetLanguage: 'en-GB',
         messages: [{ role: 'user', content: expect.stringContaining('level') }],
       })
     }
+  })
+
+  it('updates the general voice quota at UTC midnight without refocusing', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-11-28T23:59:59Z'))
+    const dailyBalance = vi.fn().mockReturnValueOnce(0).mockReturnValue(60)
+    vi.mocked(fetch).mockImplementation(async (url) =>
+      url === '/api/auth/quota'
+        ? json({ ...unlimitedQuota, daily_remaining_seconds: dailyBalance() })
+        : json(free)
+    )
+    await act(async () => {
+      render(<AssessmentVoiceOffer demoSeconds={83} onOpen={vi.fn()} />)
+    })
+    expect(screen.getByText('voiceLimitReached')).toBeInTheDocument()
+    await act(() => vi.advanceTimersByTimeAsync(1000))
+    expect(dailyBalance).toHaveBeenCalledTimes(2)
+    expect(screen.queryByText('voiceLimitReached')).toBeNull()
   })
 
   it('ignores a previous session’s pending voice balance and quota', async () => {
@@ -287,7 +311,11 @@ describe('Assessment voice offer', () => {
         return json({
           plan_id: 8,
           cefr_level: 'B1',
-          voice_trial: { available: true, token: 'offer', duration_seconds: 83 },
+          voice_trial: {
+            available: true,
+            token: 'offer',
+            duration_seconds: 83,
+          },
         })
       const firstUser = useAuthStore.getState().user?.id === learner.id
       if (url === '/api/freemium/status')

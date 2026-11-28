@@ -410,6 +410,14 @@ consumption, and rollback rules are owned by `subscriptions-freemium.instruction
 frame and close code are defined in `api-endpoints.instructions.md`. The token payload's plan and
 language are not currently authoritative for session resolution.
 
+Before automatically starting ordinary voice from an assessment, the client checks the originating
+account, authentication session and language, and the plan ID returned by `/study-plan/today`.
+It uses the level from that plan and omits the demo credential. The optional `expected_plan_id`
+in the WebSocket authentication frame must match the plan resolved by the backend; a mismatch
+returns `no_active_plan` and closes with 1008 before quota consumption or persistence. If the offer
+opens the demo to check availability, the learner must start it from the conversation screen;
+opening that screen does not start a session or consume the demo.
+
 The demo UI derives consumption from the refreshed profile's `assessment_voice_trial_used`, not
 merely from ending a session entered through the assessment route. An earlier subscription/trial/quota
 access path therefore leaves the unused demo available. Ordinary access can still permit restarting
@@ -427,6 +435,8 @@ access path. Recording failures do not surface to the user.
 The browser refreshes general quotas and, when billing is enabled, freemium status after socket-backed
 session cleanup, with bounded delayed reads at 1.5 and 5 seconds to allow backend elapsed-time
 recording to finish.
+The assessment offer and the conversation screen also invalidate the displayed general quota at
+UTC midnight and recheck the day when tab visibility changes.
 Restart, unmount, or authentication-session replacement cancels delayed refresh work, and obsolete
 responses cannot publish another session's quota. An advisory trial expiry or zero-balance update
 does not unmount an active conversation; backend session limits remain authoritative.
@@ -448,6 +458,10 @@ does not warn or close while a greeting or normal backend turn is pending. Finis
 cancelling backend work starts a fresh inactivity interval. Maximum duration continues to apply
 during processing. This timing is based on backend task completion; the protocol has no client
 playback-completion acknowledgement.
+
+At the duration deadline, the backend stops receiving input and cancels the active turn before
+attempting the final notification and close. A stalled client cannot extend the voice allowance
+by delaying those writes.
 
 The frontend tracks warning deadlines separately for inactivity and maximum duration and displays
 the earliest deadline. A `transcribing` status confirms receipt of new audio and clears only the
