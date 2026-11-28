@@ -11,8 +11,11 @@ import {
 import { PaywallBanner } from '@/components/billing/PaywallBanner'
 import { BillingSection } from '@/components/settings/BillingSection'
 import PricingSection from '@/components/billing/PricingSection'
+import { LandingNav } from '@/components/ui/landing-nav'
 import OnboardingPage from '@/app/(auth)/onboarding/page'
 import DashboardPage from '@/app/(app)/dashboard/page'
+import { restoreAccessToken } from '@/lib/api'
+import { useBillingPortal } from '@/hooks/useBillingPortal'
 import { useAuthStore, type User } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
 import { useLanguageStore } from '@/store/language'
@@ -91,11 +94,29 @@ async function renderPortal(component: string) {
       .mockResolvedValueOnce(json({}))
       .mockResolvedValueOnce(json({ lessons: [] }))
   }
+  if (component === 'landing') {
+    landingState.mockResolvedValue({
+      subscribed: false,
+      paymentRecovery: true,
+      trialUsed: false,
+    })
+  }
   const view = render(
     component === 'paywall' ? (
       <PaywallBanner />
     ) : component === 'settings' ? (
       <BillingSection />
+    ) : component === 'landing' ? (
+      <PricingSection
+        allowRegistration
+        stripeEnabled
+        hasSession
+        trialDays={0}
+        priceMonthly={10}
+        priceYearly={100}
+        totalPriceMonthly={0}
+        totalPriceYearly={0}
+      />
     ) : (
       <DashboardPage />
     )
@@ -104,7 +125,7 @@ async function renderPortal(component: string) {
   return view
 }
 
-describe.each(['paywall', 'settings', 'dashboard'])(
+describe.each(['paywall', 'settings', 'dashboard', 'landing'])(
   'billing portal in %s',
   (component) => {
     it.each(['session', 'unmount', 'body', 'error'])(
@@ -149,7 +170,7 @@ describe.each(['paywall', 'settings', 'dashboard'])(
         expect(window.location.assign).not.toHaveBeenCalled()
         expect(screen.queryByText('portalError')).toBeNull()
         if (invalidation !== 'unmount') {
-          expect(screen.getByText('updatePayment')).not.toBeDisabled()
+          expect(await screen.findByText('updatePayment')).not.toBeDisabled()
           apiFetch.mockResolvedValueOnce(
             json({ url: 'https://billing.stripe.com/session/current-account' })
           )
@@ -183,6 +204,194 @@ describe.each(['paywall', 'settings', 'dashboard'])(
   }
 )
 
+const missingSubscription = { detail: 'No active subscription found' }
+
+it('keeps the first portal request alive when recovery becomes available', async () => {
+  function PortalAction({ recovery }: { recovery: boolean }) {
+    const { openPortal } = useBillingPortal({ paymentRecovery: recovery })
+    const button = React.useRef<HTMLButtonElement>(null)
+    // Click as soon as the landing's profile lookup makes recovery available.
+    React.useLayoutEffect(() => {
+      if (recovery) button.current?.click()
+    }, [recovery])
+    return recovery ? <button ref={button} onClick={openPortal} /> : null
+  }
+
+  useAuthStore
+    .getState()
+    .setUser({ ...profile, subscription_status: 'past_due' })
+  apiFetch.mockResolvedValueOnce(
+    json({ url: 'https://billing.stripe.com/session/current' })
+  )
+  const view = render(<PortalAction recovery={false} />)
+  view.rerender(<PortalAction recovery />)
+  expect(apiFetch.mock.lastCall?.[1].signal.aborted).toBe(false)
+  await waitFor(() =>
+    expect(window.location.assign).toHaveBeenCalledWith(
+      'https://billing.stripe.com/session/current'
+    )
+  )
+})
+
+describe.each(['landing', 'settings'])('plan fallback in %s', (component) => {
+  const monthlyLabel =
+    component === 'landing' ? /^ctaRegisterTrialUsed\b/ : 'planMonthly'
+
+  it('requires a separate plan choice after the portal confirms no subscription', async () => {
+    await renderPortal(component)
+    expect(screen.queryAllByText(monthlyLabel)).toHaveLength(0)
+    apiFetch.mockResolvedValueOnce(json(missingSubscription, 400))
+    fireEvent.click(screen.getByRole('button', { name: 'updatePayment' }))
+    const buttons = await screen.findAllByRole('button', { name: monthlyLabel })
+    if (component === 'landing') {
+      expect(buttons).toHaveLength(3)
+      buttons.forEach((button) => expect(button).toBeEnabled())
+    } else {
+      expect(screen.getByRole('button', { name: /planYearly/ })).toBeEnabled()
+    }
+    expect(apiFetch.mock.calls.map(([path]) => path)).toEqual([
+      '/api/billing/portal',
+    ])
+    expect(window.location.assign).not.toHaveBeenCalled()
+    const url = 'https://checkout.stripe.com/pay/monthly'
+    apiFetch.mockResolvedValueOnce(json({ url }))
+    fireEvent.click(buttons[0])
+    await waitFor(() => expect(window.location.assign).toHaveBeenCalledWith(url))
+    expect(apiFetch).toHaveBeenLastCalledWith('/api/billing/checkout', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ plan: 'monthly' }),
+      signal: expect.any(AbortSignal),
+    })
+  })
+
+  it.each([
+    [503, missingSubscription],
+    [400, { detail: 'No active subscription found.' }],
+  ] as const)('keeps recovery retryable for %i %j', async (status, body) => {
+    await renderPortal(component)
+    apiFetch.mockResolvedValueOnce(json(body, status))
+    fireEvent.click(screen.getByRole('button', { name: 'updatePayment' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('portalError')
+    expect(screen.getByRole('button', { name: 'updatePayment' })).toBeEnabled()
+    expect(screen.queryAllByText(monthlyLabel)).toHaveLength(0)
+  })
+
+  it.each(['session', 'status'])(
+    'discards the plan choice after a %s change',
+    async (change) => {
+      await renderPortal(component)
+      apiFetch.mockResolvedValueOnce(json(missingSubscription, 400))
+      fireEvent.click(screen.getByRole('button', { name: 'updatePayment' }))
+      await screen.findAllByRole('button', { name: monthlyLabel })
+      act(() => {
+        if (change === 'session') {
+          useAuthStore.getState().startSession('other-session')
+          useAuthStore.getState().setUser({
+            ...profile,
+            id: 2,
+            subscription_status: 'past_due',
+          })
+        } else {
+          useAuthStore.getState().setUser({
+            ...profile,
+            subscription_status: 'paused',
+          })
+        }
+      })
+      expect(
+        await screen.findByRole('button', { name: 'updatePayment' })
+      ).toBeEnabled()
+      expect(screen.queryAllByText(monthlyLabel)).toHaveLength(0)
+    }
+  )
+
+  it('ignores missing subscription decoded after a session change', async () => {
+    await renderPortal(component)
+    const body = Promise.withResolvers<unknown>()
+    const decode = vi.fn(() => body.promise)
+    apiFetch.mockResolvedValueOnce({ ok: false, status: 400, json: decode })
+    fireEvent.click(screen.getByRole('button', { name: 'updatePayment' }))
+    await waitFor(() => expect(decode).toHaveBeenCalledOnce())
+    act(() => {
+      useAuthStore.getState().startSession('other-session')
+      useAuthStore
+        .getState()
+        .setUser({ ...profile, id: 2, subscription_status: 'past_due' })
+    })
+    expect(apiFetch.mock.lastCall![1].signal.aborted).toBe(true)
+    await act(async () => body.resolve(missingSubscription))
+    expect(
+      await screen.findByRole('button', { name: 'updatePayment' })
+    ).toBeEnabled()
+    expect(screen.queryAllByText(monthlyLabel)).toHaveLength(0)
+    expect(window.location.assign).not.toHaveBeenCalled()
+  })
+})
+
+it('keeps an immediate checkout alive when the landing first offers plan selection', async () => {
+  landingState.mockResolvedValue({
+    subscribed: false,
+    paymentRecovery: true,
+    trialUsed: false,
+  })
+  const url = 'https://checkout.stripe.com/pay/monthly'
+  apiFetch
+    .mockResolvedValueOnce(json(missingSubscription, 400))
+    .mockResolvedValueOnce(json({ url }))
+  let clicked = false
+  render(
+    <React.Profiler
+      id="landing"
+      onRender={() => {
+        const monthly = document.querySelector<HTMLButtonElement>(
+          'button[aria-label="ctaRegisterTrialUsed planMonthlyName"]'
+        )
+        if (!monthly || clicked) return
+        clicked = true
+        monthly.click()
+      }}
+    >
+      <PricingSection
+        hasSession
+        allowRegistration
+        stripeEnabled
+        trialDays={0}
+        priceMonthly={10}
+        priceYearly={100}
+        totalPriceMonthly={0}
+        totalPriceYearly={0}
+      />
+    </React.Profiler>
+  )
+  fireEvent.click(await screen.findByRole('button', { name: 'updatePayment' }))
+  await waitFor(() => expect(window.location.assign).toHaveBeenCalledWith(url))
+})
+
+it('restores the landing access token before requesting the portal', async () => {
+  useAuthStore.setState({ accessToken: null })
+  await renderPortal('landing')
+  const token = Promise.withResolvers<string>()
+  vi.mocked(restoreAccessToken).mockReturnValueOnce(token.promise)
+  const url = 'https://billing.stripe.com/session/restored'
+  apiFetch.mockResolvedValueOnce(json({ url }))
+  fireEvent.click(screen.getByRole('button', { name: 'updatePayment' }))
+  expect(restoreAccessToken).toHaveBeenCalledWith(expect.any(AbortSignal))
+  expect(apiFetch).not.toHaveBeenCalled()
+  await act(async () => token.resolve('restored-token'))
+  expect(window.location.assign).toHaveBeenCalledWith(url)
+})
+
+it('keeps management for active accounts without a portal in Settings', async () => {
+  useAuthStore.getState().setUser({ ...profile, subscription_status: 'active' })
+  apiFetch.mockResolvedValueOnce(json(missingSubscription, 400))
+  render(<BillingSection />)
+  fireEvent.click(screen.getByRole('button', { name: 'manage' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('portalError')
+  expect(screen.getByRole('button', { name: 'manage' })).toBeEnabled()
+  expect(screen.queryByText('planMonthly')).toBeNull()
+})
+
 async function showCheckout(component: string) {
   if (component === 'onboarding') {
     apiFetch.mockResolvedValueOnce(json(savedProfile()))
@@ -204,13 +413,61 @@ async function showCheckout(component: string) {
       trialDays={0}
       priceMonthly={10}
       priceYearly={100}
-      totalPriceMonthly={120}
-      totalPriceYearly={100}
+      totalPriceMonthly={0}
+      totalPriceYearly={0}
     />
   )
-  await screen.findAllByText('ctaRegisterTrialUsed')
+  await screen.findByRole('button', {
+    name: 'ctaRegisterTrialUsed planMonthlyName',
+  })
   return { ...view, button: 'ctaRegisterTrialUsed', error: 'checkoutError' }
 }
+
+it('removes both the landing offer and its navigation link when Checkout confirms Premium', async () => {
+  landingState.mockResolvedValue({
+    subscribed: false,
+    paymentRecovery: false,
+    trialUsed: false,
+  })
+  render(
+    <>
+      <LandingNav
+        hasSession
+        stripeEnabled
+        navFeatures="Features"
+        navReviews="Reviews"
+        navPricing="Prices"
+        navFAQ="FAQ"
+        signIn="Sign in"
+        dashboard="Dashboard"
+        showReviews={false}
+      />
+      <PricingSection
+        hasSession
+        allowRegistration
+        stripeEnabled
+        trialDays={0}
+        priceMonthly={10}
+        priceYearly={100}
+        totalPriceMonthly={0}
+        totalPriceYearly={0}
+      />
+    </>
+  )
+  expect(await screen.findByRole('link', { name: 'Prices' })).toHaveAttribute(
+    'href',
+    '#pricing'
+  )
+  apiFetch
+    .mockResolvedValueOnce(json({ detail: 'subscription_already_active' }, 409))
+    .mockResolvedValueOnce(json(savedProfile('active')))
+  fireEvent.click(
+    screen.getByRole('button', { name: 'ctaRegisterTrialUsed planMonthlyName' })
+  )
+  await waitFor(() => expect(screen.queryByText('pricingTitle')).toBeNull())
+  expect(screen.queryByRole('link', { name: 'Prices' })).toBeNull()
+  expect(window.location.assign).not.toHaveBeenCalled()
+})
 
 describe.each(['onboarding', 'landing'])(
   'Checkout recovery in %s',
@@ -358,14 +615,11 @@ describe.each(['onboarding', 'paywall', 'dashboard'])(
             .mockResolvedValueOnce(json({}))
             .mockResolvedValueOnce(json({ lessons: [] }))
           render(<DashboardPage />)
-          await screen.findByText(
-            eligible ? 'premiumBannerDesc' : 'premiumBannerDescTrialUsed'
-          )
+          const terms = eligible ? 'cardTrialTerms' : 'paidTerms'
+          expect(await screen.findByText(terms)).toBeVisible()
           expect(
-            screen.getByText(
-              eligible ? 'premiumBannerCta' : 'premiumBannerCtaTrialUsed'
-            )
-          ).toBeInTheDocument()
+            screen.getByRole('button', { name: 'planMonthly' })
+          ).toHaveAccessibleDescription(`monthlyCommitment ${terms}`)
         }
       }
     )

@@ -15,6 +15,7 @@ import dynamic from 'next/dynamic'
 import type { ChatContextItem } from '@/lib/conversation-ws'
 import { PageLoading } from '@/components/ui/page-loading'
 import { FreemiumQuotaBanner } from '@/components/billing/FreemiumQuotaBanner'
+import FreeVoiceBalance from '@/components/conversation/FreeVoiceBalance'
 import { PaywallBanner } from '@/components/billing/PaywallBanner'
 import { MaintenanceGate } from '@/components/billing/MaintenanceBanner'
 import { apiFetch } from '@/lib/api'
@@ -376,22 +377,14 @@ function ConversationPageContent({ practice }: { practice?: LessonPractice }) {
     freemiumStatus.situations_remaining <= 0
   const exhaustedFeature = situationsExhausted ? 'situations' : 'voice'
 
-  const freemiumVoiceRemaining = freemiumStatus
-    ? Math.ceil(freemiumStatus.voice_remaining_seconds / 60)
-    : undefined
-  const freemiumVoiceLimit = freemiumStatus
-    ? Math.ceil(freemiumStatus.voice_limit_seconds / 60)
-    : undefined
-  const showFreemiumVoicePill =
-    stripeEnabled &&
-    !isSubscribed(user, stripeEnabled) &&
-    !freemiumTrialActive &&
-    freemiumStatus &&
-    freemiumStatus.voice_limit_seconds > 0
-
   const [initialContext, setInitialContext] = useState<
     ChatContextItem[] | undefined
   >(undefined)
+  const [assessmentStart, setAssessmentStart] = useState<{
+    targetLanguage: string
+    planId: number
+    messages: ChatContextItem[]
+  } | null>(null)
   const [autoStart, setAutoStart] = useState(!!practice)
   const [cefrLevel, setCefrLevel] = useState<string | null>(
     practice?.cefrLevel ?? null
@@ -400,7 +393,7 @@ function ConversationPageContent({ practice }: { practice?: LessonPractice }) {
   const [readyPlanKey, setReadyPlanKey] = useState<string>()
   const [voiceTrial, setVoiceTrial] = useState<{
     token: string
-    durationSeconds: number
+    durationSeconds?: number
     cefrLevel?: string
     targetLanguage?: string
   } | null>(null)
@@ -430,6 +423,9 @@ function ConversationPageContent({ practice }: { practice?: LessonPractice }) {
     if (practice) return
     setSessionActive(false)
     setSessionStarted(false)
+    setAssessmentStart((start) =>
+      start?.targetLanguage === activeLanguage?.code ? start : null
+    )
     const controller = new AbortController()
     const raw = sessionStorage.getItem('voice_context')
     if (raw) {
@@ -441,11 +437,27 @@ function ConversationPageContent({ practice }: { practice?: LessonPractice }) {
           parsed !== null &&
           'messages' in (parsed as Record<string, unknown>)
         ) {
-          const pkg = parsed as { messages: unknown }
-          if (Array.isArray(pkg.messages)) {
-            setInitialContext(pkg.messages as ChatContextItem[])
+          const pkg = parsed as Record<string, unknown>
+          if ('planId' in pkg) {
+            const auth = useAuthStore.getState()
+            if (
+              pkg.sessionVersion === auth.sessionVersion &&
+              pkg.userId === auth.user?.id &&
+              typeof pkg.planId === 'number' &&
+              typeof pkg.targetLanguage === 'string' &&
+              pkg.targetLanguage === activeLanguage?.code &&
+              Array.isArray(pkg.messages)
+            ) {
+              setAssessmentStart({
+                targetLanguage: pkg.targetLanguage,
+                planId: pkg.planId,
+                messages: pkg.messages,
+              })
+            }
+          } else if (Array.isArray(pkg.messages)) {
+            setInitialContext(pkg.messages)
+            setAutoStart(true)
           }
-          setAutoStart(true)
         } else if (Array.isArray(parsed)) {
           setInitialContext(parsed as ChatContextItem[])
           setAutoStart(true)
@@ -460,6 +472,7 @@ function ConversationPageContent({ practice }: { practice?: LessonPractice }) {
       try {
         const parsed = JSON.parse(trialRaw) as {
           token?: unknown
+          autoStart?: unknown
           durationSeconds?: unknown
           cefrLevel?: unknown
           targetLanguage?: unknown
@@ -468,9 +481,11 @@ function ConversationPageContent({ practice }: { practice?: LessonPractice }) {
           setVoiceTrial({
             token: parsed.token,
             durationSeconds:
-              typeof parsed.durationSeconds === 'number'
+              typeof parsed.durationSeconds === 'number' &&
+              Number.isSafeInteger(parsed.durationSeconds) &&
+              parsed.durationSeconds > 0
                 ? parsed.durationSeconds
-                : 300,
+                : undefined,
             cefrLevel:
               typeof parsed.cefrLevel === 'string'
                 ? parsed.cefrLevel
@@ -487,7 +502,7 @@ function ConversationPageContent({ practice }: { practice?: LessonPractice }) {
                 'I just completed the placement assessment. Please start a short, friendly voice conversation adapted to my level.',
             },
           ])
-          setAutoStart(true)
+          setAutoStart(parsed.autoStart !== false)
         }
       } catch {
         // malformed — ignore
@@ -498,12 +513,14 @@ function ConversationPageContent({ practice }: { practice?: LessonPractice }) {
     apiFetch('/api/study-plan/today', { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (!controller.signal.aborted && data?.cefr_level) {
-          setCefrLevel(data.cefr_level)
-        }
+        if (controller.signal.aborted) return
+        if (data?.cefr_level) setCefrLevel(data.cefr_level)
+        setAssessmentStart((start) =>
+          start && start.planId === data?.plan_id ? start : null
+        )
       })
       .catch(() => {
-        /* sin plan — usa default 1500ms */
+        if (!controller.signal.aborted) setAssessmentStart(null)
       })
       .finally(() => {
         if (!controller.signal.aborted) {
@@ -512,7 +529,7 @@ function ConversationPageContent({ practice }: { practice?: LessonPractice }) {
         }
       })
     return () => controller.abort()
-  }, [planKey, practice])
+  }, [planKey, activeLanguage?.code, practice])
 
   if (!practice && (!planReady || readyPlanKey !== planKey)) {
     return <ConversationLoading />
@@ -534,13 +551,24 @@ function ConversationPageContent({ practice }: { practice?: LessonPractice }) {
         !sessionActive &&
         !sessionStarted ? (
         <>
-          <FreemiumQuotaBanner feature={exhaustedFeature} className="mb-4" />
+          {exhaustedFeature === 'voice' &&
+          freemiumStatus &&
+          freemiumStatus.voice_limit_seconds > 0 ? (
+            <div className="mb-4">
+              <FreeVoiceBalance
+                seconds={freemiumStatus.voice_remaining_seconds}
+              />
+            </div>
+          ) : (
+            <FreemiumQuotaBanner feature={exhaustedFeature} className="mb-4" />
+          )}
           <PaywallBanner feature={exhaustedFeature} compact />
         </>
       ) : (
         <ConversationMode
-          initialContext={initialContext}
-          autoStart={autoStart}
+          initialContext={assessmentStart?.messages ?? initialContext}
+          expectedPlanId={assessmentStart?.planId}
+          autoStart={assessmentStart !== null || autoStart}
           cefrLevel={cefrLevel}
           targetLanguage={practice?.targetLanguage ?? activeLanguage?.code}
           lessonId={practice?.id}
@@ -553,12 +581,6 @@ function ConversationPageContent({ practice }: { practice?: LessonPractice }) {
               : practice?.title
           }
           onSessionActiveChange={handleSessionActiveChange}
-          freemiumVoiceRemaining={
-            showFreemiumVoicePill ? freemiumVoiceRemaining : undefined
-          }
-          freemiumVoiceLimit={
-            showFreemiumVoicePill ? freemiumVoiceLimit : undefined
-          }
         />
       )}
     </MaintenanceGate>

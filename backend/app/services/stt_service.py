@@ -55,8 +55,10 @@ class WhisperSTTService:
 
 class OpenAISTTService:
     def __init__(self, api_key: str, model: str) -> None:
+        if not isinstance(model, str) or not model.strip():
+            raise ValueError("STT_PROVIDER=openai requires OPENAI_STT_MODEL to be set")
         self._client = openai.AsyncOpenAI(api_key=api_key)
-        self.model = model
+        self.model = model.strip()
 
     async def health(self) -> None:
         """Raise if OpenAI STT is unreachable (lightweight models list call)."""
@@ -70,13 +72,13 @@ class OpenAISTTService:
         *,
         language: str,
     ) -> str:
-        """Transcribe audio using OpenAI Whisper API."""
+        """Transcribe a completed recording in the owning plan's language."""
         audio_file = (filename, io.BytesIO(audio_bytes), mime_type)
         response = await self._client.audio.transcriptions.create(
             model=self.model,
             file=audio_file,
-            language=language,
             timeout=60.0,
+            languages=[language],
         )
         text = response.text.strip()
         logger.info(

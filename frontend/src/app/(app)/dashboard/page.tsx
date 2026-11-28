@@ -5,17 +5,15 @@ import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { Check } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
-import { useBillingPortal } from '@/hooks/useBillingPortal'
 import { trackDashboardLink } from '@/lib/analytics'
-import { isSubscribed, needsPaymentRecovery, useAuthStore } from '@/store/auth'
+import { isSubscribed, useAuthStore } from '@/store/auth'
 import { useProgressStore } from '@/store/progress'
 import { useLanguageStore } from '@/store/language'
 import { useConfigStore } from '@/store/config'
-import { useTrialStatus } from '@/hooks/useTrialStatus'
 import OnboardingTour from '@/components/tour/OnboardingTour'
 import WhatsNew from '@/components/whats-new/WhatsNew'
 import { PageLoading } from '@/components/ui/page-loading'
-import { SubscriptionPlanButtons } from '@/components/billing/SubscriptionPlanButtons'
+import { BillingSection } from '@/components/settings/BillingSection'
 import { TrialExpiredNotice } from '@/components/billing/TrialExpiredNotice'
 import { DashboardAnnouncement } from '@/components/dashboard/DashboardAnnouncement'
 import {
@@ -44,21 +42,12 @@ interface CompletionState {
 export default function DashboardPage() {
   const t = useTranslations('dashboard')
   const tAssessment = useTranslations('assessment')
-  const tBilling = useTranslations('billing')
   const tNav = useTranslations('nav')
   const tPlan = useTranslations('plan')
   const tTarget = useTranslations('targetLanguages')
   const tError = useTranslations('error')
   const user = useAuthStore((s) => s.user)
   const stripeEnabled = useConfigStore((s) => s.stripeEnabled)
-  const stripeTrialDays = useConfigStore((s) => s.stripeTrialDays)
-  const configLoaded = useConfigStore((s) => s.loaded)
-  const trialEligible =
-    configLoaded &&
-    Number.isInteger(stripeTrialDays) &&
-    stripeTrialDays > 0 &&
-    user?.trial_used === false
-  const { freemiumTrialActive, freemiumTrialDaysLeft } = useTrialStatus()
 
   const {
     streak,
@@ -91,11 +80,6 @@ export default function DashboardPage() {
   const [vocabularyProgress, setVocabularyProgress] = useState(0)
   const [skipping, setSkipping] = useState(false)
   const [skipError, setSkipError] = useState(false)
-  const {
-    openPortal,
-    loading: portalLoading,
-    error: portalError,
-  } = useBillingPortal()
 
   const loadData = useCallback(async () => {
     const sequence = ++loadSequence.current
@@ -245,8 +229,8 @@ export default function DashboardPage() {
     ? totalDays
     : Math.min(progressDay + 1, totalDays)
   const vocabularyProgressPct = Math.round(vocabularyProgress * 100)
-  const paymentRecovery = needsPaymentRecovery(user)
-  const showPremiumBanner = stripeEnabled && !isSubscribed(user, stripeEnabled)
+  const showSubscriptionCard =
+    stripeEnabled && !isSubscribed(user, stripeEnabled)
 
   function getPerformanceLabel(value: number) {
     if (value < 0.5) return t('performanceNeedsPractice')
@@ -687,66 +671,9 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {showPremiumBanner && (
-          <div className="border-fl-border bg-fl-surface mb-6 border p-5">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-              <div className="flex gap-3">
-                <span className="text-fl-accent font-mono text-sm leading-none">
-                  ★
-                </span>
-                <div>
-                  <p className="text-fl-label text-fl-muted-2 mb-2 font-mono tracking-widest uppercase">
-                    {freemiumTrialActive
-                      ? t('freemiumTrialTitle', { days: freemiumTrialDaysLeft })
-                      : t(
-                          paymentRecovery
-                            ? 'premiumBannerPastDueTitle'
-                            : 'premiumBannerTitle'
-                        )}
-                  </p>
-                  <p className="text-fl-muted-2 font-mono text-xs leading-relaxed">
-                    {freemiumTrialActive
-                      ? t('freemiumTrialDesc', { days: freemiumTrialDaysLeft })
-                      : paymentRecovery
-                        ? t('premiumBannerPastDueDesc')
-                        : t(
-                            trialEligible
-                              ? 'premiumBannerDesc'
-                              : 'premiumBannerDescTrialUsed'
-                          )}
-                  </p>
-                </div>
-              </div>
-              {!freemiumTrialActive && (
-                <span className="text-fl-label text-fl-accent border-fl-accent/30 border px-3 py-1.5 font-mono tracking-widest whitespace-nowrap uppercase">
-                  {paymentRecovery
-                    ? t('premiumBannerPastDueCta')
-                    : t(
-                        trialEligible
-                          ? 'premiumBannerCta'
-                          : 'premiumBannerCtaTrialUsed'
-                      )}
-                </span>
-              )}
-            </div>
-            {paymentRecovery ? (
-              <div className="border-fl-border mt-4 border-t pt-4">
-                <button
-                  onClick={openPortal}
-                  disabled={portalLoading}
-                  className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full px-4 py-2.5 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-50 sm:w-auto"
-                >
-                  {portalLoading ? '...' : tBilling('updatePayment')}
-                </button>
-                {portalError && (
-                  <p className="text-fl-hint mt-3 font-mono text-red-500">
-                    {portalError}
-                  </p>
-                )}
-              </div>
-            ) : (
-              <SubscriptionPlanButtons className="border-fl-border mt-4 border-t pt-4" />
-            )}
+        {showSubscriptionCard && (
+          <div className="mb-6">
+            <BillingSection />
           </div>
         )}
 

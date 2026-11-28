@@ -387,6 +387,8 @@
     }
   },
   "common": {
+    "yes": "Sì",
+    "no": "No",
     "loading": "Caricamento...",
     "error": "Errore",
     "errorMessage": "Qualcosa è andato storto. Per favore riprova.",
@@ -910,6 +912,8 @@
     "announcementDismissError": "Impossibile chiudere l'annuncio. Riprova."
   },
   "assessment": {
+    "voiceDemoCheck": "Apri la tua demo vocale utilizzabile una sola volta per verificarne la disponibilità.",
+    "voiceLimitReached": "Hai raggiunto un limite di utilizzo per le conversazioni vocali.",
     "title": "Valutazione",
     "subtitle": "Livello QCER",
     "intro": "Ti porremo alcune domande per determinare il tuo livello di inglese.",
@@ -1035,6 +1039,12 @@
     "voiceTrialTitle": "Prova subito una vera conversazione",
     "voiceTrialDesc": "Parla gratis con Lingu per {minutes} minuti. Il tuo tutor si adatterà al livello che hai appena sbloccato.",
     "voiceTrialStart": "Inizia la conversazione gratuita",
+    "voiceFreeAction": "Usa il mio tempo gratuito ({duration})",
+    "voiceFreeDemoSaved": "Viene usato prima il tempo gratuito per le conversazioni vocali. La tua prova una tantum resta disponibile.",
+    "voiceIncludedDemoSaved": "Hai già accesso alle conversazioni vocali. La tua prova una tantum resta disponibile.",
+    "voiceDemoOffer": "Con la tua prova una tantum puoi parlare con Lingu per un massimo di {duration}.",
+    "voiceOfferCheck": "Prima di iniziare, controlla quanto tempo hai a disposizione per parlare con Lingu.",
+    "voiceOpen": "Apri la conversazione vocale",
     "voiceTrialSkip": "Salta per ora"
   },
   "plan": {
@@ -1745,6 +1755,17 @@
     "errorVadInit": "Non siamo riusciti ad avviare la conversazione vocale. Ricarica la pagina o prova con un browser aggiornato.",
     "warningTimeout": "La sessione termina tra {seconds}s",
     "sessionEnded": "Sessione terminata",
+    "dailyBalance": "Tempo rimasto oggi: {duration}",
+    "weeklyBalance": "Tempo rimasto questa settimana: {duration}",
+    "dailyReset": "Si rinnova alle 00:00 UTC.",
+    "weeklyReset": "Si rinnova il lunedì alle 00:00 UTC.",
+    "sessionEndedInactive": "La sessione è terminata per inattività.",
+    "sessionEndedDuration": "Il tempo a disposizione per questa sessione è terminato.",
+    "sessionEndedBalance": "La sessione si è conclusa perché è terminato il tempo di conversazione disponibile all’inizio.",
+    "demoDuration": "Prova una tantum: fino a {duration}.",
+    "freeBalance": "Tempo gratuito rimasto per le conversazioni vocali: {duration}.",
+    "demoSaved": "La tua prova una tantum resta disponibile.",
+    "quotaExceededWeekly": "Hai esaurito il tempo a disposizione per le conversazioni vocali di questa settimana.",
     "tapToStart": "Parla quando sei pronto",
     "you": "Tu",
     "assistant": "Lingu",
@@ -2024,6 +2045,7 @@
     "trialDays": "{days, plural, one {# giorno di prova} other {# giorni di prova}}",
     "planMonthly": "Mensile flessibile · {price}€/mese →",
     "planYearly": "Miglior offerta · {price}€/anno · 2 mesi gratis →",
+    "planYearlyStandard": "Annuale · {price}€/anno →",
     "checkoutError": "Impossibile avviare il pagamento. Riprova.",
     "pricingTitle": "Piani e prezzi",
     "pricingContext": "Questi piani si applicano a questa installazione. Il self-hosting non richiede un abbonamento a FreeLingo Cloud; l'amministratore configura accesso e limiti.",
@@ -2144,7 +2166,7 @@
     "noCardTrialDescription": "La tua prova Premium dura fino al {date}, senza carta né addebiti automatici. Dopo si applicano i limiti del piano gratuito, a meno che tu non ti abboni.",
     "monthlyCommitment": "Paga mese per mese, con un impegno iniziale minore.",
     "yearlyCommitment": "Un unico pagamento per tutto l'anno.",
-    "cardTrialTerms": "Quando ti abboni inizia una prova separata di {days} giorni, che non si somma ai giorni rimanenti della tua prova attuale. È richiesta una carta. Al termine viene addebitato il prezzo del piano scelto, salvo disdetta prima della fine della prova dell'abbonamento.",
+    "cardTrialTerms": "Quando ti abboni inizia una prova separata di {days} giorni. Questi giorni non si sommano agli eventuali giorni residui di una prova senza carta. È richiesta una carta. Al termine viene addebitato il prezzo del piano scelto, salvo disdetta prima della fine della prova dell'abbonamento.",
     "paidTerms": "È richiesta una carta. Il tuo abbonamento a pagamento inizia al momento dell'acquisto. Si rinnova con la periodicità scelta, salvo disdetta."
   },
   "freemium": {
@@ -2210,7 +2232,7 @@
   },
   "whatsNew": {
     "title": "Novità",
-    "version": "v1.14.20",
+    "version": "v1.14.25",
     "cta": "Capito",
     "entry1": {
       "label": "Esercitati nelle conversazioni di ogni giorno",

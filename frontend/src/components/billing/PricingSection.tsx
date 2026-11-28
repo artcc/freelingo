@@ -1,18 +1,17 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { Circle, CircleDot, Diamond, Check, Minus } from 'lucide-react'
 import { PageLoading } from '@/components/ui/page-loading'
-import { getLandingSubscriptionState } from '@/lib/landing-subscription'
+import { useBillingPortal } from '@/hooks/useBillingPortal'
+import { useLandingSubscription } from '@/hooks/useLandingSubscription'
 import { restoreAccessToken } from '@/lib/api'
 import { createCheckout } from '@/lib/billing'
-import { hasTwoMonthsFree } from '@/lib/billing-copy'
+import { getAnnualDiscount, type BillingInterval } from '@/lib/billing-copy'
 import { checkoutNavigationHref } from '@/lib/checkout-navigation'
 import { useAuthStore } from '@/store/auth'
-
-type BillingInterval = 'monthly' | 'yearly'
 
 interface PricingSectionProps {
   allowRegistration: boolean
@@ -38,53 +37,30 @@ export default function PricingSection({
   totalPriceYearly,
 }: PricingSectionProps) {
   const tBilling = useTranslations('billing')
+  const tCommon = useTranslations('common')
   const tLanding = useTranslations('landing')
   const locale = useLocale()
   const sessionVersion = useAuthStore((s) => s.sessionVersion)
-  const [lookupVersion, setLookupVersion] = useState<number | null>(null)
-  const [subscribed, setSubscribed] = useState<boolean | null>(
-    hasSession ? null : false
-  )
-  const [trialUsed, setTrialUsed] = useState<boolean | null>(false)
+  const lookup = useLandingSubscription(stripeEnabled && hasSession)
+  const paymentRecovery = lookup?.paymentRecovery === true
+  const portal = useBillingPortal({
+    paymentRecovery: stripeEnabled && hasSession && paymentRecovery,
+    restoreSession: true,
+  })
   const [checkoutLoading, setCheckoutLoading] =
     useState<BillingInterval | null>(null)
   const [checkoutError, setCheckoutError] = useState<string | null>(null)
   const checkoutRequest = useRef<AbortController | null>(null)
-  useEffect(() => {
+  // Cancel the previous checkout before the new plan buttons can be used.
+  useLayoutEffect(() => {
     setCheckoutLoading(null)
     setCheckoutError(null)
     return () => checkoutRequest.current?.abort()
-  }, [sessionVersion])
-
-  useEffect(() => {
-    if (!hasSession) {
-      setSubscribed(false)
-      setTrialUsed(false)
-      setLookupVersion(null)
-      return
-    }
-    let cancelled = false
-    setSubscribed(null)
-    async function checkSubscription() {
-      const state = await getLandingSubscriptionState()
-      if (
-        cancelled ||
-        useAuthStore.getState().sessionVersion !== sessionVersion
-      )
-        return
-      setSubscribed(state.subscribed)
-      setTrialUsed(state.trialUsed)
-      setLookupVersion(sessionVersion)
-    }
-    void checkSubscription()
-    return () => {
-      cancelled = true
-    }
-  }, [hasSession, sessionVersion])
+  }, [sessionVersion, portal.canChoosePlan])
 
   if (!stripeEnabled) return null
 
-  if (hasSession && (subscribed === null || lookupVersion !== sessionVersion)) {
+  if (hasSession && !lookup) {
     return (
       <section className="mx-auto flex min-h-80 w-full max-w-5xl items-center justify-center px-6 pb-24">
         <PageLoading fullScreen={false} />
@@ -92,7 +68,35 @@ export default function PricingSection({
     )
   }
 
-  if (hasSession && subscribed) return null
+  if (hasSession && lookup?.subscribed) return null
+
+  if (hasSession && paymentRecovery && !portal.canChoosePlan) {
+    return (
+      <section className="mx-auto w-full max-w-5xl px-6 pb-24">
+        <div className="border-fl-border bg-fl-surface mx-auto max-w-2xl space-y-3 border p-6 font-sans">
+          <h2 className="text-fl-fg text-xl font-bold tracking-tight">
+            {tBilling('pastDueTitle')}
+          </h2>
+          <p className="text-fl-muted-1 text-sm leading-relaxed">
+            {tBilling('pastDueDesc')}
+          </p>
+          <button
+            type="button"
+            onClick={portal.openPortal}
+            disabled={portal.loading}
+            className="text-fl-accent focus-visible:outline-fl-accent inline-block text-sm font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+          >
+            {portal.loading ? '...' : tBilling('updatePayment')}
+          </button>
+          {portal.error && (
+            <p className="text-fl-error text-sm" role="alert">
+              {portal.error}
+            </p>
+          )}
+        </div>
+      </section>
+    )
+  }
 
   async function startCheckout(plan: BillingInterval) {
     if (checkoutLoading) return
@@ -114,7 +118,6 @@ export default function PricingSection({
       const url = await createCheckout(plan, controller.signal)
       if (obsolete()) return
       if (url) window.location.assign(url)
-      else setSubscribed(true)
     } catch {
       if (obsolete()) return
       setCheckoutError(tBilling('checkoutError'))
@@ -123,8 +126,22 @@ export default function PricingSection({
     }
   }
 
-  const canStartTrial =
-    Number.isInteger(trialDays) && trialDays > 0 && trialUsed === false
+  const trialUsed = hasSession
+    ? lookup?.trialUsed
+    : allowRegistration
+      ? false
+      : null
+  const eligibilityKnown =
+    Number.isInteger(trialDays) &&
+    trialDays >= 0 &&
+    typeof trialUsed === 'boolean'
+  const canStartTrial = eligibilityKnown && trialDays > 0 && trialUsed === false
+  const pricingDescription = !eligibilityKnown
+    ? 'paywallNoChargeTrialUsed'
+    : canStartTrial
+      ? 'pricingDesc'
+      : 'pricingDescTrialUsed'
+  const annualDiscount = getAnnualDiscount(priceMonthly, priceYearly)
   const planIcons = [Circle, CircleDot, Diamond]
 
   const freeRows = ['f1', 'f2', 'f3', 'f4', 'f5']
@@ -148,7 +165,7 @@ export default function PricingSection({
       monthly: true,
       yearly: true,
     },
-    ...(hasTwoMonthsFree(priceMonthly, priceYearly)
+    ...(annualDiscount === 'two-months-free'
       ? [
           {
             label: tBilling('planFeature.feature2'),
@@ -160,6 +177,12 @@ export default function PricingSection({
       : []),
   ]
 
+  const paidCta =
+    !hasSession && !allowRegistration
+      ? tLanding('signIn')
+      : tBilling(canStartTrial ? 'ctaRegister' : 'ctaRegisterTrialUsed')
+  const yearlyCta = hasSession && checkoutLoading === 'yearly' ? '...' : paidCta
+  const yearlyCtaName = `${yearlyCta} ${tBilling('planYearlyName')}`
   const plans = [
     {
       name: tBilling('planFreeBadge'),
@@ -168,11 +191,16 @@ export default function PricingSection({
       priceLabel: null,
       badge: null,
       desc: tBilling(
-        freemiumTrialEnabled ? 'planFreeTrialDesc' : 'planFreeDesc'
+        !hasSession && allowRegistration && freemiumTrialEnabled
+          ? 'planFreeTrialDesc'
+          : 'planFreeDesc'
       ),
       badgeStyle: '',
       href: hasSession ? '/dashboard' : '/register',
-      cta: tBilling('planFreeCta'),
+      cta:
+        !hasSession && !allowRegistration
+          ? tLanding('signIn')
+          : tBilling('planFreeCta'),
       isFree: true as const,
     },
     {
@@ -185,7 +213,7 @@ export default function PricingSection({
       desc: null,
       badgeStyle: 'text-fl-accent border-fl-accent/30',
       href: hasSession ? '/dashboard' : '/register?plan=monthly',
-      cta: tBilling(canStartTrial ? 'ctaRegister' : 'ctaRegisterTrialUsed'),
+      cta: paidCta,
       isFree: false as const,
       interval: 'monthly' as const,
     },
@@ -195,11 +223,11 @@ export default function PricingSection({
       price: priceYearly,
       priceLabel: tBilling('year'),
       originalPrice: totalPriceYearly,
-      badge: tBilling('bestValue'),
+      badge: annualDiscount ? tBilling('bestValue') : null,
       desc: null,
       badgeStyle: 'text-fl-accent border-fl-accent/30',
       href: hasSession ? '/dashboard' : '/register?plan=yearly',
-      cta: tBilling(canStartTrial ? 'ctaRegister' : 'ctaRegisterTrialUsed'),
+      cta: paidCta,
       isFree: false as const,
       interval: 'yearly' as const,
     },
@@ -215,9 +243,7 @@ export default function PricingSection({
           {tBilling('pricingContext')}
         </p>
         <p className="text-fl-muted-1 font-sans text-sm">
-          {tBilling(canStartTrial ? 'pricingDesc' : 'pricingDescTrialUsed', {
-            days: trialDays,
-          })}
+          {tBilling(pricingDescription, { days: trialDays })}
         </p>
       </div>
 
@@ -225,6 +251,11 @@ export default function PricingSection({
       <div className="mb-12 grid grid-cols-1 gap-4 md:grid-cols-3">
         {plans.map((plan) => {
           const Icon = plan.icon
+          const cta =
+            hasSession && !plan.isFree && checkoutLoading === plan.interval
+              ? '...'
+              : plan.cta
+          const ctaName = plan.isFree ? undefined : `${cta} ${plan.name}`
           return (
             <div
               key={plan.name}
@@ -300,13 +331,15 @@ export default function PricingSection({
                 <button
                   type="button"
                   disabled={checkoutLoading !== null}
+                  aria-label={ctaName}
                   onClick={() => startCheckout(plan.interval)}
                   className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 inline-block px-6 py-2.5 text-center font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-50"
                 >
-                  {checkoutLoading === plan.interval ? '...' : plan.cta}
+                  {cta}
                 </button>
               ) : (
                 <Link
+                  aria-label={ctaName}
                   href={
                     !hasSession && !allowRegistration
                       ? checkoutNavigationHref(
@@ -321,9 +354,7 @@ export default function PricingSection({
                       : 'bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90'
                   }`}
                 >
-                  {!hasSession && !allowRegistration
-                    ? tLanding('signIn')
-                    : plan.cta}
+                  {cta}
                 </Link>
               )}
               {!plan.isFree && (
@@ -367,34 +398,41 @@ export default function PricingSection({
                   i < tableRows.length - 1 ? 'border-fl-border border-b' : ''
                 }
               >
-                <td className="text-fl-muted-1 px-3 py-3 font-mono text-xs sm:px-5">
+                <th
+                  scope="row"
+                  className="text-fl-muted-1 px-3 py-3 text-left font-mono text-xs font-normal sm:px-5"
+                >
                   {row.label}
-                </td>
-                <td className="px-1 py-3 text-center sm:px-4">
-                  {row.free === 'limited' ? (
-                    <span className="text-fl-muted-2 text-fl-label font-mono tracking-normal wrap-anywhere uppercase sm:tracking-widest">
-                      {tBilling('limitedLabel')}
-                    </span>
-                  ) : row.free ? (
-                    <Check className="text-fl-accent mx-auto h-3.5 w-3.5" />
-                  ) : (
-                    <Minus className="text-fl-muted-4 mx-auto h-3.5 w-3.5" />
-                  )}
-                </td>
-                <td className="px-1 py-3 text-center sm:px-4">
-                  {row.monthly ? (
-                    <Check className="text-fl-accent mx-auto h-3.5 w-3.5" />
-                  ) : (
-                    <Minus className="text-fl-muted-4 mx-auto h-3.5 w-3.5" />
-                  )}
-                </td>
-                <td className="px-1 py-3 text-center sm:px-4">
-                  {row.yearly ? (
-                    <Check className="text-fl-accent mx-auto h-3.5 w-3.5" />
-                  ) : (
-                    <Minus className="text-fl-muted-4 mx-auto h-3.5 w-3.5" />
-                  )}
-                </td>
+                </th>
+                {(['free', 'monthly', 'yearly'] as const).map((plan) => {
+                  const included = row[plan]
+                  return (
+                    <td key={plan} className="px-1 py-3 text-center sm:px-4">
+                      {included === 'limited' ? (
+                        <span className="text-fl-muted-2 text-fl-label font-mono tracking-normal wrap-anywhere uppercase sm:tracking-widest">
+                          {tBilling('limitedLabel')}
+                        </span>
+                      ) : (
+                        <>
+                          {included ? (
+                            <Check
+                              aria-hidden="true"
+                              className="text-fl-accent mx-auto h-3.5 w-3.5"
+                            />
+                          ) : (
+                            <Minus
+                              aria-hidden="true"
+                              className="text-fl-muted-4 mx-auto h-3.5 w-3.5"
+                            />
+                          )}
+                          <span className="sr-only">
+                            {tCommon(included ? 'yes' : 'no')}
+                          </span>
+                        </>
+                      )}
+                    </td>
+                  )
+                })}
               </tr>
             ))}
           </tbody>
@@ -406,30 +444,26 @@ export default function PricingSection({
           <button
             type="button"
             disabled={checkoutLoading !== null}
+            aria-label={yearlyCtaName}
             onClick={() => startCheckout('yearly')}
             className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 inline-block px-10 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-50"
           >
-            {checkoutLoading === 'yearly'
-              ? '...'
-              : tBilling(
-                  canStartTrial ? 'ctaRegister' : 'ctaRegisterTrialUsed'
-                )}
+            {yearlyCta}
           </button>
         ) : (
           <Link
+            aria-label={yearlyCtaName}
             href={checkoutNavigationHref(
               allowRegistration ? '/register' : '/login',
               'yearly'
             )}
             className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 inline-block px-10 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
           >
-            {allowRegistration
-              ? tBilling(canStartTrial ? 'ctaRegister' : 'ctaRegisterTrialUsed')
-              : tLanding('signIn')}
+            {yearlyCta}
           </Link>
         )}
         {checkoutError && (
-          <p className="text-fl-error mt-3 font-mono text-xs">
+          <p className="text-fl-error mt-3 font-mono text-xs" role="alert">
             {checkoutError}
           </p>
         )}

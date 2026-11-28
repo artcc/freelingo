@@ -294,6 +294,9 @@ describe('Lesson practice entry', () => {
     setVoiceQuota(0)
     render(<ConversationPage />)
     await screen.findByTestId('paywall')
+    expect(
+      screen.getByText('conversation.freeBalance conversation.weeklyReset')
+    ).toBeVisible()
     expect(mocks.voice).not.toHaveBeenCalled()
   })
 
@@ -314,8 +317,13 @@ describe('Lesson practice entry', () => {
       act(() => setVoiceQuota(0))
       if (mode === 'demo') {
         expect(screen.getByTestId('voice')).toBeInTheDocument()
+        expect(
+          mocks.voice.mock.lastCall?.[0].voiceTrialDurationSeconds
+        ).toBeUndefined()
         expect(screen.queryByTestId('paywall')).toBeNull()
-        expect(mocks.voice.mock.lastCall?.[0].voiceTrialToken).toBe('demo-token')
+        expect(mocks.voice.mock.lastCall?.[0].voiceTrialToken).toBe(
+          'demo-token'
+        )
       } else {
         expect(screen.getByTestId('paywall')).toBeInTheDocument()
         expect(screen.queryByTestId('voice')).toBeNull()
@@ -386,9 +394,7 @@ describe('Lesson practice entry', () => {
         if (active) {
           expect(screen.getByTestId('voice')).toBeInTheDocument()
           expect(screen.queryByTestId('paywall')).toBeNull()
-          act(() =>
-            mocks.voice.mock.lastCall?.[0].onSessionActiveChange(false)
-          )
+          act(() => mocks.voice.mock.lastCall?.[0].onSessionActiveChange(false))
           expect(screen.getByTestId('voice')).toBeInTheDocument()
           expect(screen.queryByTestId('paywall')).toBeNull()
         } else {
@@ -630,6 +636,68 @@ describe('Ordinary conversation loading', () => {
     )
   })
 
+  it.each([
+    { switchPlan: true, cachedPlan: 8, persistedPlan: 8, start: false },
+    { switchPlan: false, cachedPlan: 8, persistedPlan: 9, start: false },
+    { switchPlan: false, cachedPlan: 9, persistedPlan: 8, start: true },
+  ])(
+    'keeps ordinary assessment startup scoped to its plan: %j',
+    async ({ switchPlan, cachedPlan, persistedPlan, start }) => {
+      mocks.params = ''
+      const messages = [
+        { role: 'user', content: 'Practise at my assessed level.' },
+      ]
+      const plan = {
+        id: cachedPlan,
+        cefr_level: 'B1',
+        progress_day: 0,
+        total_days: 48,
+        completion_pct: 0,
+      }
+      useLanguageStore.setState({
+        userLanguages: [
+          { target_language: 'en-GB', is_active: true, progress: null, plan },
+        ],
+      })
+      sessionStorage.setItem(
+        'voice_context',
+        JSON.stringify({
+          messages,
+          planId: 8,
+          targetLanguage: 'en-GB',
+          sessionVersion: useAuthStore.getState().sessionVersion,
+          userId: 1,
+        })
+      )
+      let finish!: (value: Response) => void
+      mocks.apiFetch.mockReturnValueOnce(
+        new Promise<Response>((resolve) => {
+          finish = resolve
+        })
+      )
+      render(<ConversationPage />)
+      if (switchPlan) {
+        act(() =>
+          useLanguageStore.setState({
+            activeLanguage: getLanguageByCode('de-DE') ?? null,
+          })
+        )
+      }
+      await act(async () => {
+        finish(response({ plan_id: persistedPlan, cefr_level: 'A2' }))
+      })
+      await screen.findByTestId('voice')
+      expect(mocks.voice.mock.lastCall?.[0]).toMatchObject({
+        targetLanguage: switchPlan ? 'de-DE' : 'en-GB',
+        autoStart: start,
+        expectedPlanId: start ? 8 : undefined,
+        initialContext: start ? messages : undefined,
+        cefrLevel: switchPlan ? null : 'A2',
+      })
+      expect(mocks.voice.mock.lastCall?.[0].voiceTrialToken).toBeUndefined()
+    }
+  )
+
   it('retains planless entry after a failed lookup without reusing the previous language level', async () => {
     mocks.params = ''
     mocks.apiFetch
@@ -676,28 +744,32 @@ describe('Ordinary conversation loading', () => {
     }
   })
 
-  it('preserves the assessment trial context after plan loading', async () => {
-    mocks.params = ''
-    sessionStorage.setItem(
-      'assessment_voice_trial',
-      JSON.stringify({
-        token: 'trial-token',
-        durationSeconds: 120,
-        cefrLevel: 'B1',
-        targetLanguage: 'fr-FR',
-      })
-    )
-    render(<ConversationPage />)
-    await screen.findByTestId('voice')
-    expect(mocks.voice).toHaveBeenLastCalledWith(
-      expect.objectContaining({
-        trialMode: true,
-        voiceTrialToken: 'trial-token',
-        voiceTrialDurationSeconds: 120,
-        autoStart: true,
-        cefrLevel: 'B1',
-        targetLanguage: 'fr-FR',
-      })
-    )
-  })
+  it.each([undefined, false])(
+    'preserves the assessment trial context and start choice (%s)',
+    async (autoStart) => {
+      mocks.params = ''
+      sessionStorage.setItem(
+        'assessment_voice_trial',
+        JSON.stringify({
+          token: 'trial-token',
+          autoStart,
+          durationSeconds: 120,
+          cefrLevel: 'B1',
+          targetLanguage: 'fr-FR',
+        })
+      )
+      render(<ConversationPage />)
+      await screen.findByTestId('voice')
+      expect(mocks.voice).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          trialMode: true,
+          voiceTrialToken: 'trial-token',
+          voiceTrialDurationSeconds: 120,
+          autoStart: autoStart !== false,
+          cefrLevel: 'B1',
+          targetLanguage: 'fr-FR',
+        })
+      )
+    }
+  )
 })

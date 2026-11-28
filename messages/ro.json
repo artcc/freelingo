@@ -387,6 +387,8 @@
     }
   },
   "common": {
+    "yes": "Da",
+    "no": "Nu",
     "loading": "Se încarcă...",
     "error": "Eroare",
     "errorMessage": "Ceva a mers greșit. Încearcă din nou.",
@@ -910,6 +912,8 @@
     "announcementDismissError": "Anunțul nu a putut fi închis. Încearcă din nou."
   },
   "assessment": {
+    "voiceDemoCheck": "Deschide demonstrația vocală de unică folosință pentru a verifica disponibilitatea.",
+    "voiceLimitReached": "Ai atins o limită de utilizare pentru conversațiile vocale.",
     "title": "Evaluare",
     "subtitle": "Plasare CEFR",
     "intro": "Îți vom pune câteva întrebări pentru a determina nivelul tău de engleză.",
@@ -1035,6 +1039,12 @@
     "voiceTrialTitle": "Încearcă o conversație reală acum",
     "voiceTrialDesc": "Vorbește gratuit cu Lingu timp de {minutes} min. Profesorul tău se va adapta la nivelul pe care tocmai l-ai deblocat.",
     "voiceTrialStart": "Începe conversația gratuită",
+    "voiceFreeAction": "Folosește timpul gratuit: {duration}",
+    "voiceFreeDemoSaved": "Folosești mai întâi timpul gratuit pentru conversații vocale. Conversația unică de probă rămâne disponibilă.",
+    "voiceIncludedDemoSaved": "Accesul tău actual include conversațiile vocale. Conversația unică de probă rămâne disponibilă.",
+    "voiceDemoOffer": "Poți încerca o singură dată o conversație cu Lingu, de cel mult {duration}.",
+    "voiceOfferCheck": "Înainte să începi, verifică cât timp ai la dispoziție pentru conversații vocale.",
+    "voiceOpen": "Deschide conversația vocală",
     "voiceTrialSkip": "Omite deocamdată"
   },
   "plan": {
@@ -1752,6 +1762,17 @@
     "quotaMinutes": "Minute azi",
     "quotaUnlimited": "Nelimitat",
     "quotaExceededSessions": "Ai folosit toate sesiunile pentru această săptămână.",
+    "dailyBalance": "Timp rămas astăzi: {duration}",
+    "weeklyBalance": "Timp rămas săptămâna aceasta: {duration}",
+    "dailyReset": "Limita se reînnoiește la 00:00 UTC.",
+    "weeklyReset": "Limita se reînnoiește lunea la 00:00 UTC.",
+    "sessionEndedInactive": "Sesiunea s-a încheiat din cauza inactivității.",
+    "sessionEndedDuration": "Timpul alocat sesiunii a expirat.",
+    "sessionEndedBalance": "Sesiunea s-a încheiat după ce ai folosit timpul de conversație disponibil la început.",
+    "demoDuration": "Conversație unică de probă: cel mult {duration}.",
+    "freeBalance": "Timp gratuit rămas pentru conversații vocale: {duration}.",
+    "demoSaved": "Conversația unică de probă rămâne disponibilă.",
+    "quotaExceededWeekly": "Ai epuizat timpul alocat săptămâna aceasta pentru conversații vocale.",
     "quotaExceededTime": "Ai folosit tot timpul zilnic de practică.",
     "quotaExceededTokens": "Ai atins limita lunară de utilizare a IA. Poți continua după reînnoirea acesteia.",
     "freemiumVoiceRemaining": "Voce gratuită: {remaining}/{limit} min săptămâna aceasta",
@@ -2024,6 +2045,7 @@
     "trialDays": "{days, plural, one {# zi de probă} few {# zile de probă} other {# zile de probă}}",
     "planMonthly": "Lunar flexibil · {price}€/lună →",
     "planYearly": "Cea mai bună ofertă · {price}€/an · 2 luni gratuite →",
+    "planYearlyStandard": "Anual · {price}€/an →",
     "checkoutError": "Nu s-a putut iniția plata. Încearcă din nou.",
     "pricingTitle": "Planuri și prețuri",
     "pricingContext": "Aceste planuri se aplică acestei instalări. Găzduirea proprie nu necesită abonament FreeLingo Cloud; administratorul configurează accesul și limitele.",
@@ -2102,9 +2124,9 @@
     "openSourceDesc": "Găzduieşte-l gratuit pe propriul server",
     "openSourceCta": "Vezi pe GitHub",
     "planFreeBadge": "Gratuit pentru totdeauna",
-    "priceAmount": "{amount} lei",
+    "priceAmount": "{amount} €",
     "pricePerPeriod": "/ {period}",
-    "priceOriginal": "{price} lei / {period}",
+    "priceOriginal": "{price} € / {period}",
     "planFreeDesc": "Fără card. Acces gratuit cu limite de utilizare; treci la Premium când ai nevoie de mai mult.",
     "planFreeCta": "Începe",
     "limitedLabel": "Limitat"
@@ -2144,7 +2166,7 @@
     "noCardTrialDescription": "Perioada ta de probă Premium durează până la {date}, fără card sau debitare automată. După aceea se aplică limitele planului gratuit, dacă nu te abonezi.",
     "monthlyCommitment": "Plătește lunar, cu un angajament financiar inițial mai mic.",
     "yearlyCommitment": "O singură plată pentru întregul an.",
-    "cardTrialTerms": "Când te abonezi, începe o perioadă de probă separată de {days} zile; aceasta nu se adaugă zilelor rămase din perioada ta de probă actuală. Este necesar un card. Ulterior se percepe prețul planului ales, dacă nu anulezi înainte de încheierea perioadei de probă a abonamentului.",
+    "cardTrialTerms": "Când te abonezi, începe o perioadă de probă separată de {days} zile. Aceste zile nu se adaugă celor care ți-ar putea rămâne dintr-o perioadă de probă fără card. Este necesar un card. Ulterior se percepe prețul planului ales, dacă nu anulezi înainte de încheierea perioadei de probă a abonamentului.",
     "paidTerms": "Este necesar un card. Abonamentul tău plătit începe la achiziție. Se reînnoiește la intervalul ales, dacă nu îl anulezi."
   },
   "freemium": {
@@ -2210,7 +2232,7 @@
   },
   "whatsNew": {
     "title": "Noutăți",
-    "version": "v1.14.20",
+    "version": "v1.14.25",
     "cta": "Am înțeles",
     "entry1": {
       "label": "Exersează conversații de zi cu zi",

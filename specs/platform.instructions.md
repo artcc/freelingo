@@ -67,6 +67,8 @@ The refresh token is an opaque `secrets.token_urlsafe(64)` value stored in an `h
 under `refresh:{token}` in Redis. Cookie lifetime and Redis TTL derive from
 `REFRESH_TOKEN_EXPIRE_DAYS` in the same settings, measured in days. Refresh rotation deletes the old
 Redis token before issuing a replacement. Logout deletes the current token and clears the cookie.
+Both lifetimes must be positive integers. Changes apply to newly issued tokens, including rotated
+refresh tokens; they do not alter the expiration of tokens already issued.
 
 `apiFetch` adds the bearer token. When a request that had an access token returns 401 within the same
 authentication session, it shares one refresh request, stores the new access token, and retries. A
@@ -77,6 +79,12 @@ profile. Logout also advances this version; normal `setTokens` rotation preserve
 an earlier session raises an abort error rather than renewing, retrying under, or altering a newer
 session. These checks protect client state; backend authentication and refresh-cookie rotation remain
 authoritative.
+
+Voice startup also uses the shared renewal request if the access token is about to expire.
+The client uses `exp` only to schedule that renewal; the WebSocket still verifies the token.
+A transient proactive renewal failure or a 30-second wait ends the voice attempt without logging
+the user out. Timing out the voice attempt leaves the shared HTTP rotation in progress so that
+the browser can still receive its replacement refresh cookie.
 
 `requestAccessToken()` shares one in-flight refresh HTTP request between shell initialization and
 `apiFetch` recovery within the same session version. It sends the known access token as bearer context
@@ -111,9 +119,11 @@ conflicts always follow the shared session-invalidation rule.
 Avatar renewal failures fall back to the image placeholder. Avatar cache publication checks session
 identity after reading the blob, and obsolete completion cannot clear newer pending work.
 Landing subscription checks refresh before reading `/me`, including when the stored access token may
-have expired while browsing public pages. They cache successful reads by session identity, not failed
-authentication/network responses. Ordinary failures retain the public-page fallback without logout or redirect;
-an obsolete response cannot clear a newer session's cached lookup.
+have expired while browsing public pages. Navigation and pricing share the in-flight read for the
+current session; a later visit reads the profile again. After `/me` succeeds, its verified access
+token is kept in memory for subsequent billing actions without overwriting a newer token or session.
+Ordinary failures do not log out or redirect the visitor. An obsolete result cannot clear a newer
+request. Subscription display rules are defined in `subscriptions-freemium.instructions.md`.
 
 Login, conversation-trial profile refresh, billing confirmation, onboarding profile updates, and profile/
 conversation settings check session identity before publishing the returned user. Login and conversation

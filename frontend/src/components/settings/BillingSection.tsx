@@ -3,12 +3,12 @@
 import { Suspense } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import { Check } from 'lucide-react'
 import { useBillingPortal } from '@/hooks/useBillingPortal'
 import { useTrialStatus } from '@/hooks/useTrialStatus'
 import { useAuthStore, isSubscribed, needsPaymentRecovery } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
 import { SubscriptionPlanButtons } from '@/components/billing/SubscriptionPlanButtons'
+import { PremiumBenefits } from '@/components/billing/PremiumBenefits'
 import { getSelectedPlan } from '@/lib/checkout-navigation'
 
 function SelectedPlanButtons() {
@@ -27,15 +27,17 @@ export function BillingSection() {
   const locale = useLocale()
   const user = useAuthStore((s) => s.user)
   const stripeEnabled = useConfigStore((s) => s.stripeEnabled)
+  const paymentRecovery = needsPaymentRecovery(user)
   const {
     openPortal,
     loading: portalLoading,
     error: portalError,
-  } = useBillingPortal()
-  const paymentRecovery = needsPaymentRecovery(user)
-  const canManageBilling = isSubscribed(user, stripeEnabled) || paymentRecovery
+    canChoosePlan,
+  } = useBillingPortal({ paymentRecovery: stripeEnabled && paymentRecovery })
+  const subscribed = isSubscribed(user, stripeEnabled)
+  const showPortal = subscribed || (paymentRecovery && !canChoosePlan)
   const { freemiumTrialActive } = useTrialStatus()
-  const noCardTrial = freemiumTrialActive && !canManageBilling
+  const noCardTrial = freemiumTrialActive && !subscribed && !paymentRecovery
 
   if (!stripeEnabled) return null
 
@@ -130,7 +132,7 @@ export function BillingSection() {
             </div>
           )}
 
-        {paymentRecovery && (
+        {paymentRecovery && !canChoosePlan && (
           <div className="border border-yellow-500/30 bg-yellow-500/5 p-3">
             <p className="text-sm font-semibold text-yellow-500">
               {tBilling('pastDueTitle')}
@@ -141,44 +143,14 @@ export function BillingSection() {
           </div>
         )}
 
-        {!canManageBilling && (
-          <div className="border-fl-border space-y-3 border-t pt-4">
-            <div>
-              <h3 className="text-fl-fg text-lg font-semibold">
-                {tOffer('benefitsTitle')}
-              </h3>
-              <p className="text-fl-muted-1 mt-1 text-sm leading-relaxed">
-                {tOffer('benefitsDescription')}
-              </p>
-            </div>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {[
-                'benefitsVoice',
-                'benefitsChat',
-                'benefitsComprehension',
-                'benefitsLessonsGames',
-                'benefitsLanguages',
-              ].map((benefit) => (
-                <li
-                  key={benefit}
-                  className="text-fl-muted-1 flex items-start gap-2 text-sm leading-relaxed"
-                >
-                  <Check
-                    className="text-fl-accent mt-0.5 h-4 w-4 shrink-0"
-                    aria-hidden="true"
-                  />
-                  <span>{tOffer(benefit)}</span>
-                </li>
-              ))}
-            </ul>
-            <p className="text-fl-muted-2 text-sm leading-relaxed">
-              {tOffer('generalLimits')}
-            </p>
+        {!showPortal && (
+          <div className="border-fl-border border-t pt-4">
+            <PremiumBenefits />
           </div>
         )}
 
         {/* Manage or subscribe button */}
-        {canManageBilling ? (
+        {showPortal ? (
           <button
             onClick={openPortal}
             disabled={portalLoading}

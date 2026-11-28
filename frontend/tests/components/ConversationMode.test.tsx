@@ -54,13 +54,9 @@ vi.mock('next-intl', async (importOriginal) => {
     useLocale: () => 'en',
     useTranslations: () =>
       Object.assign(
-        (
-          key: string,
-          values?: { seconds?: number; remaining?: number; limit?: number }
-        ) => {
+        (key: string, values?: { seconds?: number; duration?: string }) => {
           if (key === 'warningTimeout') return `${key}:${values?.seconds}`
-          if (key === 'freemiumVoiceRemaining')
-            return `${key}:${values?.remaining}/${values?.limit}`
+          if (values?.duration !== undefined) return `${key}:${values.duration}`
           return key
         },
         {
@@ -71,7 +67,10 @@ vi.mock('next-intl', async (importOriginal) => {
   }
 })
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: mocks.push }) }))
-vi.mock('@/lib/api', () => ({ apiFetch: mocks.apiFetch }))
+vi.mock('@/lib/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api')>()),
+  apiFetch: mocks.apiFetch,
+}))
 vi.mock('@/lib/audio', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/audio')>()),
   createAudioQueue: (_ctx: AudioContext, onIdle?: () => void) => {
@@ -111,7 +110,9 @@ import { useAuthStore } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
 import { useFreemiumStore } from '@/store/freemium'
 import { mapUser } from '@/lib/mappers'
+import { requestAccessToken } from '@/lib/api'
 import { float32ToWav } from '@/lib/audio'
+import { formatVoiceDuration } from '@/lib/voice-duration'
 
 class MockWebSocket {
   static OPEN = 1
@@ -152,6 +153,11 @@ function deferred<T>() {
     reject = fail
   })
   return { promise, resolve, reject }
+}
+
+function oneMinuteToken() {
+  const exp = Math.floor(Date.now() / 1000) + 60
+  return `header.${btoa(JSON.stringify({ exp })).replace(/=+$/, '')}.signature`
 }
 
 function deferWarmup(ignoreAbort = false) {
@@ -261,6 +267,67 @@ describe('ConversationMode freemium reconciliation', () => {
 
   beforeEach(() => useConfigStore.setState({ stripeEnabled: true }))
 
+  it('shows exact general and Free balances independently, including unlimited and exhausted periods', async () => {
+    useFreemiumStore.setState({
+      status: { ...status, voice_remaining_seconds: 59 },
+      loaded: true,
+      lastFetch: Date.now(),
+    })
+    mocks.apiFetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        daily_remaining_seconds: null,
+        weekly_remaining_seconds: 0,
+        sessions_unlimited: true,
+        tokens_unlimited: true,
+      }),
+    })
+    render(<ConversationMode />)
+    const summary = await screen.findByRole('button', { name: /weeklyBalance/ })
+    expect(summary).toHaveTextContent('dailyBalance:quotaUnlimited')
+    expect(summary).toHaveTextContent(
+      `weeklyBalance:${formatVoiceDuration(0, 'en')}`
+    )
+    expect(screen.getByText('weeklyReset')).toBeVisible()
+    expect(screen.queryByText('dailyReset')).toBeNull()
+    expect(
+      screen.getByText(`freeBalance:${formatVoiceDuration(59, 'en')}`)
+    ).toBeVisible()
+  })
+
+  it('limits the demo estimate to the known daily and weekly balance and omits unknown duration', async () => {
+    useFreemiumStore.setState({
+      status: { ...status, voice_remaining_seconds: 0 },
+      loaded: true,
+      lastFetch: Date.now(),
+    })
+    mocks.apiFetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        daily_remaining_seconds: 95,
+        weekly_remaining_seconds: 31,
+        sessions_unlimited: true,
+        tokens_unlimited: true,
+      }),
+    })
+    const view = render(<ConversationMode trialMode voiceTrialToken="demo" />)
+    await screen.findByRole('button', { name: /weeklyBalance/ })
+    expect(screen.queryByText(/demoDuration/)).toBeNull()
+    view.rerender(
+      <ConversationMode
+        trialMode
+        voiceTrialToken="demo"
+        voiceTrialDurationSeconds={120}
+      />
+    )
+    expect(
+      screen.getByText(`demoDuration:${formatVoiceDuration(31, 'en')}`)
+    ).toBeVisible()
+    expect(screen.queryByText('demoSaved')).toBeNull()
+    await start()
+    expect(screen.queryByText(/demoDuration/)).toBeNull()
+  })
+
   it('refreshes situation usage after admission and first pipeline activity without ending the last allowed session', async () => {
     const fetchStatus = vi
       .spyOn(useFreemiumStore.getState(), 'fetchStatus')
@@ -271,12 +338,7 @@ describe('ConversationMode freemium reconciliation', () => {
       lastFetch: Date.now(),
     })
     render(
-      <ConversationMode
-        situationId="hotel_problem"
-        situationStudyPlanId={7}
-        freemiumVoiceRemaining={2}
-        freemiumVoiceLimit={5}
-      />
+      <ConversationMode situationId="hotel_problem" situationStudyPlanId={7} />
     )
     const ws = await start()
     expect(fetchStatus).not.toHaveBeenCalled()
@@ -311,9 +373,9 @@ describe('ConversationMode freemium reconciliation', () => {
     )
     expect(screen.queryByRole('button', { name: 'startNew' })).toBeNull()
     expect(screen.getByText('Welcome to the hotel.')).toBeInTheDocument()
-    expect(screen.getByText('freemiumVoiceRemaining:2/5')).not.toHaveClass(
-      'text-red-500'
-    )
+    expect(
+      screen.getByText(`freeBalance:${formatVoiceDuration(120, 'en')}`)
+    ).not.toHaveClass('text-fl-error')
   })
 
   it.each(['freemium_exhausted', 'freemium_unavailable'] as const)(
@@ -380,7 +442,8 @@ describe('ConversationMode freemium reconciliation', () => {
       const confirmation = deferred<unknown>()
       mocks.apiFetch.mockImplementation(async (url: string) => ({
         ok: true,
-        json: async () => url === '/api/auth/me' ? confirmation.promise : null,
+        json: async () =>
+          url === '/api/auth/me' ? confirmation.promise : null,
       }))
       render(<ConversationMode trialMode voiceTrialToken="unused-demo" />)
       const ws = await start()
@@ -389,24 +452,34 @@ describe('ConversationMode freemium reconciliation', () => {
           status: { ...status, voice_remaining_seconds: 0 },
           lastFetch: Date.now(),
         })
-        if (ending === 'manual') fireEvent.click(screen.getByRole('button', { name: 'stop' }))
+        if (ending === 'manual')
+          fireEvent.click(screen.getByRole('button', { name: 'stop' }))
         else ws.message({ type: 'session_end', reason: 'max_duration' })
       })
       expect(screen.queryByText('trialCtaDesc')).not.toBeInTheDocument()
-      await act(async () => confirmation.resolve({
-        ...profile, assessment_voice_trial_used: consumed,
-      }))
+      await act(async () =>
+        confirmation.resolve({
+          ...profile,
+          assessment_voice_trial_used: consumed,
+        })
+      )
       if (consumed) {
         expect(screen.getByText('trialCtaDesc')).toBeInTheDocument()
-        expect(screen.queryByRole('button', { name: 'startNew' })).not.toBeInTheDocument()
+        expect(
+          screen.queryByRole('button', { name: 'startNew' })
+        ).not.toBeInTheDocument()
       } else {
         expect(screen.queryByText('trialCtaDesc')).not.toBeInTheDocument()
         expect(screen.queryByTestId('voice-paywall')).not.toBeInTheDocument()
         expect(screen.getByRole('button', { name: 'startNew' })).toBeEnabled()
         await start('startNew')
-        const warmups = mocks.apiFetch.mock.calls.filter(([url]) => url === '/api/conversation/warmup')
+        const warmups = mocks.apiFetch.mock.calls.filter(
+          ([url]) => url === '/api/conversation/warmup'
+        )
         expect(warmups).toHaveLength(2)
-        expect(JSON.parse(warmups[1][1].body)).toEqual({ trial_token: 'unused-demo' })
+        expect(JSON.parse(warmups[1][1].body)).toEqual({
+          trial_token: 'unused-demo',
+        })
       }
     }
   )
@@ -420,8 +493,7 @@ describe('ConversationMode freemium reconciliation', () => {
         username: 'learner',
         role: 'user',
         subscription_status: access === 'subscription' ? 'active' : 'none',
-        freemium_trial_ends_at:
-          access === 'no-card-trial' ? trialEndsAt : null,
+        freemium_trial_ends_at: access === 'no-card-trial' ? trialEndsAt : null,
       }
       const quota = {
         ...status,
@@ -447,7 +519,10 @@ describe('ConversationMode freemium reconciliation', () => {
               : null,
       }))
       render(<ConversationMode trialMode voiceTrialToken="demo-token" />)
+      expect(screen.getByText('demoSaved')).toBeVisible()
+      expect(screen.queryByText(/demoDuration/)).toBeNull()
       const ws = await start()
+      expect(screen.queryByText('demoSaved')).toBeNull()
       act(() => {
         ws.message({
           type: 'transcript',
@@ -545,7 +620,9 @@ describe('ConversationMode freemium reconciliation', () => {
       expect(
         screen.getByRole('complementary', { name: 'resultTitle' })
       ).toHaveTextContent('exhaustedTitle')
-      const transcriptScroller = screen.getByText('I would like a cup of tea.').closest('.overflow-y-auto')
+      const transcriptScroller = screen
+        .getByText('I would like a cup of tea.')
+        .closest('.overflow-y-auto')
       expect(transcriptScroller).not.toBeNull()
       expect(transcriptScroller).toContainElement(
         screen.getByRole('complementary', { name: 'resultTitle' })
@@ -672,8 +749,6 @@ describe('ConversationMode freemium reconciliation', () => {
           lessonId={lessonId}
           trialMode={trialMode}
           voiceTrialToken={trialMode ? 'demo-token' : undefined}
-          freemiumVoiceRemaining={2}
-          freemiumVoiceLimit={5}
         />
       )
       await act(async () =>
@@ -806,7 +881,9 @@ describe('ConversationMode freemium reconciliation', () => {
         fireEvent.click(screen.getByRole('button', { name: 'start' }))
       )
       expect(screen.getByTestId('voice-paywall')).toBeInTheDocument()
-      act(() => useAuthStore.getState().setUser({ ...user, displayName: 'New' }))
+      act(() =>
+        useAuthStore.getState().setUser({ ...user, displayName: 'New' })
+      )
       expect(screen.queryByRole('button', { name: 'startNew' })).toBeNull()
       act(() => {
         if (recovery === 'balance') {
@@ -863,7 +940,35 @@ describe('ConversationMode freemium reconciliation', () => {
 
 describe('ConversationMode session lifecycle', () => {
   it.each([
-    ['ONNX runtime initialization failed: internal path /vad/model', 'errorVadInit'],
+    ['inactivity', undefined, 'sessionEndedInactive'],
+    ['max_duration', undefined, 'sessionEndedDuration'],
+    ['max_duration', 'daily', 'sessionEndedBalance'],
+    ['max_duration', 'weekly', 'sessionEndedBalance'],
+    ['max_duration', 'freemium', 'sessionEndedBalance'],
+  ] as const)(
+    'explains %s (%s) and clears the cause on restart',
+    async (reason, limit, message) => {
+      render(<ConversationMode />)
+      const ws = await start()
+      act(() => ws.message({ type: 'error', code: 'stt_failed' }))
+      expect(screen.getByText('✕ errorTranscription')).toBeVisible()
+      act(() => ws.message({ type: 'session_end', reason, limit }))
+      expect(screen.queryByText('✕ errorTranscription')).toBeNull()
+      expect(screen.getByText(message)).toBeVisible()
+      await start('startNew')
+      expect(screen.queryByText(message)).toBeNull()
+      fireEvent.click(screen.getByRole('button', { name: 'stop' }))
+      expect(
+        screen.getByText('sessionEnded', { selector: '[role="status"]' })
+      ).toBeVisible()
+    }
+  )
+
+  it.each([
+    [
+      'ONNX runtime initialization failed: internal path /vad/model',
+      'errorVadInit',
+    ],
     ['NotAllowedError: Permission denied by browser', 'errorMic'],
   ])('localizes VAD initialization failure %s', (failure, key) => {
     mocks.vadError = failure
@@ -892,6 +997,159 @@ describe('ConversationMode session lifecycle', () => {
         useAuthStore.getState().logout()
       }
     }
+
+    it('renews a one-minute token after warmup, before constructing the socket', async () => {
+      vi.useFakeTimers()
+      const original = oneMinuteToken()
+      useAuthStore.getState().setTokens(original)
+      const warmup = deferWarmup()
+      const renewal = deferred<Response>()
+      vi.stubGlobal('fetch', vi.fn().mockReturnValue(renewal.promise))
+      render(<ConversationMode />)
+      await act(async () =>
+        fireEvent.click(screen.getByRole('button', { name: 'start' }))
+      )
+      await act(async () => vi.advanceTimersByTimeAsync(58_000))
+      expect(fetch).not.toHaveBeenCalled()
+      await act(async () => warmup.resolve({ ok: true }))
+      expect(fetch).toHaveBeenCalledWith('/api/auth/refresh', {
+        method: 'POST',
+        credentials: 'include',
+        headers: {
+          Authorization: `Bearer ${original}`,
+          'X-Expected-User-ID': String(originalUser.id),
+        },
+      })
+      expect(MockWebSocket.instances).toHaveLength(0)
+      const shared = requestAccessToken()
+      const rotated = oneMinuteToken()
+      await act(async () =>
+        renewal.resolve(Response.json({ access_token: rotated }))
+      )
+      const ws = MockWebSocket.instances[0]
+      act(() => ws.onopen?.())
+      expect(await shared).toBe(rotated)
+      expect(JSON.parse(ws.send.mock.calls[0][0]).token).toBe(rotated)
+      expect(fetch).toHaveBeenCalledTimes(1)
+    })
+
+    it('reopens once without another warmup when a slow handshake outlives the JWT', async () => {
+      vi.useFakeTimers()
+      useAuthStore.getState().setTokens(oneMinuteToken())
+      const renewal = deferred<Response>()
+      vi.stubGlobal('fetch', vi.fn().mockReturnValue(renewal.promise))
+      render(<ConversationMode />)
+      await act(async () =>
+        fireEvent.click(screen.getByRole('button', { name: 'start' }))
+      )
+      expect(fetch).not.toHaveBeenCalled()
+      const first = MockWebSocket.instances[0]
+      await act(async () => vi.advanceTimersByTimeAsync(61_000))
+      act(() => first.onopen?.())
+      expect(first.send).not.toHaveBeenCalled()
+      expect(first.close).toHaveBeenCalledOnce()
+      expect(MockWebSocket.instances).toHaveLength(1)
+      const rotated = oneMinuteToken()
+      await act(async () =>
+        renewal.resolve(Response.json({ access_token: rotated }))
+      )
+      expect(MockWebSocket.instances).toHaveLength(2)
+      const second = MockWebSocket.instances[1]
+      act(() => second.onopen?.())
+      expect(JSON.parse(second.send.mock.calls[0][0]).token).toBe(rotated)
+      act(() => second.onclose?.({ code: 1008, reason: '' }))
+      expect(fetch).toHaveBeenCalledTimes(1)
+      expect(MockWebSocket.instances).toHaveLength(2)
+      expect(
+        mocks.apiFetch.mock.calls.filter(
+          ([url]) => url === '/api/conversation/warmup'
+        )
+      ).toHaveLength(1)
+    })
+
+    it.each(['stop', 'logout', 'session', 'user'] as const)(
+      'discards a pending proactive refresh after %s',
+      async (change) => {
+        vi.useFakeTimers()
+        useAuthStore.getState().setTokens(oneMinuteToken())
+        await vi.advanceTimersByTimeAsync(60_000)
+        const renewal = deferred<Response>()
+        vi.stubGlobal('fetch', vi.fn().mockReturnValue(renewal.promise))
+        render(<ConversationMode />)
+        await act(async () =>
+          fireEvent.click(screen.getByRole('button', { name: 'start' }))
+        )
+        expect(fetch).toHaveBeenCalledTimes(1)
+        act(() => {
+          if (change === 'stop')
+            fireEvent.click(screen.getByRole('button', { name: 'stop' }))
+          else replaceIdentity(change)
+        })
+        const expected = useAuthStore.getState().accessToken
+        await act(async () =>
+          renewal.resolve(
+            change === 'user'
+              ? new Response(null, { status: 409 })
+              : Response.json({ access_token: 'obsolete' })
+          )
+        )
+        expect(MockWebSocket.instances).toHaveLength(0)
+        expect(useAuthStore.getState().accessToken).toBe(expected)
+        expect(screen.queryByText(/errorConnection/)).toBeNull()
+      }
+    )
+
+    it('retains the authentication session on transient proactive refresh failure', async () => {
+      vi.useFakeTimers()
+      const original = oneMinuteToken()
+      useAuthStore.getState().setTokens(original)
+      await vi.advanceTimersByTimeAsync(55_000)
+      vi.stubGlobal(
+        'fetch',
+        vi.fn().mockResolvedValue(new Response(null, { status: 503 }))
+      )
+      const version = useAuthStore.getState().sessionVersion
+      render(<ConversationMode />)
+      await act(async () =>
+        fireEvent.click(screen.getByRole('button', { name: 'start' }))
+      )
+      expect(MockWebSocket.instances).toHaveLength(0)
+      expect(screen.getByText(/errorConnection/)).toBeVisible()
+      expect(useAuthStore.getState()).toMatchObject({
+        sessionVersion: version,
+        accessToken: original,
+        user: originalUser,
+      })
+    })
+
+    it('releases the microphone on timeout while the shared rotation completes', async () => {
+      vi.useFakeTimers()
+      useAuthStore.getState().setTokens(oneMinuteToken())
+      await vi.advanceTimersByTimeAsync(55_000)
+      const mic = microphone()
+      mocks.getUserMedia.mockResolvedValueOnce(mic.stream)
+      const timeout = new AbortController()
+      const originalTimeout = AbortSignal.timeout.bind(AbortSignal)
+      vi.spyOn(AbortSignal, 'timeout').mockImplementation((ms) =>
+        ms === 30_000 ? timeout.signal : originalTimeout(ms)
+      )
+      const renewal = deferred<Response>()
+      vi.stubGlobal('fetch', vi.fn().mockReturnValueOnce(renewal.promise))
+      render(<ConversationMode />)
+      await act(async () =>
+        fireEvent.click(screen.getByRole('button', { name: 'start' }))
+      )
+      await act(async () =>
+        timeout.abort(new DOMException('Timed out', 'TimeoutError'))
+      )
+      expect(screen.getByText(/errorConnection/)).toBeVisible()
+      expect(MockWebSocket.instances).toHaveLength(0)
+      expect(mic.stop).toHaveBeenCalledOnce()
+      const shared = requestAccessToken()
+      renewal.resolve(Response.json({ access_token: 'renewed' }))
+      expect(await shared).toBe('renewed')
+      expect(fetch).toHaveBeenCalledTimes(1)
+    })
 
     describe.each(['resume', 'microphone', 'vad', 'config', 'warmup'] as const)(
       'pending %s',
@@ -947,8 +1205,7 @@ describe('ConversationMode session lifecycle', () => {
               fireEvent.click(screen.getByRole('button', { name: 'start' }))
             })
             expect(MockWebSocket.instances).toHaveLength(0)
-            if (stage === 'config')
-              expect(configFetch).toHaveBeenCalledTimes(1)
+            if (stage === 'config') expect(configFetch).toHaveBeenCalledTimes(1)
             if (stage === 'warmup') expect(warmupSignal).toBeDefined()
             if (stage === 'vad') expect(mocks.start).toHaveBeenCalledTimes(1)
 
@@ -978,9 +1235,7 @@ describe('ConversationMode session lifecycle', () => {
                 new Response(JSON.stringify({ tts_provider: 'gemini' }))
               )
             })
-            await waitFor(() =>
-              expect(MockWebSocket.instances).toHaveLength(1)
-            )
+            await waitFor(() => expect(MockWebSocket.instances).toHaveLength(1))
             const current = MockWebSocket.instances[0]
             act(() => current.onopen?.())
             expect(JSON.parse(current.send.mock.calls[0][0]).token).toBe(
@@ -1155,7 +1410,9 @@ describe('ConversationMode session lifecycle', () => {
       render(
         <ConversationMode
           autoStart
-          initialContext={[{ role: 'user', content: 'Previous account context' }]}
+          initialContext={[
+            { role: 'user', content: 'Previous account context' },
+          ]}
         />
       )
       await waitFor(() => expect(mocks.getUserMedia).toHaveBeenCalledTimes(1))
@@ -1186,8 +1443,11 @@ describe('ConversationMode session lifecycle', () => {
       expect(pending.signal.aborted).toBe(false)
       await act(async () => pending.resolve({ ok: true }))
       const ws = MockWebSocket.instances[0]
+      act(() => useAuthStore.getState().setTokens('rotated-before-open'))
       act(() => ws.onopen?.())
-      expect(JSON.parse(ws.send.mock.calls[0][0]).token).toBe('rotated-token')
+      expect(JSON.parse(ws.send.mock.calls[0][0]).token).toBe(
+        'rotated-before-open'
+      )
       act(() => ws.onmessage?.({ data: new ArrayBuffer(8) }))
       act(() => {
         useAuthStore.getState().setTokens('rotated-again')
@@ -1373,9 +1633,12 @@ describe('ConversationMode session lifecycle', () => {
         assessment_voice_trial_used: true,
       }
       useConfigStore.setState({ stripeEnabled: true })
-      useAuthStore.getState().setUser(mapUser({
-        ...profile, assessment_voice_trial_used: false,
-      }))
+      useAuthStore.getState().setUser(
+        mapUser({
+          ...profile,
+          assessment_voice_trial_used: false,
+        })
+      )
       mocks.apiFetch.mockImplementation(async (url: string) => ({
         ok: true,
         json: async () => (url === '/api/auth/me' ? profile : null),
@@ -1393,7 +1656,9 @@ describe('ConversationMode session lifecycle', () => {
       })
       fireEvent.click(screen.getByRole('button', { name: 'stop' }))
       await waitFor(() =>
-        expect(useAuthStore.getState().user?.assessment_voice_trial_used).toBe(true)
+        expect(useAuthStore.getState().user?.assessment_voice_trial_used).toBe(
+          true
+        )
       )
       let finish!: (body: unknown) => void
       const body = new Promise((resolve) => {
@@ -2179,6 +2444,7 @@ describe('ConversationMode session lifecycle', () => {
     ['maintenance_mode', 'description'],
     ['quota_exceeded_sessions', 'quotaExceededSessions'],
     ['quota_exceeded_time', 'quotaExceededTime'],
+    ['quota_exceeded_weekly_minutes', 'quotaExceededWeekly weeklyReset'],
     ['quota_exceeded_tokens', 'quotaExceededTokens'],
     ['no_active_plan', 'noActivePlan'],
     ['lesson_practice_unavailable', 'unavailable'],

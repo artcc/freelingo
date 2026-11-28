@@ -23,8 +23,11 @@ The frontend startup order is:
 3. Request and own a mono microphone stream.
 4. Supply that stream to VAD and await serialized `vad.start()`.
 5. Call `POST /api/conversation/warmup` with a 75-second abortable client timeout.
-6. Refresh the access token reference.
-7. Open `/ws/conversation` and send the authentication payload.
+6. Read the current access token. If its JWT expires within ten seconds, await the shared
+   rotation for this authentication session before opening `/ws/conversation`.
+7. Read the token again when the socket opens, then send the authentication payload. If the
+   handshake used up the token's remaining lifetime, close the unauthenticated socket and
+   renew before opening one replacement. Do not repeat the warmup or retry an arbitrary `1008`.
 
 Warmup requires authentication, voice access, and absence of maintenance for non-admin users. TTS
 and STT probes run in parallel with a shared 60-second budget. Individual failures and exhaustion of
@@ -88,9 +91,8 @@ reference, even when another language has an active plan. It does not create a l
 
 The pipeline converts the resolved target language to ISO 639-1 and declares it in every STT call.
 TTS receives the full resolved BCP-47 target language so regional distinctions such as `en-GB` and
-`en-US` remain available. Gemini supplies explicit regional language in `speech_config`; OpenAI uses
-it in pronunciation instructions for `gpt-4o-mini-tts` and its snapshots. Legacy/unknown OpenAI
-models and Kokoro ignore it.
+`en-US` remain available. Gemini supplies explicit regional language in `speech_config`; OpenAI
+Realtime uses it for pronunciation guidance.
 
 ### Lesson practice context
 
@@ -195,8 +197,9 @@ items and the pipeline starts with the last 10 accepted messages.
   and pipeline construction, before feature-usage recording and `pipeline.run`. Its successful server
   send does not establish client receipt, provider readiness, or successful audio output.
 - `transcript`: final user or assistant text with `turn_id`.
-- Binary: one synthesized assistant audio fragment, without turn metadata; native WAV for Gemini
-  or MP3 for local/OpenAI. Provider selection does not add protocol frames or alter turn sequencing.
+- Binary: one complete synthesized assistant audio fragment, without turn metadata: WAV for OpenAI
+  Realtime or Gemini, MP3 for Kokoro. Provider WebSocket events are never
+  forwarded to the client; the same public frames and turn sequencing apply to all adapters.
 - `barge_in`: active generation was cancelled by new binary input.
 - `interrupted`: acknowledgement of an explicit interrupt; current frontend ignores it.
 - `turn_complete`: backend work finished; browser playback may still be draining.
@@ -407,6 +410,14 @@ consumption, and rollback rules are owned by `subscriptions-freemium.instruction
 frame and close code are defined in `api-endpoints.instructions.md`. The token payload's plan and
 language are not currently authoritative for session resolution.
 
+Before automatically starting ordinary voice from an assessment, the client checks the originating
+account, authentication session and language, and the plan ID returned by `/study-plan/today`.
+It uses the level from that plan and omits the demo credential. The optional `expected_plan_id`
+in the WebSocket authentication frame must match the plan resolved by the backend; a mismatch
+returns `no_active_plan` and closes with 1008 before quota consumption or persistence. If the offer
+opens the demo to check availability, the learner must start it from the conversation screen;
+opening that screen does not start a session or consume the demo.
+
 The demo UI derives consumption from the refreshed profile's `assessment_voice_trial_used`, not
 merely from ending a session entered through the assessment route. An earlier subscription/trial/quota
 access path therefore leaves the unused demo available. Ordinary access can still permit restarting
@@ -414,7 +425,7 @@ after the demo has been consumed.
 
 General user token, daily/weekly minute, and weekly session quotas still apply to all voice access
 modes. Zero means unlimited for these general quotas. The effective maximum duration is reduced by
-the selected access mode and remaining minute balances. Quotas are checked at connection rather
+the selected access mode and the exact remaining daily and weekly seconds. Quotas are checked at connection rather
 than on every turn.
 
 Weekly session usage is recorded during authorization. Elapsed voice seconds are recorded once
@@ -424,6 +435,8 @@ access path. Recording failures do not surface to the user.
 The browser refreshes general quotas and, when billing is enabled, freemium status after socket-backed
 session cleanup, with bounded delayed reads at 1.5 and 5 seconds to allow backend elapsed-time
 recording to finish.
+The assessment offer and the conversation screen also invalidate the displayed general quota at
+UTC midnight and recheck the day when tab visibility changes.
 Restart, unmount, or authentication-session replacement cancels delayed refresh work, and obsolete
 responses cannot publish another session's quota. An advisory trial expiry or zero-balance update
 does not unmount an active conversation; backend session limits remain authoritative.
@@ -437,12 +450,18 @@ maintenance does not disconnect existing sessions.
 ## Timeouts and settings
 
 The backend runs maximum-duration and inactivity watchers. Each sends one warning in its final 60
-seconds, then emits `session_end` and closes normally. Inactivity is checked every five seconds and
+seconds, then emits `session_end` and closes normally. If a session starts with 60 seconds or less,
+its duration warning is immediate. The final message distinguishes an inactivity timeout, a session
+duration limit and an exhausted allowance. Inactivity is checked every five seconds and
 resets on any received audio frame before transcription confirms speech. The inactivity watcher
 does not warn or close while a greeting or normal backend turn is pending. Finishing, failing, or
 cancelling backend work starts a fresh inactivity interval. Maximum duration continues to apply
 during processing. This timing is based on backend task completion; the protocol has no client
 playback-completion acknowledgement.
+
+At the duration deadline, the backend stops receiving input and cancels the active turn before
+attempting the final notification and close. A stalled client cannot extend the voice allowance
+by delaying those writes.
 
 The frontend tracks warning deadlines separately for inactivity and maximum duration and displays
 the earliest deadline. A `transcribing` status confirms receipt of new audio and clears only the

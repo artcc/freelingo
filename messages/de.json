@@ -387,6 +387,8 @@
     }
   },
   "common": {
+    "yes": "Ja",
+    "no": "Nein",
     "loading": "Laden...",
     "error": "Fehler",
     "errorMessage": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.",
@@ -910,6 +912,8 @@
     "announcementDismissError": "Die Ankündigung konnte nicht geschlossen werden. Versuche es erneut."
   },
   "assessment": {
+    "voiceDemoCheck": "Öffne deine einmalige Sprachdemo, um die Verfügbarkeit zu prüfen.",
+    "voiceLimitReached": "Du hast ein Nutzungslimit für Sprachgespräche erreicht.",
     "title": "Einstufungstest",
     "subtitle": "GER-Niveau",
     "intro": "Wir stellen Ihnen einige Fragen, um Ihr Englischniveau zu bestimmen.",
@@ -1035,6 +1039,12 @@
     "voiceTrialTitle": "Probiere jetzt ein echtes Gespräch aus",
     "voiceTrialDesc": "Sprich {minutes} Minuten lang kostenlos mit Lingu. Dein Tutor passt sich an die Stufe an, die du gerade freigeschaltet hast.",
     "voiceTrialStart": "Kostenloses Gespräch starten",
+    "voiceFreeAction": "Meine Gesprächszeit nutzen ({duration})",
+    "voiceFreeDemoSaved": "Deine kostenlose Gesprächszeit wird zuerst genutzt. Deine einmalige Demo bleibt verfügbar.",
+    "voiceIncludedDemoSaved": "Dein aktueller Zugang umfasst Sprachgespräche. Deine einmalige Demo bleibt verfügbar.",
+    "voiceDemoOffer": "Sprich in deiner einmaligen Demo bis zu {duration} lang mit Lingu.",
+    "voiceOfferCheck": "Sieh vor dem Start nach, wie viel Gesprächszeit du hast.",
+    "voiceOpen": "Sprachgespräch öffnen",
     "voiceTrialSkip": "Vorerst überspringen"
   },
   "plan": {
@@ -1745,6 +1755,17 @@
     "errorVadInit": "Wir konnten das Sprachgespräch nicht starten. Lade die Seite neu oder versuche es mit einem aktuellen Browser.",
     "warningTimeout": "Sitzung endet in {seconds}s",
     "sessionEnded": "Sitzung beendet",
+    "dailyBalance": "Heute: noch {duration}",
+    "weeklyBalance": "Diese Woche: noch {duration}",
+    "dailyReset": "Deine Gesprächszeit wird um 00:00 Uhr UTC erneuert.",
+    "weeklyReset": "Deine Gesprächszeit wird montags um 00:00 Uhr UTC erneuert.",
+    "sessionEndedInactive": "Die Sitzung wurde wegen Inaktivität beendet.",
+    "sessionEndedDuration": "Die Zeit für diese Sitzung ist abgelaufen.",
+    "sessionEndedBalance": "Das Gespräch endete, weil die zu Beginn verfügbare Gesprächszeit aufgebraucht war.",
+    "demoDuration": "Einmalige Demo: bis zu {duration}.",
+    "freeBalance": "Verbleibende kostenlose Gesprächszeit: {duration}.",
+    "demoSaved": "Deine einmalige Demo bleibt verfügbar.",
+    "quotaExceededWeekly": "Du hast deine Gesprächszeit für diese Woche aufgebraucht.",
     "tapToStart": "Sprich wenn du bereit bist",
     "you": "Du",
     "assistant": "Lingu",
@@ -2024,6 +2045,7 @@
     "trialDays": "{days, plural, one {# Tag Testphase} other {# Tage Testphase}}",
     "planMonthly": "Flexibel monatlich · {price}€/Monat →",
     "planYearly": "Bester Wert · {price}€/Jahr · 2 Monate gratis →",
+    "planYearlyStandard": "Jährlich · {price}€/Jahr →",
     "checkoutError": "Der Zahlungsvorgang konnte nicht gestartet werden. Bitte versuche es erneut.",
     "pricingTitle": "Tarife und Preise",
     "pricingContext": "Diese Tarife gelten für diese Installation. Self-Hosting erfordert kein FreeLingo-Cloud-Abo; der Administrator konfiguriert Zugang und Limits.",
@@ -2144,7 +2166,7 @@
     "noCardTrialDescription": "Deine Premium-Testphase läuft bis zum {date}, ohne Karte und ohne automatische Abbuchung. Danach gelten die Limits des kostenlosen Tarifs, sofern du kein Abonnement abschließt.",
     "monthlyCommitment": "Zahle monatlich, mit einer geringeren finanziellen Bindung zu Beginn.",
     "yearlyCommitment": "Eine Zahlung für das ganze Jahr.",
-    "cardTrialTerms": "Beim Abschluss eines Abonnements beginnt eine separate Testphase von {days} Tagen. Sie wird nicht zu den verbleibenden Tagen deiner aktuellen Testphase addiert. Eine Karte ist erforderlich. Danach wird der Preis des gewählten Tarifs berechnet, sofern du nicht vor Ende der Testphase des Abonnements kündigst.",
+    "cardTrialTerms": "Beim Abschluss eines Abonnements beginnt eine separate Testphase von {days} Tagen. Diese Tage werden nicht zu den Tagen addiert, die dir eventuell aus einer Testphase ohne Karte verbleiben. Eine Karte ist erforderlich. Danach wird der Preis des gewählten Tarifs berechnet, sofern du nicht vor Ende der Testphase des Abonnements kündigst.",
     "paidTerms": "Eine Karte ist erforderlich. Dein kostenpflichtiges Abonnement beginnt mit dem Kauf. Es verlängert sich im gewählten Abrechnungsintervall, sofern du nicht kündigst."
   },
   "freemium": {
@@ -2210,7 +2232,7 @@
   },
   "whatsNew": {
     "title": "Neuigkeiten",
-    "version": "v1.14.20",
+    "version": "v1.14.25",
     "cta": "Verstanden",
     "entry1": {
       "label": "Übe Gespräche für den Alltag",

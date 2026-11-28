@@ -27,7 +27,10 @@ vi.mock('next-intl', () => ({
 }))
 
 const mockApiFetch = vi.hoisted(() => vi.fn())
-vi.mock('@/lib/api', () => ({ apiFetch: mockApiFetch }))
+vi.mock('@/lib/api', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/api')>()),
+  apiFetch: mockApiFetch,
+}))
 
 vi.mock('@/lib/conversation-ws', () => ({
   buildConversationWsUrl: () => 'ws://test',

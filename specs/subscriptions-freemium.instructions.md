@@ -346,18 +346,18 @@ Landing pricing, dashboard, paywall, shared plan buttons, and onboarding adverti
 with a positive integer duration and known eligibility. An authenticated profile lookup failure or missing
 `trial_used` leaves eligibility unknown, not unused: these surfaces require `trial_used === false`.
 Store-based eligibility also waits for loaded configuration. Missing configured days default to zero.
-Otherwise, the landing subtitle uses the monthly/yearly plan-selection text, the monthly badge says
-Premium, and paid-plan CTAs use
-the plan-selection label. When a trial is available, the subtitle displays its configured duration,
-identifying it as additional trial days on subscription, with the card requirement and the paid
-plan price applying afterwards. Without a subscription trial, the subtitle states that the paid
-subscription starts on purchase. Paid cards also show the existing trial/payment terms next to
-their CTAs. The landing defaults missing Stripe trial days to zero.
+The dashboard and Settings show detailed terms alongside the plan choices. An eligible card trial
+starts on subscription, independently of any remaining no-card trial days. The terms state its
+duration, the card requirement, and when charging starts. When the account is known to be
+ineligible, the terms explain immediate payment and renewal. Unknown eligibility uses neutral
+payment and cancellation copy, including on the anonymous landing when closed registration
+requires logging in with an existing account.
 
 “Two months free” is shown only when finite positive configured prices represent whole cents and
 the yearly amount is exactly ten monthly amounts. Other annual prices retain their plan CTA without
-that savings claim. Landing strikethrough prices require finite amounts, a positive current price,
-and an original price strictly greater than the current price.
+that savings claim. Across the landing, Settings, onboarding and paywalls, “best value” requires an
+annual price strictly below twelve monthly payments. These comparisons use the installation's
+configured display prices and do not change Stripe pricing or trial eligibility.
 
 The Stripe card trial and the freemium no-card trial are independent. A Stripe `trialing` status has
 subscription precedence and does not consume freemium counters.
@@ -463,7 +463,9 @@ persisted on each user; defaults come from backend `Settings` and environment ov
 
 - `conversation_weekly_sessions`: weekly sessions, initialized from `DEFAULT_CONVERSATION_WEEKLY_SESSIONS`;
 - `conversation_daily_minutes` and `conversation_weekly_minutes`: daily and weekly minutes,
-  initialized from `DEFAULT_CONVERSATION_DAILY_MINUTES` and `DEFAULT_CONVERSATION_WEEKLY_MINUTES`;
+  initialized from `DEFAULT_CONVERSATION_DAILY_MINUTES` and `DEFAULT_CONVERSATION_WEEKLY_MINUTES`
+  (defaults: 30 minutes per UTC day and 60 per ISO week, starting Monday at 00:00 UTC).
+  Admission uses remaining seconds from recorded usage, even when less than a minute remains;
 - `monthly_tokens_limit`: monthly tokens, initialized from `DEFAULT_MONTHLY_TOKENS_LIMIT`;
 - `conversation_max_duration`: maximum conversation seconds, initialized from `DEFAULT_CONVERSATION_MAX_DURATION`;
 - `conversation_inactivity_timeout`: inactivity seconds, initialized from `DEFAULT_CONVERSATION_INACTIVITY_TIMEOUT`.
@@ -482,7 +484,9 @@ Session duration in seconds comes from `ASSESSMENT_VOICE_TRIAL_DURATION_SECONDS`
 `Settings` and the deployment environment.
 
 Voice access gives precedence to subscription, freemium trial, and remaining freemium voice balance
-before considering the demo. Consequently, a supplied demo token is not consumed while an earlier
+before considering the demo. The offer identifies the allowance available for the next session
+without promising the demo duration when ordinary access takes precedence. A supplied demo token
+is not consumed while an earlier
 access path succeeds. When selected, the WebSocket atomically claims the active account's unused
 durable right with a conditional database update, then requires deletion of exactly one Redis
 credential before committing. Concurrent connections cannot both claim the right, whether they
@@ -578,12 +582,24 @@ Landing pricing exists only when Stripe is enabled and the visitor is not known 
 Its heading is deployment-neutral and its context identifies prices as belonging to the current
 installation. Self-hosting does not require an official FreeLingo Cloud subscription; the operator
 configures access and limits. Stripe being enabled must not label an arbitrary installation as Cloud.
-The free card and anonymous signup notes describe initial no-card Premium access when the public
+The anonymous free-signup notes describe initial no-card Premium access when the public
 `freemium_trial_enabled` flag is true, followed by limited free access unless the learner subscribes.
 With the flag off, they describe limited free access directly. No fixed signup-trial duration is
-promised because public config does not expose `FREEMIUM_TRIAL_DAYS`. The comparison separates
-the ungated study plan from limited lesson completion and lists games among limited features.
-The card-based subscription trial uses the configured duration and eligibility above. Public FAQ
+promised because public config does not expose `FREEMIUM_TRIAL_DAYS`. The public landing shows
+Free, Monthly and Annual cards, followed by a feature comparison table and an annual signup or
+checkout action. Paid cards show the configured price per period and a crossed-out reference price
+only when it exceeds the positive current price and both are finite.
+The landing rechecks the account on each visit and shares an in-flight lookup with its navigation.
+The pricing link and offer both reflect profile updates, including a subscription confirmed by
+Checkout. If the lookup fails, they use the
+last status verified on the landing or a newer authenticated profile in the same session. This
+fallback never promises a trial or skips the lookup on a later visit. Accounts with a recoverable
+payment status can open billing management from the landing, dashboard or Settings.
+The landing action does not require completed onboarding. If billing management confirms that no
+subscription was found, the learner can
+select a plan explicitly. A temporary portal failure only offers a retry.
+The card-based subscription trial uses the configured duration
+and eligibility above. Public FAQ
 copy distinguishes initial no-card Premium access from the optional additional subscription trial.
 It explains that
 subscribing starts the paid subscription unless additional trial days are explicitly offered, and
@@ -600,8 +616,9 @@ no-card trial. Navigation details belong to `platform.instructions.md`.
 With loaded billing configuration and a known unsubscribed account, desktop navigation and the closed
 mobile header expose a permanent Premium link to `/settings#plan`. Navigation trial countdowns also
 link there. The Settings section is named Plan and subscription while billing is enabled; deployments
-without billing retain the usage-limits label. The dashboard's existing Premium banner retains its
-position and purchase actions.
+without billing retain the usage-limits label. Before its quick actions, the signed-in dashboard
+renders the same subscription card as Settings when Stripe is enabled and the account is not
+subscribed. Active and trialing subscribers can manage billing in Settings.
 
 Settings explains Premium's voice, chat, comprehension, lesson, game, and multi-language benefits
 alongside the general account limits. An active no-card trial shows its localized expiration date and

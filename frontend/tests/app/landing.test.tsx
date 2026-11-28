@@ -30,7 +30,12 @@ vi.mock('next/link', () => ({
 
 vi.mock('next-intl', () => ({
   useLocale: () => 'en',
-  useTranslations: () => (key: string) => key,
+  useTranslations: () => (key: string, values?: Record<string, unknown>) => {
+    if (key === 'priceOriginal') return `${values?.price}/${values?.period}`
+    if (key === 'priceAmount') return `${values?.amount} EUR`
+    if (key === 'pricingDesc') return `${key} ${values?.days}`
+    return key
+  },
 }))
 
 vi.mock('@/lib/landing-subscription', () => ({
@@ -78,6 +83,8 @@ beforeEach(() => {
     allow_registration: true,
     stripe_enabled: false,
     stripe_trial_days: 7,
+    price_monthly: 10,
+    price_yearly: 100,
   }
   configStatus = 200
   reviews = []
@@ -278,14 +285,15 @@ describe('Landing Home', () => {
       '/register'
     )
     expect(
-      screen
-        .getAllByRole('link', { name: 'ctaRegister' })
-        .map((link) => link.getAttribute('href'))
-    ).toEqual([
-      '/register?plan=monthly',
-      '/register?plan=yearly',
-      '/register?plan=yearly',
-    ])
+      screen.getByRole('link', { name: 'ctaRegister planMonthlyName' })
+    ).toHaveAttribute('href', '/register?plan=monthly')
+    const yearly = screen.getAllByRole('link', {
+      name: 'ctaRegister planYearlyName',
+    })
+    expect(yearly).toHaveLength(2)
+    yearly.forEach((link) =>
+      expect(link).toHaveAttribute('href', '/register?plan=yearly')
+    )
   })
 
   it('distinguishes the study plan from limited lessons and games', async () => {
@@ -294,17 +302,32 @@ describe('Landing Home', () => {
 
     const table = screen.getByRole('table')
     expect(screen.getByText('pricingContext')).toBeInTheDocument()
-    for (const label of ['freeFeature.lessons', 'freeFeature.games']) {
-      const row = within(table).getByRole('row', {
-        name: `${label} limitedLabel`,
-      })
-      expect(within(row).getAllByRole('cell')[1]).toHaveTextContent(
-        'limitedLabel'
-      )
+    for (const [feature, expected] of [
+      ['freeFeature.lessons', ['limitedLabel', 'yes', 'yes']],
+      ['freeFeature.games', ['limitedLabel', 'yes', 'yes']],
+      ['freeFeature.f2', ['yes', 'yes', 'yes']],
+      ['planFeature.feature1', ['no', 'yes', 'yes']],
+      ['planFeature.feature2', ['no', 'no', 'yes']],
+    ] as const) {
+      const header = within(table).getByRole('rowheader', { name: feature })
+      expect(header).toHaveAttribute('scope', 'row')
+      const cells = within(header.closest('tr')!).getAllByRole('cell')
+      expect(cells).toHaveLength(3)
+      cells.forEach((cell, i) => expect(cell).toHaveAccessibleName(expected[i]))
     }
-    const studyPlan = within(table).getByRole('row', { name: 'freeFeature.f2' })
-    expect(within(studyPlan).queryByText('limitedLabel')).toBeNull()
     expect(within(table).queryByText('freeFeature.l5')).toBeNull()
+  })
+
+  it('renders the configured prices and strikes out only higher reference prices', async () => {
+    config.stripe_enabled = true
+    config.total_price_monthly = 12
+    config.total_price_yearly = 100
+    const { container } = render(await Home())
+    const pricing = within(container.querySelector<HTMLElement>('#pricing')!)
+    expect(pricing.getByText('10 EUR')).toBeVisible()
+    expect(pricing.getByText('100 EUR')).toBeVisible()
+    expect(pricing.getByText('12/month')).toHaveClass('line-through')
+    expect(pricing.queryByText('100/year')).toBeNull()
   })
 
   it.each([0, 7])(
@@ -314,6 +337,11 @@ describe('Landing Home', () => {
       config.stripe_trial_days = days
       render(await Home())
 
+      expect(
+        screen.getByText(
+          days > 0 ? `pricingDesc ${days}` : 'pricingDescTrialUsed'
+        )
+      ).toBeVisible()
       expect(screen.queryAllByText('paywallNoCharge')).toHaveLength(
         days > 0 ? 2 : 0
       )
@@ -387,17 +415,23 @@ describe('Landing Home', () => {
   })
 
   it('preserves pricing plan selection when closed signup CTAs become Sign in', async () => {
-    config = { allow_registration: false, stripe_enabled: true }
+    config.allow_registration = false
+    config.stripe_enabled = true
+    config.freemium_trial_enabled = true
     const { container } = render(await Home())
     expect(container.querySelector('a[href^="/register"]')).toBeNull()
-    const links = screen.getAllByRole('link', { name: 'signIn' })
+    const links = screen.getAllByRole('link', { name: /^signIn\b/ })
     expect(links).toHaveLength(6)
     const pricing = container.querySelector<HTMLElement>('#pricing')!
     const pricingLinks = within(pricing).getAllByRole('link', {
-      name: 'signIn',
+      name: /^signIn\b/,
     })
     expect(pricingLinks).toHaveLength(4)
     const [freePlan, monthlyPlan, yearlyPlan, pricingCta] = pricingLinks
+    expect(freePlan).toHaveAccessibleName('signIn')
+    expect(monthlyPlan).toHaveAccessibleName('signIn planMonthlyName')
+    expect(yearlyPlan).toHaveAccessibleName('signIn planYearlyName')
+    expect(pricingCta).toHaveAccessibleName('signIn planYearlyName')
     expect(freePlan).toHaveAttribute('href', '/login')
     expect(monthlyPlan).toHaveAttribute('href', '/login?plan=monthly')
     expect(yearlyPlan).toHaveAttribute('href', '/login?plan=yearly')
@@ -410,6 +444,9 @@ describe('Landing Home', () => {
     expect(screen.queryByText('startFree')).not.toBeInTheDocument()
     expect(screen.queryByText('freeNote')).not.toBeInTheDocument()
     expect(screen.queryByText('ctaRegister')).not.toBeInTheDocument()
+    expect(screen.queryByText('trialBadge')).toBeNull()
+    expect(screen.queryByText('planFreeTrialDesc')).toBeNull()
+    expect(screen.queryByText('pricingDescTrialUsed')).toBeNull()
   })
 
   it.each(['missing flag', 'HTTP error', 'network error'])(

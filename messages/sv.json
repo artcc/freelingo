@@ -387,6 +387,8 @@
     }
   },
   "common": {
+    "yes": "Ja",
+    "no": "Nej",
     "loading": "Laddar...",
     "error": "Fel",
     "errorMessage": "Något gick fel. Försök igen.",
@@ -910,6 +912,8 @@
     "announcementDismissError": "Det gick inte att stänga meddelandet. Försök igen."
   },
   "assessment": {
+    "voiceDemoCheck": "Öppna din engångsdemo för röstsamtal och se om den är tillgänglig.",
+    "voiceLimitReached": "Du har nått en användningsgräns för röstsamtal.",
     "title": "Nivåbedömning",
     "subtitle": "Placering enligt GERS",
     "intro": "Vi ställer några frågor för att avgöra din nivå i engelska.",
@@ -1035,6 +1039,12 @@
     "voiceTrialTitle": "Prova ett riktigt samtal nu",
     "voiceTrialDesc": "Prata med Lingu i {minutes} minuter, gratis. Din handledare anpassar sig till den nivå du just uppnått.",
     "voiceTrialStart": "Starta gratis samtal",
+    "voiceFreeAction": "Använd min samtalstid ({duration})",
+    "voiceFreeDemoSaved": "Din kostnadsfria samtalstid används först. Du har kvar din engångsdemo till senare.",
+    "voiceIncludedDemoSaved": "Din nuvarande åtkomst omfattar röstsamtal. Du har kvar din engångsdemo till senare.",
+    "voiceDemoOffer": "Prata med Lingu i upp till {duration} i din engångsdemo.",
+    "voiceOfferCheck": "Se hur mycket samtalstid du har innan du börjar.",
+    "voiceOpen": "Öppna röstsamtalet",
     "voiceTrialSkip": "Hoppa över just nu"
   },
   "plan": {
@@ -1745,6 +1755,17 @@
     "errorVadInit": "Vi kunde inte starta röstsamtalet. Ladda om sidan eller prova en uppdaterad webbläsare.",
     "warningTimeout": "Samtalet avslutas om {seconds} sekunder",
     "sessionEnded": "Samtalet avslutades",
+    "dailyBalance": "I dag: {duration} kvar",
+    "weeklyBalance": "Den här veckan: {duration} kvar",
+    "dailyReset": "Din samtalstid förnyas kl. 00.00 UTC.",
+    "weeklyReset": "Din samtalstid förnyas på måndagar kl. 00.00 UTC.",
+    "sessionEndedInactive": "Samtalet avslutades på grund av inaktivitet.",
+    "sessionEndedDuration": "Tiden för samtalet är slut.",
+    "sessionEndedBalance": "Samtalet avslutades när den samtalstid som fanns vid start hade använts.",
+    "demoDuration": "Engångsdemo: upp till {duration}.",
+    "freeBalance": "Kostnadsfri samtalstid kvar: {duration}.",
+    "demoSaved": "Du har kvar din engångsdemo till senare.",
+    "quotaExceededWeekly": "Du har använt all din samtalstid för den här veckan.",
     "tapToStart": "Prata när du är redo",
     "you": "Du",
     "assistant": "Lingu",
@@ -2024,6 +2045,7 @@
     "trialDays": "{days, plural, one {# provdag} other {# provdagar}}",
     "planMonthly": "Flexibel månadsplan · €{price}/månad →",
     "planYearly": "Bästa värdet · €{price}/år · 2 månader gratis →",
+    "planYearlyStandard": "Årsvis · €{price}/år →",
     "checkoutError": "Det gick inte att starta betalningen. Försök igen.",
     "pricingTitle": "Planer och priser",
     "pricingContext": "Dessa planer gäller denna installation. Egen server kräver inget FreeLingo Cloud-abonnemang; administratören ställer in åtkomst och gränser.",
@@ -2144,7 +2166,7 @@
     "noCardTrialDescription": "Din provperiod med Premium varar till {date}, utan kort eller automatisk debitering. Därefter gäller gratisplanens gränser om du inte tecknar en prenumeration.",
     "monthlyCommitment": "Betala månadsvis med ett mindre ekonomiskt åtagande från början.",
     "yearlyCommitment": "En betalning för hela året.",
-    "cardTrialTerms": "När du tecknar en prenumeration börjar en separat provperiod på {days} dagar. Den läggs inte till de återstående dagarna i din nuvarande provperiod. Kort krävs. Därefter debiteras priset för den valda planen om du inte säger upp prenumerationen innan dess provperiod tar slut.",
+    "cardTrialTerms": "När du tecknar en prenumeration börjar en separat provperiod på {days} dagar. Dagarna läggs inte till de dagar du eventuellt har kvar av en provperiod utan kort. Kort krävs. Därefter debiteras priset för den valda planen om du inte säger upp prenumerationen innan dess provperiod tar slut.",
     "paidTerms": "Kort krävs. Din betalda prenumeration börjar vid köpet. Den förnyas med det valda intervallet om du inte säger upp den."
   },
   "freemium": {
@@ -2210,7 +2232,7 @@
   },
   "whatsNew": {
     "title": "Nyheter",
-    "version": "v1.14.20",
+    "version": "v1.14.25",
     "cta": "Jag förstår",
     "entry1": {
       "label": "Öva på vardagliga samtal",

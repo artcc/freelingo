@@ -9,8 +9,12 @@ const localeState = vi.hoisted(() => ({
 
 vi.mock('next-intl', () => ({
   useLocale: () => localeState.value,
-  useTranslations: () => (key: string) =>
-    key === 'planYearly' && localeState.yearlyLabel ? localeState.yearlyLabel : key,
+  useTranslations: () => (key: string, values?: { price?: string }) => {
+    if (key === 'planYearlyStandard') return `Annual · €${values?.price}/year →`
+    if (key === 'planYearly' && localeState.yearlyLabel)
+      return localeState.yearlyLabel.replace('{price}', String(values?.price))
+    return key
+  },
 }))
 
 vi.mock('next/link', () => ({
@@ -139,15 +143,20 @@ describe('billing paywall UI', () => {
   it.each(['paywall', 'plans'])(
     'hides the fixed savings claim for unmatched prices in %s',
     (component) => {
-      localeState.yearlyLabel = 'Annual · €110/year · 2 months free →'
+      localeState.yearlyLabel = 'Best value · €{price}/year · 2 months free →'
       useConfigStore.setState({ priceMonthly: 10, priceYearly: 110 })
       render(component === 'paywall' ? <PaywallBanner /> : <SubscriptionPlanButtons />)
       expect(screen.queryByText('2 months free')).not.toBeInTheDocument()
-      expect(screen.getByText('Annual · €110/year →')).toBeInTheDocument()
+      expect(screen.getByText('Best value · €110/year →')).toBeInTheDocument()
       act(() => {
         useConfigStore.setState({ priceYearly: 100 })
       })
       expect(screen.getByText('2 months free')).toBeInTheDocument()
+      act(() => {
+        useConfigStore.setState({ priceYearly: 130 })
+      })
+      expect(screen.getByText('Annual · €130/year →')).toBeInTheDocument()
+      expect(screen.queryByText(/Best value|2 months free/)).not.toBeInTheDocument()
     }
   )
 
@@ -164,7 +173,12 @@ describe('billing paywall UI', () => {
 
     render(<DashboardPage />)
 
-    expect(await screen.findByText('freemiumTrialTitle')).toBeInTheDocument()
+    expect(await screen.findByText('noCardTrialStatus')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'benefitsTitle' })).toBeVisible()
+    expect(screen.getByText('benefitsLanguages')).toBeVisible()
+    expect(
+      screen.getByRole('button', { name: 'planMonthly' })
+    ).toHaveAccessibleDescription('monthlyCommitment cardTrialTerms')
     fireEvent.click(screen.getByRole('button', { name: 'planMonthly' }))
     await waitFor(() =>
       expect(window.location.assign).toHaveBeenCalledWith(
@@ -172,8 +186,28 @@ describe('billing paywall UI', () => {
       )
     )
     act(() => useConfigStore.setState({ freemiumTrialEnabled: false }))
-    expect(screen.queryByText('freemiumTrialTitle')).not.toBeInTheDocument()
-    expect(screen.getByText('premiumBannerTitle')).toBeInTheDocument()
+    expect(screen.queryByText('noCardTrialStatus')).not.toBeInTheDocument()
+    expect(screen.getByText('statusNone')).toBeInTheDocument()
+  })
+
+  it('hides the dashboard subscription card for subscribers and when billing is disabled', async () => {
+    mockApiFetch
+      .mockResolvedValueOnce(jsonResponse({}))
+      .mockResolvedValueOnce(jsonResponse({ lessons: [] }))
+    render(<DashboardPage />)
+    const card = () => screen.queryByRole('heading', { name: 'section' })
+    expect(await screen.findByRole('heading', { name: 'section' })).toBeVisible()
+    for (const status of ['active', 'trialing'] as const) {
+      act(() =>
+        useAuthStore.getState().setUser(user({ subscription_status: status }))
+      )
+      expect(card()).not.toBeInTheDocument()
+    }
+    act(() => {
+      useConfigStore.setState({ stripeEnabled: false })
+      useAuthStore.getState().setUser(user({ subscription_status: 'none' }))
+    })
+    expect(card()).not.toBeInTheDocument()
   })
 
   it.each([0, -1, NaN, Infinity, 1.5])(
@@ -218,8 +252,8 @@ describe('billing paywall UI', () => {
           hasSession={false}
           priceMonthly={10}
           priceYearly={100}
-          totalPriceMonthly={10}
-          totalPriceYearly={100}
+          totalPriceMonthly={0}
+          totalPriceYearly={0}
         />
       )
       const destination = allowRegistration ? '/register' : '/login'
@@ -232,48 +266,58 @@ describe('billing paywall UI', () => {
         `${destination}?plan=yearly`,
       ])
       expect(mockApiFetch).not.toHaveBeenCalled()
+      expect(mockLandingSubscriptionState).not.toHaveBeenCalled()
     }
   )
 
-  it.each([-1, 0, 8, 9.99, NaN, Infinity])(
-    'omits invalid or non-discounted reference price %s',
-    (totalPriceMonthly) => {
+  it.each([true, null])(
+    'keeps both plans available without promising a trial for trialUsed=%s',
+    async (trialUsed) => {
+      mockLandingSubscriptionState.mockResolvedValueOnce({
+        subscribed: false,
+        paymentRecovery: false,
+        trialUsed,
+      })
       render(
         <PricingSection
           allowRegistration
           stripeEnabled
-          trialDays={0}
-          hasSession={false}
-          priceMonthly={9.99}
-          priceYearly={99.99}
-          totalPriceMonthly={totalPriceMonthly}
-          totalPriceYearly={99.99}
+          freemiumTrialEnabled
+          trialDays={7}
+          hasSession
+          priceMonthly={10}
+          priceYearly={100}
+          totalPriceMonthly={0}
+          totalPriceYearly={0}
         />
       )
-      expect(screen.queryByText('priceOriginal')).not.toBeInTheDocument()
+      const buttons = await screen.findAllByRole('button', {
+        name: /^ctaRegisterTrialUsed\b/,
+      })
+      expect(buttons).toHaveLength(3)
+      buttons.forEach((button) => expect(button).toBeEnabled())
+      expect(screen.getByText('planFreeDesc')).toBeVisible()
+      expect(screen.queryByText('planFreeTrialDesc')).toBeNull()
+      expect(screen.queryByText('trialBadge')).toBeNull()
+      expect(screen.queryByText('paywallNoCharge')).toBeNull()
+      expect(screen.queryAllByText('pricingDescTrialUsed')).toHaveLength(
+        trialUsed === null ? 0 : 1
+      )
+      expect(screen.getByRole('link', { name: 'planFreeCta' })).toHaveAttribute(
+        'href',
+        '/dashboard'
+      )
     }
   )
 
-  it('shows a valid reference price only above the current price', () => {
-    render(
-      <PricingSection
-        allowRegistration
-        stripeEnabled
-        trialDays={0}
-        hasSession={false}
-        priceMonthly={9.99}
-        priceYearly={99.99}
-        totalPriceMonthly={15}
-        totalPriceYearly={99.99}
-      />
+  it('opens the portal from the landing even when onboarding is incomplete', async () => {
+    useAuthStore.getState().setUser(
+      user({ learning_goals: null, subscription_status: 'past_due' })
     )
-    expect(screen.getAllByText('priceOriginal')).toHaveLength(1)
-  })
-
-  it('keeps plans available without promising a trial after an unknown eligibility lookup', async () => {
     mockLandingSubscriptionState.mockResolvedValueOnce({
       subscribed: false,
-      trialUsed: null,
+      paymentRecovery: true,
+      trialUsed: false,
     })
     render(
       <PricingSection
@@ -283,41 +327,55 @@ describe('billing paywall UI', () => {
         hasSession
         priceMonthly={10}
         priceYearly={100}
-        totalPriceMonthly={10}
-        totalPriceYearly={100}
+        totalPriceMonthly={0}
+        totalPriceYearly={0}
       />
     )
-    expect(await screen.findAllByRole('button', {
-      name: 'ctaRegisterTrialUsed',
-    })).toHaveLength(3)
-    expect(screen.queryByText('pricingDesc')).not.toBeInTheDocument()
-    expect(screen.queryByText('paywallNoCharge')).not.toBeInTheDocument()
-    expect(screen.getByText('pricingDescTrialUsed')).toBeInTheDocument()
+    expect(
+      await screen.findByRole('heading', { name: 'pastDueTitle' })
+    ).toBeVisible()
+    expect(screen.getByText('pastDueDesc')).toBeVisible()
+    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    expect(screen.queryByText('pricingTitle')).not.toBeInTheDocument()
+    expect(mockApiFetch).not.toHaveBeenCalled()
+    const url = 'https://billing.stripe.com/session/recovery'
+    mockApiFetch.mockResolvedValueOnce(jsonResponse({ url }))
+    fireEvent.click(screen.getByRole('button', { name: 'updatePayment' }))
+    await waitFor(() => expect(window.location.assign).toHaveBeenCalledWith(url))
+    expect(mockApiFetch).toHaveBeenCalledWith('/api/billing/portal', {
+      method: 'POST',
+      signal: expect.any(AbortSignal),
+    })
   })
 
   it.each([
-    { monthly: 10, yearly: 100, claim: true },
-    { monthly: 10, yearly: 110, claim: false },
-    { monthly: 0, yearly: 0, claim: false },
-  ])('only compares two free months for matching prices: %j', ({
-    monthly,
-    yearly,
-    claim,
-  }) => {
-    render(
-      <PricingSection
-        allowRegistration
-        stripeEnabled
-        trialDays={0}
-        hasSession={false}
-        priceMonthly={monthly}
-        priceYearly={yearly}
-        totalPriceMonthly={monthly}
-        totalPriceYearly={yearly}
-      />
-    )
-    expect(!!screen.queryByText('planFeature.feature2')).toBe(claim)
-  })
+    { monthly: 10, yearly: 100, bestValue: true, twoMonthsFree: true },
+    { monthly: 10, yearly: 110, bestValue: true, twoMonthsFree: false },
+    { monthly: 10, yearly: 120, bestValue: false, twoMonthsFree: false },
+    { monthly: 10, yearly: 130, bestValue: false, twoMonthsFree: false },
+    { monthly: 0, yearly: 0, bestValue: false, twoMonthsFree: false },
+    { monthly: 10, yearly: -1, bestValue: false, twoMonthsFree: false },
+  ])(
+    'shows only the annual savings claims supported by landing prices: %j',
+    ({ monthly, yearly, bestValue, twoMonthsFree }) => {
+      render(
+        <PricingSection
+          allowRegistration
+          stripeEnabled
+          trialDays={0}
+          hasSession={false}
+          priceMonthly={monthly}
+          priceYearly={yearly}
+          totalPriceMonthly={0}
+          totalPriceYearly={0}
+        />
+      )
+      expect(screen.queryAllByText('bestValue')).toHaveLength(bestValue ? 1 : 0)
+      expect(screen.queryAllByText('planFeature.feature2')).toHaveLength(
+        twoMonthsFree ? 1 : 0
+      )
+    }
+  )
 
   it.each(['paywall', 'settings'])(
     'refreshes the profile and removes purchase actions after an already-active conflict in %s',
@@ -546,9 +604,9 @@ describe('billing paywall UI', () => {
     render(<DashboardPage />)
 
     await waitFor(() =>
-      expect(screen.getByText('premiumBannerPastDueTitle')).toBeDefined()
+      expect(screen.getByText('pastDueTitle')).toBeDefined()
     )
-    expect(screen.getByText('premiumBannerPastDueDesc')).toBeDefined()
+    expect(screen.getByText('pastDueDesc')).toBeDefined()
     expect(screen.queryByText('planMonthly')).toBeNull()
 
     fireEvent.click(screen.getByText('updatePayment'))
@@ -601,7 +659,7 @@ describe('billing paywall UI', () => {
     render(<DashboardPage />)
 
     await waitFor(() =>
-      expect(screen.getByText('premiumBannerPastDueTitle')).toBeDefined()
+      expect(screen.getByText('pastDueTitle')).toBeDefined()
     )
     expect(screen.queryByText('planMonthly')).toBeNull()
 
@@ -649,15 +707,20 @@ describe('billing paywall UI', () => {
     )
   })
 
-  it.each([true, false])(
-    'starts Checkout directly with a session and registration=%s',
-    async (allowRegistration) => {
+  it.each([
+    { allowRegistration: true, plan: 'monthly', buttonIndex: 0 },
+    { allowRegistration: false, plan: 'yearly', buttonIndex: 0 },
+    { allowRegistration: false, plan: 'yearly', buttonIndex: 1 },
+  ])(
+    'starts $plan Checkout from paid action $buttonIndex with a session and registration=$allowRegistration',
+    async ({ allowRegistration, plan, buttonIndex }) => {
       mockLandingSubscriptionState.mockResolvedValueOnce({
         subscribed: false,
+        paymentRecovery: false,
         trialUsed: false,
       })
       mockApiFetch.mockResolvedValueOnce(
-        jsonResponse({ url: 'https://checkout.stripe.com/pay/monthly' })
+        jsonResponse({ url: `https://checkout.stripe.com/pay/${plan}` })
       )
 
       render(
@@ -668,27 +731,31 @@ describe('billing paywall UI', () => {
           hasSession={true}
           priceMonthly={9.99}
           priceYearly={99.99}
-          totalPriceMonthly={119.88}
-          totalPriceYearly={99.99}
+          totalPriceMonthly={0}
+          totalPriceYearly={0}
         />
       )
 
-      await waitFor(() =>
-        expect(screen.getAllByText('ctaRegister')).toHaveLength(3)
-      )
-      fireEvent.click(screen.getAllByText('ctaRegister')[0])
+      const buttons = await screen.findAllByRole('button', {
+        name:
+          plan === 'monthly'
+            ? 'ctaRegister planMonthlyName'
+            : 'ctaRegister planYearlyName',
+      })
+      expect(buttons).toHaveLength(plan === 'monthly' ? 1 : 2)
+      fireEvent.click(buttons[buttonIndex])
 
       await waitFor(() =>
         expect(mockApiFetch).toHaveBeenCalledWith('/api/billing/checkout', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ plan: 'monthly' }),
+          body: JSON.stringify({ plan }),
           signal: expect.any(AbortSignal),
         })
       )
       expect(mockApiFetch.mock.calls[0][1].signal.aborted).toBe(false)
       expect(window.location.assign).toHaveBeenCalledWith(
-        'https://checkout.stripe.com/pay/monthly'
+        `https://checkout.stripe.com/pay/${plan}`
       )
     }
   )

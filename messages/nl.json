@@ -387,6 +387,8 @@
     }
   },
   "common": {
+    "yes": "Ja",
+    "no": "Nee",
     "loading": "Laden...",
     "error": "Fout",
     "errorMessage": "Er ging iets mis. Probeer opnieuw.",
@@ -910,6 +912,8 @@
     "announcementDismissError": "De aankondiging kon niet worden gesloten. Probeer opnieuw."
   },
   "assessment": {
+    "voiceDemoCheck": "Open je eenmalige spraakdemo om te zien of deze beschikbaar is.",
+    "voiceLimitReached": "Je hebt een gebruikslimiet voor spraakgesprekken bereikt.",
     "title": "Beoordeling",
     "subtitle": "CEFR-plaatsing",
     "intro": "We stellen je een paar vragen om je Engelse niveau te bepalen.",
@@ -1035,6 +1039,12 @@
     "voiceTrialTitle": "Probeer nu een echt gesprek",
     "voiceTrialDesc": "Praat {minutes} minuten gratis met Lingu. Je tutor past zich aan het niveau aan dat je zojuist hebt ontgrendeld.",
     "voiceTrialStart": "Start een gratis gesprek",
+    "voiceFreeAction": "Mijn gesprekstijd gebruiken ({duration})",
+    "voiceFreeDemoSaved": "Je gratis gesprekstijd wordt eerst gebruikt. Je eenmalige proefgesprek blijft beschikbaar.",
+    "voiceIncludedDemoSaved": "Spraakgesprekken vallen onder je huidige toegang. Je eenmalige proefgesprek blijft beschikbaar.",
+    "voiceDemoOffer": "Praat tot {duration} met Lingu tijdens je eenmalige proefgesprek.",
+    "voiceOfferCheck": "Bekijk voordat je begint hoeveel gesprekstijd je hebt.",
+    "voiceOpen": "Spraakgesprek openen",
     "voiceTrialSkip": "Voorlopig overslaan"
   },
   "plan": {
@@ -1745,6 +1755,17 @@
     "errorVadInit": "We konden het spraakgesprek niet starten. Laad de pagina opnieuw of probeer een bijgewerkte browser.",
     "warningTimeout": "Sessie eindigt over {seconds}s",
     "sessionEnded": "Sessie beëindigd",
+    "dailyBalance": "Vandaag: nog {duration}",
+    "weeklyBalance": "Deze week: nog {duration}",
+    "dailyReset": "Je krijgt om 00:00 UTC weer gesprekstijd.",
+    "weeklyReset": "Je krijgt maandag om 00:00 UTC weer gesprekstijd.",
+    "sessionEndedInactive": "De sessie is beëindigd wegens inactiviteit.",
+    "sessionEndedDuration": "De tijd voor deze sessie is om.",
+    "sessionEndedBalance": "Het gesprek is beëindigd omdat de bij aanvang beschikbare gesprekstijd op was.",
+    "demoDuration": "Eenmalig proefgesprek: maximaal {duration}.",
+    "freeBalance": "Resterende gratis gesprekstijd: {duration}.",
+    "demoSaved": "Je eenmalige proefgesprek blijft beschikbaar.",
+    "quotaExceededWeekly": "Je hebt al je gesprekstijd voor deze week gebruikt.",
     "tapToStart": "Spreek wanneer je klaar bent",
     "you": "Jij",
     "assistant": "Lingu",
@@ -2024,6 +2045,7 @@
     "trialDays": "{days, plural, one {# dag proefperiode} other {# dagen proefperiode}}",
     "planMonthly": "Flexibel maandelijks · €{price}/maand →",
     "planYearly": "Beste waarde · €{price}/jaar · 2 maanden gratis →",
+    "planYearlyStandard": "Jaarlijks · €{price}/jaar →",
     "checkoutError": "Betaling kon niet worden gestart. Probeer opnieuw.",
     "pricingTitle": "Plannen en prijzen",
     "pricingContext": "Deze plannen gelden voor deze installatie. Zelf hosten vereist geen FreeLingo Cloud-abonnement; de beheerder stelt toegang en limieten in.",
@@ -2144,7 +2166,7 @@
     "noCardTrialDescription": "Je Premium-proefperiode loopt tot {date}, zonder betaalkaart of automatische afschrijving. Daarna gelden de limieten van het gratis plan, tenzij je een abonnement neemt.",
     "monthlyCommitment": "Betaal per maand, met een kleinere financiële verplichting vooraf.",
     "yearlyCommitment": "Eén betaling voor het hele jaar.",
-    "cardTrialTerms": "Wanneer je een abonnement neemt, start een aparte proefperiode van {days} dagen; deze wordt niet opgeteld bij de resterende dagen van je huidige proefperiode. Een betaalkaart is vereist. Daarna wordt de prijs van het gekozen abonnement in rekening gebracht, tenzij je opzegt voordat de proefperiode van het abonnement afloopt.",
+    "cardTrialTerms": "Wanneer je een abonnement neemt, start een aparte proefperiode van {days} dagen. Deze dagen worden niet opgeteld bij de dagen die je eventueel nog over hebt van een proefperiode zonder betaalkaart. Een betaalkaart is vereist. Daarna wordt de prijs van het gekozen abonnement in rekening gebracht, tenzij je opzegt voordat de proefperiode van het abonnement afloopt.",
     "paidTerms": "Een betaalkaart is vereist. Je betaalde abonnement gaat in bij aankoop. Het wordt met de gekozen frequentie verlengd, tenzij je opzegt."
   },
   "freemium": {
@@ -2210,7 +2232,7 @@
   },
   "whatsNew": {
     "title": "Nieuw",
-    "version": "v1.14.20",
+    "version": "v1.14.25",
     "cta": "Begrepen",
     "entry1": {
       "label": "Oefen alledaagse gesprekken",

@@ -107,6 +107,22 @@ function placeholders(message: string) {
 describe.each(SUPPORTED_LOCALES)(
   'billing and access messages in %s',
   (locale) => {
+    it('quotes both the current and reference landing prices in euros', async () => {
+      const messages = (await import(`../../../messages/${locale}.json`))
+        .default
+      const t = createTranslator({ locale, messages })
+      expect(t('billing.priceAmount', { amount: '10' }).trim()).toMatch(
+        /^(?:€\s*10|10\s*€)$/
+      )
+      for (const period of [t('billing.month'), t('billing.year')]) {
+        const reference = t('billing.priceOriginal', { price: '12', period })
+        expect(reference.split('/').map((part) => part.trim())).toEqual([
+          expect.stringMatching(/^(?:€\s*12|12\s*€)$/),
+          period,
+        ])
+      }
+    })
+
     it('localizes every Premium invitation and keeps its billing placeholders', async () => {
       const messages = (await import(`../../../messages/${locale}.json`))
         .default

@@ -55,7 +55,7 @@ def mock_stt_service():
     missing = object()
     previous_service = getattr(app.state, "stt_service", missing)
     service = SimpleNamespace(
-        model="whisper-1",
+        model="gpt-transcribe",
         transcribe=AsyncMock(return_value="transcribed text"),
     )
     app.state.stt_service = service
@@ -173,7 +173,7 @@ async def test_openai_stt_forwards_required_language(monkeypatch) -> None:
         "app.services.stt_service.openai.AsyncOpenAI",
         lambda api_key: client,
     )
-    service = OpenAISTTService(api_key="test-key", model="whisper-1")
+    service = OpenAISTTService(api_key="test-key", model="operator-selected-transcription-model")
 
     text = await service.transcribe(
         b"wav-bytes",
@@ -184,8 +184,9 @@ async def test_openai_stt_forwards_required_language(monkeypatch) -> None:
 
     assert text == "Credo che abbiano poco tempo."
     kwargs = create.await_args.kwargs
-    assert kwargs["model"] == "whisper-1"
-    assert kwargs["language"] == "it"
+    assert kwargs["model"] == "operator-selected-transcription-model"
+    assert kwargs["languages"] == ["it"]
+    assert "language" not in kwargs
     assert kwargs["timeout"] == 60.0
     filename, audio_file, mime_type = kwargs["file"]
     assert filename == "recording.wav"
@@ -195,6 +196,12 @@ async def test_openai_stt_forwards_required_language(monkeypatch) -> None:
     language_parameter = signature(OpenAISTTService.transcribe).parameters["language"]
     assert language_parameter.kind is Parameter.KEYWORD_ONLY
     assert language_parameter.default is Parameter.empty
+
+
+@pytest.mark.parametrize("model", ["", "   "])
+def test_openai_stt_requires_a_configured_model(model):
+    with pytest.raises(ValueError, match="OPENAI_STT_MODEL"):
+        OpenAISTTService(api_key="test-key", model=model)
 
 
 @pytest.mark.asyncio

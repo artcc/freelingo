@@ -75,6 +75,8 @@ beforeEach(() => {
       ...useConfigStore.getInitialState(),
       loaded: true,
       stripeEnabled: true,
+      priceMonthly: 10,
+      priceYearly: 100,
       stripeTrialDays: 0,
       freemiumTrialEnabled: true,
     },
@@ -108,6 +110,21 @@ async function completeGoals() {
 }
 
 describe('onboarding purchase intent', () => {
+  it.each([
+    { days: 0, label: 'planYearlyStandard' },
+    { days: 7, label: 'trialCtaYearly' },
+  ])(
+    'keeps the annual price neutral without savings and preserves a $days-day trial',
+    async ({ days, label }) => {
+      searchParams.set('plan', 'yearly')
+      useConfigStore.setState({ priceYearly: 130, stripeTrialDays: days })
+      render(<OnboardingPage />)
+      await completeGoals()
+      expect(screen.getByRole('button', { name: label })).toBeEnabled()
+      expect(screen.queryByText('trialCtaYearlyTrialUsed')).not.toBeInTheDocument()
+    }
+  )
+
   it('restores a fresh page session before loading languages and completing the selected plan', async () => {
     searchParams.set('plan', 'monthly')
     useAuthStore.setState({ accessToken: null, user: null })

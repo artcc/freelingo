@@ -387,6 +387,8 @@
     }
   },
   "common": {
+    "yes": "Sim",
+    "no": "Não",
     "loading": "Carregando...",
     "error": "Erro",
     "errorMessage": "Algo deu errado. Por favor, tente novamente.",
@@ -910,6 +912,8 @@
     "announcementDismissError": "Não foi possível fechar o anúncio. Tente novamente."
   },
   "assessment": {
+    "voiceDemoCheck": "Abra sua demonstração de voz de uso único para verificar a disponibilidade.",
+    "voiceLimitReached": "Você atingiu um limite de uso para conversas por voz.",
     "title": "Avaliação",
     "subtitle": "Nível QECR",
     "intro": "Faremos algumas perguntas para determinar seu nível de inglês.",
@@ -1035,6 +1039,12 @@
     "voiceTrialTitle": "Experimente uma conversa real agora",
     "voiceTrialDesc": "Fale com o Lingu durante {minutes} minutos, gratuitamente. O seu tutor adaptar-se-á ao nível que acabou de desbloquear.",
     "voiceTrialStart": "Iniciar conversa gratuita",
+    "voiceFreeAction": "Usar o meu tempo gratuito ({duration})",
+    "voiceFreeDemoSaved": "O tempo gratuito para conversas por voz é usado primeiro. A sua demonstração de utilização única continua disponível.",
+    "voiceIncludedDemoSaved": "O seu acesso atual inclui conversas por voz. A sua demonstração de utilização única continua disponível.",
+    "voiceDemoOffer": "Com a sua demonstração de utilização única, pode falar com o Lingu durante um máximo de {duration}.",
+    "voiceOfferCheck": "Antes de começar, veja quanto tempo tem disponível para falar com o Lingu.",
+    "voiceOpen": "Abrir conversa por voz",
     "voiceTrialSkip": "Saltar por agora"
   },
   "plan": {
@@ -1745,6 +1755,17 @@
     "errorVadInit": "Não foi possível iniciar a conversa por voz. Recarregue a página ou experimente um navegador atualizado.",
     "warningTimeout": "A sessão termina em {seconds}s",
     "sessionEnded": "Sessão terminada",
+    "dailyBalance": "Tempo restante hoje: {duration}",
+    "weeklyBalance": "Tempo restante esta semana: {duration}",
+    "dailyReset": "Renova-se às 00:00 UTC.",
+    "weeklyReset": "Renova-se à segunda-feira às 00:00 UTC.",
+    "sessionEndedInactive": "A sessão terminou por inatividade.",
+    "sessionEndedDuration": "O tempo desta sessão chegou ao fim.",
+    "sessionEndedBalance": "A sessão terminou porque o tempo de voz disponível no início foi utilizado.",
+    "demoDuration": "Demonstração de utilização única: até {duration}.",
+    "freeBalance": "Tempo gratuito restante para conversas por voz: {duration}.",
+    "demoSaved": "A sua demonstração de utilização única continua disponível.",
+    "quotaExceededWeekly": "Esgotou o tempo disponível para conversas por voz desta semana.",
     "tapToStart": "Fale quando estiver pronto",
     "you": "Você",
     "assistant": "Lingu",
@@ -2024,6 +2045,7 @@
     "trialDays": "{days, plural, one {# dia de teste} other {# dias de teste}}",
     "planMonthly": "Mensal flexível · {price} €/mês →",
     "planYearly": "Melhor oferta · {price} €/ano · 2 meses grátis →",
+    "planYearlyStandard": "Anual · {price} €/ano →",
     "checkoutError": "Não foi possível iniciar o pagamento. Tente novamente.",
     "pricingTitle": "Planos e preços",
     "pricingContext": "Estes planos se aplicam a esta instalação. Auto-hospedar não exige assinatura do FreeLingo Cloud; o administrador configura o acesso e os limites.",
@@ -2144,7 +2166,7 @@
     "noCardTrialDescription": "O teu período de teste Premium dura até {date}, sem cartão nem cobrança automática. Depois, aplicam-se os limites do plano gratuito, a menos que subscrevas.",
     "monthlyCommitment": "Paga mês a mês, com um compromisso inicial menor.",
     "yearlyCommitment": "Um único pagamento para o ano inteiro.",
-    "cardTrialTerms": "Ao subscreveres, começa um período de teste independente de {days} dias; não se soma aos dias restantes do teu teste atual. É necessário cartão. Depois, é cobrado o preço do plano escolhido, a menos que canceles antes do fim do período de teste da subscrição.",
+    "cardTrialTerms": "Ao subscreveres, começa um período de teste independente de {days} dias. Estes dias não se somam aos que te possam restar de um período de teste sem cartão. É necessário cartão. Depois, é cobrado o preço do plano escolhido, a menos que canceles antes do fim do período de teste da subscrição.",
     "paidTerms": "É necessário cartão. A tua subscrição paga começa no momento da compra. Renova-se com a periodicidade escolhida, a menos que canceles."
   },
   "freemium": {
@@ -2210,7 +2232,7 @@
   },
   "whatsNew": {
     "title": "Novidades",
-    "version": "v1.14.20",
+    "version": "v1.14.25",
     "cta": "Entendido",
     "entry1": {
       "label": "Pratica conversas do dia a dia",
