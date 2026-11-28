@@ -229,7 +229,8 @@ export default function DashboardPage() {
     ? totalDays
     : Math.min(progressDay + 1, totalDays)
   const vocabularyProgressPct = Math.round(vocabularyProgress * 100)
-  const showSubscriptionCard = stripeEnabled && !isSubscribed(user, stripeEnabled)
+  const showSubscriptionCard =
+    stripeEnabled && !isSubscribed(user, stripeEnabled)
 
   function getPerformanceLabel(value: number) {
     if (value < 0.5) return t('performanceNeedsPractice')

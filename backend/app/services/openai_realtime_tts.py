@@ -5,7 +5,6 @@ import base64
 import io
 import wave
 
-import httpx
 from httpx_ws import AsyncWebSocketSession, aconnect_ws
 from openai import AsyncOpenAI
 
@@ -91,8 +90,14 @@ async def synthesize_realtime(
     path, separator, query = base.raw_path.partition(b"?")
     url = base.copy_with(raw_path=path.rstrip(b"/") + b"/realtime" + separator + query)
     url = url.copy_merge_params({"model": model})
-    headers = httpx.Headers(client.auth_headers)
-    headers.update({k: v for k, v in client.default_headers.items() if isinstance(v, str)})
+    # SDK defaults may contain both the canonical header and an operator override
+    # with different casing. The upgrade must send just the explicit value.
+    headers = {
+        name.lower(): value
+        for source in (client.auth_headers, client.default_headers, client._custom_headers)
+        for name, value in source.items()
+        if isinstance(value, str)
+    }
     async with asyncio.timeout(timeout):
         async with aconnect_ws(
             str(url),

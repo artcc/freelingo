@@ -8,6 +8,7 @@ import { TargetLanguageText } from '@/components/TargetLanguageText'
 import { useAuthStore, isSubscribed, needsPaymentRecovery } from '@/store/auth'
 import { resolveVadRedemptionMs } from '@/lib/conversation-vad'
 import { formatVoiceDuration } from '@/lib/voice-duration'
+import { onVoiceQuotaReset } from '@/lib/voice-quota'
 import { useConfigStore } from '@/store/config'
 import { useFreemiumStore } from '@/store/freemium'
 import { PaywallBanner } from '@/components/billing/PaywallBanner'
@@ -266,6 +267,7 @@ export default function ConversationMode({
   autoStart,
   cefrLevel,
   targetLanguage,
+  expectedPlanId,
   lessonId,
   grammarPracticeSessionId,
   situationId,
@@ -281,6 +283,7 @@ export default function ConversationMode({
   autoStart?: boolean
   cefrLevel?: string | null
   targetLanguage?: string
+  expectedPlanId?: number
   lessonId?: number
   grammarPracticeSessionId?: string
   situationId?: string
@@ -513,7 +516,14 @@ export default function ConversationMode({
 
   useEffect(() => {
     void refreshQuota()
-    return cancelQuotaRefresh
+    const stopWatching = onVoiceQuotaReset(() => {
+      setQuota(null)
+      void refreshQuota()
+    })
+    return () => {
+      stopWatching()
+      cancelQuotaRefresh()
+    }
   }, [refreshQuota, cancelQuotaRefresh, sessionVersion, user?.id])
 
   const isCurrentSession = useCallback((owner: SessionOwner | null) => {
@@ -962,7 +972,7 @@ export default function ConversationMode({
       let expiringAtIssue: string | undefined
       try {
         if (accessTokenExpiresSoon(token)) {
-          const renewed = await requestAccessToken()
+          const renewed = await requestAccessToken(AbortSignal.timeout(30_000))
           if (!isCurrentSession(owner)) return
           const auth = useAuthStore.getState()
           if (auth.accessToken === token) auth.setTokens(renewed)
@@ -1001,6 +1011,8 @@ export default function ConversationMode({
           return
         }
         const authPayload: Record<string, unknown> = { type: 'auth', token }
+        if (expectedPlanId !== undefined)
+          authPayload.expected_plan_id = expectedPlanId
         if (voice) authPayload.voice = voice
         if (context?.length && situationId === undefined)
           authPayload.context = context
@@ -1298,6 +1310,7 @@ export default function ConversationMode({
       tSituations,
       tMaintenance,
       targetLanguage,
+      expectedPlanId,
       lessonId,
       grammarPracticeSessionId,
       situationId,

@@ -8,7 +8,9 @@ import { useLanguageStore, waitForLanguageSwitch } from '@/store/language'
 import { isSubscribed, useAuthStore } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
 import BeginnerGate from '@/components/assessment/BeginnerGate'
-import AssessmentVoiceOffer from '@/components/assessment/AssessmentVoiceOffer'
+import AssessmentVoiceOffer, {
+  type AssessmentVoiceAction,
+} from '@/components/assessment/AssessmentVoiceOffer'
 import AdaptiveQuizCard from '@/components/assessment/AdaptiveQuizCard'
 import DurationSelector, {
   DURATION_OPTIONS,
@@ -539,15 +541,16 @@ export default function AssessmentPage() {
     }
   }
 
-  function openVoiceConversation(useDemo: boolean) {
+  function openVoiceConversation(action: AssessmentVoiceAction) {
     if (!voiceTrial?.token) return
     const flow = flowRef.current
     if (!isCurrentFlow(flow)) return
-    if (useDemo) {
+    if (action !== 'ordinary') {
       sessionStorage.setItem(
         'assessment_voice_trial',
         JSON.stringify({
           token: voiceTrial.token,
+          autoStart: action === 'start-demo',
           durationSeconds: voiceTrial.duration_seconds,
           cefrLevel: selectedLevel,
           planId: createdPlanId,
@@ -560,6 +563,10 @@ export default function AssessmentPage() {
       sessionStorage.setItem(
         'voice_context',
         JSON.stringify({
+          sessionVersion: flow.sessionVersion,
+          userId: user?.id,
+          planId: createdPlanId,
+          targetLanguage: flow.language,
           messages: [
             {
               role: 'user',

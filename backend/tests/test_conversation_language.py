@@ -72,6 +72,24 @@ async def test_voice_uses_matching_owned_plan_and_level(
     assert conversation.study_plan_id == russian_plan.id
 
 
+@pytest.mark.parametrize("matches", [True, False])
+async def test_assessment_voice_rechecks_the_expected_plan_before_admission(
+    db_session, voice_runtime, matches
+):
+    plan = await make_study_plan(db_session, user_id=voice_runtime.user.id, cefr_level="B1")
+    await db_session.commit()
+    ws = await voice_runtime.start(
+        target_language=plan.target_language, expected_plan_id=plan.id if matches else plan.id + 1
+    )
+    if matches:
+        assert voice_runtime.factory.call_args.kwargs["study_plan_id"] == plan.id
+    else:
+        ws.send_json.assert_awaited_once_with({"type": "error", "code": "no_active_plan"})
+        ws.close.assert_awaited_once_with(code=1008)
+        voice_runtime.quotas.assert_not_awaited()
+        assert (await db_session.scalars(select(Conversation))).all() == []
+
+
 @pytest.mark.parametrize("active_language", ["ru-RU", None])
 @pytest.mark.parametrize("language_payload", [{}, {"target_language": None}])
 async def test_voice_without_requested_language_or_plan_uses_active_or_default_language(

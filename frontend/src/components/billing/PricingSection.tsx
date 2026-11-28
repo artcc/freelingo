@@ -1,7 +1,7 @@
 'use client'
 
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { Circle, CircleDot, Diamond, Check, Minus } from 'lucide-react'
 import { PageLoading } from '@/components/ui/page-loading'
@@ -51,7 +51,8 @@ export default function PricingSection({
     useState<BillingInterval | null>(null)
   const [checkoutError, setCheckoutError] = useState<string | null>(null)
   const checkoutRequest = useRef<AbortController | null>(null)
-  useEffect(() => {
+  // Cancel the previous checkout before the new plan buttons can be used.
+  useLayoutEffect(() => {
     setCheckoutLoading(null)
     setCheckoutError(null)
     return () => checkoutRequest.current?.abort()

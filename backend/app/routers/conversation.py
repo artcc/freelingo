@@ -450,6 +450,13 @@ async def conversation_ws(
             )
             plan = plan_result.scalar_one_or_none()
 
+        if "expected_plan_id" in auth_msg:
+            expected_plan_id = auth_msg["expected_plan_id"]
+            if type(expected_plan_id) is not int or plan is None or plan.id != expected_plan_id:
+                await websocket.send_json({"type": "error", "code": "no_active_plan"})
+                await websocket.close(code=1008)
+                return
+
         if plan:
             target_language = plan.target_language
         cefr_level = plan.cefr_level if plan else "A2"

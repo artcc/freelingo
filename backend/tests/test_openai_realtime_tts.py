@@ -48,13 +48,18 @@ async def test_realtime_synthesizes_one_complete_wav_over_websocket(monkeypatch,
     requests = []
     monkeypatch.setenv("OPENAI_BASE_URL", "https://regional.example.test/a%2Fb/v1?region=eu")
     monkeypatch.setenv("OPENAI_PROJECT_ID", "test-project")
+    monkeypatch.setenv("OPENAI_CUSTOM_HEADERS", "openai-project: override-project")
     # One event exceeds the transport's default 64 KiB limit after base64 encoding.
     samples = bytes(range(256)) * 216
 
     @provider.websocket("/a/b/v1/realtime")
     async def speech(ws: WebSocket):
         await ws.accept()
-        destination = (ws.url.hostname, ws.headers["authorization"], ws.headers["openai-project"])
+        destination = (
+            ws.url.hostname,
+            ws.headers["authorization"],
+            ws.headers.getlist("openai-project"),
+        )
         requests.append(destination)
         requests.append((ws.scope["raw_path"].split(b"?")[0], ws.query_params["region"]))
         requests.append(ws.query_params["model"])
@@ -73,7 +78,7 @@ async def test_realtime_synthesizes_one_complete_wav_over_websocket(monkeypatch,
         audio = await service.synthesize(text, "male", "en-GB")
 
     destination, route, model, update, create = requests
-    assert destination == ("regional.example.test", "Bearer test-key", "test-project")
+    assert destination == ("regional.example.test", "Bearer test-key", ["override-project"])
     assert route == (b"/a%2Fb/v1/realtime", "eu")
     assert model == MODEL
     assert update["type"] == "session.update"
