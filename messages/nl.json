@@ -1659,7 +1659,8 @@
         "zh-Hans": "Chinees (vereenvoudigd)",
         "zh-Hant": "Chinees (traditioneel)",
         "ja": "Japans",
-        "ko": "Koreaans"
+        "ko": "Koreaans",
+        "cs": "Tsjechisch"
       }
     }
   },
@@ -1877,6 +1878,7 @@
     "zh-Hant": "Chinees (traditioneel)",
     "ja": "Japans",
     "ko": "Koreaans",
+    "cs": "Tsjechisch",
     "myLanguages": "Mijn talen",
     "addLanguage": "Taal toevoegen",
     "selectLanguage": "Kies de taal die je wilt leren",
@@ -2265,7 +2267,7 @@
     "cta": "Begrepen",
     "entry1": {
       "label": "Meer talen voor FreeLingo",
-      "desc": "Je kunt nu Koreaans, Japans, vereenvoudigd Chinees of traditioneel Chinees kiezen als weergavetaal, als moedertaal of voor allebei."
+      "desc": "Je kunt nu Tsjechisch, Koreaans, Japans, vereenvoudigd Chinees of traditioneel Chinees kiezen als weergavetaal, als moedertaal of voor allebei."
     },
     "entry2": {
       "label": "Een soepelere ervaring",

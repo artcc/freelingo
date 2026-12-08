@@ -50,6 +50,7 @@ import sitemap from '@/app/sitemap'
 
 const publicMetadata = [homeMetadata, privacyMetadata, termsMetadata]
 const expectedOpenGraphLocales: Record<string, string> = {
+  cs: 'cs_CZ',
   ja: 'ja_JP',
   ko: 'ko_KR',
   'zh-Hans': 'zh_CN',

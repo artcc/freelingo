@@ -222,6 +222,7 @@ async def test_regression_reuses_concurrent_cache_repair_before_lock(help_case, 
             "본문에 따르면 안나는 기차를 타고 집에 갔습니다.",
             "Standard Korean from South Korea",
         ),
+        ("cs", "V textu se píše, že Anna jela domů vlakem.", "Standard Czech from Czechia"),
     ],
 )
 async def test_native_language_and_source_changes_invalidate_help(

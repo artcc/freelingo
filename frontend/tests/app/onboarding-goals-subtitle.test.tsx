@@ -6,6 +6,7 @@ import { TARGET_LANGUAGE_CATALOG } from '@/lib/target-languages'
 import { useAuthStore } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
 import { useLanguageStore } from '@/store/language'
+import cs from '../../../messages/cs.json'
 import de from '../../../messages/de.json'
 import da from '../../../messages/da.json'
 import fi from '../../../messages/fi.json'
@@ -41,6 +42,7 @@ vi.mock('@/lib/api', () => ({ apiFetch }))
 import OnboardingPage from '@/app/(auth)/onboarding/page'
 
 const catalogs = {
+  cs,
   da,
   de,
   en,
@@ -64,6 +66,7 @@ const catalogs = {
 type Locale = keyof typeof catalogs
 
 const spanishSubtitles: Record<Locale, string> = {
+  cs: cs.onboarding.goals.subtitle.replace('{language}', cs.targetLanguages.es),
   da: 'Sprog: Spansk. Hvad vil du bruge det til? Vælg alle relevante mål.',
   de: 'Sprache: Spanisch. Wofür möchtest du sie nutzen? Wähle alle zutreffenden Ziele aus.',
   en: 'Language: Spanish. What do you want to use it for? Select all that apply.',

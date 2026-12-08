@@ -164,7 +164,7 @@ describe('registration availability', () => {
     }
   )
 
-  it.each(['zh-Hant', 'ja', 'ko'])(
+  it.each(['zh-Hant', 'ja', 'ko', 'cs'])(
     'registers %s as native independently of UI and study language',
     async (language) => {
       vi.mocked(fetch).mockResolvedValueOnce(configResponse(true))

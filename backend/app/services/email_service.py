@@ -42,6 +42,17 @@ def _get_mail_config() -> ConnectionConfig:
 
 
 _VERIFY_I18N: dict[str, dict[str, str]] = {
+    "cs": {
+        "greeting": "Dobrý den,",
+        "subject": "Ověřte svou e-mailovou adresu pro FreeLingo",
+        "body": (
+            "Děkujeme za registraci na FreeLingo.<br />Svou e-mailovou adresu ověříte "
+            "kliknutím na tlačítko níže. Odkaz platí <strong>24 hodin</strong>."
+        ),
+        "button": "Ověřit e-mailovou adresu",
+        "link_fallback": "Pokud tlačítko nefunguje, zkopírujte tento odkaz do prohlížeče:",
+        "footer": "Pokud jste si účet nevytvořili, můžete tento e-mail ignorovat.",
+    },
     "ko": {
         "greeting": "{name}님, 안녕하세요.",
         "subject": "FreeLingo 이메일 주소를 인증해 주세요",
@@ -197,6 +208,18 @@ _VERIFY_I18N: dict[str, dict[str, str]] = {
 }
 
 _RESET_I18N: dict[str, dict[str, str]] = {
+    "cs": {
+        "greeting": "Dobrý den,",
+        "subject": "Obnovení hesla k účtu FreeLingo",
+        "body": (
+            "Obdrželi jsme žádost o obnovení hesla k vašemu účtu FreeLingo.<br />"
+            "Kliknutím na tlačítko níže si nastavíte nové heslo. "
+            "Odkaz platí <strong>1 hodinu</strong>."
+        ),
+        "button": "Nastavit nové heslo",
+        "link_fallback": "Pokud tlačítko nefunguje, zkopírujte tento odkaz do prohlížeče:",
+        "footer": "Pokud jste o obnovení hesla nežádali, můžete tento e-mail ignorovat.",
+    },
     "ko": {
         "greeting": "{name}님, 안녕하세요.",
         "subject": "FreeLingo 비밀번호 재설정 안내",
@@ -352,6 +375,22 @@ _RESET_I18N: dict[str, dict[str, str]] = {
 }
 
 _WELCOME_I18N: dict[str, dict[str, str]] = {
+    "cs": {
+        "subject": "Vítejte ve FreeLingo!",
+        "greeting": "Dobrý den,",
+        "body": "Váš účet je připravený. Jak začít?",
+        "step1": (
+            "Vyzkoušejte si <strong>rozřazovací test</strong>. Zjistíte svou úroveň (A1–C2), "
+            "co už zvládáte a na co se ještě zaměřit."
+        ),
+        "step2": (
+            "Vytvořte si <strong>studijní plán</strong>. Rozvrhne vám učivo po týdnech "
+            "podle vaší úrovně a vašich cílů."
+        ),
+        "step3": "Dokončete první denní lekci a odstartujte svou sérii dní učení.",
+        "button": "Přejít na můj přehled",
+        "footer": "Ať vás učení baví!",
+    },
     "ko": {
         "subject": "FreeLingo에 오신 것을 환영합니다!",
         "greeting": "{name}님, 안녕하세요.",
@@ -546,6 +585,12 @@ _WELCOME_I18N: dict[str, dict[str, str]] = {
 
 
 _DELETION_I18N: dict[str, dict[str, str]] = {
+    "cs": {
+        "subject": "Váš účet FreeLingo byl smazán",
+        "greeting": "Dobrý den,",
+        "body": "Váš účet FreeLingo jsme smazali.",
+        "footer": "Pokud jste o smazání účtu nežádali, neprodleně nás kontaktujte.",
+    },
     "ko": {
         "subject": "FreeLingo 계정이 삭제되었습니다",
         "greeting": "{name}님, 안녕하세요.",
@@ -663,6 +708,15 @@ _DELETION_I18N: dict[str, dict[str, str]] = {
 }
 
 _CONTACT_I18N: dict[str, dict[str, str]] = {
+    "cs": {
+        "email_title": "Zpráva z kontaktního formuláře",
+        "subject_prefix": "[FreeLingo – kontakt]",
+        "logo": "FreeLingo: kontaktní formulář",
+        "from_label": "Odesílatel",
+        "subject_label": "Předmět",
+        "message_label": "Zpráva",
+        "footer": "Odesláno prostřednictvím kontaktního formuláře FreeLingo.",
+    },
     "ko": {
         "email_title": "새 문의가 접수되었습니다",
         "subject_prefix": "[FreeLingo 문의]",
@@ -837,6 +891,19 @@ _CONTACT_I18N: dict[str, dict[str, str]] = {
 }
 
 _FEEDBACK_I18N: dict[str, dict[str, str]] = {
+    "cs": {
+        "email_title": "Nová zpětná vazba",
+        "logo": "FreeLingo: nová zpětná vazba",
+        "feature_label": "Návrh na novou funkci",
+        "bug_label": "Hlášení chyby",
+        "feature_subject_prefix": "[Návrh na novou funkci]",
+        "bug_subject_prefix": "[Hlášení chyby]",
+        "author_label": "Autor",
+        "title_label": "Název",
+        "description_label": "Popis",
+        "cta": "Zobrazit v administraci",
+        "footer": "Přehled zpětné vazby ve FreeLingo",
+    },
     "ko": {
         "email_title": "새 피드백이 등록되었습니다",
         "logo": "FreeLingo: 새 피드백",
@@ -1087,6 +1154,18 @@ _FEEDBACK_I18N: dict[str, dict[str, str]] = {
 }
 
 _REVIEW_I18N: dict[str, dict[str, str]] = {
+    "cs": {
+        "email_title": "Nová recenze",
+        "subject_prefix": "[Nová recenze]",
+        "logo": "FreeLingo: nová recenze",
+        "author_label": "Autor",
+        "rating_label": "Hodnocení",
+        "language_label": "Studovaný jazyk",
+        "comment_label": "Komentář",
+        "empty_comment": "Bez komentáře.",
+        "cta": "Zobrazit v administraci",
+        "footer": "Správa recenzí ve FreeLingo",
+    },
     "ko": {
         "email_title": "새 리뷰가 등록되었습니다",
         "subject_prefix": "[새 리뷰]",

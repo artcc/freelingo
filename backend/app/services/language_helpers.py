@@ -238,6 +238,7 @@ _VOICE_SESSION_TITLES: dict[str, str] = {
     "zh-Hant": "語音對話",
     "ja": "音声会話",
     "ko": "음성 대화",
+    "cs": "Hlasový rozhovor",
 }
 
 _NATIVE_LANGUAGE_NAMES: dict[str, str] = {
@@ -260,6 +261,7 @@ _NATIVE_LANGUAGE_NAMES: dict[str, str] = {
     "zh-Hant": "Mandarin Chinese (Taiwan, traditional characters)",
     "ja": "Standard Japanese",
     "ko": "Standard Korean from South Korea",
+    "cs": "Standard Czech from Czechia",
 }
 
 _LESSON_PRACTICE_TITLES: dict[str, str] = {
@@ -282,6 +284,7 @@ _LESSON_PRACTICE_TITLES: dict[str, str] = {
     "zh-Hant": "練習",
     "ja": "練習",
     "ko": "연습",
+    "cs": "Procvičování",
 }
 
 
@@ -292,6 +295,20 @@ def lesson_practice_title(native_language: str, lesson_title: str) -> str:
 
 
 _MONTH_NAMES: dict[str, list[str]] = {
+    "cs": [
+        "ledna",
+        "února",
+        "března",
+        "dubna",
+        "května",
+        "června",
+        "července",
+        "srpna",
+        "září",
+        "října",
+        "listopadu",
+        "prosince",
+    ],
     "es": [
         "enero",
         "febrero",
@@ -572,7 +589,7 @@ def voice_session_title(native_language: str) -> str:
         month_name = months[now.month - 1]
         if native_language in ("es", "pt"):
             return f"{label} — {now.day} de {month_name} de {now.year}"
-        if native_language in ("de", "da", "fi"):
+        if native_language in ("de", "da", "fi", "cs"):
             return f"{label} — {now.day}. {month_name} {now.year}"
         if native_language == "hr":
             return f"{label} — {now.day}. {month_name} {now.year}."

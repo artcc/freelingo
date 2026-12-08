@@ -336,6 +336,7 @@ Voice conversation titles use a native-language label and date. German, Danish, 
 dates place an ordinal dot after the day; Croatian dates also end with a dot after the year.
 Japanese and Chinese titles use the UTC date in year–month–day order, for example `2026年12月8日`.
 Korean titles use the same order with Korean date units and spaces, for example `2026년 12월 8일`.
+Czech titles use an ordinal day and the genitive month name, for example `8. prosince 2026`.
 
 Lesson, Grammar Practice, and Situations titles instead use the native-language equivalent of
 `Practice: {topic title}`, bounded to the existing 200-character title column. For Situations, the

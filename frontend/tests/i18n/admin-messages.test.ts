@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from 'next-intl'
+import cs from '../../../messages/cs.json'
 import de from '../../../messages/de.json'
 import da from '../../../messages/da.json'
 import fi from '../../../messages/fi.json'
@@ -21,6 +22,7 @@ import zhHans from '../../../messages/zh-Hans.json'
 import zhHant from '../../../messages/zh-Hant.json'
 
 const locales = {
+  cs,
   da,
   de,
   es,

@@ -557,7 +557,7 @@ backend authorization.
 - Preserve solid blue-tinted backgrounds, petroleum-blue identity accents, `fl-*` tokens, functional
   status colors, and monochrome controls.
 - Do not introduce dot grids or hero gradients.
-- Use Geist Sans through `font-sans` for interface and Latin learned-language text.
+- Use Geist Sans through `font-sans` for interface and Latin learned-language text, including Czech.
 - Russian learned-language text uses the explicit `cyrillic` capability and `font-target-cyrillic`,
   backed by Geist Sans with its Cyrillic subset. It retains word spacing and relaxed line height;
   Cyrillic does not require romanization or CJK typography.

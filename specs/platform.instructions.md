@@ -466,11 +466,15 @@ account emails use the native language where their domain contracts specify it. 
 notifications use the first administrator's native language with English fallback.
 
 The interface and native-language codes are `en`, `es`, `fr`, `pt`, `de`, `it`, `pl`, `nl`,
-`ro`, `ru`, `tr`, `sv`, `da`, `fi`, `hr`, `zh-Hans`, `zh-Hant`, `ja`, and `ko`. Japanese and Korean
-account preferences use `ja` and `ko`; their study-language codes are `ja-JP` and `ko-KR`.
+`ro`, `ru`, `tr`, `sv`, `da`, `fi`, `hr`, `zh-Hans`, `zh-Hant`, `ja`, `ko`, and `cs`. Japanese,
+Korean, and Czech account preferences use `ja`, `ko`, and `cs`; their study-language codes are
+`ja-JP`, `ko-KR`, and `cs-CZ`, respectively.
 Korean uses the standard variety of South Korea. The two Chinese account codes
 are exact: `zh-Hans` uses mainland Mandarin in simplified characters; `zh-Hant` uses Taiwan Mandarin
 in traditional characters. The Chinese study language retains its separate code, `zh-CN`.
+When reverting to a version with fewer account locales, its profile validator rejects a settings
+save that resubmits an unsupported stored preference. The affected preference must be changed to
+a supported code; no change to the user's study languages is needed.
 
 Interface resolution uses `NEXT_LOCALE`, then `Accept-Language`, then English. Only header entries with a parsed
 quality greater than 0 and no greater than 1 are considered. Middleware and the initial browser

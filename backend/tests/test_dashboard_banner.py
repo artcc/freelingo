@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+from unittest.mock import AsyncMock
+
 import pytest
 from pydantic import ValidationError
 
@@ -28,6 +30,7 @@ LOCALES = (
     "zh-Hant",
     "ja",
     "ko",
+    "cs",
 )
 
 
@@ -117,7 +120,13 @@ async def test_legacy_banner_remains_readable_until_all_missing_translations_are
 
 @pytest.mark.parametrize(
     "locale,invalid_key",
-    [("zh-Hans", "zh_hans"), ("zh-Hant", "zh_hant"), ("ja", "ja-JP"), ("ko", "ko-KR")],
+    [
+        ("zh-Hans", "zh_hans"),
+        ("zh-Hant", "zh_hant"),
+        ("ja", "ja-JP"),
+        ("ko", "ko-KR"),
+        ("cs", "cs-CZ"),
+    ],
 )
 def test_translation_result_uses_canonical_locale_for_schema_and_round_trip(locale, invalid_key):
     translations = banner_translations()
@@ -175,6 +184,7 @@ async def test_dashboard_banner_admin_endpoints_require_admin(client, test_user)
             "終了後にまたご利用いただけます。",
         ),
         ("ko", "점검 안내", "서비스가 잠시 중단됩니다", "점검이 끝나면 다시 이용하실 수 있습니다."),
+        ("cs", "Plánovaná údržba", "Krátká odstávka", "Po údržbě můžete pokračovat v učení."),
     ],
 )
 async def test_translate_banner_returns_all_locales_and_preserves_stripped_source(
@@ -195,6 +205,7 @@ async def test_translate_banner_returns_all_locales_and_preserves_stripped_sourc
         assert "Traditional Chinese as written in Taiwan for zh-Hant" in messages[0]["content"]
         assert "standard Japanese for ja" in messages[0]["content"]
         assert "standard Korean as written in South Korea for ko" in messages[0]["content"]
+        assert "standard Czech as written in Czechia for cs" in messages[0]["content"]
         assert schema is DashboardBannerTranslationResponse
         return schema(translations=generated)
 
@@ -227,12 +238,39 @@ async def test_translate_banner_returns_all_locales_and_preserves_stripped_sourc
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("source_locale", ["cs-CZ", "CS"])
+async def test_banner_rejects_noncanonical_czech_source(
+    client, admin_user, monkeypatch, source_locale
+):
+    _, headers = admin_user
+    translate = AsyncMock()
+    monkeypatch.setattr(
+        "app.routers.admin_dashboard_banner.llm_adapter.structured_output", translate
+    )
+    translations = banner_translations()
+    preview = await client.post(
+        "/api/admin/dashboard-banner/translate",
+        headers=headers,
+        json={"source_locale": source_locale, **translations["cs"]},
+    )
+    saved = await client.put(
+        "/api/admin/dashboard-banner",
+        headers=headers,
+        json=banner_update(source_locale=source_locale, translations=translations),
+    )
+    for response in (preview, saved):
+        assert response.status_code == 422
+        assert [error["loc"] for error in response.json()["detail"]] == [["body", "source_locale"]]
+    translate.assert_not_awaited()
+
+
+@pytest.mark.asyncio
 async def test_translate_banner_accepts_turkish_source(client, admin_user, monkeypatch):
     _, headers = admin_user
     generated = banner_translations("Generated")
 
     async def fake_structured_output(messages, schema):
-        assert "all nineteen requested locales" in messages[0]["content"]
+        assert "all twenty requested locales" in messages[0]["content"]
         assert "Source locale: tr" in messages[0]["content"]
         return schema(translations=generated)
 

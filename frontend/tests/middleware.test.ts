@@ -80,6 +80,10 @@ describe('middleware', () => {
 
   describe('locale detection', () => {
     it.each([
+      ['cs-CZ,fr-CA;q=0.8', 'cs'],
+      ['fr-CA;q=0.8,cs-CZ;q=0.8', 'fr'],
+      ['cs-CZ;q=0.6,fr-CA;q=0.9', 'fr'],
+      ['cs-CZ;q=0', 'en'],
       ['ja-JP,fr-CA;q=0.8', 'ja'],
       ['ja-JP;q=0.6,fr-CA;q=0.9', 'fr'],
       ['ja-JP;q=0', 'en'],
@@ -109,7 +113,7 @@ describe('middleware', () => {
       }
     )
 
-    it.each(['en', 'zh-Hant', 'ja', 'ko'])(
+    it.each(['en', 'zh-Hant', 'ja', 'ko', 'cs'])(
       'forwards an explicit %s cookie ahead of browser preferences',
       (locale) => {
         const req = createRequest('/login', {
@@ -122,7 +126,7 @@ describe('middleware', () => {
       }
     )
 
-    it.each(['ja-JP', 'ko-KR', 'KO'])(
+    it.each(['ja-JP', 'ko-KR', 'KO', 'cs-CZ', 'CS'])(
       'ignores the noncanonical UI cookie %s',
       (locale) => {
         const req = createRequest('/login', {

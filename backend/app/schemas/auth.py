@@ -39,6 +39,7 @@ SUPPORTED_LANGUAGES = {
     "zh-Hant",
     "ja",
     "ko",
+    "cs",
 }
 
 SUPPORTED_TARGET_LANGUAGES: set[str] = {
@@ -103,6 +104,7 @@ SUPPORTED_UI_LOCALES: set[str] = {
     "zh-Hant",
     "ja",
     "ko",
+    "cs",
 }
 
 VALID_LEARNING_GOALS: set[str] = {

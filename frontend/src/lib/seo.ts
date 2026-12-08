@@ -25,6 +25,7 @@ const OPEN_GRAPH_LOCALES: Record<string, string> = {
   hr: 'hr_HR',
   ja: 'ja_JP',
   ko: 'ko_KR',
+  cs: 'cs_CZ',
   'zh-Hans': 'zh_CN',
   'zh-Hant': 'zh_TW',
 }

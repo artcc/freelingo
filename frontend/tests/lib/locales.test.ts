@@ -5,14 +5,17 @@ import {
   NATIVE_LANGUAGES,
 } from '@/lib/locales'
 
-describe('Korean language codes', () => {
+describe.each([
+  { code: 'ko', browserTags: ['KO', 'ko-KR', 'ko-KP'] },
+  { code: 'cs', browserTags: ['CS', 'cs-CZ', 'CS_cz'] },
+])('$code language codes', ({ code, browserTags }) => {
   it('only registers the canonical account code, independently of browser tags', () => {
-    expect(NATIVE_LANGUAGES).toContain('ko')
-    expect(isSupportedLocale('ko')).toBe(true)
-    for (const tag of ['KO', 'ko-KR', 'ko-KP']) {
+    expect(NATIVE_LANGUAGES).toContain(code)
+    expect(isSupportedLocale(code)).toBe(true)
+    for (const tag of browserTags) {
       expect(NATIVE_LANGUAGES).not.toContain(tag)
       expect(isSupportedLocale(tag)).toBe(false)
-      expect(localeFromLanguageTag(tag)).toBe('ko')
+      expect(localeFromLanguageTag(tag)).toBe(code)
     }
   })
 })

@@ -879,7 +879,7 @@ async def test_webhooks_do_not_write_profile_attributes(client, test_user, provi
     assert not provider.attribute_requests
 
 
-@pytest.mark.parametrize("language", ["unknown", "zh-Hans", "zh-Hant", "ja", "ko"])
+@pytest.mark.parametrize("language", ["unknown", "zh-Hans", "zh-Hant", "ja", "ko", "cs"])
 async def test_missing_email_and_language_without_country_estimate_clear_old_attributes(
     db_session, test_user, provider, language
 ):

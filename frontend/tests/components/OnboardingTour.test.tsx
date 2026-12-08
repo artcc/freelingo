@@ -13,6 +13,7 @@ import OnboardingTour from '@/components/tour/OnboardingTour'
 import WhatsNew from '@/components/whats-new/WhatsNew'
 import { useAuthStore } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
+import cs from '../../../messages/cs.json'
 import es from '../../../messages/es.json'
 import ja from '../../../messages/ja.json'
 import ko from '../../../messages/ko.json'
@@ -42,7 +43,7 @@ function audioResponse() {
   return new Response(new Blob(['ID3audio'], { type: 'audio/mpeg' }))
 }
 
-const catalogs = { es, ja, ko }
+const catalogs = { cs, es, ja, ko }
 
 function showTour(withNews = false, locale: keyof typeof catalogs = 'es') {
   return render(
@@ -163,7 +164,7 @@ describe('dashboard tour', () => {
     expect(document.body.style.overflow).toBe('')
   })
 
-  it.each(['ja', 'ko'] as const)(
+  it.each(['ja', 'ko', 'cs'] as const)(
     'narrates the %s UI text with the selected voice after a manual click',
     async (locale) => {
       useConfigStore.setState({ ttsProvider: 'openai' })

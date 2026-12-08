@@ -4,11 +4,11 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.14.30] - Unreleased
+## [1.14.30] - 2026-12-08
 
 ### Added
 
-- Add Simplified Chinese (`zh-Hans`), Traditional Chinese (`zh-Hant`), Japanese (`ja`), and Korean (`ko`, South Korea) as interface and native languages. Learners can choose the app language independently of the language used for learning explanations and account emails.
+- Add Simplified Chinese (`zh-Hans`), Traditional Chinese (`zh-Hant`), Japanese (`ja`), Korean (`ko`, South Korea), and Czech (`cs`) as interface and native languages. Learners can choose the app language independently of the language used for learning explanations and account emails.
 
 ### Changed
 
