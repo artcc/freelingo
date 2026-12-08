@@ -1,4 +1,24 @@
 {
+  "comprehensionExerciseTypes": {
+    "announcement": "Durchsage",
+    "article": "Artikel",
+    "blog_post": "Blogbeitrag",
+    "conversation": "Gespräch",
+    "debate": "Debatte",
+    "dialogue": "Dialog",
+    "email": "E-Mail",
+    "essay": "Essay",
+    "interview": "Interview",
+    "lecture": "Vortrag",
+    "monologue": "Monolog",
+    "news": "Nachrichten",
+    "news_report": "Nachrichtenbericht",
+    "notice": "Aushang",
+    "podcast": "Podcast",
+    "review": "Rezension",
+    "story": "Erzählung",
+    "voicemail": "Sprachnachricht"
+  },
   "situations": {
     "title": "Übe Situationen aus dem Alltag",
     "description": "Wähle ein Szenario und übe mündlich mit Lingu, der die Rolle deines Gesprächspartners übernimmt.",
@@ -435,6 +455,7 @@
     "nativeHelpTitle": "Hilfe auf {language}",
     "nativeHelpLoading": "Hilfe auf {language} wird vorbereitet...",
     "nativeHelpShow": "Hilfe auf {language} anzeigen",
+    "nativeHelpReload": "Seite neu laden, um die Sprache der Hilfe zu aktualisieren",
     "nativeHelpKeyPoints": "Kernpunkte",
     "nativeHelpCommonTraps": "Häufige Fallen",
     "nativeHelpMiniGlossary": "Mini-Glossar",
@@ -962,7 +983,7 @@
       "finalScore": "Endpunktzahl",
       "correctCount": "{correct} / {total} richtig",
       "correctAnswer": "✓ Richtig",
-      "incorrectAnswer": "✗ Falsch — richtige Antwort: {answer}",
+      "incorrectAnswer": "✗ Falsch — richtige Antwort: <answerText>{answer}</answerText>",
       "nextLevelFallback": "NÄCHSTE STUFE",
       "advanceLabel": "BEREIT FÜR {level}",
       "advanceMessage": "Du hast solide {level}-Kenntnisse gezeigt. Mache die Bewertung erneut, um deinen {next}-Plan einzurichten.",
@@ -1108,6 +1129,7 @@
     "noPlanHint": "Dauert etwa 10 Minuten"
   },
   "lesson": {
+    "savedHelp": "Gespeicherte Lernhilfe",
     "loading": "Lektion wird geladen...",
     "notFound": "Lektion nicht gefunden",
     "backToPlan": "Zurück zum Plan",
@@ -1634,7 +1656,12 @@
         "sv": "Schwedisch",
         "da": "Dänisch",
         "fi": "Finnisch",
-        "hr": "Kroatisch"
+        "hr": "Kroatisch",
+        "zh-Hans": "Chinesisch (vereinfacht)",
+        "zh-Hant": "Chinesisch (traditionell)",
+        "ja": "Japanisch",
+        "ko": "Koreanisch",
+        "cs": "Tschechisch"
       }
     }
   },
@@ -1848,6 +1875,11 @@
     "da": "Dänisch",
     "fi": "Finnisch",
     "hr": "Kroatisch",
+    "zh-Hans": "Chinesisch (vereinfacht)",
+    "zh-Hant": "Chinesisch (traditionell)",
+    "ja": "Japanisch",
+    "ko": "Koreanisch",
+    "cs": "Tschechisch",
     "myLanguages": "Meine Sprachen",
     "addLanguage": "Sprache hinzufügen",
     "selectLanguage": "Wähle die Sprache, die du lernen möchtest",
@@ -2232,21 +2264,13 @@
   },
   "whatsNew": {
     "title": "Neuigkeiten",
-    "version": "v1.14.25",
+    "version": "v1.14.30",
     "cta": "Verstanden",
     "entry1": {
-      "label": "Übe Gespräche für den Alltag",
-      "desc": "Bereite dich mit 50 Szenarien rund um Alltag, Reisen, Einkaufen, soziale Kontakte und Arbeit auf reale Situationen vor. Übe das Sprechen mit Lingu, der die Rolle deines Gesprächspartners übernimmt und das Gespräch an dein Niveau anpasst."
+      "label": "Mehr Sprachen für FreeLingo",
+      "desc": "Japanisch, Koreanisch, traditionelles Chinesisch, Tschechisch und vereinfachtes Chinesisch stehen dir jetzt sowohl als Anzeigesprache als auch als Muttersprache zur Verfügung."
     },
     "entry2": {
-      "label": "Dein Plan, Schritt für Schritt",
-      "desc": "Mein Plan zeigt deinen Lernweg jetzt als Route: Verfolge deinen Fortschritt, finde deine aktuelle Einheit und entdecke die nächsten Etappen. Öffne jede Einheit, um ihre Lektionen anzusehen, weiterzulernen oder bereits Abgeschlossenes zu wiederholen."
-    },
-    "entry3": {
-      "label": "Übe Grammatik in deinem eigenen Tempo",
-      "desc": "Füge Themen aus den Grammatikressourcen zu deiner persönlichen Bibliothek hinzu und übe mit jeweils fünf Aufgaben samt Korrekturen und Erklärungen. Sieh dir deine Ergebnisse an und übe anschließend im Sprachgespräch mit Lingu weiter – auf Grundlage des Themas und deiner Antworten."
-    },
-    "entry6": {
       "label": "Ein flüssigeres Erlebnis",
       "desc": "Außerdem haben wir kleine Fehler behoben und an einigen Details gefeilt, damit dir das tägliche Lernen mit FreeLingo noch mehr Freude macht."
     }

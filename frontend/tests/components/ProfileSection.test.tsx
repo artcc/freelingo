@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react'
 import React from 'react'
 
 // --- Module mocks (hoisted by vitest) ---
@@ -30,14 +30,9 @@ vi.mock('@/lib/api', () => ({
   apiFetch: mockApiFetch,
 }))
 
-vi.mock('@/lib/mappers', () => ({
-  mapUser: vi.fn(),
-}))
-
 import { ProfileSection } from '@/components/settings/ProfileSection'
 import { clearAvatarCache } from '@/lib/avatar-cache'
 import { useAuthStore } from '@/store/auth'
-import { mapUser } from '@/lib/mappers'
 
 // --- Helpers ---
 
@@ -59,43 +54,12 @@ const defaultUser = {
   subscription_ends_at: null,
 }
 
-function mockMapUserImpl(data: Record<string, any>, current: any) {
-  return {
-    ...current,
-    id: data.id ?? current?.id ?? 1,
-    username: data.username ?? current?.username ?? 'testuser',
-    displayName: data.display_name ?? current?.displayName ?? '',
-    email: data.email ?? current?.email ?? '',
-    native_language: data.native_language ?? current?.native_language ?? 'es',
-    ui_locale: data.ui_locale ?? current?.ui_locale ?? 'en',
-    role: data.role ?? current?.role ?? 'user',
-    avatar: data.avatar ?? current?.avatar ?? null,
-    bio: data.bio ?? current?.bio ?? null,
-    is_verified: data.is_verified ?? current?.is_verified ?? true,
-    learning_goals: data.learning_goals ?? current?.learning_goals ?? [],
-    conversation_max_duration:
-      data.conversation_max_duration ??
-      current?.conversation_max_duration ??
-      30,
-    conversation_inactivity_timeout:
-      data.conversation_inactivity_timeout ??
-      current?.conversation_inactivity_timeout ??
-      10,
-    subscription_status:
-      data.subscription_status ?? current?.subscription_status ?? 'none',
-    subscription_ends_at:
-      data.subscription_ends_at ?? current?.subscription_ends_at ?? null,
-  }
-}
-
 // Query helpers – the component renders labels without htmlFor, so we locate inputs
 // structurally relative to their label text.
 function inputAfterLabelText(text: string) {
   const label = screen.getByText(text)
   return label.parentElement!.querySelector('input, textarea, select') as
-    | HTMLInputElement
-    | HTMLTextAreaElement
-    | HTMLSelectElement
+    HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
 }
 
 function selectAfterLabelText(text: string) {
@@ -107,7 +71,6 @@ describe('ProfileSection', () => {
     vi.clearAllMocks()
     mockApiFetch.mockReset()
     clearAvatarCache()
-    ;(mapUser as ReturnType<typeof vi.fn>).mockImplementation(mockMapUserImpl)
     useAuthStore.setState({
       accessToken: 'test-token',
       user: { ...defaultUser },
@@ -402,7 +365,7 @@ describe('ProfileSection', () => {
     ).toBe('')
   })
 
-  it('updates user in store after successful save', async () => {
+  it('syncs the server profile, including avatar and subscription, after an uncontended save', async () => {
     mockApiFetch.mockResolvedValue({
       ok: true,
       json: () =>
@@ -410,6 +373,8 @@ describe('ProfileSection', () => {
           id: 1,
           display_name: 'Updated Name',
           email: 'updated@example.com',
+          avatar: 'data:image/png;base64,QQ==',
+          subscription_status: 'past_due',
         }),
     })
     render(<ProfileSection />)
@@ -420,30 +385,40 @@ describe('ProfileSection', () => {
     await waitFor(() => {
       expect(screen.getByText(/saved/)).toBeDefined()
     })
-    const user = useAuthStore.getState().user
-    expect(user?.displayName).toBe('Updated Name')
+    expect(useAuthStore.getState().user).toMatchObject({
+      displayName: 'Updated Name',
+      email: 'updated@example.com',
+      avatar: 'data:image/png;base64,QQ==',
+      subscription_status: 'past_due',
+    })
   })
 
-  it('reloads page when ui locale changes', async () => {
-    const reloadSpy = vi.fn()
-    vi.stubGlobal('location', {
-      ...window.location,
-      reload: reloadSpy,
-      protocol: 'http:',
-    })
-    mockApiFetch.mockResolvedValue({
-      ok: true,
-      json: () => Promise.resolve({ id: 1, ui_locale: 'fr' }),
-    })
-    render(<ProfileSection />)
-    fireEvent.change(selectAfterLabelText('uiLocale'), {
-      target: { value: 'fr' },
-    })
-    fireEvent.click(screen.getByText('saveChanges'))
-    await waitFor(() => {
-      expect(reloadSpy).toHaveBeenCalled()
-    })
-  })
+  it.each(['zh-Hant', 'ja', 'ko', 'cs'])(
+    'reloads after saving %s as UI locale',
+    async (locale) => {
+      const reloadSpy = vi.fn()
+      vi.stubGlobal('location', {
+        ...window.location,
+        reload: reloadSpy,
+        protocol: 'http:',
+      })
+      mockApiFetch.mockResolvedValue({
+        ok: true,
+        json: () => Promise.resolve({ id: 1, ui_locale: locale }),
+      })
+      render(<ProfileSection />)
+      fireEvent.change(screen.getByRole('combobox', { name: 'uiLocale' }), {
+        target: { value: locale },
+      })
+      fireEvent.click(screen.getByText('saveChanges'))
+      await waitFor(() => expect(reloadSpy).toHaveBeenCalledOnce())
+      expect(document.cookie.split('; ')).toContain(`NEXT_LOCALE=${locale}`)
+      expect(document.cookie).toContain('LOCALE_DETECTED=1')
+      const body = JSON.parse(mockApiFetch.mock.calls[0][1].body)
+      expect(body).toMatchObject({ native_language: 'es', ui_locale: locale })
+      expect(body).not.toHaveProperty('target_language')
+    }
+  )
 
   it('does not reload page when ui locale stays the same', async () => {
     const reloadSpy = vi.fn()
@@ -524,7 +499,7 @@ describe('ProfileSection', () => {
 
     render(<ProfileSection />)
     fireEvent.change(selectAfterLabelText('uiLocale'), {
-      target: { value: 'hr' },
+      target: { value: 'ja' },
     })
     fireEvent.click(screen.getByText('saveChanges'))
 
@@ -623,6 +598,77 @@ describe('ProfileSection', () => {
       fireEvent.change(fileInput, { target: { files: [file] } })
       return fileInput
     }
+
+    it.each([
+      ['POST', 'avatar'],
+      ['DELETE', 'avatar'],
+      ['POST', 'profile'],
+      ['DELETE', 'profile'],
+    ])(
+      'keeps avatar %s and profile changes when %s finishes first',
+      async (method, first) => {
+        const oldAvatar = 'data:image/png;base64,QQ=='
+        const nextAvatar =
+          method === 'POST' ? 'data:image/png;base64,Qg==' : null
+        useAuthStore.setState({ user: { ...defaultUser, avatar: oldAvatar } })
+        const avatar = Promise.withResolvers<Response>()
+        const profile = Promise.withResolvers<Response>()
+        mockApiFetch
+          .mockReturnValueOnce(avatar.promise)
+          .mockReturnValueOnce(profile.promise)
+        const { container } = render(<ProfileSection />)
+        if (method === 'POST') {
+          vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:upload')
+          const file = new File(['image'], 'photo.png', { type: 'image/png' })
+          await selectFile(container, file)
+        } else {
+          fireEvent.click(screen.getByText('avatarRemove'))
+        }
+        await waitFor(() =>
+          expect(mockApiFetch).toHaveBeenCalledWith(
+            '/api/auth/me/avatar',
+            expect.objectContaining({ method })
+          )
+        )
+        const native = screen.getByRole('combobox', { name: 'nativeLanguage' })
+        fireEvent.change(native, { target: { value: 'ja' } })
+        fireEvent.click(screen.getByText('saveChanges'))
+        expect(mockApiFetch).toHaveBeenCalledWith(
+          '/api/auth/me',
+          expect.objectContaining({
+            method: 'PATCH',
+            body: expect.stringContaining('"native_language":"ja"'),
+          })
+        )
+
+        const avatarResponse = nextAvatar
+          ? Response.json({ avatar: nextAvatar })
+          : new Response(null, { status: 204 })
+        const profileResponse = Response.json({
+          id: defaultUser.id,
+          native_language: 'ja',
+          avatar: oldAvatar,
+          conversation_inactivity_timeout: 3,
+        })
+        if (first === 'avatar') {
+          await act(async () => avatar.resolve(avatarResponse))
+          expect(useAuthStore.getState().user?.avatar).toBe(nextAvatar)
+          expect(native).toHaveValue('ja')
+          await act(async () => profile.resolve(profileResponse))
+        } else {
+          await act(async () => profile.resolve(profileResponse))
+          expect(useAuthStore.getState().user?.native_language).toBe('ja')
+          await act(async () => avatar.resolve(avatarResponse))
+        }
+        expect(useAuthStore.getState().user).toMatchObject({
+          native_language: 'ja',
+          avatar: nextAvatar,
+          conversation_inactivity_timeout: 3,
+        })
+        expect(native).toHaveValue('ja')
+        expect(mockApiFetch).toHaveBeenCalledTimes(2)
+      }
+    )
 
     it('uploads avatar successfully', async () => {
       mockApiFetch.mockResolvedValue({
@@ -748,6 +794,151 @@ describe('ProfileSection', () => {
 
   // ── Avatar remove ───────────────────────────────────────────
 
+  describe('when a concurrent PATCH sees a third avatar', () => {
+    const initialAvatar = 'data:image/png;base64,QQ=='
+    const remoteAvatar = 'data:image/png;base64,Qg=='
+
+    async function removeWhileSaving(first: 'profile' | 'avatar') {
+      useAuthStore.setState({ user: { ...defaultUser, avatar: initialAvatar } })
+      const profile = Promise.withResolvers<Response>()
+      const removed = Promise.withResolvers<Response>()
+      const read = Promise.withResolvers<Response>()
+      mockApiFetch
+        .mockReturnValueOnce(profile.promise)
+        .mockReturnValueOnce(removed.promise)
+        .mockReturnValueOnce(read.promise)
+      render(<ProfileSection />)
+      fireEvent.change(inputAfterLabelText('displayName'), {
+        target: { value: 'Saved name' },
+      })
+      fireEvent.click(screen.getByText('saveChanges'))
+      fireEvent.click(screen.getByText('avatarRemove'))
+
+      const patchResponse = Response.json({
+        id: defaultUser.id,
+        display_name: 'Saved name',
+        avatar: remoteAvatar,
+      })
+      const removeResponse = new Response(null, { status: 204 })
+      if (first === 'avatar') {
+        await act(async () => removed.resolve(removeResponse))
+        await act(async () => profile.resolve(patchResponse))
+      } else {
+        await act(async () => profile.resolve(patchResponse))
+        await act(async () => removed.resolve(removeResponse))
+      }
+
+      expect(mockApiFetch).toHaveBeenNthCalledWith(3, '/api/auth/me', {
+        signal: expect.any(AbortSignal),
+      })
+      expect(screen.getByText(/saved/)).toBeInTheDocument()
+      expect(useAuthStore.getState().user?.avatar).toBeNull()
+      return read
+    }
+
+    it.each(['profile', 'avatar'] as const)(
+      'reads just the current avatar when %s finishes first',
+      async (first) => {
+        const read = await removeWhileSaving(first)
+        act(() => {
+          const state = useAuthStore.getState()
+          state.setTokens('rotated-token')
+          state.setUser({ ...state.user!, conversation_inactivity_timeout: 7 })
+        })
+        const freshAvatar = first === 'profile' ? null : remoteAvatar
+        await act(async () => {
+          read.resolve(
+            Response.json({
+              id: defaultUser.id,
+              avatar: freshAvatar,
+              display_name: 'Stale name',
+              conversation_inactivity_timeout: 3,
+            })
+          )
+        })
+        expect(useAuthStore.getState().user).toMatchObject({
+          avatar: freshAvatar,
+          displayName: 'Saved name',
+          conversation_inactivity_timeout: 7,
+        })
+      }
+    )
+
+    it.each(['new avatar', 'new session', 'wrong response id'])(
+      'ignores the read after a %s',
+      async (change) => {
+        const read = await removeWhileSaving('avatar')
+        const state = useAuthStore.getState()
+        act(() => {
+          if (change === 'new avatar') {
+            state.setUser({ ...state.user!, avatar: initialAvatar })
+            state.setUser({ ...state.user!, avatar: null })
+          } else if (change === 'new session') {
+            state.startSession('another-token')
+            state.setUser({ ...defaultUser })
+          }
+        })
+        const latest = useAuthStore.getState().user
+        await act(async () => {
+          read.resolve(
+            Response.json({
+              id: change === 'wrong response id' ? 2 : defaultUser.id,
+              avatar: remoteAvatar,
+            })
+          )
+        })
+        expect(useAuthStore.getState().user).toBe(latest)
+      }
+    )
+
+    it('keeps the successful save and local avatar when the read fails', async () => {
+      const read = await removeWhileSaving('avatar')
+      await act(async () => read.reject(new Error('Network error')))
+      expect(screen.getByText(/serverError/)).toBeInTheDocument()
+      expect(screen.getByText(/saved/)).toBeInTheDocument()
+      expect(screen.queryByText(/saveFailed/)).toBeNull()
+      expect(useAuthStore.getState().user).toMatchObject({
+        displayName: 'Saved name',
+        avatar: null,
+      })
+    })
+  })
+
+  it('ignores pending avatar and profile responses after replacing the session', async () => {
+    const oldUser = { ...defaultUser, avatar: 'data:image/png;base64,QQ==' }
+    const newUser = {
+      ...defaultUser,
+      id: 2,
+      avatar: 'data:image/png;base64,Qg==',
+    }
+    useAuthStore.setState({ user: oldUser })
+    const avatar = Promise.withResolvers<Response>()
+    const profile = Promise.withResolvers<Response>()
+    mockApiFetch
+      .mockReturnValueOnce(avatar.promise)
+      .mockReturnValueOnce(profile.promise)
+    document.cookie = 'NEXT_LOCALE=en; path=/'
+    render(<ProfileSection />)
+    fireEvent.click(screen.getByText('avatarRemove'))
+    fireEvent.change(screen.getByRole('combobox', { name: 'uiLocale' }), {
+      target: { value: 'ja' },
+    })
+    fireEvent.click(screen.getByText('saveChanges'))
+    expect(mockApiFetch).toHaveBeenCalledTimes(2)
+
+    act(() => {
+      useAuthStore.getState().startSession('next-token')
+      useAuthStore.getState().setUser(newUser)
+    })
+    await act(async () => avatar.resolve(new Response(null, { status: 204 })))
+    expect(useAuthStore.getState().user).toBe(newUser)
+    await act(async () =>
+      profile.resolve(Response.json({ id: oldUser.id, ui_locale: 'ja' }))
+    )
+    expect(useAuthStore.getState().user).toBe(newUser)
+    expect(document.cookie.split('; ')).toContain('NEXT_LOCALE=en')
+  })
+
   it('removes avatar successfully', async () => {
     useAuthStore.setState({
       accessToken: 'test-token',
@@ -819,31 +1010,47 @@ describe('ProfileSection', () => {
 
   // ── Sends correct payload ──────────────────────────────────
 
-  it('sends null for empty email and bio', async () => {
-    useAuthStore.setState({
-      accessToken: 'test-token',
-      user: { ...defaultUser, email: '', bio: '' },
-    })
-    mockApiFetch.mockResolvedValue({
-      ok: true,
-      json: () => Promise.resolve({ id: 1 }),
-    })
+  it('restores persisted email and bio when the backend keeps fields sent as null', async () => {
+    mockApiFetch.mockResolvedValue(
+      Response.json({ ...defaultUser, display_name: defaultUser.displayName })
+    )
     render(<ProfileSection />)
+    const email = inputAfterLabelText('email')
+    const bio = inputAfterLabelText('bio')
+    fireEvent.change(email, { target: { value: '' } })
+    fireEvent.change(bio, { target: { value: '' } })
     fireEvent.click(screen.getByText('saveChanges'))
-    await waitFor(() => {
-      expect(mockApiFetch).toHaveBeenCalledWith(
-        '/api/auth/me',
-        expect.objectContaining({
-          body: expect.stringContaining('"email":null'),
-        })
-      )
-      expect(mockApiFetch).toHaveBeenCalledWith(
-        '/api/auth/me',
-        expect.objectContaining({
-          body: expect.stringContaining('"bio":null'),
+    await screen.findByText(/saved/)
+    expect(JSON.parse(mockApiFetch.mock.calls[0][1].body)).toMatchObject({
+      email: null,
+      bio: null,
+    })
+    expect(email).toHaveValue(defaultUser.email)
+    expect(bio).toHaveValue(defaultUser.bio)
+  })
+
+  it('keeps edits made after submit when the PATCH changes other saved fields', async () => {
+    const profile = Promise.withResolvers<Response>()
+    mockApiFetch.mockReturnValueOnce(profile.promise)
+    render(<ProfileSection />)
+    const email = inputAfterLabelText('email')
+    const bio = inputAfterLabelText('bio')
+    fireEvent.change(email, { target: { value: '' } })
+    fireEvent.change(bio, { target: { value: 'Submitted bio' } })
+    fireEvent.click(screen.getByText('saveChanges'))
+    fireEvent.change(bio, { target: { value: 'Still editing' } })
+    await act(async () => {
+      profile.resolve(
+        Response.json({
+          ...defaultUser,
+          display_name: defaultUser.displayName,
+          bio: 'Submitted bio',
         })
       )
     })
+    expect(useAuthStore.getState().user?.bio).toBe('Submitted bio')
+    expect(email).toHaveValue(defaultUser.email)
+    expect(bio).toHaveValue('Still editing')
   })
 
   it('includes password in payload when provided', async () => {
@@ -878,6 +1085,7 @@ describe('ProfileSection', () => {
     render(<ProfileSection />)
     const select = selectAfterLabelText('nativeLanguage')
     const options = Array.from(select.options).map((o) => o.value)
+    expect(options).toHaveLength(20)
     expect(options).toContain('en')
     expect(options).toContain('es')
     expect(options).toContain('fr')
@@ -893,12 +1101,21 @@ describe('ProfileSection', () => {
     expect(options).toContain('da')
     expect(options).toContain('fi')
     expect(options).toContain('hr')
+    expect(options).toContain('zh-Hans')
+    expect(options).toContain('zh-Hant')
+    expect(options).toContain('ja')
+    expect(options).not.toContain('ja-JP')
+    expect(options).toContain('ko')
+    expect(options).not.toContain('ko-KR')
+    expect(options).toContain('cs')
+    expect(options).not.toContain('cs-CZ')
   })
 
   it('renders all ui locale options', () => {
     render(<ProfileSection />)
     const select = selectAfterLabelText('uiLocale')
     const options = Array.from(select.options).map((o) => o.value)
+    expect(options).toHaveLength(20)
     expect(options).toContain('en')
     expect(options).toContain('es')
     expect(options).toContain('fr')
@@ -914,7 +1131,36 @@ describe('ProfileSection', () => {
     expect(options).toContain('da')
     expect(options).toContain('fi')
     expect(options).toContain('hr')
+    expect(options).toContain('zh-Hans')
+    expect(options).toContain('zh-Hant')
+    expect(options).toContain('ja')
+    expect(options).not.toContain('ja-JP')
+    expect(options).toContain('ko')
+    expect(options).not.toContain('ko-KR')
+    expect(options).toContain('cs')
+    expect(options).not.toContain('cs-CZ')
   })
+
+  it.each(['zh-Hans', 'zh-Hant', 'ja', 'ko', 'cs'])(
+    'saves %s as native without changing UI or study language',
+    async (locale) => {
+      mockApiFetch.mockResolvedValue({
+        ok: true,
+        json: async () => ({ id: 1, native_language: locale, ui_locale: 'en' }),
+      })
+      render(<ProfileSection />)
+      fireEvent.change(
+        screen.getByRole('combobox', { name: 'nativeLanguage' }),
+        { target: { value: locale } }
+      )
+      fireEvent.click(screen.getByText('saveChanges'))
+      await screen.findByText(/saved/)
+      const body = JSON.parse(mockApiFetch.mock.calls[0][1].body)
+      expect(body).toMatchObject({ native_language: locale, ui_locale: 'en' })
+      expect(body).not.toHaveProperty('target_language')
+      expect(document.cookie).toContain('NEXT_LOCALE=en')
+    }
+  )
 
   // ── Avatar upload buttons ───────────────────────────────────
 

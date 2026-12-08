@@ -79,6 +79,66 @@ describe('middleware', () => {
   })
 
   describe('locale detection', () => {
+    it.each([
+      ['cs-CZ,fr-CA;q=0.8', 'cs'],
+      ['fr-CA;q=0.8,cs-CZ;q=0.8', 'fr'],
+      ['cs-CZ;q=0.6,fr-CA;q=0.9', 'fr'],
+      ['cs-CZ;q=0', 'en'],
+      ['ja-JP,fr-CA;q=0.8', 'ja'],
+      ['ja-JP;q=0.6,fr-CA;q=0.9', 'fr'],
+      ['ja-JP;q=0', 'en'],
+      ['ko-KR,fr-CA;q=0.8', 'ko'],
+      ['ko-KR;q=0.6,fr-CA;q=0.9', 'fr'],
+      ['ko-KR;q=0', 'en'],
+      ['ko-KP,fr', 'ko'],
+      ['zh-Hans-CN,fr-CA;q=0.8', 'zh-Hans'],
+      ['zh-Hant-CN,zh,es-MX;q=0.6', 'zh-Hant'],
+      ['zh-Hans-TW,zh-HK', 'zh-Hans'],
+      ['zh-SG,zh-HK,zh-MO', 'zh-Hans'],
+      ['zh-Hant,zh-HK,zh-MO,zh', 'zh-Hant'],
+      ['zh-TW,it;q=0,es;q=0.4,de;q=0.9', 'zh-Hant'],
+      ['zh-TW;q=0,it;q=0,es;q=0.4,de;q=0.9', 'de'],
+      ['zh', 'en'],
+      ['zh,zh-Latn-TW,es-MX;q=0.6', 'es'],
+    ])(
+      'forwards and persists the available locale for %s',
+      (header, expected) => {
+        const res = middleware(
+          createRequest('/login', { acceptLanguage: header })
+        )
+        expect(res.headers.get('x-middleware-request-x-next-locale')).toBe(
+          expected
+        )
+        expect(res.cookies.get('NEXT_LOCALE')?.value).toBe(expected)
+      }
+    )
+
+    it.each(['en', 'zh-Hant', 'ja', 'ko', 'cs'])(
+      'forwards an explicit %s cookie ahead of browser preferences',
+      (locale) => {
+        const req = createRequest('/login', {
+          cookies: { NEXT_LOCALE: locale },
+          acceptLanguage: 'zh-CN,fr',
+        })
+        expect(
+          middleware(req).headers.get('x-middleware-request-x-next-locale')
+        ).toBe(locale)
+      }
+    )
+
+    it.each(['ja-JP', 'ko-KR', 'KO', 'cs-CZ', 'CS'])(
+      'ignores the noncanonical UI cookie %s',
+      (locale) => {
+        const req = createRequest('/login', {
+          cookies: { NEXT_LOCALE: locale },
+          acceptLanguage: 'fr-CA',
+        })
+        expect(
+          middleware(req).headers.get('x-middleware-request-x-next-locale')
+        ).toBe('fr')
+      }
+    )
+
     it('respects NEXT_LOCALE cookie and sets it in response', () => {
       const req = createRequest('/login', {
         cookies: { NEXT_LOCALE: 'es' },

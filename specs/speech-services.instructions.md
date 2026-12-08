@@ -106,8 +106,12 @@ Known language arguments add explicit regional guidance for supported learned la
 locales: `es`/`es-ES` requests Spain pronunciation, `pt`/`pt-PT` requests Portugal pronunciation,
 and exact `pt-BR` requests Brazilian pronunciation before prefix lookup. Both Portuguese variants
 use ISO `pt` for STT; their full locale remains distinct for TTS instructions and cache identity.
-`en`/`en-GB` requests British pronunciation, and `en-US` requests American pronunciation. Without a
-language argument, instructions do not impose a regional accent. Conversation, Listening, and
+`en`/`en-GB` requests British pronunciation, and `en-US` requests American pronunciation.
+The `zh-Hans` interface locale requests mainland Mandarin for tour narration; `zh-Hant` requests
+Taiwan Mandarin. `ja` requests standard Japanese from Japan and resolves to `ja-JP` for Gemini.
+`ko` requests standard Korean from South Korea and resolves to `ko-KR` for Gemini.
+`cs` requests Czech as spoken in Czechia and resolves to `cs-CZ` for Gemini.
+Without a language argument, instructions do not impose a regional accent. Conversation, Listening, and
 Phrasebook supply their full target-language code; the tour supplies its UI locale. Kokoro ignores
 this argument. Instructions do not change the text or voice.
 
@@ -129,7 +133,11 @@ The Gemini adapter uses the existing HTTPX client capabilities with REST
 `POST https://generativelanguage.googleapis.com/v1beta/interactions` and `x-goog-api-key`
 authentication. Requests use `store=false` and `stream=false`; spoken text is separate from style
 instructions. `speech_config` supplies the effective provider voice and an explicit regional language
-when context is available. Without language context, no regional language is forced.
+when the adapter has a provider language code. For `zh-Hans`, that code is `zh-CN`. For `zh-Hant`
+the adapter leaves the language unset for script detection and requests Taiwan Mandarin in the style
+instructions, preserving a separate cache identity. Neither mapping changes resource-owned STT,
+which still uses the study plan's recognition language.
+Without language context, no regional language is forced.
 
 The `speech_metadata.style` annotation uses the shared pronunciation instructions from
 `prompts/speech.py`: faithful reading, natural multilingual delivery, and language-specific articulation
@@ -223,7 +231,7 @@ There is no implicit English fallback.
 ### `POST /api/tts/tour/{locale}/{step}`
 
 - Requires authentication; rate limit `20/minute`.
-- Accepts one of the fifteen UI locales and `step1` through `step7`; unknown values return `404`.
+- Accepts a supported UI locale and `step1` through `step7`; unknown values return `404`.
 - `messages/*.json` owns tour copy. The frontend resolves the displayed paragraph through i18n and
   sends it as `text` in the JSON request body. The backend validates text length (1–5000 characters;
   invalid or missing text returns `422`) and synthesizes that supplied text.

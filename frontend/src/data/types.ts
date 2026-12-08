@@ -86,3 +86,8 @@ export interface VocabularyNativeHelp {
   mini_glossary: VocabularyNativeHelpGlossaryItem[]
   practice_prompts: string[]
 }
+
+export interface ResourceNativeHelpResponse<Content> {
+  native_language: string
+  native_help: Content
+}

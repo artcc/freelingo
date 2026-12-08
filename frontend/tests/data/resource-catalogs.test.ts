@@ -84,7 +84,9 @@ describe.each([
 it('passes cancellation to native help without imposing the catalog deadline', async () => {
   const timeout = vi.spyOn(AbortSignal, 'timeout')
   const controller = new AbortController()
-  api.mockResolvedValue(Response.json({ native_help: null }))
+  api.mockResolvedValue(
+    Response.json({ native_language: 'es', native_help: null })
+  )
   await getGrammarNativeHelp('greetings', 'fr-FR', controller.signal)
   expect(api).toHaveBeenCalledWith(expect.any(String), {
     method: 'POST',

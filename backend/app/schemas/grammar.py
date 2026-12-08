@@ -63,4 +63,5 @@ class GrammarNativeHelpContentResponse(BaseModel):
 
 
 class GrammarNativeHelpResponse(BaseModel):
+    native_language: str
     native_help: GrammarNativeHelpContentResponse

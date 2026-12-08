@@ -651,7 +651,12 @@ async def get_level_test_questions(
     except LLMError:
         raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="ai_service_error")
 
-    return {"plan_id": plan_id, "cefr_level": plan.cefr_level, "questions": questions}
+    return {
+        "plan_id": plan_id,
+        "cefr_level": plan.cefr_level,
+        "target_language": plan.target_language,
+        "questions": questions,
+    }
 
 
 @router.post("/level-test/submit", response_model=LevelTestResult)

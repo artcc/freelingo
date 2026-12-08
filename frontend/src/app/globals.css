@@ -7,10 +7,10 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--fl-interface-font, var(--font-geist-sans));
   /* Legacy UI alias: existing font-mono classes follow the interface font. */
-  --font-mono: var(--font-geist-sans);
-  --font-heading: var(--font-geist-sans);
+  --font-mono: var(--fl-interface-font, var(--font-geist-sans));
+  --font-heading: var(--fl-interface-font, var(--font-geist-sans));
   /* Explicit fixed-width font for branding and technical content. */
   --font-code: var(--font-geist-mono);
   /* FreeLingo semantic font-size tokens */
@@ -131,6 +131,34 @@
 }
 
 @layer base {
+  [lang='ja'] {
+    --fl-interface-font:
+      var(--font-geist-sans), var(--font-noto-ja), 'Hiragino Sans', 'Yu Gothic',
+      Meiryo, sans-serif;
+    font-family: var(--fl-interface-font);
+  }
+
+  [lang='ko'] {
+    --fl-interface-font:
+      var(--font-geist-sans), var(--font-noto-ko), 'Apple SD Gothic Neo',
+      'Malgun Gothic', sans-serif;
+    font-family: var(--fl-interface-font);
+  }
+
+  [lang='zh-Hans'] {
+    --fl-interface-font:
+      var(--font-geist-sans), var(--font-noto-zh), 'PingFang SC',
+      'Microsoft YaHei', sans-serif;
+    font-family: var(--fl-interface-font);
+  }
+
+  [lang='zh-Hant'] {
+    --fl-interface-font:
+      var(--font-geist-sans), var(--font-noto-zh-hant), 'PingFang TC',
+      'Microsoft JhengHei', sans-serif;
+    font-family: var(--fl-interface-font);
+  }
+
   * {
     @apply border-border outline-ring/50;
   }

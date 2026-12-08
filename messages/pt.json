@@ -1,4 +1,24 @@
 {
+  "comprehensionExerciseTypes": {
+    "announcement": "Anúncio",
+    "article": "Artigo",
+    "blog_post": "Publicação de blogue",
+    "conversation": "Conversa",
+    "debate": "Debate",
+    "dialogue": "Diálogo",
+    "email": "E-mail",
+    "essay": "Ensaio",
+    "interview": "Entrevista",
+    "lecture": "Palestra",
+    "monologue": "Monólogo",
+    "news": "Notícia",
+    "news_report": "Reportagem",
+    "notice": "Aviso",
+    "podcast": "Podcast",
+    "review": "Crítica",
+    "story": "Conto",
+    "voicemail": "Mensagem de voz"
+  },
   "situations": {
     "title": "Pratica situações reais",
     "description": "Escolhe um cenário e pratica por voz com Lingu, que fará o papel da pessoa com quem precisas de falar.",
@@ -435,6 +455,7 @@
     "nativeHelpTitle": "Ajuda em {language}",
     "nativeHelpLoading": "A preparar ajuda em {language}...",
     "nativeHelpShow": "Mostrar ajuda em {language}",
+    "nativeHelpReload": "Recarregar a página para atualizar o idioma da ajuda",
     "nativeHelpKeyPoints": "Pontos-chave",
     "nativeHelpCommonTraps": "Erros comuns",
     "nativeHelpMiniGlossary": "Mini glossário",
@@ -962,7 +983,7 @@
       "finalScore": "Pontuação final",
       "correctCount": "{correct} / {total} corretas",
       "correctAnswer": "✓ Correta",
-      "incorrectAnswer": "✗ Incorreta — resposta correta: {answer}",
+      "incorrectAnswer": "✗ Incorreta — resposta correta: <answerText>{answer}</answerText>",
       "nextLevelFallback": "PRÓXIMO NÍVEL",
       "advanceLabel": "PRONTO PARA {level}",
       "advanceMessage": "Demonstrou um domínio sólido do {level}. Repita a avaliação para configurar o seu plano {next}.",
@@ -1108,6 +1129,7 @@
     "noPlanHint": "Demora cerca de 10 minutos"
   },
   "lesson": {
+    "savedHelp": "Ajuda salva",
     "loading": "Carregando aula...",
     "notFound": "Aula não encontrada",
     "backToPlan": "Voltar ao plano",
@@ -1588,7 +1610,12 @@
         "sv": "Sueco",
         "da": "Dinamarquês",
         "fi": "Finlandês",
-        "hr": "Croata"
+        "hr": "Croata",
+        "zh-Hans": "Chinês simplificado",
+        "zh-Hant": "Chinês tradicional",
+        "ja": "Japonês",
+        "ko": "Coreano",
+        "cs": "Tcheco"
       }
     }
   },
@@ -1848,6 +1875,11 @@
     "da": "Dinamarquês",
     "fi": "Finlandês",
     "hr": "Croata",
+    "zh-Hans": "Chinês simplificado",
+    "zh-Hant": "Chinês tradicional",
+    "ja": "Japonês",
+    "ko": "Coreano",
+    "cs": "Tcheco",
     "myLanguages": "Meus idiomas",
     "addLanguage": "Adicionar idioma",
     "selectLanguage": "Selecione o idioma que deseja aprender",
@@ -2232,21 +2264,13 @@
   },
   "whatsNew": {
     "title": "Novidades",
-    "version": "v1.14.25",
+    "version": "v1.14.30",
     "cta": "Entendido",
     "entry1": {
-      "label": "Pratica conversas do dia a dia",
-      "desc": "Prepara-te para situações reais com 50 cenários de vida quotidiana, viagens, compras, vida social e trabalho. Pratica por voz com o Lingu, que interpretará o teu interlocutor e adaptará a conversa ao teu nível."
+      "label": "Mais idiomas para usar o FreeLingo",
+      "desc": "Já podes escolher chinês simplificado, chinês tradicional, coreano, japonês ou tcheco como idioma da interface, como língua materna ou para ambas as opções."
     },
     "entry2": {
-      "label": "O teu plano, passo a passo",
-      "desc": "Meu plano mostra agora a tua aprendizagem como um percurso: consulta o teu progresso, identifica a unidade atual e descobre as próximas etapas. Abre cada unidade para veres as lições, continuares a aprender ou reveres o que já concluíste."
-    },
-    "entry3": {
-      "label": "Pratica gramática ao teu ritmo",
-      "desc": "Adiciona temas dos recursos de Gramática à tua biblioteca pessoal e pratica com séries de cinco exercícios, com correções e explicações. Consulta os teus resultados e, quando terminares, continua a praticar por voz com o Lingu sobre o tema e as tuas respostas."
-    },
-    "entry6": {
       "label": "Uma experiência mais fluida",
       "desc": "Também corrigimos pequenos erros e afinámos alguns detalhes para tornar a tua aprendizagem diária com o FreeLingo ainda mais agradável."
     }

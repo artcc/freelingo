@@ -1,6 +1,6 @@
 # Indirect dependencies of the local Python development tools.
 # Runtime dependencies are constrained by constraints.txt via requirements.txt.
-mypy_extensions==1.1.0
+mypy_extensions==1.2.0
 pathspec==1.1.1
-platformdirs==4.14.8
+platformdirs==4.14.9
 pytokens==0.4.1

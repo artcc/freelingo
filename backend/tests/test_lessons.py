@@ -285,6 +285,8 @@ async def test_regenerate_invalid_multiple_choice_exercise(client, test_user, db
         question="Ich ___ um 7 Uhr auf.",
         options=[],
         correct_answer="stehe",
+        feedback="正解です！",
+        feedback_language="ja",
     )
     db_session.add(exercise)
     await db_session.commit()
@@ -313,9 +315,12 @@ async def test_regenerate_invalid_multiple_choice_exercise(client, test_user, db
     assert data["correct_answer"] == "stehe"
     assert data["question_translation"] == "Yo ___ a las 7."
     assert data["question_translation_language"] == "es"
+    assert data["feedback"] is None
+    assert data["feedback_language"] is None
     await db_session.refresh(exercise)
     await db_session.refresh(lesson)
     assert exercise.options == ["stehe", "steht", "stehen", "stehst"]
+    assert exercise.feedback_language is None
     assert lesson.content["exercises"][0]["question_translation_source"] == exercise.question
     assert lesson.content["exercises"][0]["options"] == [
         "stehe",

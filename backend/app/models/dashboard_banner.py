@@ -17,7 +17,7 @@ class DashboardBanner(Base):
     translations: Mapped[dict] = mapped_column(
         JSON().with_variant(JSONB, "postgresql"), nullable=False
     )
-    source_locale: Mapped[str] = mapped_column(String(2), nullable=False)
+    source_locale: Mapped[str] = mapped_column(String(10), nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     revision: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
     created_at: Mapped[datetime] = mapped_column(

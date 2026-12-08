@@ -33,6 +33,7 @@ vi.mock('next/font/google', () => ({
   Noto_Sans_JP: () => ({ variable: 'ja' }),
   Noto_Sans_KR: () => ({ variable: 'ko' }),
   Noto_Sans_SC: () => ({ variable: 'zh' }),
+  Noto_Sans_TC: () => ({ variable: 'zh-hant' }),
 }))
 
 import { metadata as rootMetadata } from '@/app/layout'
@@ -48,6 +49,13 @@ import robots from '@/app/robots'
 import sitemap from '@/app/sitemap'
 
 const publicMetadata = [homeMetadata, privacyMetadata, termsMetadata]
+const expectedOpenGraphLocales: Record<string, string> = {
+  cs: 'cs_CZ',
+  ja: 'ja_JP',
+  ko: 'ko_KR',
+  'zh-Hans': 'zh_CN',
+  'zh-Hant': 'zh_TW',
+}
 
 describe('public SEO contract', () => {
   it.each(SUPPORTED_LOCALES)(
@@ -71,7 +79,9 @@ describe('public SEO contract', () => {
           url: page.alternates?.canonical,
           description: page.description,
           siteName: 'FreeLingo',
-          locale: expect.stringMatching(new RegExp(`^${locale}_[A-Z]{2}$`)),
+          locale:
+            expectedOpenGraphLocales[locale] ??
+            expect.stringMatching(new RegExp(`^${locale}_[A-Z]{2}$`)),
         })
         expect(page.twitter).toMatchObject({
           card: 'summary_large_image',

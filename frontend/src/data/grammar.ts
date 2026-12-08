@@ -1,6 +1,7 @@
 export type { CEFRLevel, GrammarCategory } from '@/data/types'
 
 import { apiFetch } from '@/lib/api'
+import type { ResourceNativeHelpResponse } from '@/data/types'
 
 export interface GrammarExample {
   text: string
@@ -74,7 +75,7 @@ export async function getGrammarNativeHelp(
   slug: string,
   targetLanguage: string = 'en-GB',
   signal?: AbortSignal
-): Promise<GrammarNativeHelp | null> {
+): Promise<ResourceNativeHelpResponse<GrammarNativeHelp> | null> {
   const res = await apiFetch(
     `/api/grammar/${encodeURIComponent(slug)}/native-help?language=${encodeURIComponent(targetLanguage)}`,
     { method: 'POST', signal }
@@ -82,5 +83,5 @@ export async function getGrammarNativeHelp(
   if (!res.ok) return null
   const data = await res.json()
   signal?.throwIfAborted()
-  return data.native_help ?? null
+  return data?.native_help ? data : null
 }

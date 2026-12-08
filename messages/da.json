@@ -1,4 +1,24 @@
 {
+  "comprehensionExerciseTypes": {
+    "announcement": "Højttalerbesked",
+    "article": "Artikel",
+    "blog_post": "Blogindlæg",
+    "conversation": "Samtale",
+    "debate": "Debat",
+    "dialogue": "Dialog",
+    "email": "E-mail",
+    "essay": "Essay",
+    "interview": "Interview",
+    "lecture": "Foredrag",
+    "monologue": "Monolog",
+    "news": "Nyhedsindslag",
+    "news_report": "Nyhedsreportage",
+    "notice": "Opslag",
+    "podcast": "Podcast",
+    "review": "Anmeldelse",
+    "story": "Fortælling",
+    "voicemail": "Telefonsvarerbesked"
+  },
   "situations": {
     "title": "Øv dig på virkelige situationer",
     "description": "Vælg et scenarie, og øv dig mundtligt med Lingu, som spiller den person, du skal tale med.",
@@ -435,6 +455,7 @@
     "nativeHelpTitle": "Hjælp på {language}",
     "nativeHelpLoading": "Forbereder hjælp på {language}...",
     "nativeHelpShow": "Vis hjælp på {language}",
+    "nativeHelpReload": "Genindlæs siden for at opdatere sproget for hjælpen",
     "nativeHelpKeyPoints": "Vigtige punkter",
     "nativeHelpCommonTraps": "Almindelige faldgruber",
     "nativeHelpMiniGlossary": "Kort ordliste",
@@ -962,7 +983,7 @@
       "finalScore": "Slutresultat",
       "correctCount": "{correct} / {total} rigtige",
       "correctAnswer": "✓ Rigtigt",
-      "incorrectAnswer": "✗ Forkert – korrekt svar: {answer}",
+      "incorrectAnswer": "✗ Forkert – korrekt svar: <answerText>{answer}</answerText>",
       "nextLevelFallback": "NÆSTE NIVEAU",
       "advanceLabel": "KLAR TIL {level}",
       "advanceMessage": "Du har vist gode færdigheder på niveau {level}. Tag niveauvurderingen igen for at oprette din plan for {next}.",
@@ -1108,6 +1129,7 @@
     "noPlanHint": "Tager cirka 10 minutter"
   },
   "lesson": {
+    "savedHelp": "Gemt hjælp",
     "loading": "Indlæser lektion...",
     "notFound": "Lektionen blev ikke fundet",
     "backToPlan": "Tilbage til planen",
@@ -1634,7 +1656,12 @@
         "sv": "Svensk",
         "da": "Dansk",
         "fi": "Finsk",
-        "hr": "Kroatisk"
+        "hr": "Kroatisk",
+        "zh-Hans": "Kinesisk (forenklet)",
+        "zh-Hant": "Kinesisk (traditionelt)",
+        "ja": "Japansk",
+        "ko": "Koreansk",
+        "cs": "Tjekkisk"
       }
     }
   },
@@ -1848,6 +1875,11 @@
     "da": "Dansk",
     "fi": "Finsk",
     "hr": "Kroatisk",
+    "zh-Hans": "Kinesisk (forenklet)",
+    "zh-Hant": "Kinesisk (traditionelt)",
+    "ja": "Japansk",
+    "ko": "Koreansk",
+    "cs": "Tjekkisk",
     "myLanguages": "Mine sprog",
     "addLanguage": "Tilføj nyt sprog",
     "selectLanguage": "Vælg det sprog, du vil lære",
@@ -2232,21 +2264,13 @@
   },
   "whatsNew": {
     "title": "Nyheder",
-    "version": "v1.14.25",
+    "version": "v1.14.30",
     "cta": "Forstået",
     "entry1": {
-      "label": "Øv hverdagens samtaler",
-      "desc": "Bliv klar til virkelige situationer med 50 scenarier om hverdagsliv, rejser, indkøb, socialt liv og arbejde. Øv dig mundtligt med Lingu, der spiller rollen som din samtalepartner og tilpasser samtalen til dit niveau."
+      "label": "Flere sprog i FreeLingo",
+      "desc": "Du kan nu vælge forenklet kinesisk, japansk, koreansk, tjekkisk og traditionelt kinesisk både som sprog i appen og som modersmål."
     },
     "entry2": {
-      "label": "Din plan, trin for trin",
-      "desc": "Min plan viser nu din læring som et forløb: følg dine fremskridt, find din aktuelle enhed, og se de næste etaper. Åbn hver enhed for at se lektionerne, fortsætte med at lære eller repetere det, du har gennemført."
-    },
-    "entry3": {
-      "label": "Øv grammatik i dit eget tempo",
-      "desc": "Tilføj emner fra grammatikressourcerne til dit personlige bibliotek, og øv dig med sæt på fem øvelser med rettelser og forklaringer. Se dine resultater, og fortsæt derefter med at øve dig mundtligt med Lingu med udgangspunkt i emnet og dine svar."
-    },
-    "entry6": {
       "label": "En mere smidig oplevelse",
       "desc": "Vi har også rettet mindre fejl og forbedret nogle detaljer, så du får endnu mere glæde af din daglige læring med FreeLingo."
     }

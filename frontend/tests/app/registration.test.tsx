@@ -23,6 +23,7 @@ vi.mock('next/navigation', () => ({
 }))
 
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: (namespace: string) => (key: string) =>
     `${namespace}.${key}`,
 }))
@@ -160,6 +161,27 @@ describe('registration availability', () => {
       ).toHaveAttribute('href', '/login')
       expect(container.querySelector('form')).toBeNull()
       expect(apiFetch).not.toHaveBeenCalled()
+    }
+  )
+
+  it.each(['zh-Hant', 'ja', 'ko', 'cs'])(
+    'registers %s as native independently of UI and study language',
+    async (language) => {
+      vi.mocked(fetch).mockResolvedValueOnce(configResponse(true))
+      apiFetch.mockResolvedValueOnce(
+        Response.json({ access_token: 'new-token' })
+      )
+      const { container } = render(<RegisterPage />)
+      const native = await screen.findByRole('combobox', {
+        name: 'auth.register.nativeLanguage',
+      })
+      expect(native).toHaveValue('es')
+      fireEvent.change(native, { target: { value: language } })
+      await fillAndSubmit(container)
+      const body = JSON.parse(apiFetch.mock.calls[0][1].body)
+      expect(body.native_language).toBe(language)
+      expect(body).not.toHaveProperty('ui_locale')
+      expect(body).not.toHaveProperty('target_language')
     }
   )
 
@@ -320,7 +342,10 @@ describe('registration availability', () => {
       await waitFor(() => expect(useConfigStore.getState().loaded).toBe(true))
       expect(
         screen.getByRole('link', { name: 'auth.register.login' })
-      ).toHaveAttribute('href', `/login?plan=${plan}&invite=token%2Bwith%2Fsymbols`)
+      ).toHaveAttribute(
+        'href',
+        `/login?plan=${plan}&invite=token%2Bwith%2Fsymbols`
+      )
       for (const page of ['terms', 'privacy']) {
         expect(
           screen.getByRole('link', { name: `auth.register.${page}Link` })

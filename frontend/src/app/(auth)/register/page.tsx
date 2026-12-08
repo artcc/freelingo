@@ -4,9 +4,10 @@ import { Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import Image from 'next/image'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import { Loader2 } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
+import { NATIVE_LANGUAGES } from '@/lib/locales'
 import {
   checkoutNavigationHref,
   getSelectedPlan,
@@ -15,25 +16,8 @@ import { useAuthStore } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
 import { PageLoading } from '@/components/ui/page-loading'
 
-const LANGUAGES = [
-  'en',
-  'es',
-  'fr',
-  'pt',
-  'de',
-  'it',
-  'pl',
-  'nl',
-  'ro',
-  'ru',
-  'tr',
-  'sv',
-  'da',
-  'fi',
-  'hr',
-] as const
-
 function RegisterForm() {
+  const locale = useLocale()
   const t = useTranslations('auth.register')
   const tLang = useTranslations('languages')
   const tCommon = useTranslations('common')
@@ -393,16 +377,20 @@ function RegisterForm() {
             </div>
 
             <div>
-              <label className="text-fl-muted-2 mb-2 block font-mono text-xs tracking-widest uppercase">
+              <label
+                htmlFor="register-native-language"
+                className="text-fl-muted-2 mb-2 block font-mono text-xs tracking-widest uppercase"
+              >
                 {t('nativeLanguage')}
               </label>
               <select
+                id="register-native-language"
                 value={nativeLanguage}
                 onChange={(e) => setNativeLanguage(e.target.value)}
                 className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 w-full appearance-none border px-4 py-3 font-mono text-sm transition-colors focus:outline-none"
               >
-                {[...LANGUAGES]
-                  .sort((a, b) => tLang(a).localeCompare(tLang(b)))
+                {[...NATIVE_LANGUAGES]
+                  .sort((a, b) => tLang(a).localeCompare(tLang(b), locale))
                   .map((code) => (
                     <option key={code} value={code}>
                       {tLang(code)}

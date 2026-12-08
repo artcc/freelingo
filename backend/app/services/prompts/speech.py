@@ -13,6 +13,7 @@ _SPEECH_LANGUAGES = {
     "ja": "Standard Japanese from Japan",
     "ko": "Standard Korean from South Korea",
     "zh": "Standard Mandarin Chinese from Mainland China",
+    "zh-Hant": "Mandarin Chinese from Taiwan",
     "pl": "Polish from Poland",
     "nl": "Dutch from the Netherlands",
     "ro": "Romanian from Romania",
@@ -71,6 +72,10 @@ _PRONUNCIATION_GUIDANCE = {
     "zh": (
         "Use natural Mandarin lexical tones, neutral tones, and contextual tone sandhi. "
         "Preserve native initials, finals, and rhythm rather than English approximations of pinyin."
+    ),
+    "zh-Hant": (
+        "Use Taiwan Mandarin readings of the traditional characters, with natural lexical tones "
+        "and tone sandhi. Preserve Taiwan Mandarin phrasing without adding northern-style erhua."
     ),
     "pl": (
         "Use native Polish consonant clusters, palatalization, nasal vowels, and natural word stress. "

@@ -129,6 +129,11 @@ Login, conversation-trial profile refresh, billing confirmation, onboarding prof
 conversation settings check session identity before publishing the returned user. Login and conversation
 profile requests are cancelled on unmount, including protection after response-body decoding. A successful
 HTTP response alone is not proof that its profile still belongs to the current client session.
+Overlapping avatar and profile edits preserve both results: an avatar response updates only the
+avatar, and a profile response does not restore an avatar that changed while the save was in flight.
+If the two responses and the original profile disagree on the avatar, the client reads `/me`
+to reconcile just the avatar for the same session. A successful profile save shows the values
+the server actually stored, preserving edits made while the save was pending.
 
 A caller's AbortSignal also cancels its wait for the shared refresh and releases its loading-counter
 slot. It does not abort shared token rotation or log out other callers. A cancelled caller does not
@@ -298,6 +303,9 @@ Text chat stores conversations and messages in PostgreSQL and isolates retrieval
 It can operate without a plan using A2 and the active language or `en-GB`; with a plan, persisted plan
 level and language are authoritative.
 
+Enter sends the written-chat draft unless the learner is composing text with an input method editor
+(IME). Enter used to confirm a candidate leaves the draft unsent. Shift+Enter also leaves it unsent.
+
 Tutor context includes profile, goals, plan/progress information, native and target languages, and
 global memories. It does not currently inject a current-unit topic list or recent-mistake list.
 Lingu prioritizes conversational continuity and selective corrections, responding primarily in the
@@ -460,10 +468,27 @@ pedagogical support, generated memories, deterministic learning feedback, voice-
 account emails use the native language where their domain contracts specify it. Administrator email
 notifications use the first administrator's native language with English fallback.
 
-The interface locales are `en`, `es`, `fr`, `pt`, `de`, `it`, `pl`, `nl`, `ro`, `ru`, `tr`, `sv`, `da`, `fi`, and `hr`. Locale
-resolution uses `NEXT_LOCALE`, then `Accept-Language`, then English. Only header entries with a parsed
-quality greater than 0 and no greater than 1 are considered. The initial browser script preserves a
-supported `NEXT_LOCALE` value even when `LOCALE_DETECTED` is absent. Middleware passes the selected
+The interface and native-language codes are `en`, `es`, `fr`, `pt`, `de`, `it`, `pl`, `nl`,
+`ro`, `ru`, `tr`, `sv`, `da`, `fi`, `hr`, `zh-Hans`, `zh-Hant`, `ja`, `ko`, and `cs`. Japanese,
+Korean, and Czech account preferences use `ja`, `ko`, and `cs`; their study-language codes are
+`ja-JP`, `ko-KR`, and `cs-CZ`, respectively.
+Korean uses the standard variety of South Korea. The two Chinese account codes
+are exact: `zh-Hans` uses mainland Mandarin in simplified characters; `zh-Hant` uses Taiwan Mandarin
+in traditional characters. The Chinese study language retains its separate code, `zh-CN`.
+When reverting to a version with fewer account locales, its profile validator rejects a settings
+save that resubmits an unsupported stored preference. The affected preference must be changed to
+a supported code; no change to the user's study languages is needed.
+
+Interface resolution uses `NEXT_LOCALE`, then `Accept-Language`, then English. Only header entries with a parsed
+quality greater than 0 and no greater than 1 are considered. Middleware and the initial browser
+check use the same matcher. For Chinese, explicit `Hans` or `Hant` takes precedence over region.
+Without an explicit script, CN/SG imply `zh-Hans` and TW/HK/MO imply `zh-Hant`. Bare `zh`, other
+regions without a script, and other explicit scripts do not imply either writing system.
+An unavailable script is skipped in favor of the next preferred language, never the other script.
+Both Chinese scripts are supported. Other current locales match by base language.
+The initial browser check uses `navigator.languages` in order, falling back to
+`navigator.language` if the list is empty, and preserves a supported `NEXT_LOCALE` value even when
+`LOCALE_DETECTED` is absent. Middleware passes the selected
 locale to server rendering; missing catalogs fall back to English. After a successful profile save,
 Settings synchronizes `NEXT_LOCALE` and `LOCALE_DETECTED` with the selected interface locale. It reloads
 when that selection differs from the currently rendered locale, even if the profile already stores

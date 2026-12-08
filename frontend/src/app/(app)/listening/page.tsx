@@ -33,6 +33,7 @@ import { useAuthStore, isSubscribed, isFreemiumTrialActive } from '@/store/auth'
 import { Pagination } from '@/components/ui/pagination'
 import { ExerciseAudioPlayer } from '@/components/ui/exercise-audio-player'
 import { TargetLanguageText } from '@/components/TargetLanguageText'
+import { ExerciseTypeLabel } from '@/components/comprehension/ExerciseTypeLabel'
 import { QuestionExplanation } from '@/components/comprehension/QuestionExplanation'
 import {
   ReviewPrompt,
@@ -472,7 +473,8 @@ function ListeningPage() {
                       {item.exercise.topic}
                     </p>
                     <p className="text-fl-label text-fl-muted-3 mt-0.5 font-mono tracking-widest uppercase">
-                      {item.exercise.level} · {item.exercise.exercise_type}
+                      {item.exercise.level} ·{' '}
+                      <ExerciseTypeLabel type={item.exercise.exercise_type} />
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
@@ -772,7 +774,8 @@ function ListeningPage() {
             {t('title')}
           </h1>
           <p className="text-fl-label text-fl-muted-3 mt-0.5 font-mono tracking-widest uppercase">
-            {exercise.level} · {exercise.exercise_type}
+            {exercise.level} ·{' '}
+            <ExerciseTypeLabel type={exercise.exercise_type} />
           </p>
         </div>
         <button

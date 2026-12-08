@@ -1,5 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
-import type { ElementType, HTMLAttributes, ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const mocks = vi.hoisted(() => ({
@@ -57,27 +57,6 @@ vi.mock('@/components/reviews/ReviewPrompt', () => ({
   ReviewPrompt: () => null,
   getReviewPromptDismissal: () => ({ count: 0, lastDismissedAt: null }),
 }))
-vi.mock('@/components/TargetLanguageText', () => ({
-  TargetLanguageText: ({
-    children,
-    as: Component = 'div',
-    languageCode,
-    reading,
-    translation,
-    ...props
-  }: {
-    children: ReactNode
-    as?: ElementType
-    languageCode?: string | null
-    reading?: string | null
-    translation?: string | null
-  } & HTMLAttributes<HTMLElement>) => {
-    void languageCode
-    void reading
-    void translation
-    return <Component {...props}>{children}</Component>
-  },
-}))
 
 import LessonPage from '@/app/(app)/lesson/[id]/page'
 import { getLanguageByCode } from '@/lib/target-languages'
@@ -115,10 +94,12 @@ function jsonResponse(data: unknown) {
 }
 
 function lessonDetail(overrides: {
+  targetLanguage?: string
   isCompleted?: boolean
   exercise?: Record<string, unknown>
 }) {
   return {
+    target_language: overrides.targetLanguage ?? 'de-DE',
     lesson: {
       id: 1,
       study_plan_id: 1,
@@ -171,10 +152,10 @@ async function renderLesson() {
   return result
 }
 
-async function submitFreeWriteAnswer() {
+async function submitTextAnswer(answer = ANSWER) {
   const textarea = screen.getByPlaceholderText('yourAnswer')
-  fireEvent.change(textarea, { target: { value: ANSWER } })
-  expect(textarea).toHaveValue(ANSWER)
+  fireEvent.change(textarea, { target: { value: answer } })
+  expect(textarea).toHaveValue(answer)
   const submitButton = screen.getByRole('button', { name: 'submitAnswer' })
   expect(submitButton).toBeEnabled()
   fireEvent.click(submitButton)
@@ -183,7 +164,7 @@ async function submitFreeWriteAnswer() {
       '/api/lessons/exercises/10/answer',
       expect.objectContaining({
         method: 'POST',
-        body: JSON.stringify({ answer: ANSWER }),
+        body: JSON.stringify({ answer }),
       })
     )
   )
@@ -199,7 +180,7 @@ function scoreBadge(label: string): HTMLElement {
   return screen.getByRole('img', { name: label })
 }
 
-describe('LessonPage free-write corrections', () => {
+describe('LessonPage exercise feedback and corrections', () => {
   beforeEach(() => {
     mocks.apiFetch.mockReset()
     useAuthStore.setState(useAuthStore.getInitialState(), true)
@@ -239,6 +220,28 @@ describe('LessonPage free-write corrections', () => {
     await renderLesson()
     await screen.findByPlaceholderText('yourAnswer')
     expect(screen.queryByRole('button', { name: 'action' })).toBeNull()
+  })
+
+  it('distinguishes stored help from the original explanation after a native-language change', async () => {
+    useAuthStore.getState().setUser({
+      ...useAuthStore.getState().user!,
+      native_language: 'zh-Hans',
+    })
+    mockApi(
+      lessonDetail({
+        exercise: {
+          user_answer: ANSWER,
+          score: 1,
+          explanation: 'Achte auf den Artikel.',
+          native_explanation: 'Fíjate en el artículo.',
+        },
+      })
+    )
+    await renderLesson()
+    const saved = await screen.findByText('Fíjate en el artículo.')
+    expect(saved.parentElement).toHaveTextContent('savedHelp')
+    expect(saved.parentElement).not.toHaveTextContent('zh-Hans')
+    expect(screen.getByText('Achte auf den Artikel.')).toBeVisible()
   })
 
   it('offers practice immediately after successful lesson completion', async () => {
@@ -310,7 +313,7 @@ describe('LessonPage free-write corrections', () => {
     })
     const { container } = await renderLesson()
 
-    await submitFreeWriteAnswer()
+    await submitTextAnswer()
 
     await waitFor(() =>
       expect(screen.queryByPlaceholderText('yourAnswer')).toBeNull()
@@ -349,14 +352,110 @@ describe('LessonPage free-write corrections', () => {
     expect(screen.getByText('Great job!')).toBeInTheDocument()
   })
 
-  it('renders persisted corrections when reviewing a completed lesson', async () => {
+  it('marks Japanese feedback and correction explanations on submission and after reopening', async () => {
+    const user = useAuthStore.getState().user!
+    useAuthStore.getState().setUser({ ...user, native_language: 'ja' })
+    const answer = 'I goed to London.'
+    const correction = {
+      original: 'goed',
+      corrected: 'went',
+      explanation: '過去形を使いましょう。',
+    }
+    const evaluation = {
+      score: 0.8,
+      feedback: 'よくできました。',
+      feedback_language: 'ja',
+      corrections: [correction],
+    }
+    const checkLanguages = async () => {
+      for (const text of [evaluation.feedback, correction.explanation]) {
+        const paragraph = await screen.findByText(text)
+        expect(paragraph).toHaveAttribute('lang', 'ja')
+        expect(paragraph).toHaveAttribute('dir', 'auto')
+      }
+      expect(screen.getByText('Describe your last trip.')).toHaveAttribute(
+        'lang',
+        'en-GB'
+      )
+      for (const occurrences of [
+        screen.getAllByText(correction.original, { selector: 'del' }),
+        screen.getAllByText(correction.corrected, { selector: 'ins' }),
+      ]) {
+        // The annotated answer and the separate corrections list both show the pair.
+        expect(occurrences).toHaveLength(2)
+        for (const occurrence of occurrences) {
+          expect(occurrence.closest('[lang]')).toHaveAttribute('lang', 'en-GB')
+        }
+      }
+    }
+
+    mockApi(lessonDetail({ targetLanguage: 'en-GB' }), evaluation)
+    const view = await renderLesson()
+    await submitTextAnswer(answer)
+    await checkLanguages()
+    view.unmount()
+
+    useAuthStore.getState().setUser({ ...user, native_language: 'ko' })
+    mockApi(
+      lessonDetail({
+        targetLanguage: 'en-GB',
+        isCompleted: true,
+        exercise: { ...evaluation, user_answer: answer },
+      })
+    )
+    await renderLesson()
+    await checkLanguages()
+  })
+
+  it('marks only the quoted answer in the plan language on submission and review', async () => {
+    const exercise = {
+      exercise_type: 'fill_blank',
+      question: '___ name is Maria.',
+      correct_answer: 'Her',
+      options: null,
+    }
+    const result = {
+      score: 0,
+      correct_answer: exercise.correct_answer,
+      feedback: '正解は「Her」です。',
+      feedback_language: 'ja',
+      feedback_answer_parts: { before: '正解は「', after: '」です。' },
+    }
+    const checkFeedback = async () => {
+      const answer = await screen.findByText('Her', {
+        selector: 'p[lang="ja"] > span',
+      })
+      expect(answer).toHaveAttribute('lang', 'en-GB')
+      expect(answer.parentElement?.textContent).toBe(result.feedback)
+      expect(answer.parentElement?.children).toHaveLength(1)
+    }
+
+    mockApi(lessonDetail({ targetLanguage: 'en-GB', exercise }), result)
+    const view = await renderLesson()
+    await submitTextAnswer('His')
+    await checkFeedback()
+    view.unmount()
+
+    mockApi(
+      lessonDetail({
+        isCompleted: true,
+        targetLanguage: 'en-GB',
+        exercise: { ...exercise, ...result, user_answer: 'His' },
+      })
+    )
+    await renderLesson()
+    await checkFeedback()
+  })
+
+  it('renders persisted corrections with unknown language for legacy feedback', async () => {
     mockApi(
       lessonDetail({
         isCompleted: true,
         exercise: {
           user_answer: ANSWER,
           score: 0.8,
-          feedback: 'Great job!',
+          feedback: 'The correct answer is: Sample answer.',
+          feedback_language: null,
           corrections: CORRECTIONS,
         },
       })
@@ -364,6 +463,15 @@ describe('LessonPage free-write corrections', () => {
     const { container } = await renderLesson()
 
     await screen.findByText('corrections')
+    for (const text of [
+      'The correct answer is: Sample answer.',
+      CORRECTIONS[0].explanation,
+    ]) {
+      const paragraph = screen.getByText(text)
+      expect(paragraph).toHaveAttribute('lang', '')
+      expect(paragraph).toHaveAttribute('dir', 'auto')
+      expect(paragraph.children).toHaveLength(0)
+    }
 
     expect(screen.queryByPlaceholderText('yourAnswer')).toBeNull()
     const block = annotatedBlock(container)
@@ -387,7 +495,7 @@ describe('LessonPage free-write corrections', () => {
     })
     const { container } = await renderLesson()
 
-    await submitFreeWriteAnswer()
+    await submitTextAnswer()
 
     await screen.findByText('Could not evaluate the answer.')
     const textarea = screen.getByPlaceholderText('yourAnswer')
@@ -409,7 +517,7 @@ describe('LessonPage free-write corrections', () => {
     })
     await renderLesson()
 
-    await submitFreeWriteAnswer()
+    await submitTextAnswer()
 
     await screen.findByText('Good.')
     expect(scoreBadge('incorrect')).toHaveClass('text-fl-error-fg')

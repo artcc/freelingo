@@ -215,6 +215,7 @@ async def test_generate_grammar_native_help(client, test_user, monkeypatch):
     response = await client.post(f"/api/grammar/{slug}/native-help?language=en-GB", headers=headers)
 
     assert response.status_code == 200
+    assert response.json()["native_language"] == "es"
     native_help = response.json()["native_help"]
     assert native_help["summary"] == "Resumen breve"
     assert len(native_help["key_points"]) == 3
@@ -239,6 +240,7 @@ async def test_generate_grammar_native_help_uses_cache(client, test_user, monkey
 
     assert first.status_code == 200
     assert second.status_code == 200
+    assert second.json()["native_language"] == "es"
     assert first.json() == second.json()
     assert fake_llm.calls == 1
 

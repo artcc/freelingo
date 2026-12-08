@@ -163,7 +163,9 @@ async def generate_phrasebook_native_help(
         source_hash=source_hash,
     )
     if cached:
-        return PhrasebookNativeHelpResponse(native_help=cached.content)
+        return PhrasebookNativeHelpResponse(
+            native_language=cached.native_language, native_help=cached.content
+        )
 
     lock_key = native_help_lock_key(
         resource_type="phrasebook",
@@ -184,7 +186,9 @@ async def generate_phrasebook_native_help(
                 source_hash=source_hash,
             )
             if cached:
-                return PhrasebookNativeHelpResponse(native_help=cached.content)
+                return PhrasebookNativeHelpResponse(
+                    native_language=cached.native_language, native_help=cached.content
+                )
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Native help is being generated. Try again shortly.",
@@ -218,7 +222,9 @@ async def generate_phrasebook_native_help(
         source_hash=source_hash,
         content=content,
     )
-    return PhrasebookNativeHelpResponse(native_help=cached.content)
+    return PhrasebookNativeHelpResponse(
+        native_language=cached.native_language, native_help=cached.content
+    )
 
 
 @router.get("/audio/{category_id}/{phrase_index}")

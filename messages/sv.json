@@ -1,4 +1,24 @@
 {
+  "comprehensionExerciseTypes": {
+    "announcement": "Utrop",
+    "article": "Artikel",
+    "blog_post": "Blogginlägg",
+    "conversation": "Samtal",
+    "debate": "Debatt",
+    "dialogue": "Dialog",
+    "email": "E-postmeddelande",
+    "essay": "Essä",
+    "interview": "Intervju",
+    "lecture": "Föreläsning",
+    "monologue": "Monolog",
+    "news": "Nyhetsrapport",
+    "news_report": "Nyhetsreportage",
+    "notice": "Anslag",
+    "podcast": "Podd",
+    "review": "Recension",
+    "story": "Berättelse",
+    "voicemail": "Röstmeddelande"
+  },
   "situations": {
     "title": "Öva på verkliga situationer",
     "description": "Välj ett scenario och öva muntligt med Lingu, som spelar personen du behöver prata med.",
@@ -435,6 +455,7 @@
     "nativeHelpTitle": "Hjälp på {language}",
     "nativeHelpLoading": "Förbereder hjälp på {language}...",
     "nativeHelpShow": "Visa hjälp på {language}",
+    "nativeHelpReload": "Ladda om sidan för att uppdatera hjälpens språk",
     "nativeHelpKeyPoints": "Viktiga punkter",
     "nativeHelpCommonTraps": "Vanliga fallgropar",
     "nativeHelpMiniGlossary": "Kort ordlista",
@@ -962,7 +983,7 @@
       "finalScore": "Slutresultat",
       "correctCount": "{correct} / {total} rätt",
       "correctAnswer": "✓ Rätt",
-      "incorrectAnswer": "✗ Fel – rätt svar: {answer}",
+      "incorrectAnswer": "✗ Fel – rätt svar: <answerText>{answer}</answerText>",
       "nextLevelFallback": "NÄSTA NIVÅ",
       "advanceLabel": "REDO FÖR {level}",
       "advanceMessage": "Du har visat goda kunskaper på nivå {level}. Gör om nivåbedömningen för att skapa din plan för {next}.",
@@ -1108,6 +1129,7 @@
     "noPlanHint": "Tar cirka 10 minuter"
   },
   "lesson": {
+    "savedHelp": "Sparad hjälp",
     "loading": "Laddar lektion...",
     "notFound": "Lektionen hittades inte",
     "backToPlan": "Tillbaka till planen",
@@ -1634,7 +1656,12 @@
         "sv": "Svenska",
         "da": "Danska",
         "fi": "Finska",
-        "hr": "Kroatiska"
+        "hr": "Kroatiska",
+        "zh-Hans": "Kinesiska (förenklad)",
+        "zh-Hant": "Kinesiska (traditionell)",
+        "ja": "Japanska",
+        "ko": "Koreanska",
+        "cs": "Tjeckiska"
       }
     }
   },
@@ -1848,6 +1875,11 @@
     "da": "Danska",
     "fi": "Finska",
     "hr": "Kroatiska",
+    "zh-Hans": "Kinesiska (förenklad)",
+    "zh-Hant": "Kinesiska (traditionell)",
+    "ja": "Japanska",
+    "ko": "Koreanska",
+    "cs": "Tjeckiska",
     "myLanguages": "Mina språk",
     "addLanguage": "Lägg till nytt språk",
     "selectLanguage": "Välj språket du vill lära dig",
@@ -2232,21 +2264,13 @@
   },
   "whatsNew": {
     "title": "Nyheter",
-    "version": "v1.14.25",
+    "version": "v1.14.30",
     "cta": "Jag förstår",
     "entry1": {
-      "label": "Öva på vardagliga samtal",
-      "desc": "Förbered dig för verkliga situationer med 50 scenarier om vardagsliv, resor, shopping, socialt liv och arbete. Öva muntligt med Lingu, som spelar rollen som din samtalspartner och anpassar samtalet till din nivå."
+      "label": "Fler språk i FreeLingo",
+      "desc": "Du kan nu välja förenklad kinesiska, japanska, koreanska, tjeckiska eller traditionell kinesiska som språk i appen, som ditt modersmål eller både och."
     },
     "entry2": {
-      "label": "Din plan, steg för steg",
-      "desc": "Min plan visar nu ditt lärande som en väg framåt: följ dina framsteg, hitta ditt aktuella avsnitt och upptäck nästa etapper. Öppna varje avsnitt för att se lektionerna, fortsätta lära dig eller repetera det du har slutfört."
-    },
-    "entry3": {
-      "label": "Öva grammatik i din egen takt",
-      "desc": "Lägg till ämnen från grammatikresurserna i ditt personliga bibliotek och öva med fem övningar åt gången, med rättningar och förklaringar. Se dina resultat och fortsätt sedan att öva muntligt med Lingu utifrån ämnet och dina svar."
-    },
-    "entry6": {
       "label": "En smidigare upplevelse",
       "desc": "Vi har också rättat mindre fel och förbättrat några detaljer så att det blir ännu roligare att lära sig med FreeLingo varje dag."
     }

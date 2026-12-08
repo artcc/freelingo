@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import {
   Check,
   Clipboard,
@@ -23,6 +23,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { PageLoading } from '@/components/ui/page-loading'
 import { Pagination } from '@/components/ui/pagination'
 import { apiFetch } from '@/lib/api'
+import { NATIVE_LANGUAGES } from '@/lib/locales'
 import {
   DEFAULT_TARGET_LANGUAGE,
   TARGET_LANGUAGE_CATALOG,
@@ -42,24 +43,6 @@ interface AdminUserItem {
   is_active: boolean
   subscription_status: string
 }
-
-const LANGUAGES = [
-  'en',
-  'es',
-  'fr',
-  'pt',
-  'de',
-  'it',
-  'pl',
-  'nl',
-  'ro',
-  'ru',
-  'tr',
-  'sv',
-  'da',
-  'fi',
-  'hr',
-] as const
 
 const PAGE_SIZE = 10
 
@@ -84,6 +67,7 @@ function statusBadgeClass(status: string) {
 }
 
 export default function AdminUsersPage() {
+  const locale = useLocale()
   const t = useTranslations('admin')
   const tCommon = useTranslations('common')
   const tRegister = useTranslations('auth.register')
@@ -1061,8 +1045,8 @@ export default function AdminUsersPage() {
                   }
                   className={inputCls + ' appearance-none'}
                 >
-                  {[...LANGUAGES]
-                    .sort((a, b) => tLang(a).localeCompare(tLang(b)))
+                  {[...NATIVE_LANGUAGES]
+                    .sort((a, b) => tLang(a).localeCompare(tLang(b), locale))
                     .map((code) => (
                       <option key={code} value={code}>
                         {tLang(code)}

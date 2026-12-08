@@ -1,4 +1,24 @@
 {
+  "comprehensionExerciseTypes": {
+    "announcement": "Annuncio",
+    "article": "Articolo",
+    "blog_post": "Post di blog",
+    "conversation": "Conversazione",
+    "debate": "Dibattito",
+    "dialogue": "Dialogo",
+    "email": "E-mail",
+    "essay": "Saggio",
+    "interview": "Intervista",
+    "lecture": "Conferenza",
+    "monologue": "Monologo",
+    "news": "Notizia",
+    "news_report": "Servizio giornalistico",
+    "notice": "Avviso",
+    "podcast": "Podcast",
+    "review": "Recensione",
+    "story": "Racconto",
+    "voicemail": "Messaggio vocale"
+  },
   "situations": {
     "title": "Esercitati in situazioni reali",
     "description": "Scegli uno scenario ed esercitati a voce con Lingu, che interpreterà la persona con cui devi parlare.",
@@ -435,6 +455,7 @@
     "nativeHelpTitle": "Aiuto in {language}",
     "nativeHelpLoading": "Preparazione dell'aiuto in {language}...",
     "nativeHelpShow": "Mostra aiuto in {language}",
+    "nativeHelpReload": "Ricarica la pagina per aggiornare la lingua della guida",
     "nativeHelpKeyPoints": "Punti chiave",
     "nativeHelpCommonTraps": "Errori comuni",
     "nativeHelpMiniGlossary": "Mini glossario",
@@ -962,7 +983,7 @@
       "finalScore": "Punteggio finale",
       "correctCount": "{correct} / {total} corrette",
       "correctAnswer": "✓ Corretta",
-      "incorrectAnswer": "✗ Errata — risposta corretta: {answer}",
+      "incorrectAnswer": "✗ Errata — risposta corretta: <answerText>{answer}</answerText>",
       "nextLevelFallback": "LIVELLO SUCCESSIVO",
       "advanceLabel": "PRONTO PER {level}",
       "advanceMessage": "Hai dimostrato una solida padronanza del {level}. Rifai la valutazione per impostare il tuo piano {next}.",
@@ -1108,6 +1129,7 @@
     "noPlanHint": "Richiede circa 10 minuti"
   },
   "lesson": {
+    "savedHelp": "Aiuto salvato",
     "loading": "Caricamento lezione...",
     "notFound": "Lezione non trovata",
     "backToPlan": "Torna al piano",
@@ -1588,7 +1610,12 @@
         "sv": "Svedese",
         "da": "Danese",
         "fi": "Finlandese",
-        "hr": "Croato"
+        "hr": "Croato",
+        "zh-Hans": "Cinese semplificato",
+        "zh-Hant": "Cinese tradizionale",
+        "ja": "Giapponese",
+        "ko": "Coreano",
+        "cs": "Ceco"
       }
     }
   },
@@ -1848,6 +1875,11 @@
     "da": "Danese",
     "fi": "Finlandese",
     "hr": "Croato",
+    "zh-Hans": "Cinese semplificato",
+    "zh-Hant": "Cinese tradizionale",
+    "ja": "Giapponese",
+    "ko": "Coreano",
+    "cs": "Ceco",
     "myLanguages": "Le mie lingue",
     "addLanguage": "Aggiungi lingua",
     "selectLanguage": "Seleziona la lingua che vuoi imparare",
@@ -2232,21 +2264,13 @@
   },
   "whatsNew": {
     "title": "Novità",
-    "version": "v1.14.25",
+    "version": "v1.14.30",
     "cta": "Capito",
     "entry1": {
-      "label": "Esercitati nelle conversazioni di ogni giorno",
-      "desc": "Preparati a situazioni reali con 50 scenari di vita quotidiana, viaggi, acquisti, vita sociale e lavoro. Esercitati a voce con Lingu, che interpreterà il tuo interlocutore e adatterà la conversazione al tuo livello."
+      "label": "Più lingue per usare FreeLingo",
+      "desc": "Ora puoi scegliere il ceco, il cinese semplificato, il cinese tradizionale, il coreano o il giapponese come lingua dell’interfaccia, come lingua madre o per entrambe le impostazioni."
     },
     "entry2": {
-      "label": "Il tuo piano, passo dopo passo",
-      "desc": "Il mio piano ora mostra il tuo apprendimento come un percorso: controlla i tuoi progressi, individua l'unità attuale e scopri le prossime tappe. Apri ogni unità per vedere le sue lezioni, continuare a imparare o ripassare ciò che hai completato."
-    },
-    "entry3": {
-      "label": "Esercitati con la grammatica al tuo ritmo",
-      "desc": "Aggiungi argomenti dalle risorse di Grammatica alla tua biblioteca personale ed esercitati con serie di cinque esercizi, con correzioni e spiegazioni. Consulta i tuoi risultati e, quando hai finito, continua a esercitarti a voce con Lingu sull'argomento e sulle tue risposte."
-    },
-    "entry6": {
       "label": "Un'esperienza più fluida",
       "desc": "Abbiamo anche corretto piccoli errori e curato alcuni dettagli per rendere ancora più piacevole imparare ogni giorno con FreeLingo."
     }

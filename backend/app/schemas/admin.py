@@ -7,27 +7,7 @@ from typing import Literal
 from pydantic import BaseModel, EmailStr, Field, field_serializer, field_validator
 
 from app.core.config import settings
-
-# Native-language codes accepted when creating users through the admin API.
-# These match the registration and profile options, not the study-language catalog.
-SUPPORTED_LANGUAGES = {
-    "da",  # Danish
-    "de",  # German
-    "en",  # English
-    "es",  # Spanish
-    "fi",  # Finnish
-    "fr",  # French
-    "hr",  # Croatian
-    "it",  # Italian
-    "nl",  # Dutch
-    "pl",  # Polish
-    "pt",  # Portuguese
-    "ro",  # Romanian
-    "ru",  # Russian
-    "sv",  # Swedish
-    "tr",  # Turkish
-}
-
+from app.schemas.auth import SUPPORTED_LANGUAGES, TargetLanguageCode
 
 _PASSWORD_PATTERN = re.compile(r"^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{10,25}$")
 
@@ -37,8 +17,8 @@ class AdminUserCreate(BaseModel):
     email: EmailStr
     password: str = Field(min_length=10, max_length=25)
     display_name: str = Field(max_length=100)
-    native_language: str = Field(min_length=2, max_length=5)
-    target_language: str = Field(min_length=2, max_length=10)
+    native_language: str = Field(min_length=2, max_length=10)
+    target_language: TargetLanguageCode = Field(min_length=2, max_length=10)
     role: Literal["user", "admin"] = "user"
 
     @field_validator("password")

@@ -172,10 +172,12 @@ Language-specific guidance:
 """.strip(),
     "zh-CN": """
 Language-specific guidance:
+Target-language passages only (including examples and quoted exercise text):
 - Use Mainland China Standard Mandarin (Putonghua) consistently.
 - Use simplified Chinese characters. Use pinyin with tone marks only as support for pronunciation or beginner scaffolding, never as the main writing system.
 - Pay close attention to tones, measure words, aspect particles, word order, and natural Mainland usage.
 - Avoid Traditional Chinese, Cantonese, Taiwan, Hong Kong, or Macau variants unless explicitly comparing them.
+- For native-language help or translations, use the requested native language and its writing system. Preserve the script of any quoted target-language text.
 """.strip(),
 }
 

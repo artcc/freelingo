@@ -1661,6 +1661,53 @@ async def test_level_test_questions_success(client: AsyncClient, test_user_with_
         assert len(result["questions"]) == 1
 
 
+async def test_level_test_questions_use_requested_plan_language(
+    client: AsyncClient, test_user_with_plan, db_session
+):
+    from app.models.study_plan import StudyPlan
+    from app.models.user_language import UserLanguage
+
+    user, headers = test_user_with_plan  # English is selected and has its own plan.
+    chinese = UserLanguage(user_id=user.id, target_language="zh-CN", is_active=False)
+    db_session.add(chinese)
+    await db_session.flush()
+    plan = StudyPlan(
+        user_id=user.id,
+        user_language_id=chinese.id,
+        cefr_level="A1",
+        target_language="zh-CN",
+        duration_weeks=1,
+        days_per_week=2,
+    )
+    db_session.add(plan)
+    await _reach_final_day(plan, db_session)
+    questions = [
+        {
+            "id": "lt-001",
+            "skill": "vocabulary",
+            "difficulty": "A1",
+            "question": "哪一个是颜色？",
+            "options": ["蓝色", "桌子"],
+            "correct": "蓝色",
+        }
+    ]
+    with patch(
+        "app.routers.assessment.generate_level_test_questions", return_value=questions
+    ) as generate:
+        response = await client.get(
+            f"/api/assessment/level-test/questions/{plan.id}", headers=headers
+        )
+
+    assert response.status_code == 200
+    assert generate.await_args.kwargs["target_language"] == "zh-CN"
+    assert response.json() == {
+        "plan_id": plan.id,
+        "cefr_level": "A1",
+        "target_language": "zh-CN",
+        "questions": questions,
+    }
+
+
 async def test_level_test_questions_handles_llm_timeout(
     client: AsyncClient, test_user_with_plan, db_session
 ):
