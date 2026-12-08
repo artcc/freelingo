@@ -1004,6 +1004,7 @@ def test_voice_session_title_croatian() -> None:
         ("zh-Hans", "语音对话 — 2026年3月5日"),
         ("zh-Hant", "語音對話 — 2026年3月5日"),
         ("ja", "音声会話 — 2026年3月5日"),
+        ("ko", "음성 대화 — 2026년 3월 5일"),
     ],
 )
 def test_voice_session_title_uses_localized_utc_date(locale: str, title: str) -> None:

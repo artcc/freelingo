@@ -1,5 +1,21 @@
 import { describe, expect, it } from 'vitest'
-import { localeFromLanguageTag } from '@/lib/locales'
+import {
+  isSupportedLocale,
+  localeFromLanguageTag,
+  NATIVE_LANGUAGES,
+} from '@/lib/locales'
+
+describe('Korean language codes', () => {
+  it('only registers the canonical account code, independently of browser tags', () => {
+    expect(NATIVE_LANGUAGES).toContain('ko')
+    expect(isSupportedLocale('ko')).toBe(true)
+    for (const tag of ['KO', 'ko-KR', 'ko-KP']) {
+      expect(NATIVE_LANGUAGES).not.toContain(tag)
+      expect(isSupportedLocale(tag)).toBe(false)
+      expect(localeFromLanguageTag(tag)).toBe('ko')
+    }
+  })
+})
 
 describe('Chinese browser language tags', () => {
   it.each([

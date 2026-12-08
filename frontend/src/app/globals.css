@@ -138,6 +138,13 @@
     font-family: var(--fl-interface-font);
   }
 
+  [lang='ko'] {
+    --fl-interface-font:
+      var(--font-geist-sans), var(--font-noto-ko), 'Apple SD Gothic Neo',
+      'Malgun Gothic', sans-serif;
+    font-family: var(--fl-interface-font);
+  }
+
   [lang='zh-Hans'] {
     --fl-interface-font:
       var(--font-geist-sans), var(--font-noto-zh), 'PingFang SC',

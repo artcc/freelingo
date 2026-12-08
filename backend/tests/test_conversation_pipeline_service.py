@@ -237,6 +237,7 @@ async def test_voice_native_support_policy_reaches_session_prompts_and_fallback(
         ("zh-Hans", "Mandarin Chinese (Mainland China, simplified characters)"),
         ("zh-Hant", "Mandarin Chinese (Taiwan, traditional characters)"),
         ("ja", "Standard Japanese"),
+        ("ko", "Standard Korean from South Korea"),
     ],
 )
 async def test_voice_native_support_uses_refreshed_profile_language(locale, language_name) -> None:

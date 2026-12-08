@@ -24,6 +24,7 @@ DashboardBannerLocale = Literal[
     "zh-Hans",
     "zh-Hant",
     "ja",
+    "ko",
 ]
 
 
@@ -64,6 +65,7 @@ class DashboardBannerStoredTranslations(BaseModel):
     zh_hans: DashboardBannerTranslation | None = Field(default=None, alias="zh-Hans")
     zh_hant: DashboardBannerTranslation | None = Field(default=None, alias="zh-Hant")
     ja: DashboardBannerTranslation | None = None
+    ko: DashboardBannerTranslation | None = None
 
 
 class DashboardBannerTranslations(DashboardBannerStoredTranslations):
@@ -75,6 +77,7 @@ class DashboardBannerTranslations(DashboardBannerStoredTranslations):
     zh_hans: DashboardBannerTranslation = Field(alias="zh-Hans")
     zh_hant: DashboardBannerTranslation = Field(alias="zh-Hant")
     ja: DashboardBannerTranslation
+    ko: DashboardBannerTranslation
 
 
 class DashboardBannerTranslateRequest(DashboardBannerTranslation):

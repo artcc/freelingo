@@ -1658,7 +1658,8 @@
         "hr": "Hırvatça",
         "zh-Hans": "Basitleştirilmiş Çince",
         "zh-Hant": "Geleneksel Çince",
-        "ja": "Japonca"
+        "ja": "Japonca",
+        "ko": "Korece"
       }
     }
   },
@@ -1875,6 +1876,7 @@
     "zh-Hans": "Basitleştirilmiş Çince",
     "zh-Hant": "Geleneksel Çince",
     "ja": "Japonca",
+    "ko": "Korece",
     "myLanguages": "Dillerim",
     "addLanguage": "Yeni dil ekle",
     "selectLanguage": "Öğrenmek istediğiniz dili seçin",
@@ -2263,7 +2265,7 @@
     "cta": "Anladım",
     "entry1": {
       "label": "FreeLingo için daha fazla dil seçeneği",
-      "desc": "Artık Japoncayı, Basitleştirilmiş Çinceyi veya Geleneksel Çinceyi arayüz diliniz, ana diliniz veya her ikisi olarak seçebilirsiniz."
+      "desc": "Artık Koreceyi, Japoncayı, Basitleştirilmiş Çinceyi veya Geleneksel Çinceyi arayüz diliniz, ana diliniz veya her ikisi olarak seçebilirsiniz."
     },
     "entry2": {
       "label": "Daha akıcı bir deneyim",

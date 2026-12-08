@@ -1658,7 +1658,8 @@
         "hr": "Kroatia",
         "zh-Hans": "Kiina (yksinkertaistettu)",
         "zh-Hant": "Kiina (perinteinen)",
-        "ja": "Japani"
+        "ja": "Japani",
+        "ko": "Korea"
       }
     }
   },
@@ -1875,6 +1876,7 @@
     "zh-Hans": "Kiina (yksinkertaistettu)",
     "zh-Hant": "Kiina (perinteinen)",
     "ja": "Japani",
+    "ko": "Korea",
     "myLanguages": "Omat kielet",
     "addLanguage": "Lisää uusi kieli",
     "selectLanguage": "Valitse kieli, jota haluat opiskella",
@@ -2263,7 +2265,7 @@
     "cta": "Selvä",
     "entry1": {
       "label": "Lisää kieliä FreeLingoon",
-      "desc": "Voit nyt valita japanin, yksinkertaistetun kiinan tai perinteisen kiinan käyttöliittymän kieleksi, äidinkieleksesi tai molemmiksi."
+      "desc": "Voit nyt valita korean, japanin, yksinkertaistetun kiinan tai perinteisen kiinan käyttöliittymän kieleksi, äidinkieleksesi tai molemmiksi."
     },
     "entry2": {
       "label": "Sujuvampi käyttökokemus",

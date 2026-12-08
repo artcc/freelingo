@@ -174,7 +174,7 @@ describe('admin page query params', () => {
     expect(screen.queryByText('statusActive')).toBeNull()
   })
 
-  it('separates native and study codes for Chinese and Japanese in user creation', async () => {
+  it('separates native and study codes for CJK languages in user creation', async () => {
     navigationState.pathname = '/admin/users'
     mockApiFetch.mockImplementation(async () =>
       jsonResponse({ items: [], total: 0, skip: 0, limit: 10 })
@@ -185,11 +185,11 @@ describe('admin page query params', () => {
     )
     const native = within(screen.getByLabelText('fieldNativeLanguage'))
     const target = within(screen.getByLabelText('fieldTargetLanguage'))
-    for (const code of ['zh-Hans', 'zh-Hant', 'ja']) {
+    for (const code of ['zh-Hans', 'zh-Hant', 'ja', 'ko']) {
       expect(native.getByRole('option', { name: code })).toHaveValue(code)
       expect(target.queryByRole('option', { name: code })).toBeNull()
     }
-    for (const code of ['zh-CN', 'ja-JP']) {
+    for (const code of ['zh-CN', 'ja-JP', 'ko-KR']) {
       expect(target.getByRole('option', { name: code })).toHaveValue(code)
       expect(native.queryByRole('option', { name: code })).toBeNull()
     }

@@ -8,6 +8,7 @@ import { describe, expect, it } from 'vitest'
 import { NATIVE_LANGUAGES, SUPPORTED_LOCALES } from '@/lib/locales'
 import en from '../../../messages/en.json'
 import ja from '../../../messages/ja.json'
+import ko from '../../../messages/ko.json'
 import zhHans from '../../../messages/zh-Hans.json'
 import zhHant from '../../../messages/zh-Hant.json'
 
@@ -65,6 +66,7 @@ function messageContract(message: string) {
 
 describe.each([
   { locale: 'ja', messages: ja },
+  { locale: 'ko', messages: ko },
   { locale: 'zh-Hans', messages: zhHans },
   { locale: 'zh-Hant', messages: zhHant },
 ])('$locale interface catalog', ({ locale, messages }) => {

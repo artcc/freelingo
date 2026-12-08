@@ -16,6 +16,7 @@ vi.mock('@/lib/api', () => ({ apiFetch: api }))
 const summaries: Record<string, string> = {
   'zh-Hant': '學習日常問候。',
   ja: '日常の挨拶を学びましょう。',
+  ko: '일상에서 쓰는 인사말을 배워 보세요.',
 }
 const glossary = { term: 'greeting', meaning: '问候语', note: '这是名词。' }
 const shared = {
@@ -185,7 +186,7 @@ describe.each([
       ).toHaveAttribute('lang', 'es')
     })
 
-    it.each(['zh-Hant', 'ja'])(
+    it.each(['zh-Hant', 'ja', 'ko'])(
       'marks confirmed %s native help without relabelling study examples',
       async (language) => {
         await showHelp(language, language)
@@ -197,12 +198,17 @@ describe.each([
       }
     )
 
-    it.each(['zh-Hans', 'fr', undefined])(
-      'rejects a mismatched or absent response language (%s) and offers manual recovery',
-      async (responseLanguage) => {
+    it.each([
+      ['zh-Hans', 'zh-Hant'],
+      ['fr', 'zh-Hant'],
+      [undefined, 'zh-Hant'],
+      ['ko-KR', 'ko'],
+    ] as const)(
+      'rejects response language %s for native %s and offers manual recovery',
+      async (responseLanguage, nativeLanguage) => {
         const reload = vi.fn()
         vi.stubGlobal('location', { ...window.location, reload })
-        const helpRequest = await showHelp(responseLanguage, 'zh-Hant')
+        const helpRequest = await showHelp(responseLanguage, nativeLanguage)
         const retry = await screen.findByRole('button', {
           name: messages.common.retry,
         })

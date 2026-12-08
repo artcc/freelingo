@@ -109,6 +109,7 @@ use ISO `pt` for STT; their full locale remains distinct for TTS instructions an
 `en`/`en-GB` requests British pronunciation, and `en-US` requests American pronunciation.
 The `zh-Hans` interface locale requests mainland Mandarin for tour narration; `zh-Hant` requests
 Taiwan Mandarin. `ja` requests standard Japanese from Japan and resolves to `ja-JP` for Gemini.
+`ko` requests standard Korean from South Korea and resolves to `ko-KR` for Gemini.
 Without a language argument, instructions do not impose a regional accent. Conversation, Listening, and
 Phrasebook supply their full target-language code; the tour supplies its UI locale. Kokoro ignores
 this argument. Instructions do not change the text or voice.

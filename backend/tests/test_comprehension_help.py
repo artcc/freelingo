@@ -217,6 +217,11 @@ async def test_regression_reuses_concurrent_cache_repair_before_lock(help_case, 
     [
         ("zh-Hant", "文中提到，安娜是坐火車回家的。", "traditional characters"),
         ("ja", "本文には、アンナが電車で帰宅したと書かれています。", "Standard Japanese"),
+        (
+            "ko",
+            "본문에 따르면 안나는 기차를 타고 집에 갔습니다.",
+            "Standard Korean from South Korea",
+        ),
     ],
 )
 async def test_native_language_and_source_changes_invalidate_help(

@@ -27,6 +27,7 @@ LOCALES = (
     "zh-Hans",
     "zh-Hant",
     "ja",
+    "ko",
 )
 
 
@@ -68,7 +69,7 @@ async def test_config_and_admin_banner_default_to_null(client, admin_user):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("legacy_count", range(10, 18))
+@pytest.mark.parametrize("legacy_count", range(10, len(LOCALES)))
 async def test_legacy_banner_remains_readable_until_all_missing_translations_are_added(
     client, admin_user, db_session, legacy_count
 ):
@@ -115,7 +116,8 @@ async def test_legacy_banner_remains_readable_until_all_missing_translations_are
 
 
 @pytest.mark.parametrize(
-    "locale,invalid_key", [("zh-Hans", "zh_hans"), ("zh-Hant", "zh_hant"), ("ja", "ja-JP")]
+    "locale,invalid_key",
+    [("zh-Hans", "zh_hans"), ("zh-Hant", "zh_hant"), ("ja", "ja-JP"), ("ko", "ko-KR")],
 )
 def test_translation_result_uses_canonical_locale_for_schema_and_round_trip(locale, invalid_key):
     translations = banner_translations()
@@ -172,6 +174,7 @@ async def test_dashboard_banner_admin_endpoints_require_admin(client, test_user)
             "サービスを一時停止します",
             "終了後にまたご利用いただけます。",
         ),
+        ("ko", "점검 안내", "서비스가 잠시 중단됩니다", "점검이 끝나면 다시 이용하실 수 있습니다."),
     ],
 )
 async def test_translate_banner_returns_all_locales_and_preserves_stripped_source(
@@ -191,6 +194,7 @@ async def test_translate_banner_returns_all_locales_and_preserves_stripped_sourc
         assert "Simplified Chinese for zh-Hans" in messages[0]["content"]
         assert "Traditional Chinese as written in Taiwan for zh-Hant" in messages[0]["content"]
         assert "standard Japanese for ja" in messages[0]["content"]
+        assert "standard Korean as written in South Korea for ko" in messages[0]["content"]
         assert schema is DashboardBannerTranslationResponse
         return schema(translations=generated)
 
@@ -228,7 +232,7 @@ async def test_translate_banner_accepts_turkish_source(client, admin_user, monke
     generated = banner_translations("Generated")
 
     async def fake_structured_output(messages, schema):
-        assert "all eighteen requested locales" in messages[0]["content"]
+        assert "all nineteen requested locales" in messages[0]["content"]
         assert "Source locale: tr" in messages[0]["content"]
         return schema(translations=generated)
 

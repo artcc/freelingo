@@ -1612,7 +1612,8 @@
         "hr": "Hrvatski",
         "zh-Hans": "Kineski (pojednostavljeni)",
         "zh-Hant": "Kineski (tradicionalni)",
-        "ja": "Japanski"
+        "ja": "Japanski",
+        "ko": "Korejski"
       }
     }
   },
@@ -1875,6 +1876,7 @@
     "zh-Hans": "Kineski (pojednostavljeni)",
     "zh-Hant": "Kineski (tradicionalni)",
     "ja": "Japanski",
+    "ko": "Korejski",
     "myLanguages": "Moji jezici",
     "addLanguage": "Dodaj novi jezik",
     "selectLanguage": "Odaberi jezik koji želiš učiti",
@@ -2263,7 +2265,7 @@
     "cta": "Razumijem",
     "entry1": {
       "label": "Više jezika za korištenje aplikacije FreeLingo",
-      "desc": "Japanski, pojednostavljeni kineski i tradicionalni kineski sada su dostupni i za jezik sučelja i za materinski jezik."
+      "desc": "Korejski, japanski, pojednostavljeni kineski i tradicionalni kineski sada su dostupni i za jezik sučelja i za materinski jezik."
     },
     "entry2": {
       "label": "Ugodnije iskustvo",

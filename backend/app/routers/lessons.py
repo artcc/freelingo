@@ -67,6 +67,13 @@ LESSON_HELP_TIMEOUT_SECONDS = 20.0
 
 
 _ANSWER_FEEDBACK: dict[str, dict[str, str]] = {
+    "ko": {
+        "correct": "정답입니다!",
+        "correct_answer": "정답: {answer}",
+        "free_write_unavailable": "지금은 서술형 답안을 채점할 수 없습니다.",
+        "good_pronunciation": "발음이 좋아요!",
+        "target_phrase": "소리 내어 읽을 문장: {answer}",
+    },
     "ja": {
         "correct": "正解です！",
         "correct_answer": "正解は「{answer}」です。",

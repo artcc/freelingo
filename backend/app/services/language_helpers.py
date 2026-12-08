@@ -237,6 +237,7 @@ _VOICE_SESSION_TITLES: dict[str, str] = {
     "zh-Hans": "语音对话",
     "zh-Hant": "語音對話",
     "ja": "音声会話",
+    "ko": "음성 대화",
 }
 
 _NATIVE_LANGUAGE_NAMES: dict[str, str] = {
@@ -258,6 +259,7 @@ _NATIVE_LANGUAGE_NAMES: dict[str, str] = {
     "zh-Hans": "Mandarin Chinese (Mainland China, simplified characters)",
     "zh-Hant": "Mandarin Chinese (Taiwan, traditional characters)",
     "ja": "Standard Japanese",
+    "ko": "Standard Korean from South Korea",
 }
 
 _LESSON_PRACTICE_TITLES: dict[str, str] = {
@@ -279,6 +281,7 @@ _LESSON_PRACTICE_TITLES: dict[str, str] = {
     "zh-Hans": "练习",
     "zh-Hant": "練習",
     "ja": "練習",
+    "ko": "연습",
 }
 
 
@@ -562,6 +565,8 @@ def voice_session_title(native_language: str) -> str:
     now = datetime.now(UTC).replace(tzinfo=None)
     if native_language in {"zh-Hans", "zh-Hant", "ja"}:
         return f"{label} — {now.year}年{now.month}月{now.day}日"
+    if native_language == "ko":
+        return f"{label} — {now.year}년 {now.month}월 {now.day}일"
     months = _MONTH_NAMES.get(native_language)
     if months:
         month_name = months[now.month - 1]

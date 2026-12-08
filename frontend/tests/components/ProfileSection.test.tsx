@@ -393,7 +393,7 @@ describe('ProfileSection', () => {
     })
   })
 
-  it.each(['zh-Hant', 'ja'])(
+  it.each(['zh-Hant', 'ja', 'ko'])(
     'reloads after saving %s as UI locale',
     async (locale) => {
       const reloadSpy = vi.fn()
@@ -977,6 +977,8 @@ describe('ProfileSection', () => {
     expect(options).toContain('zh-Hant')
     expect(options).toContain('ja')
     expect(options).not.toContain('ja-JP')
+    expect(options).toContain('ko')
+    expect(options).not.toContain('ko-KR')
   })
 
   it('renders all ui locale options', () => {
@@ -1002,9 +1004,11 @@ describe('ProfileSection', () => {
     expect(options).toContain('zh-Hant')
     expect(options).toContain('ja')
     expect(options).not.toContain('ja-JP')
+    expect(options).toContain('ko')
+    expect(options).not.toContain('ko-KR')
   })
 
-  it.each(['zh-Hans', 'zh-Hant', 'ja'])(
+  it.each(['zh-Hans', 'zh-Hant', 'ja', 'ko'])(
     'saves %s as native without changing UI or study language',
     async (locale) => {
       mockApiFetch.mockResolvedValue({

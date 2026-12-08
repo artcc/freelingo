@@ -7,7 +7,7 @@ from sqlalchemy.exc import OperationalError
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("native_language", ["es", "zh-Hans", "zh-Hant", "ja"])
+@pytest.mark.parametrize("native_language", ["es", "zh-Hans", "zh-Hant", "ja", "ko"])
 async def test_register_success(client, native_language):
     response = await client.post(
         "/api/auth/register",
@@ -627,7 +627,8 @@ async def test_patch_me_ui_locale_valid(client, test_user):
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    "code", ["zh", "zh-CN", "zh-TW", "zh-hans", "zh-hant", "xx", "ja-JP", "JA"]
+    "code",
+    ["zh", "zh-CN", "zh-TW", "zh-hans", "zh-hant", "xx", "ja-JP", "JA", "ko-KR", "ko-KP", "KO"],
 )
 async def test_patch_me_rejects_unsupported_languages(client, test_user, code):
     """Unsupported UI and native language codes must be rejected with 422."""
@@ -715,7 +716,15 @@ async def test_patch_me_accepts_croatian_ui_locale_and_native_language(client, t
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    "ui,native", [("zh-Hans", "zh-Hant"), ("zh-Hant", "zh-Hans"), ("en", "ja"), ("ja", "zh-Hant")]
+    "ui,native",
+    [
+        ("zh-Hans", "zh-Hant"),
+        ("zh-Hant", "zh-Hans"),
+        ("en", "ja"),
+        ("ja", "zh-Hant"),
+        ("ko", "ja"),
+        ("ja", "ko"),
+    ],
 )
 async def test_patch_me_persists_language_preferences_independently(client, test_user, ui, native):
     user, headers = test_user
@@ -736,7 +745,8 @@ async def test_patch_me_persists_language_preferences_independently(client, test
 
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
-    "code", ["xx", "zh", "zh-CN", "zh-TW", "zh-hans", "zh-hant", "ja-JP", "JA"]
+    "code",
+    ["xx", "zh", "zh-CN", "zh-TW", "zh-hans", "zh-hant", "ja-JP", "JA", "ko-KR", "ko-KP", "KO"],
 )
 async def test_register_unsupported_native_language(client, code):
     """Registration must reject native_language codes outside SUPPORTED_LANGUAGES."""

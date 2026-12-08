@@ -21,6 +21,7 @@ export const SUPPORTED_LOCALES = [
   'zh-Hans',
   'zh-Hant',
   'ja',
+  'ko',
 ] as const
 
 // Account preferences have separate contracts, even when their inventories coincide.
@@ -43,6 +44,7 @@ export const NATIVE_LANGUAGES = [
   'zh-Hans',
   'zh-Hant',
   'ja',
+  'ko',
 ] as const
 
 export type Locale = (typeof SUPPORTED_LOCALES)[number]

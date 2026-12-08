@@ -563,8 +563,8 @@ backend authorization.
   Cyrillic does not require romanization or CJK typography.
 - Use Geist Mono through `font-code` for branding, version labels, and technical text.
 - Preserve CJK font configuration and readable learned-language sizing through
-  `TargetLanguageText`. Interface and native-help text tagged `ja`, `zh-Hans`, or `zh-Hant`
-  uses the corresponding Japanese, Simplified Chinese, or Traditional Chinese font fallback.
+  `TargetLanguageText`. Interface and native-help text tagged `ja`, `ko`, `zh-Hans`, or `zh-Hant`
+  uses the corresponding Japanese, Korean, Simplified Chinese, or Traditional Chinese font fallback.
 - Reuse established shadcn/ui primitives and domain components before introducing a new abstraction.
 - Preserve responsive desktop/mobile navigation and page behavior.
 

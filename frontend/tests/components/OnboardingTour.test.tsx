@@ -15,6 +15,7 @@ import { useAuthStore } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
 import es from '../../../messages/es.json'
 import ja from '../../../messages/ja.json'
+import ko from '../../../messages/ko.json'
 
 const originalDialogMethods = Object.getOwnPropertyDescriptors(
   HTMLDialogElement.prototype
@@ -41,12 +42,11 @@ function audioResponse() {
   return new Response(new Blob(['ID3audio'], { type: 'audio/mpeg' }))
 }
 
-function showTour(withNews = false, locale: 'es' | 'ja' = 'es') {
+const catalogs = { es, ja, ko }
+
+function showTour(withNews = false, locale: keyof typeof catalogs = 'es') {
   return render(
-    <NextIntlClientProvider
-      locale={locale}
-      messages={locale === 'ja' ? ja : es}
-    >
+    <NextIntlClientProvider locale={locale} messages={catalogs[locale]}>
       <OnboardingTour />
       {withNews && <WhatsNew />}
     </NextIntlClientProvider>
@@ -163,34 +163,38 @@ describe('dashboard tour', () => {
     expect(document.body.style.overflow).toBe('')
   })
 
-  it('narrates the Japanese UI text with the selected voice after a manual click', async () => {
-    useConfigStore.setState({ ttsProvider: 'openai' })
-    localStorage.setItem('tts_voice', 'female')
-    showTour(false, 'ja')
-    const listen = await screen.findByRole('button', { name: ja.tour.listen })
-    expect(fetch).not.toHaveBeenCalled()
-    fireEvent.click(listen)
-    await waitFor(() => expect(MockAudio.instances).toHaveLength(1))
-    expect(fetch).toHaveBeenCalledWith(
-      '/api/tts/tour/ja/step1',
-      expect.objectContaining({
-        method: 'POST',
-        body: JSON.stringify({ text: ja.tour.step1.desc, voice: 'female' }),
-      })
-    )
-    await waitFor(() =>
+  it.each(['ja', 'ko'] as const)(
+    'narrates the %s UI text with the selected voice after a manual click',
+    async (locale) => {
+      useConfigStore.setState({ ttsProvider: 'openai' })
+      localStorage.setItem('tts_voice', 'female')
+      showTour(false, locale)
+      const { tour } = catalogs[locale]
+      const listen = await screen.findByRole('button', { name: tour.listen })
+      expect(fetch).not.toHaveBeenCalled()
+      fireEvent.click(listen)
+      await waitFor(() => expect(MockAudio.instances).toHaveLength(1))
+      expect(fetch).toHaveBeenCalledWith(
+        `/api/tts/tour/${locale}/step1`,
+        expect.objectContaining({
+          method: 'POST',
+          body: JSON.stringify({ text: tour.step1.desc, voice: 'female' }),
+        })
+      )
+      await waitFor(() =>
+        expect(screen.getByTestId('lingu')).toHaveAttribute(
+          'data-animation',
+          'hablando'
+        )
+      )
+      act(() => MockAudio.instances[0].onended?.())
       expect(screen.getByTestId('lingu')).toHaveAttribute(
         'data-animation',
-        'hablando'
+        'reposo'
       )
-    )
-    act(() => MockAudio.instances[0].onended?.())
-    expect(screen.getByTestId('lingu')).toHaveAttribute(
-      'data-animation',
-      'reposo'
-    )
-    expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:tour-audio')
-  })
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:tour-audio')
+    }
+  )
 
   it('uses the Gemini preference for tour narration and preserves the OpenAI preference', async () => {
     useConfigStore.setState({ ttsProvider: 'gemini' })

@@ -27,6 +27,8 @@ describe('initial browser locale', () => {
 
   it.each([
     ['ja-JP', 'ja'],
+    ['ko-KR', 'ko'],
+    ['KO', 'ko'],
     ['zh-CN', 'zh-Hans'],
     ['zh-TW', 'zh-Hant'],
     ['zh-HK', 'zh-Hant'],
@@ -48,7 +50,7 @@ describe('initial browser locale', () => {
     expect(reload).not.toHaveBeenCalled()
   })
 
-  it.each(['en', 'es', 'zh-Hans', 'zh-Hant', 'ja'])(
+  it.each(['en', 'es', 'zh-Hans', 'zh-Hant', 'ja', 'ko'])(
     'preserves an explicit %s cookie without a marker',
     async (locale) => {
       document.cookie = `NEXT_LOCALE=${locale};path=/`
@@ -65,17 +67,19 @@ describe('initial browser locale', () => {
     expect(reload).not.toHaveBeenCalled()
   })
 
-  it('replaces a stale regional cookie using the first supported browser preference', async () => {
-    document.cookie = 'NEXT_LOCALE=ja-JP;path=/'
-    vi.spyOn(navigator, 'languages', 'get').mockReturnValue([
-      'ko-KR',
-      'fr-CA',
-      'ja-JP',
-    ])
-    await import('@/instrumentation-client')
-    expect(document.cookie.split('; ')).toContain('NEXT_LOCALE=fr')
-    expect(reload).toHaveBeenCalledOnce()
-  })
+  it.each([
+    ['ja-JP', ['ko-KR', 'fr-CA', 'ja-JP'], 'ko'],
+    ['ko-KR', ['xx', 'fr-CA', 'ko-KR'], 'fr'],
+  ] as const)(
+    'replaces a stale %s cookie using the first supported browser preference',
+    async (cookie, preferences, expected) => {
+      document.cookie = `NEXT_LOCALE=${cookie};path=/`
+      vi.spyOn(navigator, 'languages', 'get').mockReturnValue(preferences)
+      await import('@/instrumentation-client')
+      expect(document.cookie.split('; ')).toContain(`NEXT_LOCALE=${expected}`)
+      expect(reload).toHaveBeenCalledOnce()
+    }
+  )
 
   it('uses navigator.language when the list is empty without reloading matching HTML', async () => {
     vi.spyOn(navigator, 'languages', 'get').mockReturnValue([])

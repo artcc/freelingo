@@ -936,6 +936,7 @@ async def test_answer_fill_blank_llm_fallback_correct(client, test_user, db_sess
         ("zh-Hans", "正确答案是：Her"),
         ("zh-Hant", "正確答案是：Her"),
         ("ja", "正解は「Her」です。"),
+        ("ko", "정답: Her"),
     ],
 )
 async def test_answer_fill_blank_llm_fallback_wrong(
