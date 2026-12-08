@@ -60,14 +60,18 @@ Keychain and checks that it is present before starting Compose. Select the activ
 ./run-dev.sh
 ```
 
-The script builds and starts the containers. Database migrations run automatically, and frontend
-and backend source changes reload during development.
+The script builds the images and runs Docker Compose in the foreground. Logs from all services
+stream to the terminal. Database migrations run automatically, and frontend and backend source
+changes reload during development.
 
 - Frontend: `http://localhost:3000`.
 - Backend: `http://localhost:8000`.
 - Voice WebSocket: `ws://localhost:8000/ws/conversation`.
 
 ### 5. Stop the application
+
+Press `Ctrl+C` in the terminal running `./run-dev.sh` to stop the containers. To also remove
+the containers and the project's default network, run:
 
 ```bash
 docker compose -f docker-compose.dev.yml --env-file .env.dev down
