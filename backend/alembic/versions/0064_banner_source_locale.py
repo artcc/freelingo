@@ -21,14 +21,20 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    # The previous reader rejects either Chinese script key, even with a two-letter source.
+    # Pin this inventory to the reader before 0064; newer two-letter codes are incompatible too.
     op.execute("LOCK TABLE dashboard_banners IN ACCESS EXCLUSIVE MODE")
     op.execute("""
         DO $$
+        DECLARE
+            legacy_locales CONSTANT text[] := ARRAY[
+                'en', 'es', 'fr', 'pt', 'de', 'it', 'ru', 'nl', 'pl', 'ro',
+                'tr', 'sv', 'da', 'fi', 'hr'
+            ];
         BEGIN
             IF EXISTS (
                 SELECT 1 FROM dashboard_banners
-                WHERE length(source_locale) > 2 OR translations ?| ARRAY['zh-Hans', 'zh-Hant']
+                WHERE NOT (source_locale = ANY(legacy_locales))
+                    OR (translations - legacy_locales) <> '{}'::jsonb
             ) THEN
                 RAISE EXCEPTION 'Restore a legacy-compatible dashboard banner before downgrading';
             END IF;

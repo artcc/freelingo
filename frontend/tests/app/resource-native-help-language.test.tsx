@@ -13,6 +13,10 @@ import { useLanguageStore } from '@/store/language'
 const { api } = vi.hoisted(() => ({ api: vi.fn() }))
 vi.mock('@/lib/api', () => ({ apiFetch: api }))
 
+const summaries: Record<string, string> = {
+  'zh-Hant': '學習日常問候。',
+  ja: '日常の挨拶を学びましょう。',
+}
 const glossary = { term: 'greeting', meaning: '问候语', note: '这是名词。' }
 const shared = {
   summary: '学习日常问候。',
@@ -115,8 +119,7 @@ describe.each([
           native_language: responseLanguage,
           native_help: {
             ...help,
-            summary:
-              responseLanguage === 'zh-Hant' ? '學習日常問候。' : help.summary,
+            summary: summaries[responseLanguage ?? ''] ?? help.summary,
           },
         })
       )
@@ -182,14 +185,17 @@ describe.each([
       ).toHaveAttribute('lang', 'es')
     })
 
-    it('uses the Traditional script for confirmed native help but not for study examples', async () => {
-      await showHelp('zh-Hant', 'zh-Hant')
-      const summary = await screen.findByText('學習日常問候。')
-      expect(summary.closest('[lang]')).toHaveAttribute('lang', 'zh-Hant')
-      for (const example of screen.getAllByText(target)) {
-        expect(example.closest('[lang]')).toHaveAttribute('lang', 'en-GB')
+    it.each(['zh-Hant', 'ja'])(
+      'marks confirmed %s native help without relabelling study examples',
+      async (language) => {
+        await showHelp(language, language)
+        const summary = await screen.findByText(summaries[language])
+        expect(summary.closest('[lang]')).toHaveAttribute('lang', language)
+        for (const example of screen.getAllByText(target)) {
+          expect(example.closest('[lang]')).toHaveAttribute('lang', 'en-GB')
+        }
       }
-    })
+    )
 
     it.each(['zh-Hans', 'fr', undefined])(
       'rejects a mismatched or absent response language (%s) and offers manual recovery',

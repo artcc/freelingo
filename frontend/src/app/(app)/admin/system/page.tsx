@@ -32,6 +32,39 @@ const EMPTY_TRANSLATION: DashboardBannerTranslation = {
   description: '',
 }
 
+const FIELD_LIMITS = { title: 160, subtitle: 240, description: 2000 } as const
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+function isCompleteTranslation(
+  value: unknown
+): value is DashboardBannerTranslation {
+  if (
+    !isRecord(value) ||
+    Object.keys(value).length !== Object.keys(FIELD_LIMITS).length
+  ) {
+    return false
+  }
+  return Object.entries(FIELD_LIMITS).every(([field, limit]) => {
+    const text = value[field]
+    return (
+      typeof text === 'string' &&
+      text.trim() !== '' &&
+      [...text].length <= limit
+    )
+  })
+}
+
+function isCompletePreview(value: unknown): value is BannerTranslations {
+  return (
+    isRecord(value) &&
+    Object.keys(value).length === BANNER_LOCALES.length &&
+    BANNER_LOCALES.every((locale) => isCompleteTranslation(value[locale]))
+  )
+}
+
 function editableTranslations(
   stored: StoredTranslations = {}
 ): BannerTranslations {
@@ -137,7 +170,10 @@ export default function AdminSystemPage() {
         body: JSON.stringify({ source_locale: sourceLocale, ...source }),
       })
       if (!response.ok) throw new Error('translate failed')
-      const data: { translations: BannerTranslations } = await response.json()
+      const data: unknown = await response.json()
+      if (!isRecord(data) || !isCompletePreview(data.translations)) {
+        throw new Error('incomplete translation preview')
+      }
       setTranslations(data.translations)
       setHasTranslations(true)
       setEditorLocale(sourceLocale)
@@ -195,9 +231,9 @@ export default function AdminSystemPage() {
 
   const editorTranslation = translations[editorLocale]
   const completedLocales = BANNER_LOCALES.filter((locale) =>
-    Object.values(translations[locale]).every((value) => value.trim())
+    isCompleteTranslation(translations[locale])
   ).length
-  const sourceComplete = Object.values(source).every((value) => value.trim())
+  const sourceComplete = isCompleteTranslation(source)
 
   return (
     <div className="mx-auto max-w-6xl space-y-4 p-6">
@@ -350,7 +386,7 @@ export default function AdminSystemPage() {
                       title: event.target.value,
                     }))
                   }
-                  maxLength={160}
+                  maxLength={FIELD_LIMITS.title}
                   className="border-fl-border bg-fl-bg text-fl-fg w-full border px-3 py-2 font-mono text-sm"
                 />
               </label>
@@ -367,7 +403,7 @@ export default function AdminSystemPage() {
                       subtitle: event.target.value,
                     }))
                   }
-                  maxLength={240}
+                  maxLength={FIELD_LIMITS.subtitle}
                   className="border-fl-border bg-fl-bg text-fl-fg w-full border px-3 py-2 font-mono text-sm"
                 />
               </label>
@@ -384,7 +420,7 @@ export default function AdminSystemPage() {
                       description: event.target.value,
                     }))
                   }
-                  maxLength={2000}
+                  maxLength={FIELD_LIMITS.description}
                   rows={5}
                   className="border-fl-border bg-fl-bg text-fl-fg w-full resize-y border px-3 py-2 font-mono text-sm"
                 />
@@ -422,9 +458,9 @@ export default function AdminSystemPage() {
                       className="border-fl-border bg-fl-bg text-fl-fg min-w-52 border px-3 py-2"
                     >
                       {sortedBannerLocales.map((locale) => {
-                        const complete = Object.values(
+                        const complete = isCompleteTranslation(
                           translations[locale]
-                        ).every((value) => value.trim())
+                        )
                         return (
                           <option key={locale} value={locale}>
                             {t(`dashboardBanner.locales.${locale}`)}
@@ -453,7 +489,7 @@ export default function AdminSystemPage() {
                       onChange={(event) =>
                         updateTranslation('title', event.target.value)
                       }
-                      maxLength={160}
+                      maxLength={FIELD_LIMITS.title}
                       className="border-fl-border bg-fl-bg text-fl-fg w-full border px-3 py-2 font-mono text-sm"
                     />
                   </label>
@@ -467,7 +503,7 @@ export default function AdminSystemPage() {
                       onChange={(event) =>
                         updateTranslation('subtitle', event.target.value)
                       }
-                      maxLength={240}
+                      maxLength={FIELD_LIMITS.subtitle}
                       className="border-fl-border bg-fl-bg text-fl-fg w-full border px-3 py-2 font-mono text-sm"
                     />
                   </label>
@@ -481,7 +517,7 @@ export default function AdminSystemPage() {
                       onChange={(event) =>
                         updateTranslation('description', event.target.value)
                       }
-                      maxLength={2000}
+                      maxLength={FIELD_LIMITS.description}
                       rows={5}
                       className="border-fl-border bg-fl-bg text-fl-fg w-full resize-y border px-3 py-2 font-mono text-sm"
                     />

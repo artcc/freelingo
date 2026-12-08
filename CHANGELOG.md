@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 
-- Add Simplified Chinese (`zh-Hans`) and Traditional Chinese (`zh-Hant`) as interface and native languages. Learners can choose either for the app independently of the language used for learning explanations and account emails.
+- Add Simplified Chinese (`zh-Hans`), Traditional Chinese (`zh-Hant`), and Japanese (`ja`) as interface and native languages. Learners can choose the app language independently of the language used for learning explanations and account emails.
 
 ### Changed
 

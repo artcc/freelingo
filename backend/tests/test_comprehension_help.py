@@ -212,7 +212,16 @@ async def test_regression_reuses_concurrent_cache_repair_before_lock(help_case, 
 
 
 @pytest.mark.asyncio
-async def test_native_language_and_source_changes_invalidate_help(help_case):
+@pytest.mark.parametrize(
+    "locale,explanation,prompt_language",
+    [
+        ("zh-Hant", "文中提到，安娜是坐火車回家的。", "traditional characters"),
+        ("ja", "本文には、アンナが電車で帰宅したと書かれています。", "Standard Japanese"),
+    ],
+)
+async def test_native_language_and_source_changes_invalidate_help(
+    help_case, locale, explanation, prompt_language
+):
     case = help_case
     attempt_id = await submit(case)
     url = explanation_url(case, attempt_id)
@@ -232,19 +241,19 @@ async def test_native_language_and_source_changes_invalidate_help(help_case):
         case.llm.await_args.args[0][0]["content"]
     )
     simplified = response.json()
-    case.user.native_language = "zh-Hant"
+    case.user.native_language = locale
     await case.db.commit()
     case.llm.return_value = QuestionExplanationContent(
-        explanation="文中提到，安娜是坐火車回家的。", evidence="Anna went home by train"
+        explanation=explanation, evidence="Anna went home by train"
     )
-    traditional = await case.client.post(url, headers=case.headers)
-    assert traditional.status_code == 200
-    assert traditional.json() == {
+    localized = await case.client.post(url, headers=case.headers)
+    assert localized.status_code == 200
+    assert localized.json() == {
         **case.llm.return_value.model_dump(),
-        "native_language": "zh-Hant",
+        "native_language": locale,
         "target_language": "en-US",
     }
-    assert "traditional" in case.llm.await_args.args[0][0]["content"].lower()
+    assert prompt_language in case.llm.await_args.args[0][0]["content"]
     case.user.native_language = "es"
     await case.db.commit()
     restored = await case.client.post(url, headers=case.headers)

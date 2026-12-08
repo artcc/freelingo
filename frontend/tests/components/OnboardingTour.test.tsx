@@ -14,6 +14,7 @@ import WhatsNew from '@/components/whats-new/WhatsNew'
 import { useAuthStore } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
 import es from '../../../messages/es.json'
+import ja from '../../../messages/ja.json'
 
 const originalDialogMethods = Object.getOwnPropertyDescriptors(
   HTMLDialogElement.prototype
@@ -40,9 +41,12 @@ function audioResponse() {
   return new Response(new Blob(['ID3audio'], { type: 'audio/mpeg' }))
 }
 
-function showTour(withNews = false) {
+function showTour(withNews = false, locale: 'es' | 'ja' = 'es') {
   return render(
-    <NextIntlClientProvider locale="es" messages={es}>
+    <NextIntlClientProvider
+      locale={locale}
+      messages={locale === 'ja' ? ja : es}
+    >
       <OnboardingTour />
       {withNews && <WhatsNew />}
     </NextIntlClientProvider>
@@ -159,17 +163,19 @@ describe('dashboard tour', () => {
     expect(document.body.style.overflow).toBe('')
   })
 
-  it('uses the UI language and selected voice only after a manual click', async () => {
+  it('narrates the Japanese UI text with the selected voice after a manual click', async () => {
     useConfigStore.setState({ ttsProvider: 'openai' })
     localStorage.setItem('tts_voice', 'female')
-    showTour()
-    fireEvent.click(await screen.findByRole('button', { name: es.tour.listen }))
+    showTour(false, 'ja')
+    const listen = await screen.findByRole('button', { name: ja.tour.listen })
+    expect(fetch).not.toHaveBeenCalled()
+    fireEvent.click(listen)
     await waitFor(() => expect(MockAudio.instances).toHaveLength(1))
     expect(fetch).toHaveBeenCalledWith(
-      '/api/tts/tour/es/step1',
+      '/api/tts/tour/ja/step1',
       expect.objectContaining({
         method: 'POST',
-        body: JSON.stringify({ text: es.tour.step1.desc, voice: 'female' }),
+        body: JSON.stringify({ text: ja.tour.step1.desc, voice: 'female' }),
       })
     )
     await waitFor(() =>

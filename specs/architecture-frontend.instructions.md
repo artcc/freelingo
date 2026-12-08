@@ -563,8 +563,8 @@ backend authorization.
   Cyrillic does not require romanization or CJK typography.
 - Use Geist Mono through `font-code` for branding, version labels, and technical text.
 - Preserve CJK font configuration and readable learned-language sizing through
-  `TargetLanguageText`. Interface and native-help text tagged `zh-Hans` or `zh-Hant`
-  uses the corresponding Simplified or Traditional Chinese font fallback.
+  `TargetLanguageText`. Interface and native-help text tagged `ja`, `zh-Hans`, or `zh-Hant`
+  uses the corresponding Japanese, Simplified Chinese, or Traditional Chinese font fallback.
 - Reuse established shadcn/ui primitives and domain components before introducing a new abstraction.
 - Preserve responsive desktop/mobile navigation and page behavior.
 
@@ -600,6 +600,7 @@ names alphabetically using the active UI locale's collation. The translation edi
 incomplete translations with a localized pending suffix, without adding completion checkmarks to
 options; the overall completion counter remains visible. While a translation preview is pending, the
 draft cannot be edited or saved with a different source.
+A preview missing a required locale or translation field leaves the draft in place and can be retried.
 The dashboard applies a dismissal response only to the account session that submitted it.
 
 Login/registration, billing, comprehension-access, and voice errors map recognized response codes

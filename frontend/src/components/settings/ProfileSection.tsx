@@ -45,7 +45,14 @@ export function ProfileSection({ title }: { title?: string } = {}) {
   const tLang = useTranslations('languages')
   const currentLocale = useLocale()
   const user = useAuthStore((s) => s.user)
-  const setUser = useAuthStore((s) => s.setUser)
+  const {
+    id: userId,
+    displayName: savedName,
+    email: savedEmail,
+    native_language: savedNativeLanguage,
+    ui_locale: savedUiLocale,
+    bio: savedBio,
+  } = user ?? {}
 
   const [displayName, setDisplayName] = useState('')
   const [email, setEmail] = useState('')
@@ -65,14 +72,28 @@ export function ProfileSection({ title }: { title?: string } = {}) {
   const [avatarError, setAvatarError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (user) {
-      setDisplayName(user.displayName || '')
-      setEmail(user.email || '')
-      setNativeLanguage(user.native_language || 'es')
-      setUiLocale(user.ui_locale || currentLocale)
-      setBio(user.bio || '')
-    }
-  }, [user, currentLocale])
+    if (userId === undefined) return
+    setDisplayName(savedName || '')
+    setEmail(savedEmail || '')
+    setNativeLanguage(savedNativeLanguage || 'es')
+    setUiLocale(savedUiLocale || currentLocale)
+    setBio(savedBio || '')
+  }, [
+    userId,
+    savedName,
+    savedEmail,
+    savedNativeLanguage,
+    savedUiLocale,
+    savedBio,
+    currentLocale,
+  ])
+
+  function applyAvatar(sessionVersion: number, avatar: string | null) {
+    const state = useAuthStore.getState()
+    if (state.sessionVersion !== sessionVersion || !state.user) return
+    clearAvatarCache()
+    state.setUser({ ...state.user, avatar })
+  }
 
   async function handleAvatarUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const { sessionVersion } = useAuthStore.getState()
@@ -100,9 +121,7 @@ export function ProfileSection({ title }: { title?: string } = {}) {
       })
       if (!res.ok) throw new Error()
       const updated = await res.json()
-      if (useAuthStore.getState().sessionVersion !== sessionVersion) return
-      clearAvatarCache()
-      setUser({ ...user!, avatar: updated.avatar })
+      applyAvatar(sessionVersion, updated.avatar)
     } catch {
       setAvatarError(t('saveFailed'))
     } finally {
@@ -117,9 +136,7 @@ export function ProfileSection({ title }: { title?: string } = {}) {
     try {
       const res = await apiFetch('/api/auth/me/avatar', { method: 'DELETE' })
       if (!res.ok) throw new Error()
-      if (useAuthStore.getState().sessionVersion !== sessionVersion) return
-      clearAvatarCache()
-      setUser({ ...user!, avatar: null })
+      applyAvatar(sessionVersion, null)
     } catch {
       setAvatarError(t('saveFailed'))
     } finally {
@@ -128,7 +145,7 @@ export function ProfileSection({ title }: { title?: string } = {}) {
   }
 
   async function handleSave() {
-    const { sessionVersion } = useAuthStore.getState()
+    const { sessionVersion, user: userAtSubmit } = useAuthStore.getState()
     setSaving(true)
     setMessage(null)
     if (password && password !== confirmPassword) {
@@ -151,8 +168,13 @@ export function ProfileSection({ title }: { title?: string } = {}) {
       })
       if (!res.ok) throw new Error(t('saveFailed'))
       const updated = await res.json()
-      if (useAuthStore.getState().sessionVersion !== sessionVersion) return
-      setUser(mapUser(updated, user))
+      const state = useAuthStore.getState()
+      if (state.sessionVersion !== sessionVersion || !state.user) return
+      const profile = mapUser(updated, state.user)
+      if (state.user.avatar !== userAtSubmit?.avatar) {
+        profile.avatar = state.user.avatar
+      }
+      state.setUser(profile)
       setMessage({ type: 'ok', text: t('saved') })
       setPassword('')
       setConfirmPassword('')

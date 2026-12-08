@@ -174,7 +174,7 @@ describe('admin page query params', () => {
     expect(screen.queryByText('statusActive')).toBeNull()
   })
 
-  it('offers both Chinese scripts as native options and only zh-CN for study in user creation', async () => {
+  it('separates native and study codes for Chinese and Japanese in user creation', async () => {
     navigationState.pathname = '/admin/users'
     mockApiFetch.mockImplementation(async () =>
       jsonResponse({ items: [], total: 0, skip: 0, limit: 10 })
@@ -185,11 +185,14 @@ describe('admin page query params', () => {
     )
     const native = within(screen.getByLabelText('fieldNativeLanguage'))
     const target = within(screen.getByLabelText('fieldTargetLanguage'))
-    for (const script of ['zh-Hans', 'zh-Hant']) {
-      expect(native.getByRole('option', { name: script })).toHaveValue(script)
-      expect(target.queryByRole('option', { name: script })).toBeNull()
+    for (const code of ['zh-Hans', 'zh-Hant', 'ja']) {
+      expect(native.getByRole('option', { name: code })).toHaveValue(code)
+      expect(target.queryByRole('option', { name: code })).toBeNull()
     }
-    expect(target.getByRole('option', { name: 'zh-CN' })).toHaveValue('zh-CN')
+    for (const code of ['zh-CN', 'ja-JP']) {
+      expect(target.getByRole('option', { name: code })).toHaveValue(code)
+      expect(native.queryByRole('option', { name: code })).toBeNull()
+    }
   })
 
   it('ignores stale unfiltered responses when Stripe config enables a URL filter', async () => {

@@ -108,7 +108,7 @@ async def test_email_declares_the_language_of_its_rendered_content(
     assert "{{" not in message.body
 
 
-@pytest.mark.parametrize("locale", ["zh-Hans", "zh-Hant"])
+@pytest.mark.parametrize("locale", ["zh-Hans", "zh-Hant", "ja"])
 async def test_missing_translation_uses_the_fallback_language_in_the_document(monkeypatch, locale):
     dispatch = AsyncMock()
     monkeypatch.setattr(email_service.settings, "EMAIL_ENABLED", True)

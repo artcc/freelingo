@@ -26,6 +26,7 @@ LOCALES = (
     "hr",
     "zh-Hans",
     "zh-Hant",
+    "ja",
 )
 
 
@@ -67,7 +68,7 @@ async def test_config_and_admin_banner_default_to_null(client, admin_user):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("legacy_count", [10, 11, 12, 13, 14, 15, 16])
+@pytest.mark.parametrize("legacy_count", range(10, 18))
 async def test_legacy_banner_remains_readable_until_all_missing_translations_are_added(
     client, admin_user, db_session, legacy_count
 ):
@@ -113,8 +114,10 @@ async def test_legacy_banner_remains_readable_until_all_missing_translations_are
     assert completed.json()["translations"] == translations
 
 
-@pytest.mark.parametrize("locale,field_name", [("zh-Hans", "zh_hans"), ("zh-Hant", "zh_hant")])
-def test_translation_result_uses_canonical_locale_for_schema_and_round_trip(locale, field_name):
+@pytest.mark.parametrize(
+    "locale,invalid_key", [("zh-Hans", "zh_hans"), ("zh-Hant", "zh_hant"), ("ja", "ja-JP")]
+)
+def test_translation_result_uses_canonical_locale_for_schema_and_round_trip(locale, invalid_key):
     translations = banner_translations()
     payload = {"translations": translations}
     result = DashboardBannerTranslationResponse.model_validate(payload)
@@ -126,10 +129,10 @@ def test_translation_result_uses_canonical_locale_for_schema_and_round_trip(loca
     fields = schema["$defs"]["DashboardBannerTranslations"]
     assert set(fields["required"]) == set(fields["properties"]) == SUPPORTED_UI_LOCALES
 
-    chinese = translations.pop(locale)
+    localized = translations.pop(locale)
     with pytest.raises(ValidationError):
         DashboardBannerTranslationResponse.model_validate(payload)
-    translations[field_name] = chinese
+    translations[invalid_key] = localized
     with pytest.raises(ValidationError):
         DashboardBannerTranslationResponse.model_validate(payload)
 
@@ -163,6 +166,12 @@ async def test_dashboard_banner_admin_endpoints_require_admin(client, test_user)
     [
         ("zh-Hans", "维护通知", "服务将短暂中断", "维护结束后即可继续使用。"),
         ("zh-Hant", "維護通知", "服務將短暫中斷", "維護結束後即可繼續使用。"),
+        (
+            "ja",
+            "メンテナンスのお知らせ",
+            "サービスを一時停止します",
+            "終了後にまたご利用いただけます。",
+        ),
     ],
 )
 async def test_translate_banner_returns_all_locales_and_preserves_stripped_source(
@@ -181,6 +190,7 @@ async def test_translate_banner_returns_all_locales_and_preserves_stripped_sourc
         assert f"Source locale: {locale}" in messages[0]["content"]
         assert "Simplified Chinese for zh-Hans" in messages[0]["content"]
         assert "Traditional Chinese as written in Taiwan for zh-Hant" in messages[0]["content"]
+        assert "standard Japanese for ja" in messages[0]["content"]
         assert schema is DashboardBannerTranslationResponse
         return schema(translations=generated)
 
@@ -218,7 +228,7 @@ async def test_translate_banner_accepts_turkish_source(client, admin_user, monke
     generated = banner_translations("Generated")
 
     async def fake_structured_output(messages, schema):
-        assert "all seventeen requested locales" in messages[0]["content"]
+        assert "all eighteen requested locales" in messages[0]["content"]
         assert "Source locale: tr" in messages[0]["content"]
         return schema(translations=generated)
 

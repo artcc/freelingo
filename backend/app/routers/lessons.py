@@ -67,6 +67,13 @@ LESSON_HELP_TIMEOUT_SECONDS = 20.0
 
 
 _ANSWER_FEEDBACK: dict[str, dict[str, str]] = {
+    "ja": {
+        "correct": "正解です！",
+        "correct_answer": "正解は「{answer}」です。",
+        "free_write_unavailable": "現在、自由記述の回答を採点できません。",
+        "good_pronunciation": "いい発音です！",
+        "target_phrase": "読み上げるフレーズは「{answer}」です。",
+    },
     "zh-Hans": {
         "correct": "答对了！",
         "correct_answer": "正确答案是：{answer}",

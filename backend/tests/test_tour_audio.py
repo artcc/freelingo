@@ -33,6 +33,7 @@ async def test_narration_requires_authentication(client, tour_service):
         ("fr", "Pratiquez avec Lingu."),
         ("zh-Hans", "和 Lingu 一起练习。"),
         ("zh-Hant", "和 Lingu 一起練習。"),
+        ("ja", "Linguと一緒に練習しましょう。"),
     ],
 )
 async def test_client_text_interface_language_and_voice_are_cached(
@@ -56,6 +57,7 @@ async def test_client_text_interface_language_and_voice_are_cached(
         ("xx/step1", None, 404),
         ("zh-CN/step1", None, 404),
         ("zh-TW/step1", None, 404),
+        ("ja-JP/step1", None, 404),
         ("es/step8", None, 404),
         ("es/step1", "unknown", 400),
     ],
@@ -95,11 +97,13 @@ async def test_cache_identity_covers_effective_settings_and_text(tour_service):
     assert tour_service.synthesize.await_count == 6
 
 
-async def test_chinese_tour_caches_same_text_separately_for_each_script(tour_service):
-    mainland = await get_tour_audio(tour_service, locale="zh-Hans", text="你好", voice=None)
-    taiwan = await get_tour_audio(tour_service, locale="zh-Hant", text="你好", voice=None)
-    assert mainland.name != taiwan.name
-    assert tour_service.synthesize.await_count == 2
+async def test_tour_caches_same_text_separately_for_each_locale(tour_service):
+    paths = [
+        await get_tour_audio(tour_service, locale=locale, text="日本", voice=None)
+        for locale in ("zh-Hans", "zh-Hant", "ja")
+    ]
+    assert len({path.name for path in paths}) == 3
+    assert tour_service.synthesize.await_count == 3
 
 
 async def test_tour_regenerates_when_pronunciation_changes(tour_service, monkeypatch):

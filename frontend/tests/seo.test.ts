@@ -49,7 +49,8 @@ import robots from '@/app/robots'
 import sitemap from '@/app/sitemap'
 
 const publicMetadata = [homeMetadata, privacyMetadata, termsMetadata]
-const scriptLocales: Record<string, string> = {
+const expectedOpenGraphLocales: Record<string, string> = {
+  ja: 'ja_JP',
   'zh-Hans': 'zh_CN',
   'zh-Hant': 'zh_TW',
 }
@@ -77,7 +78,7 @@ describe('public SEO contract', () => {
           description: page.description,
           siteName: 'FreeLingo',
           locale:
-            scriptLocales[locale] ??
+            expectedOpenGraphLocales[locale] ??
             expect.stringMatching(new RegExp(`^${locale}_[A-Z]{2}$`)),
         })
         expect(page.twitter).toMatchObject({

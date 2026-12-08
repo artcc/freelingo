@@ -1000,9 +1000,13 @@ def test_voice_session_title_croatian() -> None:
 
 @pytest.mark.parametrize(
     ("locale", "title"),
-    [("zh-Hans", "语音对话 — 2026年3月5日"), ("zh-Hant", "語音對話 — 2026年3月5日")],
+    [
+        ("zh-Hans", "语音对话 — 2026年3月5日"),
+        ("zh-Hant", "語音對話 — 2026年3月5日"),
+        ("ja", "音声会話 — 2026年3月5日"),
+    ],
 )
-def test_voice_session_title_chinese(locale: str, title: str) -> None:
+def test_voice_session_title_uses_localized_utc_date(locale: str, title: str) -> None:
     from app.services.language_helpers import voice_session_title
 
     with patch("app.services.language_helpers.datetime") as clock:

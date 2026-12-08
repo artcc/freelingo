@@ -1657,7 +1657,8 @@
         "fi": "Fins",
         "hr": "Kroatisch",
         "zh-Hans": "Chinees (vereenvoudigd)",
-        "zh-Hant": "Chinees (traditioneel)"
+        "zh-Hant": "Chinees (traditioneel)",
+        "ja": "Japans"
       }
     }
   },
@@ -1873,6 +1874,7 @@
     "hr": "Kroatisch",
     "zh-Hans": "Chinees (vereenvoudigd)",
     "zh-Hant": "Chinees (traditioneel)",
+    "ja": "Japans",
     "myLanguages": "Mijn talen",
     "addLanguage": "Taal toevoegen",
     "selectLanguage": "Kies de taal die je wilt leren",
@@ -2261,7 +2263,7 @@
     "cta": "Begrepen",
     "entry1": {
       "label": "Meer talen voor FreeLingo",
-      "desc": "Je kunt nu vereenvoudigd of traditioneel Chinees kiezen als weergavetaal, als moedertaal of voor allebei."
+      "desc": "Je kunt nu Japans, vereenvoudigd Chinees of traditioneel Chinees kiezen als weergavetaal, als moedertaal of voor allebei."
     },
     "entry2": {
       "label": "Een soepelere ervaring",

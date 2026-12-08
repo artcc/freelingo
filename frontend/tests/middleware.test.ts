@@ -80,6 +80,9 @@ describe('middleware', () => {
 
   describe('locale detection', () => {
     it.each([
+      ['ja-JP,fr-CA;q=0.8', 'ja'],
+      ['ja-JP;q=0.6,fr-CA;q=0.9', 'fr'],
+      ['ja-JP;q=0', 'en'],
       ['zh-Hans-CN,fr-CA;q=0.8', 'zh-Hans'],
       ['zh-Hant-CN,zh,es-MX;q=0.6', 'zh-Hant'],
       ['zh-Hans-TW,zh-HK', 'zh-Hans'],
@@ -102,7 +105,7 @@ describe('middleware', () => {
       }
     )
 
-    it.each(['en', 'zh-Hant'])(
+    it.each(['en', 'zh-Hant', 'ja'])(
       'forwards an explicit %s cookie ahead of browser preferences',
       (locale) => {
         const req = createRequest('/login', {
@@ -114,6 +117,16 @@ describe('middleware', () => {
         ).toBe(locale)
       }
     )
+
+    it('ignores a regional target code stored as a UI cookie', () => {
+      const req = createRequest('/login', {
+        cookies: { NEXT_LOCALE: 'ja-JP' },
+        acceptLanguage: 'fr-CA',
+      })
+      expect(
+        middleware(req).headers.get('x-middleware-request-x-next-locale')
+      ).toBe('fr')
+    })
 
     it('respects NEXT_LOCALE cookie and sets it in response', () => {
       const req = createRequest('/login', {

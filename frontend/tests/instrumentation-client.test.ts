@@ -26,6 +26,7 @@ describe('initial browser locale', () => {
   })
 
   it.each([
+    ['ja-JP', 'ja'],
     ['zh-CN', 'zh-Hans'],
     ['zh-TW', 'zh-Hant'],
     ['zh-HK', 'zh-Hant'],
@@ -35,7 +36,7 @@ describe('initial browser locale', () => {
   ])('stores %s as the canonical %s cookie', async (tag, locale) => {
     vi.spyOn(navigator, 'languages', 'get').mockReturnValue([tag, 'fr'])
     await import('@/instrumentation-client')
-    expect(document.cookie).toContain(`NEXT_LOCALE=${locale}`)
+    expect(document.cookie.split('; ')).toContain(`NEXT_LOCALE=${locale}`)
     expect(reload).toHaveBeenCalledOnce()
   })
 
@@ -47,7 +48,7 @@ describe('initial browser locale', () => {
     expect(reload).not.toHaveBeenCalled()
   })
 
-  it.each(['en', 'es', 'zh-Hans', 'zh-Hant'])(
+  it.each(['en', 'es', 'zh-Hans', 'zh-Hant', 'ja'])(
     'preserves an explicit %s cookie without a marker',
     async (locale) => {
       document.cookie = `NEXT_LOCALE=${locale};path=/`
@@ -64,12 +65,24 @@ describe('initial browser locale', () => {
     expect(reload).not.toHaveBeenCalled()
   })
 
+  it('replaces a stale regional cookie using the first supported browser preference', async () => {
+    document.cookie = 'NEXT_LOCALE=ja-JP;path=/'
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue([
+      'ko-KR',
+      'fr-CA',
+      'ja-JP',
+    ])
+    await import('@/instrumentation-client')
+    expect(document.cookie.split('; ')).toContain('NEXT_LOCALE=fr')
+    expect(reload).toHaveBeenCalledOnce()
+  })
+
   it('uses navigator.language when the list is empty without reloading matching HTML', async () => {
     vi.spyOn(navigator, 'languages', 'get').mockReturnValue([])
-    vi.spyOn(navigator, 'language', 'get').mockReturnValue('fr-CA')
-    document.documentElement.lang = 'fr'
+    vi.spyOn(navigator, 'language', 'get').mockReturnValue('ja-JP')
+    document.documentElement.lang = 'ja'
     await import('@/instrumentation-client')
-    expect(document.cookie).toContain('NEXT_LOCALE=fr')
+    expect(document.cookie.split('; ')).toContain('NEXT_LOCALE=ja')
     expect(reload).not.toHaveBeenCalled()
   })
 })

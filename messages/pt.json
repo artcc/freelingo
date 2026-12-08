@@ -1611,7 +1611,8 @@
         "fi": "Finlandês",
         "hr": "Croata",
         "zh-Hans": "Chinês simplificado",
-        "zh-Hant": "Chinês tradicional"
+        "zh-Hant": "Chinês tradicional",
+        "ja": "Japonês"
       }
     }
   },
@@ -1873,6 +1874,7 @@
     "hr": "Croata",
     "zh-Hans": "Chinês simplificado",
     "zh-Hant": "Chinês tradicional",
+    "ja": "Japonês",
     "myLanguages": "Meus idiomas",
     "addLanguage": "Adicionar idioma",
     "selectLanguage": "Selecione o idioma que deseja aprender",
@@ -2261,7 +2263,7 @@
     "cta": "Entendido",
     "entry1": {
       "label": "Mais idiomas para usar o FreeLingo",
-      "desc": "Já podes escolher o chinês simplificado ou tradicional como idioma da interface, como língua materna ou para ambas as opções."
+      "desc": "Já podes escolher japonês, chinês simplificado ou chinês tradicional como idioma da interface, como língua materna ou para ambas as opções."
     },
     "entry2": {
       "label": "Uma experiência mais fluida",

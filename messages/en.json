@@ -1657,7 +1657,8 @@
         "fi": "Finnish",
         "hr": "Croatian",
         "zh-Hans": "Chinese (Simplified)",
-        "zh-Hant": "Chinese (Traditional)"
+        "zh-Hant": "Chinese (Traditional)",
+        "ja": "Japanese"
       }
     }
   },
@@ -1873,6 +1874,7 @@
     "hr": "Croatian",
     "zh-Hans": "Chinese (Simplified)",
     "zh-Hant": "Chinese (Traditional)",
+    "ja": "Japanese",
     "myLanguages": "My Languages",
     "addLanguage": "Add new language",
     "selectLanguage": "Select the language you want to learn",
@@ -2261,7 +2263,7 @@
     "cta": "Got it",
     "entry1": {
       "label": "More languages for using FreeLingo",
-      "desc": "You can now choose Simplified or Traditional Chinese as your interface language, your native language, or both."
+      "desc": "You can now choose Japanese, Simplified Chinese, or Traditional Chinese as your interface language, your native language, or both."
     },
     "entry2": {
       "label": "A smoother experience",

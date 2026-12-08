@@ -14,6 +14,7 @@ import en from '../../../messages/en.json'
 import es from '../../../messages/es.json'
 import fr from '../../../messages/fr.json'
 import itMessages from '../../../messages/it.json'
+import ja from '../../../messages/ja.json'
 import nl from '../../../messages/nl.json'
 import pl from '../../../messages/pl.json'
 import pt from '../../../messages/pt.json'
@@ -47,6 +48,7 @@ const catalogs = {
   fr,
   hr,
   it: itMessages,
+  ja,
   nl,
   pl,
   pt,
@@ -68,6 +70,7 @@ const spanishSubtitles: Record<Locale, string> = {
   fr: "Langue : espagnol. Dans quel but souhaitez-vous l'utiliser ? Sélectionnez tous les objectifs qui vous correspondent.",
   hr: 'Jezik: Španjolski. Za što ga želiš koristiti? Odaberi sve što vrijedi.',
   it: 'Lingua: spagnolo. Per cosa vuoi usarla? Seleziona tutti gli obiettivi che fanno al caso tuo.',
+  ja: ja.onboarding.goals.subtitle.replace('{language}', 'スペイン語'),
   nl: 'Taal: Spaans. Waarvoor wil je deze taal gebruiken? Selecteer alle doelen die van toepassing zijn.',
   pl: 'Język: hiszpański. Do czego chcesz go używać? Zaznacz wszystkie cele, które Ci odpowiadają.',
   pt: 'Idioma: espanhol. Para que você quer usá-lo? Selecione todos os objetivos que se aplicam.',

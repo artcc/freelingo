@@ -115,7 +115,7 @@ describe('DashboardAnnouncement', () => {
     ).toBeNull()
   })
 
-  it.each(['zh-Hans', 'zh-Hant'])(
+  it.each(['zh-Hans', 'zh-Hant', 'ja'])(
     'shows the English text of a legacy announcement in the %s interface',
     (locale) => {
       currentLocale.value = locale
@@ -143,8 +143,11 @@ describe('DashboardAnnouncement', () => {
     expect(screen.queryByRole('heading')).not.toBeInTheDocument()
   })
 
-  it('prefers the exact Traditional Chinese text to other translations', () => {
-    currentLocale.value = 'zh-Hant'
+  it.each([
+    ['zh-Hant', '簡訊'],
+    ['ja', 'お知らせ'],
+  ])('prefers the exact %s text to other translations', (locale, title) => {
+    currentLocale.value = locale
     useConfigStore.setState({
       dashboardBanner: {
         revision: 1,
@@ -152,13 +155,14 @@ describe('DashboardAnnouncement', () => {
           en: { title: 'News', subtitle: 'Today', description: 'English' },
           'zh-Hans': { title: '简讯', subtitle: '今天', description: '内容' },
           'zh-Hant': { title: '簡訊', subtitle: '今天', description: '內容' },
+          ja: { title: 'お知らせ', subtitle: '今日', description: '詳細' },
         },
       },
     })
     render(<DashboardAnnouncement />)
     expect(
-      screen.getByRole('heading', { name: '簡訊' }).closest('[lang]')
-    ).toHaveAttribute('lang', 'zh-Hant')
+      screen.getByRole('heading', { name: title }).closest('[lang]')
+    ).toHaveAttribute('lang', locale)
   })
 
   it('does not render when the user dismissed the current revision', () => {

@@ -42,6 +42,14 @@ def _get_mail_config() -> ConnectionConfig:
 
 
 _VERIFY_I18N: dict[str, dict[str, str]] = {
+    "ja": {
+        "greeting": "{name}さん、こんにちは。",
+        "subject": "FreeLingoのメールアドレスをご確認ください",
+        "body": "FreeLingoにご登録いただき、ありがとうございます。<br />下のボタンを押して、メールアドレスの確認を完了してください。このリンクは<strong>24時間</strong>有効です。",
+        "button": "メールアドレスを確認する",
+        "link_fallback": "ボタンを押してもページが開かない場合は、次のリンクをコピーしてブラウザーのアドレスバーに貼り付けてください。",
+        "footer": "登録に心当たりがない場合は、このメールを破棄してください。",
+    },
     "zh-Hans": {
         "greeting": "{name}，你好！",
         "subject": "验证你的 FreeLingo 账号",
@@ -181,6 +189,14 @@ _VERIFY_I18N: dict[str, dict[str, str]] = {
 }
 
 _RESET_I18N: dict[str, dict[str, str]] = {
+    "ja": {
+        "greeting": "{name}さん、こんにちは。",
+        "subject": "FreeLingoのパスワード再設定",
+        "body": "FreeLingoアカウントのパスワード再設定のリクエストを受け付けました。<br />下のボタンを押して、新しいパスワードを設定してください。このリンクは<strong>1時間</strong>有効です。",
+        "button": "パスワードを再設定する",
+        "link_fallback": "ボタンを押してもページが開かない場合は、次のリンクをコピーしてブラウザーのアドレスバーに貼り付けてください。",
+        "footer": "再設定をリクエストした覚えがない場合は、このメールを破棄してください。",
+    },
     "zh-Hans": {
         "greeting": "{name}，你好！",
         "subject": "重置你的 FreeLingo 密码",
@@ -320,6 +336,16 @@ _RESET_I18N: dict[str, dict[str, str]] = {
 }
 
 _WELCOME_I18N: dict[str, dict[str, str]] = {
+    "ja": {
+        "subject": "FreeLingoへようこそ！",
+        "greeting": "{name}さん、こんにちは。",
+        "body": "アカウントの準備ができました。さっそく次の手順で学習を始めましょう。",
+        "step1": "<strong>レベルチェック</strong>を受けて、現在のレベル（A1〜C2）と得意な点、苦手な点を確認しましょう。",
+        "step2": "レベルと目標に合わせた<strong>学習プラン</strong>を作成して、週ごとの学習内容を確認しましょう。",
+        "step3": "今日の最初のレッスンを終えて、連続学習の記録を始めましょう。",
+        "button": "ダッシュボードを開く",
+        "footer": "学習をお楽しみください！",
+    },
     "zh-Hans": {
         "subject": "欢迎使用 FreeLingo！",
         "greeting": "{name}，你好！",
@@ -494,6 +520,12 @@ _WELCOME_I18N: dict[str, dict[str, str]] = {
 
 
 _DELETION_I18N: dict[str, dict[str, str]] = {
+    "ja": {
+        "subject": "FreeLingoアカウント削除のお知らせ",
+        "greeting": "{name}さん、こんにちは。",
+        "body": "FreeLingoアカウントを削除しました。お客様のデータはすべてサーバーから完全に削除されました。",
+        "footer": "削除を依頼した覚えがない場合は、すぐにお問い合わせください。",
+    },
     "zh-Hans": {
         "subject": "你的 FreeLingo 账号已注销",
         "greeting": "{name}，你好！",
@@ -599,6 +631,15 @@ _DELETION_I18N: dict[str, dict[str, str]] = {
 }
 
 _CONTACT_I18N: dict[str, dict[str, str]] = {
+    "ja": {
+        "email_title": "お問い合わせフォームからのメッセージ",
+        "subject_prefix": "【FreeLingo お問い合わせ】",
+        "logo": "FreeLingo：お問い合わせ",
+        "from_label": "送信者",
+        "subject_label": "件名",
+        "message_label": "お問い合わせ内容",
+        "footer": "このメールはFreeLingoのお問い合わせフォームから送信されました。",
+    },
     "zh-Hans": {
         "email_title": "联系表单留言",
         "subject_prefix": "【FreeLingo 用户来信】",
@@ -755,6 +796,19 @@ _CONTACT_I18N: dict[str, dict[str, str]] = {
 }
 
 _FEEDBACK_I18N: dict[str, dict[str, str]] = {
+    "ja": {
+        "email_title": "新しいフィードバックが届きました",
+        "logo": "FreeLingo：フィードバック",
+        "feature_label": "機能の要望",
+        "bug_label": "不具合の報告",
+        "feature_subject_prefix": "【機能の要望】",
+        "bug_subject_prefix": "【不具合の報告】",
+        "author_label": "投稿者",
+        "title_label": "タイトル",
+        "description_label": "詳細",
+        "cta": "管理画面で確認する",
+        "footer": "FreeLingo フィードバック掲示板",
+    },
     "zh-Hans": {
         "email_title": "收到新的用户反馈",
         "logo": "FreeLingo：新反馈",
@@ -979,6 +1033,18 @@ _FEEDBACK_I18N: dict[str, dict[str, str]] = {
 }
 
 _REVIEW_I18N: dict[str, dict[str, str]] = {
+    "ja": {
+        "email_title": "新しいレビューが投稿されました",
+        "subject_prefix": "【新着レビュー】",
+        "logo": "FreeLingo：新着レビュー",
+        "author_label": "投稿者",
+        "rating_label": "評価",
+        "language_label": "学習中の言語",
+        "comment_label": "コメント",
+        "empty_comment": "コメントはありません。",
+        "cta": "管理画面で確認する",
+        "footer": "FreeLingo レビュー管理",
+    },
     "zh-Hans": {
         "email_title": "收到新的用户评价",
         "subject_prefix": "【新评价】",

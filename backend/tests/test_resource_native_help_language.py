@@ -47,6 +47,8 @@ async def test_native_help_language_after_external_profile_update(
             for line in messages[0]["content"].splitlines()
             if line.startswith("Student native language:")
         ).lower()
+        if "standard japanese" in native_name:
+            return schema(summary="学習のポイント", **content)
         if "traditional" in native_name:
             return schema(summary="學習要點", **content)
         assert "simplified" in native_name
@@ -57,6 +59,7 @@ async def test_native_help_language_after_external_profile_update(
     for locale, summary in (
         ("zh-Hans", "学习要点"),
         ("zh-Hant", "學習要點"),
+        ("ja", "学習のポイント"),
         ("zh-Hans", "学习要点"),
     ):
         updated = await client.patch(
@@ -85,4 +88,4 @@ async def test_native_help_language_after_external_profile_update(
     assert waited.status_code == 200
     assert waited.json() == expected
     assert reads == 2
-    assert generator.await_count == 2
+    assert generator.await_count == 3

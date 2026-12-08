@@ -37,6 +37,7 @@ SUPPORTED_LANGUAGES = {
     "hr",
     "zh-Hans",
     "zh-Hant",
+    "ja",
 }
 
 SUPPORTED_TARGET_LANGUAGES: set[str] = {
@@ -99,6 +100,7 @@ SUPPORTED_UI_LOCALES: set[str] = {
     "hr",
     "zh-Hans",
     "zh-Hant",
+    "ja",
 }
 
 VALID_LEARNING_GOALS: set[str] = {

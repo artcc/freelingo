@@ -1657,7 +1657,8 @@
         "fi": "Finsk",
         "hr": "Kroatisk",
         "zh-Hans": "Kinesisk (forenklet)",
-        "zh-Hant": "Kinesisk (traditionelt)"
+        "zh-Hant": "Kinesisk (traditionelt)",
+        "ja": "Japansk"
       }
     }
   },
@@ -1873,6 +1874,7 @@
     "hr": "Kroatisk",
     "zh-Hans": "Kinesisk (forenklet)",
     "zh-Hant": "Kinesisk (traditionelt)",
+    "ja": "Japansk",
     "myLanguages": "Mine sprog",
     "addLanguage": "Tilføj nyt sprog",
     "selectLanguage": "Vælg det sprog, du vil lære",
@@ -2261,7 +2263,7 @@
     "cta": "Forstået",
     "entry1": {
       "label": "Flere sprog i FreeLingo",
-      "desc": "Du kan nu vælge forenklet eller traditionelt kinesisk som sprog i appen, som dit modersmål eller begge dele."
+      "desc": "Du kan nu vælge japansk, forenklet kinesisk og traditionelt kinesisk både som sprog i appen og som modersmål."
     },
     "entry2": {
       "label": "En mere smidig oplevelse",

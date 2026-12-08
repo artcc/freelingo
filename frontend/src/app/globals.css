@@ -131,6 +131,13 @@
 }
 
 @layer base {
+  [lang='ja'] {
+    --fl-interface-font:
+      var(--font-geist-sans), var(--font-noto-ja), 'Hiragino Sans', 'Yu Gothic',
+      Meiryo, sans-serif;
+    font-family: var(--fl-interface-font);
+  }
+
   [lang='zh-Hans'] {
     --fl-interface-font:
       var(--font-geist-sans), var(--font-noto-zh), 'PingFang SC',

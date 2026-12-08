@@ -96,7 +96,8 @@ allowlist only when it has a stable canonical URL and genuinely public content.
 
 Public metadata follows the [interface locale inventory](platform.instructions.md#language-roles-and-internationalization).
 For Simplified Chinese the document language is `zh-Hans` and the Open Graph locale is `zh_CN`;
-for Traditional Chinese they are `zh-Hant` and `zh_TW`.
+for Traditional Chinese they are `zh-Hant` and `zh_TW`. Japanese uses `ja` for the
+document language and `ja_JP` for Open Graph.
 
 The existing locale resolver prioritizes `NEXT_LOCALE`, then supported `Accept-Language` values,
 then English. Middleware forwards `x-next-locale` for the initial server render. The browser's

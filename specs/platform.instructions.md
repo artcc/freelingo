@@ -129,6 +129,8 @@ Login, conversation-trial profile refresh, billing confirmation, onboarding prof
 conversation settings check session identity before publishing the returned user. Login and conversation
 profile requests are cancelled on unmount, including protection after response-body decoding. A successful
 HTTP response alone is not proof that its profile still belongs to the current client session.
+Overlapping avatar and profile edits preserve both results: an avatar response updates only the
+avatar, and a profile response does not restore an avatar that changed while the save was in flight.
 
 A caller's AbortSignal also cancels its wait for the shared refresh and releases its loading-counter
 slot. It does not abort shared token rotation or log out other callers. A cancelled caller does not
@@ -464,7 +466,8 @@ account emails use the native language where their domain contracts specify it. 
 notifications use the first administrator's native language with English fallback.
 
 The interface and native-language codes are `en`, `es`, `fr`, `pt`, `de`, `it`, `pl`, `nl`,
-`ro`, `ru`, `tr`, `sv`, `da`, `fi`, `hr`, `zh-Hans`, and `zh-Hant`. The two Chinese account codes
+`ro`, `ru`, `tr`, `sv`, `da`, `fi`, `hr`, `zh-Hans`, `zh-Hant`, and `ja`. Japanese account
+preferences use `ja`; `ja-JP` is the study-language code. The two Chinese account codes
 are exact: `zh-Hans` uses mainland Mandarin in simplified characters; `zh-Hant` uses Taiwan Mandarin
 in traditional characters. The Chinese study language retains its separate code, `zh-CN`.
 

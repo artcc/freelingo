@@ -61,6 +61,7 @@ async def test_realtime_skips_blank_text(service, realtime):
         ("it-IT", "Standard Italian from Italy"),
         ("pl-PL", "Polish from Poland"),
         ("ja-JP", "Standard Japanese from Japan"),
+        ("ja", "Standard Japanese from Japan"),
         ("ko-KR", "Standard Korean from South Korea"),
         ("zh-CN", "Standard Mandarin Chinese from Mainland China"),
         ("zh-Hans", "Standard Mandarin Chinese from Mainland China"),

@@ -7,6 +7,7 @@ import { createTranslator } from 'next-intl'
 import { describe, expect, it } from 'vitest'
 import { NATIVE_LANGUAGES, SUPPORTED_LOCALES } from '@/lib/locales'
 import en from '../../../messages/en.json'
+import ja from '../../../messages/ja.json'
 import zhHans from '../../../messages/zh-Hans.json'
 import zhHant from '../../../messages/zh-Hant.json'
 
@@ -63,16 +64,17 @@ function messageContract(message: string) {
 }
 
 describe.each([
+  { locale: 'ja', messages: ja },
   { locale: 'zh-Hans', messages: zhHans },
   { locale: 'zh-Hant', messages: zhHant },
 ])('$locale interface catalog', ({ locale, messages }) => {
   it('renders every message with matching structure, arguments and rich-text tags', () => {
-    for (const [key, english, chinese] of messagePairs(en, messages)) {
+    for (const [key, english, translated] of messagePairs(en, messages)) {
       const { args, tags } = messageContract(english)
-      expect(messageContract(chinese), key).toEqual({ args, tags })
+      expect(messageContract(translated), key).toEqual({ args, tags })
       const t = createTranslator({
         locale,
-        messages: { message: chinese },
+        messages: { message: translated },
         onError: (error) => {
           throw error
         },

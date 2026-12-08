@@ -8,6 +8,7 @@ import en from '../../../messages/en.json'
 import es from '../../../messages/es.json'
 import fr from '../../../messages/fr.json'
 import itMessages from '../../../messages/it.json'
+import ja from '../../../messages/ja.json'
 import nl from '../../../messages/nl.json'
 import pl from '../../../messages/pl.json'
 import pt from '../../../messages/pt.json'
@@ -26,6 +27,7 @@ const locales = {
   fr,
   hr,
   it: itMessages,
+  ja,
   nl,
   pl,
   pt,

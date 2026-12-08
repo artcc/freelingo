@@ -236,6 +236,7 @@ _VOICE_SESSION_TITLES: dict[str, str] = {
     "hr": "Glasovni razgovor",
     "zh-Hans": "语音对话",
     "zh-Hant": "語音對話",
+    "ja": "音声会話",
 }
 
 _NATIVE_LANGUAGE_NAMES: dict[str, str] = {
@@ -256,6 +257,7 @@ _NATIVE_LANGUAGE_NAMES: dict[str, str] = {
     "hr": "Croatian",
     "zh-Hans": "Mandarin Chinese (Mainland China, simplified characters)",
     "zh-Hant": "Mandarin Chinese (Taiwan, traditional characters)",
+    "ja": "Standard Japanese",
 }
 
 _LESSON_PRACTICE_TITLES: dict[str, str] = {
@@ -276,12 +278,13 @@ _LESSON_PRACTICE_TITLES: dict[str, str] = {
     "hr": "Vježba",
     "zh-Hans": "练习",
     "zh-Hant": "練習",
+    "ja": "練習",
 }
 
 
 def lesson_practice_title(native_language: str, lesson_title: str) -> str:
     label = _LESSON_PRACTICE_TITLES.get(native_language, "Practice")
-    separator = "：" if native_language in {"zh-Hans", "zh-Hant"} else ": "
+    separator = "：" if native_language in {"zh-Hans", "zh-Hant", "ja"} else ": "
     return f"{label}{separator}{lesson_title}"[:200]
 
 
@@ -557,7 +560,7 @@ def voice_session_title(native_language: str) -> str:
     """
     label = _VOICE_SESSION_TITLES.get(native_language, "Voice session")
     now = datetime.now(UTC).replace(tzinfo=None)
-    if native_language in {"zh-Hans", "zh-Hant"}:
+    if native_language in {"zh-Hans", "zh-Hant", "ja"}:
         return f"{label} — {now.year}年{now.month}月{now.day}日"
     months = _MONTH_NAMES.get(native_language)
     if months:
