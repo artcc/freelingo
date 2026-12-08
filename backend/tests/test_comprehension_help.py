@@ -212,22 +212,68 @@ async def test_regression_reuses_concurrent_cache_repair_before_lock(help_case, 
 
 
 @pytest.mark.asyncio
-async def test_native_language_and_source_changes_invalidate_help(help_case):
+@pytest.mark.parametrize(
+    "locale,explanation,prompt_language",
+    [
+        ("zh-Hant", "文中提到，安娜是坐火車回家的。", "traditional characters"),
+        ("ja", "本文には、アンナが電車で帰宅したと書かれています。", "Standard Japanese"),
+        (
+            "ko",
+            "본문에 따르면 안나는 기차를 타고 집에 갔습니다.",
+            "Standard Korean from South Korea",
+        ),
+        ("cs", "V textu se píše, že Anna jela domů vlakem.", "Standard Czech from Czechia"),
+    ],
+)
+async def test_native_language_and_source_changes_invalidate_help(
+    help_case, locale, explanation, prompt_language
+):
     case = help_case
     attempt_id = await submit(case)
     url = explanation_url(case, attempt_id)
-    assert (await case.client.post(url, headers=case.headers)).status_code == 200
-    case.user.native_language = "fr"
+    original = await case.client.post(url, headers=case.headers)
+    assert original.status_code == 200
+    case.user.native_language = "zh-Hans"
     await case.db.commit()
+    simplified_help = QuestionExplanationContent(
+        explanation="文中提到，安娜是坐火车回家的。", evidence="Anna went home by train"
+    )
+    case.llm.return_value = simplified_help
     response = await case.client.post(url, headers=case.headers)
     assert response.status_code == 200
-    assert response.json()["native_language"] == "fr"
-    assert "French" in case.llm.await_args.args[0][0]["content"]
+    assert response.json()["native_language"] == "zh-Hans"
+    assert response.json()["explanation"] == "文中提到，安娜是坐火车回家的。"
+    assert "Mandarin Chinese (Mainland China, simplified characters)" in (
+        case.llm.await_args.args[0][0]["content"]
+    )
+    simplified = response.json()
+    case.user.native_language = locale
+    await case.db.commit()
+    case.llm.return_value = QuestionExplanationContent(
+        explanation=explanation, evidence="Anna went home by train"
+    )
+    localized = await case.client.post(url, headers=case.headers)
+    assert localized.status_code == 200
+    assert localized.json() == {
+        **case.llm.return_value.model_dump(),
+        "native_language": locale,
+        "target_language": "en-US",
+    }
+    assert prompt_language in case.llm.await_args.args[0][0]["content"]
+    case.user.native_language = "es"
+    await case.db.commit()
+    restored = await case.client.post(url, headers=case.headers)
+    assert restored.json() == original.json()
+    case.user.native_language = "zh-Hans"
+    await case.db.commit()
+    assert (await case.client.post(url, headers=case.headers)).json() == simplified
+    assert case.llm.await_count == 3
     case.exercise.text += " She arrived at noon."
+    case.llm.return_value = simplified_help
     await case.db.commit()
     assert (await case.client.post(url, headers=case.headers)).status_code == 200
-    assert case.llm.await_count == 3
-    assert await case.db.scalar(select(func.count()).select_from(ResourceNativeHelp)) == 2
+    assert case.llm.await_count == 4
+    assert await case.db.scalar(select(func.count()).select_from(ResourceNativeHelp)) == 3
 
 
 @pytest.mark.asyncio

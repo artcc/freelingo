@@ -746,9 +746,13 @@ function ChatContent() {
                     type="text"
                     value={input}
                     onChange={(e) => setInput(e.target.value)}
-                    onKeyDown={(e) =>
-                      e.key === 'Enter' && !e.shiftKey && sendMessage()
-                    }
+                    onKeyDown={(e) => {
+                      if (e.key !== 'Enter' || e.shiftKey) return
+                      // Safari can clear isComposing before the IME confirmation keydown.
+                      const { isComposing, keyCode } = e.nativeEvent
+                      if (isComposing || keyCode === 229) return
+                      void sendMessage()
+                    }}
                     disabled={sending || historyUnavailable}
                     placeholder={t('placeholder')}
                     className="bg-fl-surface border-fl-border text-fl-fg placeholder:text-fl-border-2 focus:border-fl-border-2 flex-1 border px-4 py-3 font-mono text-base transition-colors focus:outline-none disabled:opacity-40"

@@ -5,7 +5,11 @@ import { notFound, useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { PageLoading } from '@/components/ui/page-loading'
-import type { VocabularyNativeHelp, VocabularySet } from '@/data/types'
+import type {
+  ResourceNativeHelpResponse,
+  VocabularyNativeHelp,
+  VocabularySet,
+} from '@/data/types'
 import { useLanguageStore } from '@/store/language'
 import { useAuthStore } from '@/store/auth'
 import { apiFetch } from '@/lib/api'
@@ -39,7 +43,7 @@ export default function VocabularySetPage({
   const needsRefresh = useLanguageStore((s) => s.needsRefresh)
   const invalidationVersion = useLanguageStore((s) => s.invalidationVersion)
   const sessionVersion = useAuthStore((s) => s.sessionVersion)
-  const user = useAuthStore((s) => s.user)
+  const nativeLanguage = useAuthStore((s) => s.user?.native_language)
   const [loadedSet, setLoadedSet] = useState<{
     set: VocabularySet
     language: string
@@ -55,15 +59,19 @@ export default function VocabularySetPage({
   const [addedCount, setAddedCount] = useState<number | null>(null)
   const [error, setError] = useState('')
   const [nativeHelpOpen, setNativeHelpOpen] = useState(false)
-  const [nativeHelp, setNativeHelp] = useState<VocabularyNativeHelp | null>(
-    null
-  )
+  const [helpResult, setHelpResult] =
+    useState<ResourceNativeHelpResponse<VocabularyNativeHelp> | null>(null)
+  const nativeHelp =
+    helpResult && helpResult.native_language === nativeLanguage
+      ? helpResult.native_help
+      : null
+  const nativeTextProps = { lang: helpResult?.native_language, dir: 'auto' }
   const [loadingNativeHelp, setLoadingNativeHelp] = useState(false)
   const nativeHelpRequest = useRef<AbortController | null>(null)
-  const [nativeHelpError, setNativeHelpError] = useState(false)
-  const nativeLanguageName = user?.native_language
-    ? tLang(user.native_language)
-    : ''
+  const [nativeHelpError, setNativeHelpError] = useState<
+    'retry' | 'reload' | null
+  >(null)
+  const nativeLanguageName = nativeLanguage ? tLang(nativeLanguage) : ''
 
   const acceptsContext = useCallback(() => {
     const state = useLanguageStore.getState()
@@ -179,8 +187,8 @@ export default function VocabularySetPage({
 
   useEffect(() => {
     setNativeHelpOpen(false)
-    setNativeHelp(null)
-    setNativeHelpError(false)
+    setHelpResult(null)
+    setNativeHelpError(null)
     setLoadingNativeHelp(false)
     return () => {
       nativeHelpRequest.current?.abort()
@@ -195,7 +203,7 @@ export default function VocabularySetPage({
     needsRefresh,
     reload,
     tFlashcards,
-    user?.native_language,
+    nativeLanguage,
   ])
 
   const targetLanguageCode = activeLanguage?.code ?? 'en-GB'
@@ -203,6 +211,7 @@ export default function VocabularySetPage({
   const generateNativeHelp = useCallback(async () => {
     if (
       nativeHelpRequest.current ||
+      !nativeLanguage ||
       loading ||
       !acceptsContext() ||
       loadedSet?.language !== targetLanguageCode ||
@@ -212,7 +221,6 @@ export default function VocabularySetPage({
     const controller = new AbortController()
     nativeHelpRequest.current = controller
     const version = viewVersion.current
-    const nativeLanguage = user?.native_language
     const current = () =>
       !controller.signal.aborted &&
       nativeHelpRequest.current === controller &&
@@ -220,17 +228,22 @@ export default function VocabularySetPage({
       acceptsContext() &&
       useAuthStore.getState().user?.native_language === nativeLanguage
     setLoadingNativeHelp(true)
-    setNativeHelpError(false)
+    setNativeHelpError(null)
     try {
       const res = await apiFetch(
         `/api/vocabulary/${encodeURIComponent(setId)}/native-help?language=${targetLanguageCode}`,
         { method: 'POST', signal: controller.signal }
       )
       if (!res.ok) throw new Error('native help failed')
-      const data = (await res.json()) as { native_help: VocabularyNativeHelp }
-      if (current()) setNativeHelp(data.native_help)
+      const data =
+        (await res.json()) as ResourceNativeHelpResponse<VocabularyNativeHelp>
+      if (!current()) return
+      if (!data?.native_help) setNativeHelpError('retry')
+      else if (data.native_language !== nativeLanguage)
+        setNativeHelpError('reload')
+      else setHelpResult(data)
     } catch {
-      if (current()) setNativeHelpError(true)
+      if (current()) setNativeHelpError('retry')
     } finally {
       if (current()) setLoadingNativeHelp(false)
       if (nativeHelpRequest.current === controller)
@@ -242,7 +255,7 @@ export default function VocabularySetPage({
     loadedSet,
     setId,
     targetLanguageCode,
-    user?.native_language,
+    nativeLanguage,
   ])
 
   if (loading) {
@@ -429,7 +442,10 @@ export default function VocabularySetPage({
                 </p>
               ) : nativeHelp ? (
                 <>
-                  <p className="text-fl-muted-1 max-w-[70ch] text-base leading-relaxed">
+                  <p
+                    {...nativeTextProps}
+                    className="text-fl-muted-1 max-w-[70ch] text-base leading-relaxed"
+                  >
                     {nativeHelp.summary}
                   </p>
 
@@ -438,7 +454,7 @@ export default function VocabularySetPage({
                       <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
                         {tCommon('nativeHelpStudyTips')}
                       </p>
-                      <ul className="space-y-1">
+                      <ul {...nativeTextProps} className="space-y-1">
                         {nativeHelp.study_tips.map((tip, i) => (
                           <li
                             key={i}
@@ -465,10 +481,16 @@ export default function VocabularySetPage({
                           >
                             {item.word}
                           </TargetLanguageText>
-                          <p className="text-fl-muted-2 text-sm">
+                          <p
+                            {...nativeTextProps}
+                            className="text-fl-muted-2 text-sm"
+                          >
                             {item.meaning}
                           </p>
-                          <p className="text-fl-muted-1 text-sm leading-relaxed">
+                          <p
+                            {...nativeTextProps}
+                            className="text-fl-muted-1 text-sm leading-relaxed"
+                          >
                             {item.note}
                           </p>
                         </div>
@@ -482,7 +504,11 @@ export default function VocabularySetPage({
                         {tCommon('nativeHelpCommonTraps')}
                       </p>
                       {nativeHelp.common_traps.map((trap, i) => (
-                        <div key={i} className="space-y-0.5">
+                        <div
+                          key={i}
+                          {...nativeTextProps}
+                          className="space-y-0.5"
+                        >
                           <p className="text-fl-muted-2 text-sm">
                             {trap.mistake}
                           </p>
@@ -507,11 +533,17 @@ export default function VocabularySetPage({
                           >
                             {item.term}
                           </TargetLanguageText>
-                          <p className="text-fl-muted-2 text-sm">
+                          <p
+                            {...nativeTextProps}
+                            className="text-fl-muted-2 text-sm"
+                          >
                             {item.meaning}
                           </p>
                           {item.note && (
-                            <p className="text-fl-muted-1 text-sm leading-relaxed">
+                            <p
+                              {...nativeTextProps}
+                              className="text-fl-muted-1 text-sm leading-relaxed"
+                            >
                               {item.note}
                             </p>
                           )}
@@ -525,7 +557,7 @@ export default function VocabularySetPage({
                       <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
                         {tCommon('nativeHelpPractice')}
                       </p>
-                      <ul className="space-y-1">
+                      <ul {...nativeTextProps} className="space-y-1">
                         {nativeHelp.practice_prompts.map((prompt, i) => (
                           <li
                             key={i}
@@ -543,11 +575,19 @@ export default function VocabularySetPage({
                 <div className="text-center">
                   <button
                     type="button"
-                    onClick={generateNativeHelp}
+                    onClick={
+                      nativeHelpError === 'reload'
+                        ? () => window.location.reload()
+                        : generateNativeHelp
+                    }
                     className="text-fl-muted-3 hover:text-fl-fg font-mono text-sm transition-colors"
                   >
                     {nativeHelpError
-                      ? tCommon('retry')
+                      ? tCommon(
+                          nativeHelpError === 'reload'
+                            ? 'nativeHelpReload'
+                            : 'retry'
+                        )
                       : tCommon('nativeHelpShow', {
                           language: nativeLanguageName,
                         })}

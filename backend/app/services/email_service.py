@@ -42,6 +42,49 @@ def _get_mail_config() -> ConnectionConfig:
 
 
 _VERIFY_I18N: dict[str, dict[str, str]] = {
+    "cs": {
+        "greeting": "Dobrý den,",
+        "subject": "Ověřte svou e-mailovou adresu pro FreeLingo",
+        "body": (
+            "Děkujeme za registraci na FreeLingo.<br />Svou e-mailovou adresu ověříte "
+            "kliknutím na tlačítko níže. Odkaz platí <strong>24 hodin</strong>."
+        ),
+        "button": "Ověřit e-mailovou adresu",
+        "link_fallback": "Pokud tlačítko nefunguje, zkopírujte tento odkaz do prohlížeče:",
+        "footer": "Pokud jste si účet nevytvořili, můžete tento e-mail ignorovat.",
+    },
+    "ko": {
+        "greeting": "{name}님, 안녕하세요.",
+        "subject": "FreeLingo 이메일 주소를 인증해 주세요",
+        "body": "FreeLingo에 가입해 주셔서 감사합니다.<br />아래 버튼을 눌러 이메일 주소를 인증해 주세요. 이 링크는 <strong>24시간</strong> 동안 유효합니다.",
+        "button": "이메일 주소 인증하기",
+        "link_fallback": "버튼이 작동하지 않으면 아래 링크를 복사해 브라우저 주소창에 붙여 넣으세요.",
+        "footer": "직접 가입하지 않으셨다면 이 메일을 무시하셔도 됩니다.",
+    },
+    "ja": {
+        "greeting": "{name}さん、こんにちは。",
+        "subject": "FreeLingoのメールアドレスをご確認ください",
+        "body": "FreeLingoにご登録いただき、ありがとうございます。<br />下のボタンを押して、メールアドレスの確認を完了してください。このリンクは<strong>24時間</strong>有効です。",
+        "button": "メールアドレスを確認する",
+        "link_fallback": "ボタンを押してもページが開かない場合は、次のリンクをコピーしてブラウザーのアドレスバーに貼り付けてください。",
+        "footer": "登録に心当たりがない場合は、このメールを破棄してください。",
+    },
+    "zh-Hans": {
+        "greeting": "{name}，你好！",
+        "subject": "验证你的 FreeLingo 账号",
+        "body": "感谢你注册 FreeLingo。<br />请点击下方按钮验证邮箱。链接在 <strong>24 小时</strong>内有效。",
+        "button": "验证我的账号",
+        "link_fallback": "如果点击按钮后没有反应，请将以下链接复制到浏览器地址栏中打开：",
+        "footer": "如果这个账号不是你注册的，请忽略这封邮件。",
+    },
+    "zh-Hant": {
+        "greeting": "{name}，你好！",
+        "subject": "驗證你的 FreeLingo 帳號",
+        "body": "感謝你註冊 FreeLingo！<br />請點選下方按鈕驗證你的電子郵件地址。此連結在 <strong>24 小時</strong>內有效。",
+        "button": "驗證我的帳號",
+        "link_fallback": "如果按鈕無法使用，請複製以下連結，貼到瀏覽器的網址列：",
+        "footer": "如果你沒有註冊這個帳號，請忽略這封信。",
+    },
     "en": {
         "greeting": "Hi {name},",
         "subject": "Verify your FreeLingo account",
@@ -165,6 +208,50 @@ _VERIFY_I18N: dict[str, dict[str, str]] = {
 }
 
 _RESET_I18N: dict[str, dict[str, str]] = {
+    "cs": {
+        "greeting": "Dobrý den,",
+        "subject": "Obnovení hesla k účtu FreeLingo",
+        "body": (
+            "Obdrželi jsme žádost o obnovení hesla k vašemu účtu FreeLingo.<br />"
+            "Kliknutím na tlačítko níže si nastavíte nové heslo. "
+            "Odkaz platí <strong>1 hodinu</strong>."
+        ),
+        "button": "Nastavit nové heslo",
+        "link_fallback": "Pokud tlačítko nefunguje, zkopírujte tento odkaz do prohlížeče:",
+        "footer": "Pokud jste o obnovení hesla nežádali, můžete tento e-mail ignorovat.",
+    },
+    "ko": {
+        "greeting": "{name}님, 안녕하세요.",
+        "subject": "FreeLingo 비밀번호 재설정 안내",
+        "body": "FreeLingo 계정의 비밀번호 재설정 요청을 받았습니다.<br />아래 버튼을 눌러 새 비밀번호를 설정해 주세요. 이 링크는 <strong>1시간</strong> 동안 유효합니다.",
+        "button": "비밀번호 재설정하기",
+        "link_fallback": "버튼이 작동하지 않으면 아래 링크를 복사해 브라우저 주소창에 붙여 넣으세요.",
+        "footer": "비밀번호 재설정을 요청하지 않으셨다면 이 메일을 무시하셔도 됩니다.",
+    },
+    "ja": {
+        "greeting": "{name}さん、こんにちは。",
+        "subject": "FreeLingoのパスワード再設定",
+        "body": "FreeLingoアカウントのパスワード再設定のリクエストを受け付けました。<br />下のボタンを押して、新しいパスワードを設定してください。このリンクは<strong>1時間</strong>有効です。",
+        "button": "パスワードを再設定する",
+        "link_fallback": "ボタンを押してもページが開かない場合は、次のリンクをコピーしてブラウザーのアドレスバーに貼り付けてください。",
+        "footer": "再設定をリクエストした覚えがない場合は、このメールを破棄してください。",
+    },
+    "zh-Hans": {
+        "greeting": "{name}，你好！",
+        "subject": "重置你的 FreeLingo 密码",
+        "body": "我们收到了你的 FreeLingo 账号的密码重置请求。<br />请点击下方按钮设置新密码。链接在 <strong>1 小时</strong>内有效。",
+        "button": "重置密码",
+        "link_fallback": "如果点击按钮后没有反应，请将以下链接复制到浏览器地址栏中打开：",
+        "footer": "如果你没有申请重置密码，请忽略这封邮件。",
+    },
+    "zh-Hant": {
+        "greeting": "{name}，你好！",
+        "subject": "重設你的 FreeLingo 密碼",
+        "body": "有人要求重設你的 FreeLingo 帳號密碼。<br />請點選下方按鈕設定新密碼。此連結在 <strong>1 小時</strong>內有效。",
+        "button": "重設密碼",
+        "link_fallback": "如果按鈕無法使用，請複製以下連結，貼到瀏覽器的網址列：",
+        "footer": "如果你沒有要求重設密碼，請忽略這封信。",
+    },
     "en": {
         "greeting": "Hi {name},",
         "subject": "Reset your FreeLingo password",
@@ -288,6 +375,62 @@ _RESET_I18N: dict[str, dict[str, str]] = {
 }
 
 _WELCOME_I18N: dict[str, dict[str, str]] = {
+    "cs": {
+        "subject": "Vítejte ve FreeLingo!",
+        "greeting": "Dobrý den,",
+        "body": "Váš účet je připravený. Jak začít?",
+        "step1": (
+            "Vyzkoušejte si <strong>rozřazovací test</strong>. Zjistíte svou úroveň (A1–C2), "
+            "co už zvládáte a na co se ještě zaměřit."
+        ),
+        "step2": (
+            "Vytvořte si <strong>studijní plán</strong>. Rozvrhne vám učivo po týdnech "
+            "podle vaší úrovně a vašich cílů."
+        ),
+        "step3": "Dokončete první denní lekci a odstartujte svou sérii dní učení.",
+        "button": "Přejít na můj přehled",
+        "footer": "Ať vás učení baví!",
+    },
+    "ko": {
+        "subject": "FreeLingo에 오신 것을 환영합니다!",
+        "greeting": "{name}님, 안녕하세요.",
+        "body": "이제 계정을 사용할 수 있습니다. 다음 순서로 학습을 시작해 보세요.",
+        "step1": "<strong>레벨 테스트</strong>를 통해 현재 수준(A1~C2)과 잘하는 부분, 보완할 부분을 확인해 보세요.",
+        "step2": "수준과 목표에 맞는 <strong>학습 계획</strong>을 만들고 주차별 학습 내용을 확인해 보세요.",
+        "step3": "오늘의 첫 수업을 마치고 연속 학습 기록을 쌓아 보세요.",
+        "button": "내 대시보드로 이동하기",
+        "footer": "즐겁게 학습하세요!",
+    },
+    "ja": {
+        "subject": "FreeLingoへようこそ！",
+        "greeting": "{name}さん、こんにちは。",
+        "body": "アカウントの準備ができました。さっそく次の手順で学習を始めましょう。",
+        "step1": "<strong>レベルチェック</strong>を受けて、現在のレベル（A1〜C2）と得意な点、苦手な点を確認しましょう。",
+        "step2": "レベルと目標に合わせた<strong>学習プラン</strong>を作成して、週ごとの学習内容を確認しましょう。",
+        "step3": "今日の最初のレッスンを終えて、連続学習の記録を始めましょう。",
+        "button": "ダッシュボードを開く",
+        "footer": "学習をお楽しみください！",
+    },
+    "zh-Hans": {
+        "subject": "欢迎使用 FreeLingo！",
+        "greeting": "{name}，你好！",
+        "body": "你的账号已准备就绪。按以下步骤开始学习吧：",
+        "step1": "完成<strong>水平测试</strong>，了解你目前的语言水平（A1–C2）、强项和薄弱环节。",
+        "step2": "根据你的水平和目标生成<strong>学习计划</strong>，每周学什么一目了然。",
+        "step3": "完成今天的第一节课，开启你的连续学习记录。",
+        "button": "进入学习主页",
+        "footer": "祝你学习愉快！",
+    },
+    "zh-Hant": {
+        "subject": "歡迎使用 FreeLingo！",
+        "greeting": "{name}，你好！",
+        "body": "你的帳號已經準備好了。只要幾個步驟，就能開始學習：",
+        "step1": "完成<strong>程度測驗</strong>，了解自己目前的程度（A1–C2）、強項和需要加強的地方。",
+        "step2": "依照你的程度和目標產生<strong>學習計畫</strong>，安排每週的學習內容。",
+        "step3": "完成第一堂每日課程，開始累積連續學習天數。",
+        "button": "前往我的學習首頁",
+        "footer": "祝你學習愉快！",
+    },
     "en": {
         "subject": "Welcome to FreeLingo!",
         "greeting": "Hi {name},",
@@ -442,6 +585,36 @@ _WELCOME_I18N: dict[str, dict[str, str]] = {
 
 
 _DELETION_I18N: dict[str, dict[str, str]] = {
+    "cs": {
+        "subject": "Váš účet FreeLingo byl smazán",
+        "greeting": "Dobrý den,",
+        "body": "Váš účet FreeLingo jsme smazali.",
+        "footer": "Pokud jste o smazání účtu nežádali, neprodleně nás kontaktujte.",
+    },
+    "ko": {
+        "subject": "FreeLingo 계정이 삭제되었습니다",
+        "greeting": "{name}님, 안녕하세요.",
+        "body": "FreeLingo 계정이 삭제되었습니다. 회원님의 모든 데이터가 서버에서 영구적으로 삭제되었습니다.",
+        "footer": "계정 삭제를 요청하지 않으셨다면 즉시 문의해 주세요.",
+    },
+    "ja": {
+        "subject": "FreeLingoアカウント削除のお知らせ",
+        "greeting": "{name}さん、こんにちは。",
+        "body": "FreeLingoアカウントを削除しました。お客様のデータはすべてサーバーから完全に削除されました。",
+        "footer": "削除を依頼した覚えがない場合は、すぐにお問い合わせください。",
+    },
+    "zh-Hans": {
+        "subject": "你的 FreeLingo 账号已注销",
+        "greeting": "{name}，你好！",
+        "body": "你的 FreeLingo 账号已注销。我们已从服务器中永久删除你的所有数据。",
+        "footer": "如果你没有申请注销账号，请立即联系我们。",
+    },
+    "zh-Hant": {
+        "subject": "你的 FreeLingo 帳號已刪除",
+        "greeting": "{name}，你好！",
+        "body": "你的 FreeLingo 帳號已刪除。我們也已從伺服器永久刪除你的所有資料。",
+        "footer": "如果你沒有要求刪除帳號，請立即與我們聯絡。",
+    },
     "en": {
         "subject": "Your FreeLingo account has been deleted",
         "greeting": "Hi {name},",
@@ -535,6 +708,51 @@ _DELETION_I18N: dict[str, dict[str, str]] = {
 }
 
 _CONTACT_I18N: dict[str, dict[str, str]] = {
+    "cs": {
+        "email_title": "Zpráva z kontaktního formuláře",
+        "subject_prefix": "[FreeLingo – kontakt]",
+        "logo": "FreeLingo: kontaktní formulář",
+        "from_label": "Odesílatel",
+        "subject_label": "Předmět",
+        "message_label": "Zpráva",
+        "footer": "Odesláno prostřednictvím kontaktního formuláře FreeLingo.",
+    },
+    "ko": {
+        "email_title": "새 문의가 접수되었습니다",
+        "subject_prefix": "[FreeLingo 문의]",
+        "logo": "FreeLingo: 문의 접수",
+        "from_label": "보낸 사람",
+        "subject_label": "제목",
+        "message_label": "문의 내용",
+        "footer": "FreeLingo 문의 양식을 통해 발송된 메일입니다.",
+    },
+    "ja": {
+        "email_title": "お問い合わせフォームからのメッセージ",
+        "subject_prefix": "【FreeLingo お問い合わせ】",
+        "logo": "FreeLingo：お問い合わせ",
+        "from_label": "送信者",
+        "subject_label": "件名",
+        "message_label": "お問い合わせ内容",
+        "footer": "このメールはFreeLingoのお問い合わせフォームから送信されました。",
+    },
+    "zh-Hans": {
+        "email_title": "联系表单留言",
+        "subject_prefix": "【FreeLingo 用户来信】",
+        "logo": "FreeLingo：联系表单",
+        "from_label": "发件人",
+        "subject_label": "主题",
+        "message_label": "留言内容",
+        "footer": "此邮件通过 FreeLingo 联系表单发送",
+    },
+    "zh-Hant": {
+        "email_title": "聯絡表單留言",
+        "subject_prefix": "【FreeLingo 使用者來信】",
+        "logo": "FreeLingo：聯絡表單",
+        "from_label": "寄件者",
+        "subject_label": "主旨",
+        "message_label": "留言內容",
+        "footer": "這封信是透過 FreeLingo 聯絡表單寄出的。",
+    },
     "en": {
         "email_title": "Contact form message",
         "subject_prefix": "[FreeLingo Contact]",
@@ -673,6 +891,71 @@ _CONTACT_I18N: dict[str, dict[str, str]] = {
 }
 
 _FEEDBACK_I18N: dict[str, dict[str, str]] = {
+    "cs": {
+        "email_title": "Nová zpětná vazba",
+        "logo": "FreeLingo: nová zpětná vazba",
+        "feature_label": "Návrh na novou funkci",
+        "bug_label": "Hlášení chyby",
+        "feature_subject_prefix": "[Návrh na novou funkci]",
+        "bug_subject_prefix": "[Hlášení chyby]",
+        "author_label": "Autor",
+        "title_label": "Název",
+        "description_label": "Popis",
+        "cta": "Zobrazit v administraci",
+        "footer": "Přehled zpětné vazby ve FreeLingo",
+    },
+    "ko": {
+        "email_title": "새 피드백이 등록되었습니다",
+        "logo": "FreeLingo: 새 피드백",
+        "feature_label": "기능 제안",
+        "bug_label": "오류 신고",
+        "feature_subject_prefix": "[기능 제안]",
+        "bug_subject_prefix": "[오류 신고]",
+        "author_label": "작성자",
+        "title_label": "제목",
+        "description_label": "상세 내용",
+        "cta": "관리자 화면에서 보기",
+        "footer": "FreeLingo 피드백 게시판",
+    },
+    "ja": {
+        "email_title": "新しいフィードバックが届きました",
+        "logo": "FreeLingo：フィードバック",
+        "feature_label": "機能の要望",
+        "bug_label": "不具合の報告",
+        "feature_subject_prefix": "【機能の要望】",
+        "bug_subject_prefix": "【不具合の報告】",
+        "author_label": "投稿者",
+        "title_label": "タイトル",
+        "description_label": "詳細",
+        "cta": "管理画面で確認する",
+        "footer": "FreeLingo フィードバック掲示板",
+    },
+    "zh-Hans": {
+        "email_title": "收到新的用户反馈",
+        "logo": "FreeLingo：新反馈",
+        "feature_label": "功能建议",
+        "bug_label": "问题报告",
+        "feature_subject_prefix": "【功能建议】",
+        "bug_subject_prefix": "【问题报告】",
+        "author_label": "提交人",
+        "title_label": "标题",
+        "description_label": "详细说明",
+        "cta": "前往管理后台查看",
+        "footer": "FreeLingo 用户反馈区",
+    },
+    "zh-Hant": {
+        "email_title": "收到新的使用者回饋",
+        "logo": "FreeLingo：使用者回饋",
+        "feature_label": "功能建議",
+        "bug_label": "問題回報",
+        "feature_subject_prefix": "【功能建議】",
+        "bug_subject_prefix": "【問題回報】",
+        "author_label": "提報者",
+        "title_label": "標題",
+        "description_label": "詳細說明",
+        "cta": "到管理後台查看",
+        "footer": "FreeLingo 使用者回饋專區",
+    },
     "en": {
         "email_title": "New feedback submitted",
         "logo": "FreeLingo: New Feedback",
@@ -871,6 +1154,66 @@ _FEEDBACK_I18N: dict[str, dict[str, str]] = {
 }
 
 _REVIEW_I18N: dict[str, dict[str, str]] = {
+    "cs": {
+        "email_title": "Nová recenze",
+        "subject_prefix": "[Nová recenze]",
+        "logo": "FreeLingo: nová recenze",
+        "author_label": "Autor",
+        "rating_label": "Hodnocení",
+        "language_label": "Studovaný jazyk",
+        "comment_label": "Komentář",
+        "empty_comment": "Bez komentáře.",
+        "cta": "Zobrazit v administraci",
+        "footer": "Správa recenzí ve FreeLingo",
+    },
+    "ko": {
+        "email_title": "새 리뷰가 등록되었습니다",
+        "subject_prefix": "[새 리뷰]",
+        "logo": "FreeLingo: 새 리뷰",
+        "author_label": "작성자",
+        "rating_label": "별점",
+        "language_label": "학습 언어",
+        "comment_label": "리뷰 내용",
+        "empty_comment": "작성된 내용이 없습니다.",
+        "cta": "관리자 화면에서 보기",
+        "footer": "FreeLingo 리뷰 관리",
+    },
+    "ja": {
+        "email_title": "新しいレビューが投稿されました",
+        "subject_prefix": "【新着レビュー】",
+        "logo": "FreeLingo：新着レビュー",
+        "author_label": "投稿者",
+        "rating_label": "評価",
+        "language_label": "学習中の言語",
+        "comment_label": "コメント",
+        "empty_comment": "コメントはありません。",
+        "cta": "管理画面で確認する",
+        "footer": "FreeLingo レビュー管理",
+    },
+    "zh-Hans": {
+        "email_title": "收到新的用户评价",
+        "subject_prefix": "【新评价】",
+        "logo": "FreeLingo：新评价",
+        "author_label": "评价人",
+        "rating_label": "评分",
+        "language_label": "正在学习的语言",
+        "comment_label": "评价内容",
+        "empty_comment": "未填写评价内容。",
+        "cta": "前往管理后台查看",
+        "footer": "FreeLingo 评价审核",
+    },
+    "zh-Hant": {
+        "email_title": "收到新的使用者評價",
+        "subject_prefix": "【新評價】",
+        "logo": "FreeLingo：使用者評價",
+        "author_label": "評價者",
+        "rating_label": "評分",
+        "language_label": "正在學習的語言",
+        "comment_label": "評語",
+        "empty_comment": "未填寫評語。",
+        "cta": "到管理後台查看",
+        "footer": "FreeLingo 評價審核",
+    },
     "en": {
         "email_title": "New review submitted",
         "subject_prefix": "[New Review]",
@@ -1054,11 +1397,18 @@ _REVIEW_I18N: dict[str, dict[str, str]] = {
 }
 
 
+def _localized_strings(
+    catalog: dict[str, dict[str, str]], locale: str
+) -> tuple[str, dict[str, str]]:
+    resolved = locale if locale in catalog else "en"
+    return resolved, catalog[resolved]
+
+
 def _render_template(name: str, context: dict, locale: str = "en") -> str:
     """Render a plain HTML template, escaping interpolated values by default."""
     path = _TEMPLATES_DIR / name
     html = path.read_text(encoding="utf-8")
-    context = {**context, "locale": locale if locale in _VERIFY_I18N else "en"}
+    context = {**context, "locale": locale}
     for key, value in context.items():
         rendered = str(value) if isinstance(value, _SafeHtml) else escape(str(value), quote=True)
         html = html.replace(f"{{{{{key}}}}}", rendered)
@@ -1085,11 +1435,12 @@ async def send_verification_email(
     """Send email verification link in the user's native language."""
     if not settings.EMAIL_ENABLED:
         return
-    strings = _VERIFY_I18N.get(locale, _VERIFY_I18N["en"])
+    locale, strings = _localized_strings(_VERIFY_I18N, locale)
     url = f"{settings.APP_BASE_URL}/verify-email?token={token}"
     html = _render_template(
         "verify_email.html",
         {
+            "email_title": strings["subject"],
             "greeting": strings["greeting"].format(name=display_name),
             "body": _safe_html(strings["body"]),
             "button": strings["button"],
@@ -1109,11 +1460,12 @@ async def send_reset_password_email(
     """Send password reset link in the user's native language."""
     if not settings.EMAIL_ENABLED:
         return
-    strings = _RESET_I18N.get(locale, _RESET_I18N["en"])
+    locale, strings = _localized_strings(_RESET_I18N, locale)
     url = f"{settings.APP_BASE_URL}/reset-password?token={token}"
     html = _render_template(
         "reset_password.html",
         {
+            "email_title": strings["subject"],
             "greeting": strings["greeting"].format(name=display_name),
             "body": _safe_html(strings["body"]),
             "button": strings["button"],
@@ -1131,11 +1483,12 @@ async def send_welcome_email(to: str, display_name: str, locale: str = "en") -> 
     """Send a welcome email with onboarding steps in the user's native language."""
     if not settings.EMAIL_ENABLED:
         return
-    strings = _WELCOME_I18N.get(locale, _WELCOME_I18N["en"])
+    locale, strings = _localized_strings(_WELCOME_I18N, locale)
     url = f"{settings.APP_BASE_URL}/dashboard"
     html = _render_template(
         "welcome.html",
         {
+            "email_title": strings["subject"],
             "greeting": strings["greeting"].format(name=display_name),
             "body": _safe_html(strings["body"]),
             "step1": _safe_html(strings["step1"]),
@@ -1160,7 +1513,7 @@ async def send_contact_email(
     if not settings.CONTACT_EMAIL:
         logger.warning("CONTACT_EMAIL is not configured — contact form submission dropped")
         return
-    strings = _CONTACT_I18N.get(locale, _CONTACT_I18N["en"])
+    locale, strings = _localized_strings(_CONTACT_I18N, locale)
     html = _render_template(
         "contact.html",
         {
@@ -1196,10 +1549,11 @@ async def send_account_deleted_email(to: str, display_name: str, locale: str = "
     """Send account deletion confirmation in the user's native language."""
     if not settings.EMAIL_ENABLED:
         return
-    strings = _DELETION_I18N.get(locale, _DELETION_I18N["en"])
+    locale, strings = _localized_strings(_DELETION_I18N, locale)
     html = _render_template(
         "account_deleted.html",
         {
+            "email_title": strings["subject"],
             "greeting": strings["greeting"].format(name=display_name),
             "body": _safe_html(strings["body"]),
             "footer": strings["footer"],
@@ -1229,7 +1583,7 @@ async def send_feedback_notification(
     if not settings.CONTACT_EMAIL:
         logger.warning("CONTACT_EMAIL is not configured — feedback notification dropped")
         return
-    strings = _FEEDBACK_I18N.get(locale, _FEEDBACK_I18N["en"])
+    locale, strings = _localized_strings(_FEEDBACK_I18N, locale)
     type_label = strings["feature_label"] if entry_type == "feature" else strings["bug_label"]
     admin_url = f"{settings.APP_BASE_URL}/admin/feedback"
     html = _render_template(
@@ -1279,7 +1633,7 @@ async def send_review_notification(
     if not settings.CONTACT_EMAIL:
         logger.warning("CONTACT_EMAIL is not configured — review notification dropped")
         return
-    strings = _REVIEW_I18N.get(locale, _REVIEW_I18N["en"])
+    locale, strings = _localized_strings(_REVIEW_I18N, locale)
     admin_url = f"{settings.APP_BASE_URL}/admin/reviews"
     html = _render_template(
         "review_submitted.html",

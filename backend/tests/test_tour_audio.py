@@ -17,7 +17,8 @@ def tour_service(monkeypatch, tmp_path):
     service.synthesize = AsyncMock(return_value=b"RIFFtour-audio")
     monkeypatch.setattr(settings, "AUDIO_STORAGE_PATH", str(tmp_path))
     monkeypatch.setattr(settings, "TTS_PROVIDER", "openai")
-    monkeypatch.setattr(app.state, "tts_service", service, raising=False)
+    # Starlette stores state attributes in this mapping, not in the instance __dict__.
+    monkeypatch.setitem(app.state._state, "tts_service", service)
     return service
 
 
@@ -27,22 +28,46 @@ async def test_narration_requires_authentication(client, tour_service):
     tour_service.synthesize.assert_not_called()
 
 
-async def test_client_text_interface_language_and_voice_are_cached(client, test_user, tour_service):
+@pytest.mark.parametrize(
+    ("locale", "text"),
+    [
+        ("fr", "Pratiquez avec Lingu."),
+        ("zh-Hans", "和 Lingu 一起练习。"),
+        ("zh-Hant", "和 Lingu 一起練習。"),
+        ("ja", "Linguと一緒に練習しましょう。"),
+        ("ko", "Lingu와 함께 연습해 보세요."),
+        ("cs", "Procvičte si výslovnost."),
+    ],
+)
+async def test_client_text_interface_language_and_voice_are_cached(
+    client, test_user, tour_service, locale, text
+):
     _, headers = test_user
-    url = "/api/tts/tour/fr/step6"
-    body = {"text": "Pratiquez avec Lingu.", "voice": "male"}
+    url = f"/api/tts/tour/{locale}/step6"
+    body = {"text": text, "voice": "male"}
     first = await client.post(url, headers=headers, json=body)
     second = await client.post(url, headers=headers, json=body)
     assert first.status_code == second.status_code == 200
     assert first.content == second.content == b"RIFFtour-audio"
     assert first.headers["content-type"] == "audio/wav"
     assert first.headers["cache-control"] == "no-store"
-    tour_service.synthesize.assert_awaited_once_with(body["text"], "male", language="fr")
+    tour_service.synthesize.assert_awaited_once_with(text, "male", language=locale)
 
 
 @pytest.mark.parametrize(
     ("path", "voice", "status"),
-    [("xx/step1", None, 404), ("es/step8", None, 404), ("es/step1", "unknown", 400)],
+    [
+        ("xx/step1", None, 404),
+        ("zh-CN/step1", None, 404),
+        ("zh-TW/step1", None, 404),
+        ("ja-JP/step1", None, 404),
+        ("ko-KR/step1", None, 404),
+        ("KO/step1", None, 404),
+        ("cs-CZ/step1", None, 404),
+        ("CS/step1", None, 404),
+        ("es/step8", None, 404),
+        ("es/step1", "unknown", 400),
+    ],
 )
 async def test_locale_step_and_voice_are_validated(
     client, test_user, tour_service, path, voice, status
@@ -79,6 +104,16 @@ async def test_cache_identity_covers_effective_settings_and_text(tour_service):
     assert tour_service.synthesize.await_count == 6
 
 
+async def test_tour_caches_same_text_separately_for_each_locale(tour_service):
+    locales = ("zh-Hans", "zh-Hant", "ja", "ko", "cs")
+    paths = [
+        await get_tour_audio(tour_service, locale=locale, text="日本", voice=None)
+        for locale in locales
+    ]
+    assert len({path.name for path in paths}) == len(locales)
+    assert tour_service.synthesize.await_count == len(locales)
+
+
 async def test_tour_regenerates_when_pronunciation_changes(tour_service, monkeypatch):
     original = await get_tour_audio(tour_service, locale="es", text=TEXT, voice=None)
     monkeypatch.setattr(
@@ -95,7 +130,7 @@ async def test_kokoro_keeps_configured_voice(client, test_user, tour_service, mo
     service = KokoroTTSService("http://unused", "af_heart")
     service.synthesize = AsyncMock(return_value=b"ID3kokoro")
     monkeypatch.setattr(settings, "TTS_PROVIDER", "local")
-    monkeypatch.setattr(app.state, "tts_service", service)
+    monkeypatch.setitem(app.state._state, "tts_service", service)
     _, headers = test_user
     first = await client.post(
         "/api/tts/tour/es/step1", headers=headers, json={"text": TEXT, "voice": "coral"}

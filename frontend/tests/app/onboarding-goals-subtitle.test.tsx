@@ -6,6 +6,7 @@ import { TARGET_LANGUAGE_CATALOG } from '@/lib/target-languages'
 import { useAuthStore } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
 import { useLanguageStore } from '@/store/language'
+import cs from '../../../messages/cs.json'
 import de from '../../../messages/de.json'
 import da from '../../../messages/da.json'
 import fi from '../../../messages/fi.json'
@@ -14,6 +15,8 @@ import en from '../../../messages/en.json'
 import es from '../../../messages/es.json'
 import fr from '../../../messages/fr.json'
 import itMessages from '../../../messages/it.json'
+import ja from '../../../messages/ja.json'
+import ko from '../../../messages/ko.json'
 import nl from '../../../messages/nl.json'
 import pl from '../../../messages/pl.json'
 import pt from '../../../messages/pt.json'
@@ -21,6 +24,8 @@ import ro from '../../../messages/ro.json'
 import ru from '../../../messages/ru.json'
 import sv from '../../../messages/sv.json'
 import tr from '../../../messages/tr.json'
+import zhHans from '../../../messages/zh-Hans.json'
+import zhHant from '../../../messages/zh-Hant.json'
 
 const { searchParams, apiFetch } = vi.hoisted(() => ({
   searchParams: new URLSearchParams(),
@@ -37,6 +42,7 @@ vi.mock('@/lib/api', () => ({ apiFetch }))
 import OnboardingPage from '@/app/(auth)/onboarding/page'
 
 const catalogs = {
+  cs,
   da,
   de,
   en,
@@ -45,6 +51,8 @@ const catalogs = {
   fr,
   hr,
   it: itMessages,
+  ja,
+  ko,
   nl,
   pl,
   pt,
@@ -52,10 +60,13 @@ const catalogs = {
   ru,
   sv,
   tr,
+  'zh-Hans': zhHans,
+  'zh-Hant': zhHant,
 }
 type Locale = keyof typeof catalogs
 
 const spanishSubtitles: Record<Locale, string> = {
+  cs: cs.onboarding.goals.subtitle.replace('{language}', cs.targetLanguages.es),
   da: 'Sprog: Spansk. Hvad vil du bruge det til? Vælg alle relevante mål.',
   de: 'Sprache: Spanisch. Wofür möchtest du sie nutzen? Wähle alle zutreffenden Ziele aus.',
   en: 'Language: Spanish. What do you want to use it for? Select all that apply.',
@@ -64,6 +75,8 @@ const spanishSubtitles: Record<Locale, string> = {
   fr: "Langue : espagnol. Dans quel but souhaitez-vous l'utiliser ? Sélectionnez tous les objectifs qui vous correspondent.",
   hr: 'Jezik: Španjolski. Za što ga želiš koristiti? Odaberi sve što vrijedi.',
   it: 'Lingua: spagnolo. Per cosa vuoi usarla? Seleziona tutti gli obiettivi che fanno al caso tuo.',
+  ja: ja.onboarding.goals.subtitle.replace('{language}', 'スペイン語'),
+  ko: ko.onboarding.goals.subtitle.replace('{language}', '스페인어'),
   nl: 'Taal: Spaans. Waarvoor wil je deze taal gebruiken? Selecteer alle doelen die van toepassing zijn.',
   pl: 'Język: hiszpański. Do czego chcesz go używać? Zaznacz wszystkie cele, które Ci odpowiadają.',
   pt: 'Idioma: espanhol. Para que você quer usá-lo? Selecione todos os objetivos que se aplicam.',
@@ -71,6 +84,8 @@ const spanishSubtitles: Record<Locale, string> = {
   ru: 'Язык: испанский. Для чего ты хочешь его использовать? Выбери все подходящие цели.',
   sv: 'Språk: Spanska. Vad vill du använda det till? Välj alla som passar.',
   tr: 'Dil: İspanyolca. Bu dili ne için kullanmak istiyorsunuz? Uygun olanların hepsini seçin.',
+  'zh-Hans': '你选择了西班牙语。你想用它做什么？可多选。',
+  'zh-Hant': '你選擇了西班牙語。你想用它做什麼？可多選。',
 }
 
 const onIntlError = vi.fn()

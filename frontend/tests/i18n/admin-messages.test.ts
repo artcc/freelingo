@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from 'next-intl'
+import cs from '../../../messages/cs.json'
 import de from '../../../messages/de.json'
 import da from '../../../messages/da.json'
 import fi from '../../../messages/fi.json'
@@ -8,6 +9,8 @@ import en from '../../../messages/en.json'
 import es from '../../../messages/es.json'
 import fr from '../../../messages/fr.json'
 import itMessages from '../../../messages/it.json'
+import ja from '../../../messages/ja.json'
+import ko from '../../../messages/ko.json'
 import nl from '../../../messages/nl.json'
 import pl from '../../../messages/pl.json'
 import pt from '../../../messages/pt.json'
@@ -15,8 +18,11 @@ import ro from '../../../messages/ro.json'
 import ru from '../../../messages/ru.json'
 import sv from '../../../messages/sv.json'
 import tr from '../../../messages/tr.json'
+import zhHans from '../../../messages/zh-Hans.json'
+import zhHant from '../../../messages/zh-Hant.json'
 
 const locales = {
+  cs,
   da,
   de,
   es,
@@ -24,6 +30,8 @@ const locales = {
   fr,
   hr,
   it: itMessages,
+  ja,
+  ko,
   nl,
   pl,
   pt,
@@ -31,6 +39,8 @@ const locales = {
   ru,
   sv,
   tr,
+  'zh-Hans': zhHans,
+  'zh-Hant': zhHant,
 }
 
 describe('admin i18n messages', () => {
@@ -48,7 +58,7 @@ describe('admin i18n messages', () => {
 })
 
 describe('shared interface messages', () => {
-  it('renders generic errors and vocabulary counts in all fifteen locales', () => {
+  it('renders generic errors and vocabulary counts in all interface locales', () => {
     for (const [locale, messages] of Object.entries({ en, ...locales })) {
       const errors: string[] = []
       const t = createTranslator({

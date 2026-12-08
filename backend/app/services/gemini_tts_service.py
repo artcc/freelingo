@@ -18,7 +18,7 @@ logger = get_logger(__name__)
 
 _BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 _SAMPLE_RATE = 24000
-_UI_LOCALES = {
+_LOCALE_ALIASES = {
     "cs": "cs-CZ",
     "en": "en-GB",
     "es": "es-ES",
@@ -29,6 +29,8 @@ _UI_LOCALES = {
     "ja": "ja-JP",
     "ko": "ko-KR",
     "zh": "zh-CN",
+    "zh-Hans": "zh-CN",
+    "zh-TW": "zh-Hant",
     "pl": "pl-PL",
     "nl": "nl-NL",
     "ro": "ro-RO",
@@ -91,12 +93,12 @@ class GeminiTTSService:
         language = language.strip()
         if not language:
             raise ValueError("Gemini TTS language must not be empty")
-        return _UI_LOCALES.get(language, language)
+        return _LOCALE_ALIASES.get(language, language)
 
     @staticmethod
     def _speech_style(locale: str | None) -> str:
         # Unknown regions must not inherit a conflicting accent through prefix lookup.
-        known_locale = locale in _UI_LOCALES.values() or locale in {"en-US", "pt-BR"}
+        known_locale = locale in _LOCALE_ALIASES.values() or locale in {"en-US", "pt-BR"}
         return build_speech_instructions(locale if known_locale else None)
 
     async def health(self) -> None:
@@ -219,7 +221,9 @@ class GeminiTTSService:
         if not text.strip():
             return b""
         speech_config = {"voice": resolved_voice}
-        if locale is not None:
+        # Gemini 3.8 documents Hant auto-detection, but no Taiwan-specific language value.
+        # Request Taiwan Mandarin via speech_metadata.style and keep the configured voice.
+        if locale is not None and locale != "zh-Hant":
             speech_config["language"] = locale
         payload = {
             "model": self.model,

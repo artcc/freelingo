@@ -122,6 +122,7 @@ async def test_request_contract_returns_original_wav(service, mock_http, voice, 
         ("ja", "ja-JP"),
         ("ko", "ko-KR"),
         ("zh", "zh-CN"),
+        ("zh-Hans", "zh-CN"),
         ("pl", "pl-PL"),
         ("nl", "nl-NL"),
         ("ro", "ro-RO"),
@@ -138,7 +139,6 @@ async def test_request_contract_returns_original_wav(service, mock_http, voice, 
         ("hr", "hr-HR"),
         ("hr-HR", "hr-HR"),
         ("fr-CA", "fr-CA"),
-        ("zh-TW", "zh-TW"),
     ],
 )
 async def test_language_context_preserves_regions(service, mock_http, language, expected):
@@ -205,7 +205,26 @@ async def test_regional_pronunciation_is_style_not_spoken_text(
     await service.synthesize(text, voice, locale)
 
 
-@pytest.mark.parametrize("language", [None, "fr-CA", "zh-TW"])
+@pytest.mark.parametrize("language", ["zh-Hant", "zh-TW"])
+async def test_taiwan_mandarin_uses_auto_detection_and_regional_style(service, mock_http, language):
+    text = "歡迎來到 FreeLingo！"
+
+    def handler(request):
+        payload = json.loads(request.content)
+        assert payload["generation_config"]["speech_config"] == [{"voice": "Kore"}]
+        content = payload["input"][0]["content"][0]
+        assert content["text"] == text
+        style = content["annotations"][0]["style"]
+        assert "The primary language is Mandarin Chinese from Taiwan;" in style
+        assert "Taiwan Mandarin readings of the traditional characters" in style
+        assert "Mainland China" not in style
+        return httpx.Response(200, json=make_response())
+
+    mock_http(handler)
+    await service.synthesize(text, language=language)
+
+
+@pytest.mark.parametrize("language", [None, "fr-CA"])
 async def test_unspecified_or_unknown_region_does_not_impose_another_accent(
     service, mock_http, language
 ):
@@ -281,6 +300,11 @@ def test_cache_tracks_effective_configuration_and_language(service, monkeypatch)
     assert key != service.get_cache_key("Text", language="en-US")
     assert key != service.get_cache_key("Text")
     assert key != service.get_cache_key("Other text", language="en-GB")
+    mandarin = service.get_cache_key("你好", language="zh-Hans")
+    assert mandarin == service.get_cache_key("你好", language="zh-CN")
+    taiwan = service.get_cache_key("你好", language="zh-Hant")
+    assert taiwan == service.get_cache_key("你好", language="zh-TW")
+    assert taiwan != mandarin
     assert service.get_cache_key("Text", language="pt-PT") != service.get_cache_key(
         "Text", language="pt-BR"
     )

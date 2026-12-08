@@ -147,8 +147,15 @@ accuracy and progression separately from structural integrity checks.
 
 Grammar, Vocabulary, and Phrasebook can generate additional help in the authenticated user's native
 language. The client chooses target resource/language but cannot override native language.
-Help labels resolve the profile's native-language code through the UI locale's `languages` catalog;
-`targetLanguages` names only learning languages and cannot label every native language.
+Each native-help response includes the cache row's `native_language` alongside `native_help`, whether
+the help was generated or reused. The client compares that code with the profile language captured
+when requesting the help. A mismatch hides the content and offers an explicitly labelled page
+reload to update the help language. After a generation failure, Retry repeats only the help request.
+Results from an obsolete resource or language request are discarded.
+
+Labels use the interface locale's `languages` catalog. Native explanations and notes use the
+confirmed `native_language` as their `lang`, with automatic text direction. Examples, vocabulary
+terms, and phrases in the study language keep their own target-language markup.
 
 Generated help is cached globally in `resource_native_helps` by resource type/key, target language,
 native language, and source-content hash. Changing hashed source data invalidates the cache.
@@ -417,6 +424,8 @@ submissions are never refused. Eligibility is enforced by the backend, not only 
 
 - `GET /api/assessment/level-test/questions/{plan_id}`: authenticated, `5/minute`; gathers grammar
   and vocabulary identifiers from the plan language/level curriculum and asks the LLM for a test.
+  The response identifies the plan's target language for displaying the questions, options and
+  correct answers. Controls and feedback labels use the interface locale.
   Returns 403 before the final position or while a passed-day lesson is pending, unless a result is
   already persisted.
 - `POST /api/assessment/level-test/submit`: authenticated, `10/minute`; evaluates submitted answer

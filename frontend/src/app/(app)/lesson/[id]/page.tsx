@@ -64,6 +64,8 @@ interface ExerciseItem {
   user_answer: string | null
   score: number | null
   feedback: string | null
+  feedback_language: string | null
+  feedback_answer_parts?: { before: string; after: string } | null
   corrections: FreeWriteCorrection[] | null
   native_hint: string | null
   question_translation?: string | null
@@ -423,7 +425,10 @@ function LessonContent() {
             ? {
                 ...item,
                 score: result.score,
+                correct_answer: result.correct_answer ?? item.correct_answer,
                 feedback: result.feedback,
+                feedback_language: result.feedback_language ?? null,
+                feedback_answer_parts: result.feedback_answer_parts ?? null,
                 corrections: result.corrections ?? null,
                 user_answer: finalAnswer,
               }
@@ -840,7 +845,9 @@ function LessonContent() {
                   className="text-fl-label text-fl-muted-3 hover:text-fl-fg flex w-full items-center justify-between font-mono tracking-widest uppercase transition-colors"
                   aria-expanded={nativeExplanationOpen}
                 >
-                  <span>{nativeLanguageName}</span>
+                  <span>
+                    {nativeExplanation ? t('savedHelp') : nativeLanguageName}
+                  </span>
                   <span>{nativeExplanationOpen ? '−' : '+'}</span>
                 </button>
                 {nativeExplanationOpen &&
@@ -1137,7 +1144,9 @@ function LessonContent() {
                           ? '...'
                           : exerciseNativeHintErrorId === exercise.id
                             ? tCommon('retry')
-                            : `${t('showNativeHint')} ${nativeLanguageName}`}
+                            : exercise.native_hint
+                              ? t('hint')
+                              : `${t('showNativeHint')} ${nativeLanguageName}`}
                       </button>
                     )}
                   </div>
@@ -1253,6 +1262,7 @@ function LessonContent() {
                 <div className="relative">
                   {showAnnotatedAnswer && answerSegments ? (
                     <div
+                      lang={targetLanguageCode}
                       className={cn(
                         getTargetLanguageTextClass(targetLanguageCode),
                         'bg-fl-bg text-fl-fg min-h-[90px] w-full border px-4 py-3 pr-10 whitespace-pre-wrap',
@@ -1357,13 +1367,25 @@ function LessonContent() {
                       <p className="text-fl-label text-fl-muted-2 mb-2 font-mono tracking-widest uppercase">
                         {t('feedback')}
                       </p>
-                      <TargetLanguageText
-                        as="p"
-                        languageCode={targetLanguageCode}
-                        className="text-fl-muted-1 max-w-[70ch]"
+                      <p
+                        lang={exercise.feedback_language ?? ''}
+                        dir="auto"
+                        className="text-fl-muted-1 max-w-[70ch] text-base leading-relaxed"
                       >
-                        {exercise.feedback}
-                      </TargetLanguageText>
+                        {exercise.feedback_answer_parts ? (
+                          <>
+                            {exercise.feedback_answer_parts.before}
+                            <TargetLanguageText
+                              languageCode={targetLanguageCode}
+                            >
+                              {exercise.correct_answer}
+                            </TargetLanguageText>
+                            {exercise.feedback_answer_parts.after}
+                          </>
+                        ) : (
+                          exercise.feedback
+                        )}
+                      </p>
                     </div>
                   )}
                   {exerciseCorrections.length > 0 && (
@@ -1375,6 +1397,7 @@ function LessonContent() {
                         {exerciseCorrections.map((correction, index) => (
                           <li key={index}>
                             <p
+                              lang={targetLanguageCode}
                               className={getTargetLanguageTextClass(
                                 targetLanguageCode
                               )}
@@ -1388,7 +1411,11 @@ function LessonContent() {
                               </ins>
                             </p>
                             {correction.explanation && (
-                              <p className="text-fl-muted-2 mt-1 text-sm">
+                              <p
+                                lang={exercise.feedback_language ?? ''}
+                                dir="auto"
+                                className="text-fl-muted-2 mt-1 text-sm"
+                              >
                                 {correction.explanation}
                               </p>
                             )}
@@ -1412,7 +1439,7 @@ function LessonContent() {
                       {exercise.native_explanation && nativeLanguageName && (
                         <div className="border-fl-border mt-4 border-t pt-4">
                           <p className="text-fl-label text-fl-muted-3 mb-2 font-mono tracking-widest uppercase">
-                            {nativeLanguageName}
+                            {t('savedHelp')}
                           </p>
                           <p className="text-fl-muted-1 max-w-[70ch] text-base leading-relaxed">
                             {exercise.native_explanation}

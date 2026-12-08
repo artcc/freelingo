@@ -450,6 +450,39 @@ describe('chat memory stream', () => {
     expect(mocks.apiFetch).toHaveBeenCalledTimes(1)
   })
 
+  it.each([
+    { isComposing: true, keyCode: 13 },
+    { isComposing: false, keyCode: 229 },
+  ])(
+    'lets Enter confirm pinyin without sending (isComposing=$isComposing, keyCode=$keyCode)',
+    async (imeEvent) => {
+      render(<ChatPage />)
+      const input = screen.getByRole('textbox')
+      await waitFor(() => expect(input).toBeEnabled())
+
+      fireEvent.change(input, { target: { value: 'nihao' } })
+      expect(fireEvent.keyDown(input, { key: 'Enter', ...imeEvent })).toBe(true)
+      expect(input).toHaveValue('nihao')
+      fireEvent.change(input, { target: { value: '你好' } })
+      fireEvent.keyDown(input, { key: 'Enter', shiftKey: true })
+      const chatRequests = () =>
+        mocks.apiFetch.mock.calls.filter(([path]) => path === '/api/chat')
+      expect(chatRequests()).toHaveLength(0)
+
+      fireEvent.keyDown(input, { key: 'Enter', keyCode: 13 })
+      await waitFor(() => expect(input).toBeEnabled())
+      expect(chatRequests()).toEqual([
+        [
+          '/api/chat',
+          expect.objectContaining({
+            method: 'POST',
+            body: JSON.stringify({ message: '你好', conversation_id: null }),
+          }),
+        ],
+      ])
+    }
+  )
+
   it('does not publish an old stream or memory toast into a replacement session', async () => {
     const stream = controlledChatStreamResponse()
     mocks.apiFetch.mockImplementation((path: string) =>

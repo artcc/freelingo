@@ -18,33 +18,41 @@ export function DashboardAnnouncement() {
   const setDismissedRevision = useAuthStore(
     (state) => state.setDismissedDashboardBannerRevision
   )
-  const [pending, setPending] = useState(false)
-  const [error, setError] = useState(false)
+  const sessionVersion = useAuthStore((state) => state.sessionVersion)
+  const [dismissal, setDismissal] = useState<{
+    sessionVersion: number
+    status: 'pending' | 'error'
+  } | null>(null)
+  const status =
+    dismissal?.sessionVersion === sessionVersion ? dismissal.status : null
 
   if (!banner || dismissedRevision === banner.revision) return null
 
-  const translation =
-    banner.translations[locale] ??
-    banner.translations.en ??
-    Object.values(banner.translations)[0]
-
+  const fallbackLocales = Object.keys(banner.translations).filter(
+    (key) => !locale.startsWith('zh-') || !key.startsWith('zh-')
+  )
+  const contentLocale = [locale, 'en', ...fallbackLocales].find(
+    (key) => banner.translations[key]
+  )
+  const translation = contentLocale && banner.translations[contentLocale]
   if (!translation) return null
 
   async function dismiss() {
-    setPending(true)
-    setError(false)
+    setDismissal({ sessionVersion, status: 'pending' })
     try {
       const response = await apiFetch('/api/dashboard-banner/dismiss', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ revision: banner!.revision }),
       })
+      if (useAuthStore.getState().sessionVersion !== sessionVersion) return
       if (!response.ok) throw new Error('dismiss failed')
       setDismissedRevision(banner!.revision)
+      setDismissal(null)
     } catch {
-      setError(true)
-    } finally {
-      setPending(false)
+      if (useAuthStore.getState().sessionVersion === sessionVersion) {
+        setDismissal({ sessionVersion, status: 'error' })
+      }
     }
   }
 
@@ -58,7 +66,7 @@ export function DashboardAnnouncement() {
           className="text-fl-accent mt-0.5 size-5 shrink-0"
           aria-hidden="true"
         />
-        <div className="min-w-0">
+        <div className="min-w-0" lang={contentLocale}>
           <h2
             id="dashboard-announcement-title"
             className="text-fl-fg font-mono text-lg font-bold whitespace-pre-wrap"
@@ -71,8 +79,12 @@ export function DashboardAnnouncement() {
           <p className="text-fl-muted-1 mt-3 max-w-[70ch] font-sans text-sm leading-relaxed whitespace-pre-wrap">
             {translation.description}
           </p>
-          {error && (
-            <p role="alert" className="text-fl-error mt-3 font-mono text-xs">
+          {status === 'error' && (
+            <p
+              role="alert"
+              lang={locale}
+              className="text-fl-error mt-3 font-mono text-xs"
+            >
               {t('announcementDismissError')}
             </p>
           )}
@@ -81,7 +93,7 @@ export function DashboardAnnouncement() {
       <button
         type="button"
         onClick={dismiss}
-        disabled={pending}
+        disabled={status === 'pending'}
         aria-label={t('announcementDismiss')}
         className="text-fl-muted-2 hover:text-fl-fg absolute top-3 right-3 inline-flex size-9 items-center justify-center transition-colors disabled:cursor-wait disabled:opacity-40"
       >

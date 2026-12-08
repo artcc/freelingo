@@ -23,6 +23,11 @@ const OPEN_GRAPH_LOCALES: Record<string, string> = {
   da: 'da_DK',
   fi: 'fi_FI',
   hr: 'hr_HR',
+  ja: 'ja_JP',
+  ko: 'ko_KR',
+  cs: 'cs_CZ',
+  'zh-Hans': 'zh_CN',
+  'zh-Hant': 'zh_TW',
 }
 
 export function createPublicMetadata({

@@ -80,6 +80,9 @@ Deployment applies the committed revisions automatically when the backend contai
 
 Pydantic schemas validate HTTP inputs/outputs and selected LLM structured responses. ORM models must
 not be returned directly when a response schema defines a narrower public contract.
+Public registration, profile updates, and administrative user creation share the native-language
+allow-list in `schemas/auth.py` and validate study languages with `TargetLanguageCode`.
+Profile UI locale validation uses a separate allow-list.
 
 Structured-output validation does not apply to every LLM JSON call; the assessment service retains
 manual JSON parsing for free-write and level-test flows.

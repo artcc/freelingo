@@ -55,4 +55,5 @@ class VocabularyNativeHelpContentResponse(BaseModel):
 
 
 class VocabularyNativeHelpResponse(BaseModel):
+    native_language: str
     native_help: VocabularyNativeHelpContentResponse

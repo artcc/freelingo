@@ -5,9 +5,28 @@ import pytest
 from sqlalchemy import event
 from sqlalchemy.exc import OperationalError
 
+UNSUPPORTED_PREFERENCE_CODES = [
+    "xx",
+    "zh",
+    "zh-CN",
+    "zh-TW",
+    "zh-hans",
+    "zh-hant",
+    "ja-JP",
+    "JA",
+    "ko-KR",
+    "ko-KP",
+    "KO",
+    "cs-CZ",
+    "cs-SK",
+    "CS",
+    "cz",
+]
+
 
 @pytest.mark.asyncio
-async def test_register_success(client):
+@pytest.mark.parametrize("native_language", ["es", "zh-Hans", "zh-Hant", "ja", "ko", "cs"])
+async def test_register_success(client, native_language):
     response = await client.post(
         "/api/auth/register",
         json={
@@ -15,7 +34,7 @@ async def test_register_success(client):
             "email": "new@test.com",
             "password": "Test1234!@",
             "display_name": "New User",
-            "native_language": "es",
+            "native_language": native_language,
         },
     )
     assert response.status_code == 200
@@ -24,6 +43,13 @@ async def test_register_success(client):
     assert data["role"] == "admin"
     assert "access_token" in data
     assert "refresh_token" in response.cookies
+    me = await client.get(
+        "/api/auth/me", headers={"Authorization": f"Bearer {data['access_token']}"}
+    )
+    assert me.status_code == 200
+    assert me.json()["native_language"] == native_language
+    assert me.json()["ui_locale"] is None
+    assert me.json()["target_language"] == "en-GB"
 
 
 @pytest.mark.asyncio
@@ -618,20 +644,21 @@ async def test_patch_me_ui_locale_valid(client, test_user):
 
 
 @pytest.mark.asyncio
-async def test_patch_me_rejects_unsupported_languages(client, test_user):
+@pytest.mark.parametrize("code", UNSUPPORTED_PREFERENCE_CODES)
+async def test_patch_me_rejects_unsupported_languages(client, test_user, code):
     """Unsupported UI and native language codes must be rejected with 422."""
     _, headers = test_user
 
     response = await client.patch(
         "/api/auth/me",
         headers=headers,
-        json={"ui_locale": "zh"},
+        json={"ui_locale": code},
     )
     assert response.status_code == 422
     response = await client.patch(
         "/api/auth/me",
         headers=headers,
-        json={"native_language": "xx"},
+        json={"native_language": code},
     )
     assert response.status_code == 422
 
@@ -703,7 +730,39 @@ async def test_patch_me_accepts_croatian_ui_locale_and_native_language(client, t
 
 
 @pytest.mark.asyncio
-async def test_register_unsupported_native_language(client):
+@pytest.mark.parametrize(
+    "ui,native",
+    [
+        ("zh-Hans", "zh-Hant"),
+        ("zh-Hant", "zh-Hans"),
+        ("en", "ja"),
+        ("ja", "zh-Hant"),
+        ("ko", "ja"),
+        ("ja", "ko"),
+        ("cs", "ko"),
+        ("ko", "cs"),
+    ],
+)
+async def test_patch_me_persists_language_preferences_independently(client, test_user, ui, native):
+    user, headers = test_user
+    native_language, target_language = user.native_language, user.target_language
+    response = await client.patch("/api/auth/me", headers=headers, json={"ui_locale": ui})
+    assert response.status_code == 200
+    assert response.json()["native_language"] == native_language
+    response = await client.patch("/api/auth/me", headers=headers, json={"native_language": native})
+    assert response.status_code == 200
+    me = await client.get("/api/auth/me", headers=headers)
+    assert me.status_code == 200
+    assert me.json()["ui_locale"] == ui
+    assert me.json()["native_language"] == native
+    assert me.json()["target_language"] == target_language
+    rejected = await client.patch("/api/auth/me", headers=headers, json={"target_language": native})
+    assert rejected.status_code == 422
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("code", UNSUPPORTED_PREFERENCE_CODES)
+async def test_register_unsupported_native_language(client, code):
     """Registration must reject native_language codes outside SUPPORTED_LANGUAGES."""
     response = await client.post(
         "/api/auth/register",
@@ -711,7 +770,7 @@ async def test_register_unsupported_native_language(client):
             "username": "testuser_zh",
             "email": "testuser_zh@example.com",
             "password": "ValidPass1!",
-            "native_language": "xx",
+            "native_language": code,
         },
     )
     assert response.status_code == 422

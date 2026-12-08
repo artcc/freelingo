@@ -7,35 +7,21 @@ import { Loader2, Megaphone, ShieldAlert } from 'lucide-react'
 import { AdminNav } from '@/components/admin/AdminNav'
 import { AdminPageHeader } from '@/components/admin/AdminShell'
 import { apiFetch } from '@/lib/api'
+import { SUPPORTED_LOCALES as BANNER_LOCALES } from '@/lib/locales'
 import type { DashboardBannerTranslation } from '@/store/config'
 import { useConfigStore } from '@/store/config'
 
-const BANNER_LOCALES = [
-  'en',
-  'es',
-  'fr',
-  'pt',
-  'de',
-  'it',
-  'ru',
-  'nl',
-  'pl',
-  'ro',
-  'tr',
-  'sv',
-  'da',
-  'fi',
-  'hr',
-] as const
-
 type BannerLocale = (typeof BANNER_LOCALES)[number]
 type BannerTranslations = Record<BannerLocale, DashboardBannerTranslation>
+type StoredTranslations = Partial<
+  Record<BannerLocale, DashboardBannerTranslation | null>
+>
 
 interface AdminDashboardBanner {
   source_locale: BannerLocale
   is_active: boolean
   revision: number
-  translations: Partial<BannerTranslations>
+  translations: StoredTranslations
   created_at: string
   updated_at: string
 }
@@ -46,9 +32,47 @@ const EMPTY_TRANSLATION: DashboardBannerTranslation = {
   description: '',
 }
 
-function emptyTranslations(): BannerTranslations {
+const FIELD_LIMITS = { title: 160, subtitle: 240, description: 2000 } as const
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value)
+}
+
+function isCompleteTranslation(
+  value: unknown
+): value is DashboardBannerTranslation {
+  if (
+    !isRecord(value) ||
+    Object.keys(value).length !== Object.keys(FIELD_LIMITS).length
+  ) {
+    return false
+  }
+  return Object.entries(FIELD_LIMITS).every(([field, limit]) => {
+    const text = value[field]
+    return (
+      typeof text === 'string' &&
+      text.trim() !== '' &&
+      [...text].length <= limit
+    )
+  })
+}
+
+function isCompletePreview(value: unknown): value is BannerTranslations {
+  return (
+    isRecord(value) &&
+    Object.keys(value).length === BANNER_LOCALES.length &&
+    BANNER_LOCALES.every((locale) => isCompleteTranslation(value[locale]))
+  )
+}
+
+function editableTranslations(
+  stored: StoredTranslations = {}
+): BannerTranslations {
   return Object.fromEntries(
-    BANNER_LOCALES.map((locale) => [locale, { ...EMPTY_TRANSLATION }])
+    BANNER_LOCALES.map((locale) => [
+      locale,
+      stored[locale] ?? { ...EMPTY_TRANSLATION },
+    ])
   ) as BannerTranslations
 }
 
@@ -75,7 +99,7 @@ export default function AdminSystemPage() {
   const [sourceLocale, setSourceLocale] = useState<BannerLocale>(defaultLocale)
   const [source, setSource] = useState({ ...EMPTY_TRANSLATION })
   const [translations, setTranslations] =
-    useState<BannerTranslations>(emptyTranslations)
+    useState<BannerTranslations>(editableTranslations)
   const [hasTranslations, setHasTranslations] = useState(false)
   const [editorLocale, setEditorLocale] = useState<BannerLocale>(defaultLocale)
   const [isActive, setIsActive] = useState(true)
@@ -94,7 +118,7 @@ export default function AdminSystemPage() {
           setSource({
             ...(banner.translations[banner.source_locale] ?? EMPTY_TRANSLATION),
           })
-          setTranslations({ ...emptyTranslations(), ...banner.translations })
+          setTranslations(editableTranslations(banner.translations))
           setHasTranslations(true)
           setIsActive(banner.is_active)
           setRevision(banner.revision)
@@ -146,7 +170,10 @@ export default function AdminSystemPage() {
         body: JSON.stringify({ source_locale: sourceLocale, ...source }),
       })
       if (!response.ok) throw new Error('translate failed')
-      const data: { translations: BannerTranslations } = await response.json()
+      const data: unknown = await response.json()
+      if (!isRecord(data) || !isCompletePreview(data.translations)) {
+        throw new Error('incomplete translation preview')
+      }
       setTranslations(data.translations)
       setHasTranslations(true)
       setEditorLocale(sourceLocale)
@@ -176,10 +203,7 @@ export default function AdminSystemPage() {
       const saved: AdminDashboardBanner = await response.json()
       setRevision(saved.revision)
       setUpdatedAt(saved.updated_at)
-      const savedTranslations = {
-        ...emptyTranslations(),
-        ...saved.translations,
-      }
+      const savedTranslations = editableTranslations(saved.translations)
       setTranslations(savedTranslations)
       setIsActive(saved.is_active)
       useConfigStore.setState({
@@ -207,9 +231,9 @@ export default function AdminSystemPage() {
 
   const editorTranslation = translations[editorLocale]
   const completedLocales = BANNER_LOCALES.filter((locale) =>
-    Object.values(translations[locale]).every((value) => value.trim())
+    isCompleteTranslation(translations[locale])
   ).length
-  const sourceComplete = Object.values(source).every((value) => value.trim())
+  const sourceComplete = isCompleteTranslation(source)
 
   return (
     <div className="mx-auto max-w-6xl space-y-4 p-6">
@@ -294,7 +318,7 @@ export default function AdminSystemPage() {
             {t('dashboardBanner.loading')}
           </div>
         ) : (
-          <div className="space-y-6">
+          <fieldset disabled={translating || saving} className="space-y-6">
             {bannerError && (
               <p
                 role="alert"
@@ -354,6 +378,7 @@ export default function AdminSystemPage() {
                   {t('dashboardBanner.fieldTitle')}
                 </span>
                 <input
+                  lang={sourceLocale}
                   value={source.title}
                   onChange={(event) =>
                     setSource((current) => ({
@@ -361,7 +386,7 @@ export default function AdminSystemPage() {
                       title: event.target.value,
                     }))
                   }
-                  maxLength={160}
+                  maxLength={FIELD_LIMITS.title}
                   className="border-fl-border bg-fl-bg text-fl-fg w-full border px-3 py-2 font-mono text-sm"
                 />
               </label>
@@ -370,6 +395,7 @@ export default function AdminSystemPage() {
                   {t('dashboardBanner.fieldSubtitle')}
                 </span>
                 <input
+                  lang={sourceLocale}
                   value={source.subtitle}
                   onChange={(event) =>
                     setSource((current) => ({
@@ -377,7 +403,7 @@ export default function AdminSystemPage() {
                       subtitle: event.target.value,
                     }))
                   }
-                  maxLength={240}
+                  maxLength={FIELD_LIMITS.subtitle}
                   className="border-fl-border bg-fl-bg text-fl-fg w-full border px-3 py-2 font-mono text-sm"
                 />
               </label>
@@ -386,6 +412,7 @@ export default function AdminSystemPage() {
                   {t('dashboardBanner.fieldDescription')}
                 </span>
                 <textarea
+                  lang={sourceLocale}
                   value={source.description}
                   onChange={(event) =>
                     setSource((current) => ({
@@ -393,7 +420,7 @@ export default function AdminSystemPage() {
                       description: event.target.value,
                     }))
                   }
-                  maxLength={2000}
+                  maxLength={FIELD_LIMITS.description}
                   rows={5}
                   className="border-fl-border bg-fl-bg text-fl-fg w-full resize-y border px-3 py-2 font-mono text-sm"
                 />
@@ -431,9 +458,9 @@ export default function AdminSystemPage() {
                       className="border-fl-border bg-fl-bg text-fl-fg min-w-52 border px-3 py-2"
                     >
                       {sortedBannerLocales.map((locale) => {
-                        const complete = Object.values(
+                        const complete = isCompleteTranslation(
                           translations[locale]
-                        ).every((value) => value.trim())
+                        )
                         return (
                           <option key={locale} value={locale}>
                             {t(`dashboardBanner.locales.${locale}`)}
@@ -457,11 +484,12 @@ export default function AdminSystemPage() {
                       {t('dashboardBanner.fieldTitle')}
                     </span>
                     <input
+                      lang={editorLocale}
                       value={editorTranslation.title}
                       onChange={(event) =>
                         updateTranslation('title', event.target.value)
                       }
-                      maxLength={160}
+                      maxLength={FIELD_LIMITS.title}
                       className="border-fl-border bg-fl-bg text-fl-fg w-full border px-3 py-2 font-mono text-sm"
                     />
                   </label>
@@ -470,11 +498,12 @@ export default function AdminSystemPage() {
                       {t('dashboardBanner.fieldSubtitle')}
                     </span>
                     <input
+                      lang={editorLocale}
                       value={editorTranslation.subtitle}
                       onChange={(event) =>
                         updateTranslation('subtitle', event.target.value)
                       }
-                      maxLength={240}
+                      maxLength={FIELD_LIMITS.subtitle}
                       className="border-fl-border bg-fl-bg text-fl-fg w-full border px-3 py-2 font-mono text-sm"
                     />
                   </label>
@@ -483,11 +512,12 @@ export default function AdminSystemPage() {
                       {t('dashboardBanner.fieldDescription')}
                     </span>
                     <textarea
+                      lang={editorLocale}
                       value={editorTranslation.description}
                       onChange={(event) =>
                         updateTranslation('description', event.target.value)
                       }
-                      maxLength={2000}
+                      maxLength={FIELD_LIMITS.description}
                       rows={5}
                       className="border-fl-border bg-fl-bg text-fl-fg w-full resize-y border px-3 py-2 font-mono text-sm"
                     />
@@ -531,7 +561,7 @@ export default function AdminSystemPage() {
                 </div>
               </div>
             )}
-          </div>
+          </fieldset>
         )}
       </section>
     </div>

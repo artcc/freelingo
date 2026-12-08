@@ -89,6 +89,7 @@ describe('mapUser', () => {
     expect(user.displayName).toBe('John Updated')
     expect(user.avatar).toBe('old-avatar.png')
     expect(user.bio).toBe('old bio')
+    expect(mapUser({ ...patchResponse, bio: null }, current).bio).toBeNull()
     expect(user.learning_goals).toEqual(['travel'])
     expect(user.subscription_status).toBe('trialing')
     expect(user.subscription_ends_at).toBe('2025-06-01')

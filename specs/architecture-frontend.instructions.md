@@ -105,6 +105,11 @@ forward `/ws/*` to the backend.
 
 ## Shared comprehension client
 
+Reading and Listening use `components/comprehension/ExerciseTypeLabel.tsx` in the activity and
+history views. It resolves known `exercise_type` codes through `comprehensionExerciseTypes` in the
+active UI catalog. For an unknown code it displays the stored value with underscores and hyphens
+replaced by spaces.
+
 Listening and Reading share `hooks/useExerciseGeneration.ts` and `lib/exercise-generation.ts`.
 The hook loads missing or invalidated language context before querying exercises. Context loading
 is cancellable and bounded to 20 seconds; failure exits the loading screen with a localized error
@@ -552,13 +557,14 @@ backend authorization.
 - Preserve solid blue-tinted backgrounds, petroleum-blue identity accents, `fl-*` tokens, functional
   status colors, and monochrome controls.
 - Do not introduce dot grids or hero gradients.
-- Use Geist Sans through `font-sans` for interface and Latin learned-language text.
+- Use Geist Sans through `font-sans` for interface and Latin learned-language text, including Czech.
 - Russian learned-language text uses the explicit `cyrillic` capability and `font-target-cyrillic`,
   backed by Geist Sans with its Cyrillic subset. It retains word spacing and relaxed line height;
   Cyrillic does not require romanization or CJK typography.
 - Use Geist Mono through `font-code` for branding, version labels, and technical text.
 - Preserve CJK font configuration and readable learned-language sizing through
-  `TargetLanguageText`.
+  `TargetLanguageText`. Interface and native-help text tagged `ja`, `ko`, `zh-Hans`, or `zh-Hant`
+  uses the corresponding Japanese, Korean, Simplified Chinese, or Traditional Chinese font fallback.
 - Reuse established shadcn/ui primitives and domain components before introducing a new abstraction.
 - Preserve responsive desktop/mobile navigation and page behavior.
 
@@ -576,9 +582,13 @@ fall back to English according to the platform contract.
 
 For interface/native-language additions, follow
 [Add Interface or Native Language](add-ui-native-language.instructions.md). It owns the cross-project
-registration, catalog, packaging, script/direction, accessibility, and completion checklist. Current
-selectors and initial browser detection include additional explicit inventories; changing
-`SUPPORTED_LOCALES` alone does not complete an addition.
+registration, catalog, packaging, script/direction, accessibility, and completion checklist.
+Registration, Settings, and administrative user creation share the native-language options.
+The interface selector and dashboard-banner editor use `SUPPORTED_LOCALES`. Middleware and the
+pre-hydration browser check in `instrumentation-client.ts` use the shared matcher in `lib/locales.ts`.
+`messages/zh-Hans.json` and `messages/zh-Hant.json` contain the Simplified and Traditional Chinese
+interfaces. The interface labels identify the script (简体中文 or 繁體中文); the Chinese study-language
+label identifies the mainland variety.
 
 Locale selection, profile persistence, and cookies are coordinated by Settings and middleware. A
 target-language switch must not mutate UI locale or global account preferences.
@@ -588,7 +598,10 @@ default. In the dashboard-banner editor, selecting a source locale loads its cur
 into the source fields before translation. Both banner language selectors sort translated language
 names alphabetically using the active UI locale's collation. The translation editor marks only
 incomplete translations with a localized pending suffix, without adding completion checkmarks to
-options; the overall completion counter remains visible.
+options; the overall completion counter remains visible. While a translation preview is pending, the
+draft cannot be edited or saved with a different source.
+A preview missing a required locale or translation field leaves the draft in place and can be retried.
+The dashboard applies a dismissal response only to the account session that submitted it.
 
 Login/registration, billing, comprehension-access, and voice errors map recognized response codes
 or validation cases to friendly catalog messages and use a localized fallback for unknown failures.
@@ -598,7 +611,7 @@ those error surfaces. Voice diagnostics remain separate from learner-facing copy
 Product copy names Lingu when describing the tutor's actions, conversations, and exercise preparation.
 References to AI remain appropriate for technology, providers, and usage; this editorial convention
 does not replace disclosures in privacy policies or terms. Apply wording consistently by meaning
-across all fifteen UI catalogs, preserving translation keys, interpolation variables, and rich-text
+across all UI catalogs, preserving translation keys, interpolation variables, and rich-text
 tags. Reading and Listening generation descriptions name Lingu without promising a fixed wait time.
 
 Authenticated FAQ copy in `faq` describes the selected study language, optional beginner entry at A1,
@@ -613,7 +626,7 @@ only to administrators. Stable question IDs preserve the open answer when condit
 One answer is expanded at a time across all sections, with semantic headings, labeled answer regions,
 and keyboard-accessible buttons exposing `aria-expanded` and `aria-controls`.
 
-All fifteen catalogs include guidance on multiple languages, grammar practice, games, memories,
+All catalogs include guidance on multiple languages, grammar practice, games, memories,
 free/Premium access and trials, quota renewal, and subscription cancellation. Contextual links lead
 to the relevant feature or Settings panel. Commercial copy distinguishes no-card and subscription
 trials, shared quotas and general account limits without hardcoding configurable prices or allowances.

@@ -392,11 +392,26 @@ async def existing_db_session(session):
 
 
 @pytest.mark.asyncio
-async def test_chat_reports_native_memory_tool_update(client, test_user, db_session):
+@pytest.mark.parametrize(
+    "native_language,language_name,content",
+    [
+        ("es", "Spanish", "Al usuario le gustan los gatos"),
+        ("cs", "Standard Czech from Czechia", "Uživatel má rád kočky"),
+    ],
+)
+async def test_chat_reports_native_memory_tool_update(
+    client, test_user, db_session, native_language, language_name, content
+):
     user, headers = test_user
 
     from tests.conftest import make_study_plan
 
+    previous_memory = "Al usuario le gusta viajar"
+    await save_memories(db_session, user.id, [previous_memory], "chat")
+    updated = await client.patch(
+        "/api/auth/me", headers=headers, json={"native_language": native_language}
+    )
+    assert updated.status_code == 200
     plan = await make_study_plan(
         db_session,
         user_id=user.id,
@@ -413,8 +428,8 @@ async def test_chat_reports_native_memory_tool_update(client, test_user, db_sess
     call = LLMToolCall(
         id="call_1",
         name="save_user_memory",
-        arguments={"content": "Al usuario le gustan los gatos"},
-        raw_arguments='{"content":"Al usuario le gustan los gatos"}',
+        arguments={"content": content},
+        raw_arguments=f'{{"content":"{content}"}}',
     )
 
     async def fake_chat(_messages, **kwargs):
@@ -445,16 +460,15 @@ async def test_chat_reports_native_memory_tool_update(client, test_user, db_sess
         assert "Hi" in body
         assert body.count('"memory_updated": true') == 1
         tool = mock_chat.call_args.kwargs["tools"][0]
-        assert "native language: Spanish" in tool.description
+        assert f"native language: {language_name}" in tool.description
         assert "save_user_memory" in mock_chat.call_args.args[0][0]["content"]
         fallback_prompt = mock_chat.call_args.kwargs["fallback_messages"][0]["content"]
         assert "save_user_memory" not in fallback_prompt
 
     memories = await get_user_memories(db_session, user.id)
-    assert len(memories) == 1
-    assert memories[0].content == "Al usuario le gustan los gatos"
-    assert memories[0].source == "chat"
-    assert memories[0].study_plan_id == plan.id
+    assert [memory.content for memory in memories] == [previous_memory, content]
+    assert memories[1].source == "chat"
+    assert memories[1].study_plan_id == plan.id
 
 
 @pytest.mark.asyncio

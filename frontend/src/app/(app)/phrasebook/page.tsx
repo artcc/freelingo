@@ -9,7 +9,7 @@ import {
   type PhrasebookCategory,
   type Register,
 } from '@/data/phrasebook'
-import type { CEFRLevel } from '@/data/types'
+import type { CEFRLevel, ResourceNativeHelpResponse } from '@/data/types'
 import { useLanguageStore, waitForLanguageSwitch } from '@/store/language'
 import { AudioPlayer } from '@/components/ui/AudioPlayer'
 import { PageLoading } from '@/components/ui/page-loading'
@@ -39,19 +39,20 @@ function CategoryCard({
   const t = useTranslations('phrasebook')
   const tCommon = useTranslations('common')
   const tLang = useTranslations('languages')
-  const user = useAuthStore((s) => s.user)
+  const nativeLanguage = useAuthStore((s) => s.user?.native_language)
   const isSwitching = useLanguageStore((s) => s.isSwitching)
-  const nativeLanguageName = user?.native_language
-    ? tLang(user.native_language)
-    : ''
+  const nativeLanguageName = nativeLanguage ? tLang(nativeLanguage) : ''
   const [nativeHelpOpen, setNativeHelpOpen] = useState(
     cat.level === 'A1' || cat.level === 'A2'
   )
-  const [nativeHelp, setNativeHelp] = useState<PhrasebookNativeHelp | null>(
-    null
-  )
+  const [helpResult, setHelpResult] =
+    useState<ResourceNativeHelpResponse<PhrasebookNativeHelp> | null>(null)
+  const nativeHelp = helpResult?.native_help
+  const nativeTextProps = { lang: helpResult?.native_language, dir: 'auto' }
   const [loadingNativeHelp, setLoadingNativeHelp] = useState(false)
-  const [nativeHelpError, setNativeHelpError] = useState(false)
+  const [nativeHelpError, setNativeHelpError] = useState<
+    'retry' | 'reload' | null
+  >(null)
   const helpRequest = useRef<AbortController | null>(null)
   useEffect(() => () => helpRequest.current?.abort(), [])
   const phrases = cat.phrases.filter((p) => {
@@ -65,7 +66,13 @@ function CategoryCard({
   if (!phrases.length) return null
 
   async function generateNativeHelp() {
-    if (helpRequest.current || useLanguageStore.getState().isSwitching) return
+    if (
+      !nativeLanguage ||
+      helpRequest.current ||
+      useLanguageStore.getState().isSwitching
+    ) {
+      return
+    }
     const controller = new AbortController()
     helpRequest.current = controller
     const sessionVersion = useAuthStore.getState().sessionVersion
@@ -76,14 +83,14 @@ function CategoryCard({
       return (
         !controller.signal.aborted &&
         auth.sessionVersion === sessionVersion &&
-        auth.user?.native_language === user?.native_language &&
+        auth.user?.native_language === nativeLanguage &&
         context.activeLanguage?.code === language &&
         context.invalidationVersion === invalidationVersion &&
         !context.needsRefresh
       )
     }
     setLoadingNativeHelp(true)
-    setNativeHelpError(false)
+    setNativeHelpError(null)
     try {
       const help = await getPhrasebookNativeHelp(
         cat.id,
@@ -91,13 +98,12 @@ function CategoryCard({
         controller.signal
       )
       if (!isCurrent()) return
-      if (help) {
-        setNativeHelp(help)
-      } else {
-        setNativeHelpError(true)
-      }
+      if (!help) setNativeHelpError('retry')
+      else if (help.native_language !== nativeLanguage)
+        setNativeHelpError('reload')
+      else setHelpResult(help)
     } catch {
-      if (isCurrent()) setNativeHelpError(true)
+      if (isCurrent()) setNativeHelpError('retry')
     } finally {
       if (isCurrent()) {
         helpRequest.current = null
@@ -143,7 +149,10 @@ function CategoryCard({
                 </p>
               ) : nativeHelp ? (
                 <>
-                  <p className="text-fl-muted-1 max-w-[70ch] text-base leading-relaxed">
+                  <p
+                    {...nativeTextProps}
+                    className="text-fl-muted-1 max-w-[70ch] text-base leading-relaxed"
+                  >
                     {nativeHelp.summary}
                   </p>
 
@@ -152,7 +161,7 @@ function CategoryCard({
                       <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
                         {tCommon('nativeHelpUsageTips')}
                       </p>
-                      <ul className="space-y-1">
+                      <ul {...nativeTextProps} className="space-y-1">
                         {nativeHelp.usage_tips.map((tip, i) => (
                           <li
                             key={i}
@@ -174,6 +183,7 @@ function CategoryCard({
                       {nativeHelp.register_notes.map((note, i) => (
                         <p
                           key={i}
+                          {...nativeTextProps}
                           className="text-fl-muted-1 max-w-[70ch] text-sm leading-relaxed"
                         >
                           {note}
@@ -195,7 +205,10 @@ function CategoryCard({
                           >
                             {item.phrase}
                           </TargetLanguageText>
-                          <p className="text-fl-muted-1 text-sm leading-relaxed">
+                          <p
+                            {...nativeTextProps}
+                            className="text-fl-muted-1 text-sm leading-relaxed"
+                          >
                             {item.note}
                           </p>
                         </div>
@@ -209,7 +222,11 @@ function CategoryCard({
                         {tCommon('nativeHelpCommonTraps')}
                       </p>
                       {nativeHelp.common_traps.map((trap, i) => (
-                        <div key={i} className="space-y-0.5">
+                        <div
+                          key={i}
+                          {...nativeTextProps}
+                          className="space-y-0.5"
+                        >
                           <p className="text-fl-muted-2 text-sm">
                             {trap.mistake}
                           </p>
@@ -234,11 +251,17 @@ function CategoryCard({
                           >
                             {item.term}
                           </TargetLanguageText>
-                          <p className="text-fl-muted-2 text-sm">
+                          <p
+                            {...nativeTextProps}
+                            className="text-fl-muted-2 text-sm"
+                          >
                             {item.meaning}
                           </p>
                           {item.note && (
-                            <p className="text-fl-muted-1 text-sm leading-relaxed">
+                            <p
+                              {...nativeTextProps}
+                              className="text-fl-muted-1 text-sm leading-relaxed"
+                            >
                               {item.note}
                             </p>
                           )}
@@ -250,11 +273,19 @@ function CategoryCard({
               ) : (
                 <button
                   type="button"
-                  onClick={generateNativeHelp}
+                  onClick={
+                    nativeHelpError === 'reload'
+                      ? () => window.location.reload()
+                      : generateNativeHelp
+                  }
                   className="text-fl-muted-3 hover:text-fl-fg font-mono text-sm transition-colors"
                 >
                   {nativeHelpError
-                    ? tCommon('retry')
+                    ? tCommon(
+                        nativeHelpError === 'reload'
+                          ? 'nativeHelpReload'
+                          : 'retry'
+                      )
                     : tCommon('nativeHelpShow', {
                         language: nativeLanguageName,
                       })}

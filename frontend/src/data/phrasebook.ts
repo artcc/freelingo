@@ -1,6 +1,7 @@
 export type { CEFRLevel, Register } from '@/data/types'
 
 import { apiFetch } from '@/lib/api'
+import type { ResourceNativeHelpResponse } from '@/data/types'
 
 export interface Phrase {
   text: string
@@ -82,7 +83,7 @@ export async function getPhrasebookNativeHelp(
   categoryId: string,
   targetLanguage: string = 'en-GB',
   signal?: AbortSignal
-): Promise<PhrasebookNativeHelp | null> {
+): Promise<ResourceNativeHelpResponse<PhrasebookNativeHelp> | null> {
   const res = await apiFetch(
     `/api/phrasebook/${encodeURIComponent(categoryId)}/native-help?language=${encodeURIComponent(targetLanguage)}`,
     { method: 'POST', signal }
@@ -90,5 +91,5 @@ export async function getPhrasebookNativeHelp(
   if (!res.ok) return null
   const data = await res.json()
   signal?.throwIfAborted()
-  return data.native_help ?? null
+  return data?.native_help ? data : null
 }

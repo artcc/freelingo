@@ -230,10 +230,21 @@ async def test_voice_native_support_policy_reaches_session_prompts_and_fallback(
 
 
 @pytest.mark.asyncio
-async def test_voice_native_support_uses_refreshed_profile_language() -> None:
+@pytest.mark.parametrize(
+    ("locale", "language_name"),
+    [
+        ("fr", "French"),
+        ("zh-Hans", "Mandarin Chinese (Mainland China, simplified characters)"),
+        ("zh-Hant", "Mandarin Chinese (Taiwan, traditional characters)"),
+        ("ja", "Standard Japanese"),
+        ("ko", "Standard Korean from South Korea"),
+        ("cs", "Standard Czech from Czechia"),
+    ],
+)
+async def test_voice_native_support_uses_refreshed_profile_language(locale, language_name) -> None:
     pipeline = _make_pipeline(user_id=7, native_language="es", target_language="ja-JP")
     db = AsyncMock()
-    db.get.return_value = MagicMock(native_language="fr")
+    db.get.return_value = MagicMock(native_language=locale)
     session = MagicMock()
     session.__aenter__ = AsyncMock(return_value=db)
     session.__aexit__ = AsyncMock(return_value=False)
@@ -245,7 +256,7 @@ async def test_voice_native_support_uses_refreshed_profile_language() -> None:
         await pipeline._refresh_memory_prompt()
 
     normalized = " ".join(pipeline.system_prompt.split())
-    assert "in French, the native language supplied by their profile" in normalized
+    assert f"in {language_name}, the native language supplied by their profile" in normalized
     assert "in Spanish, the native language supplied by their profile" not in normalized
     assert "Keep immersion in Japanese by default" in normalized
     assert pipeline._target_language == "ja-JP"

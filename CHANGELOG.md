@@ -4,6 +4,34 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.30] - 2026-12-08
+
+### Added
+
+- Add Simplified Chinese (`zh-Hans`), Traditional Chinese (`zh-Hant`), Japanese (`ja`), Korean (`ko`, South Korea), and Czech (`cs`) as interface and native languages. Learners can choose the app language independently of the language used for learning explanations and account emails.
+
+### Changed
+
+- Distinguish Simplified and Traditional Chinese in browser language preferences. If the requested script is unavailable or unspecified and cannot be inferred from the region, use the next supported interface language in the browser’s list.
+- Show Reading and Listening exercise types in the interface language, both during an activity and in its history.
+- Update Next.js and `eslint-config-next` to 16.5.1, alongside `next-intl` 4.16.4, `lucide-react` 1.89.0, `tailwind-merge` 3.7.3, and Zustand 5.1.0.
+- Update Prettier to 3.10.2 and the frontend type definitions to `@types/node` 26.6.11 and `@types/react` 19.3.3.
+- Update backend dependencies to FastAPI 0.165.2, Starlette 1.10.0, Uvicorn 0.56.0, SQLAlchemy 2.1.10, `pydantic-settings` 2.16.4, bcrypt 5.1.0, and the Redis Python client 8.2.0.
+- Update the OpenAI and Anthropic Python SDKs to 3.66.0 and 2.18.0 respectively, with `httpx2` and `httpcore2` both pinned to 2.18.1.
+- Update backend test tooling to pytest 9.2.0, pytest-asyncio 1.5.0, and coverage 7.18.0.
+- Update Black to 26.12.0 and its dependencies `mypy_extensions` to 1.2.0 and `platformdirs` to 4.14.9.
+
+### Fixed
+
+- Keep Enter from sending an unfinished chat message when confirming text with an input method editor.
+- Use the language returned with Grammar, Vocabulary, and Phrasebook help to avoid showing help for a different native language. Saved lesson explanations and hints no longer assume the learner's current native language.
+- Reject unsupported study-language codes when an administrator creates an account.
+
+### Security
+
+- Update shadcn to 4.24.1 to resolve the remaining minimatch glob-pattern denial of service (GHSA-g3hv-75wg-m249). Both shadcn and typescript-eslint now use minimatch 11.0.11.
+- Update cross-spawn to 7.1.2 to prevent command and argument injection when frontend tooling starts processes on Windows.
+
 ## [1.14.25] - 2026-11-28
 
 ### Changed

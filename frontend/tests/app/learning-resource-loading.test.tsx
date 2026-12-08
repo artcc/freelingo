@@ -329,6 +329,7 @@ it.each(['target language', 'native language', 'session', 'invalidation'])(
     await act(async () =>
       current.resolve(
         Response.json({
+          native_language: context === 'native language' ? 'fr' : 'es',
           native_help: {
             summary: 'French help',
             usage_tips: [],
@@ -351,6 +352,7 @@ it.each(['target language', 'native language', 'session', 'invalidation'])(
 describe('phrasebook provisional language switching', () => {
   function helpResponse() {
     return Response.json({
+      native_language: 'es',
       native_help: {
         summary: 'Preserved phrasebook help',
         usage_tips: [],

@@ -156,7 +156,9 @@ async def generate_vocabulary_native_help(
         source_hash=source_hash,
     )
     if cached:
-        return VocabularyNativeHelpResponse(native_help=cached.content)
+        return VocabularyNativeHelpResponse(
+            native_language=cached.native_language, native_help=cached.content
+        )
 
     lock_key = native_help_lock_key(
         resource_type="vocabulary",
@@ -177,7 +179,9 @@ async def generate_vocabulary_native_help(
                 source_hash=source_hash,
             )
             if cached:
-                return VocabularyNativeHelpResponse(native_help=cached.content)
+                return VocabularyNativeHelpResponse(
+                    native_language=cached.native_language, native_help=cached.content
+                )
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Native help is being generated. Try again shortly.",
@@ -211,4 +215,6 @@ async def generate_vocabulary_native_help(
         source_hash=source_hash,
         content=content,
     )
-    return VocabularyNativeHelpResponse(native_help=cached.content)
+    return VocabularyNativeHelpResponse(
+        native_language=cached.native_language, native_help=cached.content
+    )

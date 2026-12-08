@@ -106,6 +106,11 @@ class LessonResponse(BaseModel):
         return v.isoformat() if v else None
 
 
+class FeedbackAnswerParts(BaseModel):
+    before: str
+    after: str
+
+
 class ExerciseResponse(BaseModel):
     id: int
     lesson_id: int
@@ -116,6 +121,8 @@ class ExerciseResponse(BaseModel):
     user_answer: str | None = None
     score: float | None = None
     feedback: str | None = None
+    feedback_language: str | None = None
+    feedback_answer_parts: FeedbackAnswerParts | None = None
     corrections: list[FreeWriteCorrection] | None = None
     explanation: str | None = None
     native_explanation: str | None = None
@@ -169,6 +176,8 @@ class ExerciseAnswerResponse(BaseModel):
     id: int
     score: float
     feedback: str
+    feedback_language: str
+    feedback_answer_parts: FeedbackAnswerParts | None = None
     correct_answer: str
     corrections: list[FreeWriteCorrection] | None = None
 

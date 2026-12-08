@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
 import { apiFetch } from '@/lib/api'
+import { TargetLanguageText } from '@/components/TargetLanguageText'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { PageLoading } from '@/components/ui/page-loading'
 
@@ -16,6 +17,13 @@ interface LevelTestQuestion {
   question: string
   options: string[]
   correct: string
+}
+
+interface LevelTestQuestionsResponse {
+  plan_id: number
+  cefr_level: string
+  target_language?: string | null
+  questions: LevelTestQuestion[]
 }
 
 interface AnswerRecord {
@@ -78,10 +86,13 @@ export default function LevelTestPage() {
   const [showStartWarning, setShowStartWarning] = useState(true)
 
   const [step, setStep] = useState<FlowStep>('loading')
-  const [questions, setQuestions] = useState<LevelTestQuestion[]>([])
+  const [exam, setExam] = useState<LevelTestQuestionsResponse | null>(null)
+  const questions = exam?.questions ?? []
+  const cefrLevel = exam?.cefr_level ?? ''
+  // Legacy responses have no language; don't inherit the interface language.
+  const targetLanguage = exam?.target_language || 'und'
   const [currentIndex, setCurrentIndex] = useState(0)
   const [answers, setAnswers] = useState<AnswerRecord[]>([])
-  const [cefrLevel, setCefrLevel] = useState('')
   const [result, setResult] = useState<LevelTestResult | null>(null)
   const [error, setError] = useState('')
   const [selectedOption, setSelectedOption] = useState<string | null>(null)
@@ -110,16 +121,11 @@ export default function LevelTestPage() {
         `/api/assessment/level-test/questions/${planIdNum}`
       )
       if (!res.ok) throw new Error(t('levelTest.loadFailed'))
-      const data = (await res.json()) as {
-        plan_id: number
-        cefr_level: string
-        questions: LevelTestQuestion[]
-      }
+      const data = (await res.json()) as LevelTestQuestionsResponse
       if (!data.questions?.length) {
         throw new Error(t('levelTest.noQuestions'))
       }
-      setQuestions(data.questions)
-      setCefrLevel(data.cefr_level)
+      setExam(data)
       setStep('quiz')
     } catch (err) {
       setError(
@@ -442,9 +448,13 @@ export default function LevelTestPage() {
 
         {/* Question */}
         <div className="space-y-6 p-8">
-          <p className="text-fl-fg font-mono text-sm leading-relaxed">
+          <TargetLanguageText
+            as="p"
+            languageCode={targetLanguage}
+            className="text-fl-fg"
+          >
             {q.question}
-          </p>
+          </TargetLanguageText>
 
           {/* Options */}
           <div className="space-y-2">
@@ -478,7 +488,9 @@ export default function LevelTestPage() {
                   className={style}
                 >
                   <span className="text-fl-muted-3 mr-3">{prefix}.</span>
-                  {option}
+                  <TargetLanguageText languageCode={targetLanguage}>
+                    {option}
+                  </TargetLanguageText>
                 </button>
               )
             })}
@@ -504,7 +516,14 @@ export default function LevelTestPage() {
               >
                 {answers.at(-1)?.correct
                   ? t('levelTest.correctAnswer')
-                  : t('levelTest.incorrectAnswer', { answer: q.correct })}
+                  : t.rich('levelTest.incorrectAnswer', {
+                      answer: q.correct,
+                      answerText: (text) => (
+                        <TargetLanguageText languageCode={targetLanguage}>
+                          {text}
+                        </TargetLanguageText>
+                      ),
+                    })}
               </div>
               <button
                 onClick={handleNext}

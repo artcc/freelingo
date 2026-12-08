@@ -61,4 +61,5 @@ class PhrasebookNativeHelpContentResponse(BaseModel):
 
 
 class PhrasebookNativeHelpResponse(BaseModel):
+    native_language: str
     native_help: PhrasebookNativeHelpContentResponse

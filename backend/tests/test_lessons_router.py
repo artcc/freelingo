@@ -58,7 +58,7 @@ async def _create_lesson_with_plan(db_session, user_id, **kwargs):
 
 
 async def _create_lesson_with_exercise(
-    db_session, user_id, *, exercise_type="multiple_choice", **ex_kwargs
+    db_session, user_id, *, exercise_type="multiple_choice", target_language="en-US", **ex_kwargs
 ):
     """Create StudyPlan + Lesson + Exercise. Returns (lesson, exercise)."""
     from app.models.lesson import Exercise, Lesson
@@ -67,6 +67,7 @@ async def _create_lesson_with_exercise(
     plan = await make_study_plan(
         db_session,
         user_id=user_id,
+        target_language=target_language,
         cefr_level="A2",
         goals=["grammar"],
         duration_weeks=4,
@@ -320,9 +321,9 @@ async def test_get_lesson_includes_user_answers(client, test_user, db_session):
         question="Q?",
         options=["A", "B"],
         correct_answer="B",
-        user_answer="B",
-        score=1.0,
-        feedback="Correct!",
+        user_answer="A",
+        score=0.0,
+        feedback="La respuesta correcta es: B",
     )
     db_session.add(ex)
     await db_session.commit()
@@ -330,9 +331,11 @@ async def test_get_lesson_includes_user_answers(client, test_user, db_session):
     response = await client.get(f"/api/lessons/{lesson.id}", headers=headers)
     assert response.status_code == 200
     data = response.json()
-    assert data["exercises"][0]["user_answer"] == "B"
-    assert data["exercises"][0]["score"] == 1.0
-    assert data["exercises"][0]["feedback"] == "Correct!"
+    assert data["exercises"][0]["user_answer"] == "A"
+    assert data["exercises"][0]["score"] == 0.0
+    assert data["exercises"][0]["feedback"] == "La respuesta correcta es: B"
+    assert data["exercises"][0]["feedback_language"] is None
+    assert data["exercises"][0]["feedback_answer_parts"] is None
 
 
 @pytest.mark.asyncio
@@ -881,7 +884,7 @@ async def test_answer_fill_blank_wrong(client, test_user, db_session):
 
     mock_eval = AsyncMock(
         return_value=FillBlankEvaluation(
-            is_correct=False, score=0.0, feedback="The correct answer is 'Her'."
+            is_correct=False, score=0.0, feedback="La respuesta correcta es: Her. Es posesivo."
         )
     )
 
@@ -896,7 +899,11 @@ async def test_answer_fill_blank_wrong(client, test_user, db_session):
     data = response.json()
     assert data["score"] == 0.0
     assert "Her" in data["feedback"]
+    assert data["feedback_answer_parts"] is None
     assert mock_eval.await_args.kwargs["native_language"] == "es"
+    detail = await client.get(f"/api/lessons/{lesson.id}", headers=headers)
+    assert detail.status_code == 200
+    assert detail.json()["exercises"][0]["feedback_answer_parts"] is None
 
 
 @pytest.mark.asyncio
@@ -929,9 +936,24 @@ async def test_answer_fill_blank_llm_fallback_correct(client, test_user, db_sess
 
 
 @pytest.mark.asyncio
-async def test_answer_fill_blank_llm_fallback_wrong(client, test_user, db_session):
+@pytest.mark.parametrize(
+    ("native_language", "feedback_language", "expected_feedback"),
+    [
+        ("es", "es", "La respuesta correcta es: Her"),
+        ("zh-Hans", "zh-Hans", "正确答案是：Her"),
+        ("zh-Hant", "zh-Hant", "正確答案是：Her"),
+        ("ja", "ja", "正解は「Her」です。"),
+        ("ko", "ko", "정답: Her"),
+        ("cs", "cs", "Správná odpověď: Her"),
+        ("xx", "en", "The correct answer is: Her"),
+    ],
+)
+async def test_answer_fill_blank_llm_fallback_wrong(
+    client, test_user, db_session, native_language, feedback_language, expected_feedback
+):
     """When LLM fails, fallback string comparison marks wrong answer."""
     user, headers = test_user
+    user.native_language = native_language
     lesson, exercise = await _create_lesson_with_exercise(
         db_session,
         user.id,
@@ -944,7 +966,7 @@ async def test_answer_fill_blank_llm_fallback_wrong(client, test_user, db_sessio
     with patch(
         "app.routers.lessons.evaluate_fill_blank",
         side_effect=LLMUnavailableError("unavailable"),
-    ):
+    ) as evaluate:
         response = await client.post(
             f"/api/lessons/exercises/{exercise.id}/answer",
             headers=headers,
@@ -954,8 +976,17 @@ async def test_answer_fill_blank_llm_fallback_wrong(client, test_user, db_sessio
     assert response.status_code == 200
     data = response.json()
     assert data["score"] == 0.0
-    assert "Her" in data["feedback"]
-    assert "La respuesta correcta" in data["feedback"]
+    assert data["feedback"] == expected_feedback
+    assert data["feedback_language"] == feedback_language
+    assert evaluate.await_args.kwargs["native_language"] == feedback_language
+    parts = data["feedback_answer_parts"]
+    assert parts["before"] + data["correct_answer"] + parts["after"] == expected_feedback
+
+    user.native_language = "fr"
+    await db_session.commit()
+    detail = await client.get(f"/api/lessons/{lesson.id}", headers=headers)
+    assert detail.status_code == 200
+    assert detail.json()["exercises"][0]["feedback_answer_parts"] == parts
 
 
 @pytest.mark.asyncio
@@ -1023,12 +1054,14 @@ async def test_answer_free_write_with_llm(client, test_user, db_session):
 
 @pytest.mark.asyncio
 async def test_answer_free_write_returns_and_persists_corrections(client, test_user, db_session):
-    """Free-write corrections are returned in the answer and lesson detail responses."""
+    """Reopening an evaluated lesson preserves the language used for native feedback."""
     user, headers = test_user
+    user.native_language = "ja"
     lesson, exercise = await _create_lesson_with_exercise(
         db_session,
         user.id,
         exercise_type="free_write",
+        target_language="en-GB",
         question="Describe your last trip.",
         options=["grammar"],
         correct_answer="Sample answer.",
@@ -1037,12 +1070,12 @@ async def test_answer_free_write_returns_and_persists_corrections(client, test_u
     mock_eval = AsyncMock(
         return_value=FreeWriteEvaluation(
             score=0.8,
-            feedback="Good.",
+            feedback="よくできました。",
             corrections=[
                 FreeWriteCorrection(
-                    original="mit auto",
-                    corrected="mit dem Auto",
-                    explanation="Dative article after 'mit'.",
+                    original="goed",
+                    corrected="went",
+                    explanation="過去形を使いましょう。",
                 )
             ],
         )
@@ -1052,22 +1085,33 @@ async def test_answer_free_write_returns_and_persists_corrections(client, test_u
         response = await client.post(
             f"/api/lessons/exercises/{exercise.id}/answer",
             headers=headers,
-            json={"answer": "Ich bin mit auto gefahren."},
+            json={"answer": "I goed to London."},
         )
 
     assert response.status_code == 200
     data = response.json()
+    assert mock_eval.await_args.kwargs["target_language"] == "en-GB"
+    assert mock_eval.await_args.kwargs["native_language"] == "ja"
+    assert data["feedback_language"] == "ja"
+    assert data["feedback"] == "よくできました。"
     assert data["corrections"] == [
         {
-            "original": "mit auto",
-            "corrected": "mit dem Auto",
-            "explanation": "Dative article after 'mit'.",
+            "original": "goed",
+            "corrected": "went",
+            "explanation": "過去形を使いましょう。",
         }
     ]
 
+    user.native_language = "es"
+    await db_session.commit()
+    await db_session.refresh(exercise)
+    assert exercise.feedback_language == "ja"
     detail = await client.get(f"/api/lessons/{lesson.id}", headers=headers)
     assert detail.status_code == 200
+    assert detail.json()["target_language"] == "en-GB"
     detail_exercise = detail.json()["exercises"][0]
+    assert detail_exercise["feedback_language"] == "ja"
+    assert detail_exercise["feedback"] == data["feedback"]
     assert detail_exercise["corrections"] == data["corrections"]
 
 
@@ -1299,13 +1343,14 @@ async def test_answer_pronunciation_llm_fallback_contains_target(client, test_us
 async def test_answer_pronunciation_llm_fallback_mismatch(client, test_user, db_session):
     """Pronunciation LLM fallback: completely different answer returns 0.0."""
     user, headers = test_user
+    user.native_language = "ja"
     lesson, exercise = await _create_lesson_with_exercise(
         db_session,
         user.id,
         exercise_type="pronunciation",
         question="Listen and repeat:",
         options=None,
-        correct_answer="Good morning",
+        correct_answer="Good morning, Zoë! {answer}",
     )
 
     with patch(
@@ -1321,8 +1366,14 @@ async def test_answer_pronunciation_llm_fallback_mismatch(client, test_user, db_
     assert response.status_code == 200
     data = response.json()
     assert data["score"] == 0.0
-    assert "Good morning" in data["feedback"]
-    assert "La frase objetivo" in data["feedback"]
+    assert data["feedback"] == "読み上げるフレーズは「Good morning, Zoë! {answer}」です。"
+    assert data["feedback_answer_parts"] == {
+        "before": "読み上げるフレーズは「",
+        "after": "」です。",
+    }
+    detail = await client.get(f"/api/lessons/{lesson.id}", headers=headers)
+    assert detail.status_code == 200
+    assert detail.json()["exercises"][0]["feedback_answer_parts"] == data["feedback_answer_parts"]
 
 
 # ── lifecycle: start → answer → complete ─────────────────────────────────────

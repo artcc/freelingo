@@ -1,4 +1,24 @@
 {
+  "comprehensionExerciseTypes": {
+    "announcement": "Omroepbericht",
+    "article": "Artikel",
+    "blog_post": "Blogbericht",
+    "conversation": "Gesprek",
+    "debate": "Debat",
+    "dialogue": "Dialoog",
+    "email": "E-mail",
+    "essay": "Essay",
+    "interview": "Interview",
+    "lecture": "Lezing",
+    "monologue": "Monoloog",
+    "news": "Nieuwsbericht",
+    "news_report": "Nieuwsreportage",
+    "notice": "Mededeling",
+    "podcast": "Podcast",
+    "review": "Recensie",
+    "story": "Verhaal",
+    "voicemail": "Voicemailbericht"
+  },
   "situations": {
     "title": "Oefen situaties uit het echte leven",
     "description": "Kies een scenario en oefen hardop met Lingu, die de rol van je gesprekspartner speelt.",
@@ -435,6 +455,7 @@
     "nativeHelpTitle": "Hulp in {language}",
     "nativeHelpLoading": "Hulp in {language} voorbereiden...",
     "nativeHelpShow": "Hulp in {language} tonen",
+    "nativeHelpReload": "Herlaad de pagina om de taal van de hulp bij te werken",
     "nativeHelpKeyPoints": "Kernpunten",
     "nativeHelpCommonTraps": "Veelvoorkomende valkuilen",
     "nativeHelpMiniGlossary": "Miniglossarium",
@@ -962,7 +983,7 @@
       "finalScore": "Eindscore",
       "correctCount": "{correct} / {total} correct",
       "correctAnswer": "✓ Correct",
-      "incorrectAnswer": "✗ Onjuist — juiste antwoord: {answer}",
+      "incorrectAnswer": "✗ Onjuist — juiste antwoord: <answerText>{answer}</answerText>",
       "nextLevelFallback": "VOLGEND NIVEAU",
       "advanceLabel": "KLAAR VOOR {level}",
       "advanceMessage": "Je hebt een solide {level}-beheersing laten zien. Doe de beoordeling opnieuw om je {next}-plan in te stellen.",
@@ -1108,6 +1129,7 @@
     "noPlanHint": "Duurt ongeveer 10 minuten"
   },
   "lesson": {
+    "savedHelp": "Opgeslagen uitleg",
     "loading": "Les laden...",
     "notFound": "Les niet gevonden",
     "backToPlan": "Terug naar plan",
@@ -1634,7 +1656,12 @@
         "sv": "Zweeds",
         "da": "Deens",
         "fi": "Fins",
-        "hr": "Kroatisch"
+        "hr": "Kroatisch",
+        "zh-Hans": "Chinees (vereenvoudigd)",
+        "zh-Hant": "Chinees (traditioneel)",
+        "ja": "Japans",
+        "ko": "Koreaans",
+        "cs": "Tsjechisch"
       }
     }
   },
@@ -1848,6 +1875,11 @@
     "da": "Deens",
     "fi": "Fins",
     "hr": "Kroatisch",
+    "zh-Hans": "Chinees (vereenvoudigd)",
+    "zh-Hant": "Chinees (traditioneel)",
+    "ja": "Japans",
+    "ko": "Koreaans",
+    "cs": "Tsjechisch",
     "myLanguages": "Mijn talen",
     "addLanguage": "Taal toevoegen",
     "selectLanguage": "Kies de taal die je wilt leren",
@@ -2232,21 +2264,13 @@
   },
   "whatsNew": {
     "title": "Nieuw",
-    "version": "v1.14.25",
+    "version": "v1.14.30",
     "cta": "Begrepen",
     "entry1": {
-      "label": "Oefen alledaagse gesprekken",
-      "desc": "Bereid je voor op echte situaties met 50 scenario's over het dagelijks leven, reizen, winkelen, sociale contacten en werk. Oefen mondeling met Lingu, die de rol van je gesprekspartner speelt en het gesprek aanpast aan jouw niveau."
+      "label": "Meer talen voor FreeLingo",
+      "desc": "Je kunt nu Japans, Koreaans, traditioneel Chinees, Tsjechisch of vereenvoudigd Chinees kiezen als weergavetaal, als moedertaal of voor allebei."
     },
     "entry2": {
-      "label": "Je plan, stap voor stap",
-      "desc": "Mijn plan toont je leerproces nu als een route: bekijk je voortgang, vind je huidige onderdeel en ontdek de volgende stappen. Open elk onderdeel om de lessen te bekijken, verder te leren of te herhalen wat je hebt afgerond."
-    },
-    "entry3": {
-      "label": "Oefen grammatica in je eigen tempo",
-      "desc": "Voeg onderwerpen uit de grammaticabronnen toe aan je persoonlijke bibliotheek en oefen met reeksen van vijf oefeningen, met correcties en uitleg. Bekijk je resultaten en oefen daarna verder in een spraakgesprek met Lingu over het onderwerp en je antwoorden."
-    },
-    "entry6": {
       "label": "Een soepelere ervaring",
       "desc": "We hebben ook kleine fouten opgelost en een paar details verbeterd, zodat je elke dag met nog meer plezier leert met FreeLingo."
     }

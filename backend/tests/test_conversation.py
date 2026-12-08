@@ -998,12 +998,31 @@ def test_voice_session_title_croatian() -> None:
     assert date.endswith(".")
 
 
-def test_voice_session_title_all_supported_languages_produce_nonempty() -> None:
-    """Every supported native language must produce a non-empty title."""
+@pytest.mark.parametrize(
+    ("locale", "title"),
+    [
+        ("zh-Hans", "语音对话 — 2026年3月5日"),
+        ("zh-Hant", "語音對話 — 2026年3月5日"),
+        ("ja", "音声会話 — 2026年3月5日"),
+        ("ko", "음성 대화 — 2026년 3월 5일"),
+        ("cs", "Hlasový rozhovor — 5. března 2026"),
+    ],
+)
+def test_voice_session_title_uses_localized_utc_date(locale: str, title: str) -> None:
     from app.services.language_helpers import voice_session_title
 
-    supported = ["es", "fr", "pt", "de", "it", "pl", "nl", "ro", "ru", "tr", "sv", "da", "fi", "hr"]
-    for lang in supported:
+    with patch("app.services.language_helpers.datetime") as clock:
+        clock.now.return_value = datetime(2026, 3, 5, tzinfo=UTC)
+        assert voice_session_title(locale) == title
+        clock.now.assert_called_once_with(UTC)
+
+
+def test_voice_session_title_all_supported_languages_produce_nonempty() -> None:
+    """Every supported native language must produce a non-empty title."""
+    from app.schemas.auth import SUPPORTED_LANGUAGES
+    from app.services.language_helpers import voice_session_title
+
+    for lang in SUPPORTED_LANGUAGES:
         title = voice_session_title(lang)
         assert title.strip(), f"Empty title for language '{lang}'"
         assert " — " in title, f"Missing date separator for language '{lang}'"

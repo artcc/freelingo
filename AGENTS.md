@@ -1,10 +1,11 @@
 # AGENTS.md — FreeLingo
 
-**Current version: 1.14.25**
+**Current version: 1.14.30**
 
 ## Project
 
 - Monorepo: `backend/` (Python 3.14, FastAPI) and `frontend/` (Next.js 16 App Router), with PostgreSQL 16 and Redis 7.
+- Before changing Next.js code in `frontend/`, read the relevant guide in `frontend/node_modules/next/dist/docs/` for the installed version and follow its deprecation notices.
 - The backend owns business logic and proxies every external service; the frontend must not call LLM, TTS, or STT providers directly.
 - The AI tutor persona is Lingu.
 - Specifications describe current behavior. Release history belongs only in `CHANGELOG.md`.

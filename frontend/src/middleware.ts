@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
-import { SUPPORTED_LOCALES, type Locale } from '@/lib/locales'
+import { isSupportedLocale, preferredLocale, type Locale } from '@/lib/locales'
 
 // Routes that require authentication — anything else passes through so unknown
 // URLs reach Next.js's 404 handler instead of being redirected to /login.
@@ -32,9 +32,7 @@ const PROTECTED_ROUTES = [
 function detectLocale(req: NextRequest): Locale {
   // 1. Cookie already set — respect user choice
   const cookie = req.cookies.get('NEXT_LOCALE')?.value
-  if (cookie && (SUPPORTED_LOCALES as readonly string[]).includes(cookie)) {
-    return cookie as Locale
-  }
+  if (isSupportedLocale(cookie)) return cookie
 
   // 2. Parse Accept-Language header with q-weight sorting
   const accept = req.headers.get('accept-language') ?? ''
@@ -44,20 +42,12 @@ function detectLocale(req: NextRequest): Locale {
       const [langTag, ...params] = part.trim().split(';')
       const qParam = params.find((p) => p.trim().startsWith('q='))
       const q = qParam ? parseFloat(qParam.split('=')[1]) : 1.0
-      const lang = langTag.trim().split(/[-_]/)[0].toLowerCase()
-      return { lang, q: isNaN(q) ? 0 : q }
+      return { langTag, q: isNaN(q) ? 0 : q }
     })
     .filter(({ q }) => q > 0 && q <= 1)
     .sort((a, b) => b.q - a.q)
 
-  for (const { lang } of parsed) {
-    if ((SUPPORTED_LOCALES as readonly string[]).includes(lang)) {
-      return lang as Locale
-    }
-  }
-
-  // 3. Default to English
-  return 'en'
+  return preferredLocale(parsed.map(({ langTag }) => langTag)) ?? 'en'
 }
 
 export function middleware(req: NextRequest) {

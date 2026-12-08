@@ -1,5 +1,12 @@
 import { describe, expect, it, vi, beforeEach } from 'vitest'
-import { act, render, screen, waitFor } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import React from 'react'
 
 const { mockApiFetch, mockSearchParams, navigationState } = vi.hoisted(() => ({
@@ -165,6 +172,27 @@ describe('admin page query params', () => {
     expect(screen.queryByLabelText('subscriptionFilter')).toBeNull()
     expect(screen.queryByText('fieldSubscription')).toBeNull()
     expect(screen.queryByText('statusActive')).toBeNull()
+  })
+
+  it('separates native and study codes in user creation', async () => {
+    navigationState.pathname = '/admin/users'
+    mockApiFetch.mockImplementation(async () =>
+      jsonResponse({ items: [], total: 0, skip: 0, limit: 10 })
+    )
+    render(<AdminUsersPage />)
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'createUserBtn' })
+    )
+    const native = within(screen.getByLabelText('fieldNativeLanguage'))
+    const target = within(screen.getByLabelText('fieldTargetLanguage'))
+    for (const code of ['zh-Hans', 'zh-Hant', 'ja', 'ko', 'cs']) {
+      expect(native.getByRole('option', { name: code })).toHaveValue(code)
+      expect(target.queryByRole('option', { name: code })).toBeNull()
+    }
+    for (const code of ['zh-CN', 'ja-JP', 'ko-KR', 'cs-CZ']) {
+      expect(target.getByRole('option', { name: code })).toHaveValue(code)
+      expect(native.queryByRole('option', { name: code })).toBeNull()
+    }
   })
 
   it('ignores stale unfiltered responses when Stripe config enables a URL filter', async () => {

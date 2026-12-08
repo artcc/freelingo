@@ -163,8 +163,8 @@ Workflow rules live in `subscriptions-freemium.instructions.md`.
 Singleton global announcement managed by administrators and displayed on authenticated dashboards.
 
 - `id` — integer primary key constrained to `1` by `ck_dashboard_banners_singleton`.
-- `translations` — required PostgreSQL JSONB object containing `title`, `subtitle`, and `description` for the fifteen UI locales: `en`, `es`, `fr`, `pt`, `de`, `it`, `ru`, `nl`, `pl`, `ro`, `tr`, `sv`, `da`, `fi`, and `hr`. Saves require all fifteen; stored objects with ten to fourteen locales remain readable until an administrator completes them.
-- `source_locale` — required two-character UI locale used to create the translation set.
+- `translations` — required PostgreSQL JSONB object keyed by canonical UI locale, each with `title`, `subtitle`, and `description`. New saves require all twenty keys, including `ja`, `ko`, `cs`, and the exact JSON aliases `zh-Hans` and `zh-Hant`. Historical maps may omit `tr`, `sv`, `da`, `fi`, `hr`, `ja`, `ko`, `cs`, or either Chinese script and remain readable without a backfill.
+- `source_locale` — required `String(10)` containing the canonical UI locale used to create the translation set.
 - `is_active` — required boolean controlling public visibility; default `false` at the ORM level.
 - `revision` — required integer server revision, initially `1`. It increments when the source locale or translated content changes, but not for an active-state-only change.
 - `created_at` — datetime set on singleton creation.
@@ -172,6 +172,10 @@ Singleton global announcement managed by administrators and displayed on authent
 
 Dismissal is valid only for the currently active revision.
 Adding a missing locale to a stored banner changes its content and increments the revision on save.
+Before reverting to an application version that rejects a translation key, restore a banner
+compatible with that reader. Under a table lock, the `0064` downgrade to the two-character source
+column refuses to proceed if the source or any translation key is outside the earlier reader's
+15 supported locales. This guard also applies to `ja`, `ko`, and `cs`, even though they fit in the column.
 
 ## UserLanguage (`user_languages`)
 
@@ -248,7 +252,8 @@ Exercises belong to a lesson (1 lesson → many exercises).
 - correct_answer — Type: text; Notes: Expected answer
 - user_answer — Type: text (nullable); Notes: User's submitted answer
 - score — Type: float (nullable); Notes: 0.0 – 1.0
-- feedback — Type: text (nullable); Notes: LLM-generated feedback
+- `feedback` — nullable text; generated or deterministic evaluation of the submitted answer.
+- `feedback_language` — nullable language code recorded with the evaluation. Existing feedback without language provenance keeps `NULL`.
 - explanation — Type: text (nullable); Notes: Target-language exercise explanation
 - corrections — Type: JSON (nullable); Notes: Free-write correction objects (`original`, `corrected`, `explanation`)
 - answered_at — Type: datetime (nullable); Notes: Set after answering

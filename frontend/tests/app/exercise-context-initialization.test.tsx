@@ -29,7 +29,12 @@ const { push, refresh } = vi.hoisted(() => ({
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push, refresh }) }))
 vi.mock('next-intl', () => {
   const translate = (key: string) => key
-  return { useTranslations: () => translate, useLocale: () => 'en' }
+  const translateType = (key: string) => `comprehensionExerciseTypes.${key}`
+  return {
+    useTranslations: (namespace: string) =>
+      namespace === 'comprehensionExerciseTypes' ? translateType : translate,
+    useLocale: () => 'en',
+  }
 })
 
 // Only HTTP and framework navigation/translation are substituted. Pages, stores,
@@ -347,6 +352,44 @@ describe.each([
   { feature: 'listening', Page: ListeningPage },
   { feature: 'reading', Page: ReadingPage },
 ])('$feature result review', ({ feature, Page }) => {
+  it('localizes the exercise type during practice and in history, including legacy rows', async () => {
+    const response = await ready().json()
+    const type = feature === 'reading' ? 'blog_post' : 'voicemail'
+    const historyType = feature === 'reading' ? 'essay' : 'news_report'
+    const historyTypes = [historyType, 'legacy_audio-format']
+    response.exercise.exercise_type = type
+    useLanguageStore.setState({
+      activeLanguage: getLanguageByCode('en-GB') ?? null,
+      userLanguages: languages().languages,
+    })
+    vi.mocked(fetch).mockImplementation(async (url) => {
+      if (String(url).startsWith(`/api/${feature}/next`)) return json(response)
+      if (String(url).startsWith(`/api/${feature}/history`))
+        return json({
+          context: response.context,
+          total: 2,
+          items: historyTypes.map((exercise_type, id) => ({
+            id,
+            exercise: { ...response.exercise, exercise_type },
+            text: response.exercise.text,
+            answers: {},
+            correct_answers: [],
+            score: 0,
+            xp_earned: 0,
+          })),
+        })
+      return json({}, 404)
+    })
+    render(<Page />)
+    const label = `comprehensionExerciseTypes.${type}`
+    expect(await screen.findByText(label, { exact: false })).toBeVisible()
+    fireEvent.click(screen.getByRole('button', { name: 'history' }))
+    expect(await screen.findByText('A1 · legacy audio format')).toBeVisible()
+    expect(
+      screen.getByText(`A1 · comprehensionExerciseTypes.${historyType}`)
+    ).toBeVisible()
+  })
+
   it('keeps the full material available and offers question help only after submission', async () => {
     useAuthStore.setState({
       user: {

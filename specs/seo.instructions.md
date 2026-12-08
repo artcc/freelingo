@@ -22,7 +22,7 @@ describes maintainer checks and Search Console procedures, not evidence of deplo
 - Legal route-specific `layout.tsx` files own privacy and terms metadata. The existing client pages
   retain their navigation and registration-context behavior.
 - Account route-specific layouts supply translated titles without altering account forms.
-- `messages/*.json` owns translated metadata in the fifteen interface languages. SEO descriptions
+- `messages/*.json` owns translated metadata in each interface language. SEO descriptions
   are separate from visible page copy.
 - `frontend/src/app/sitemap.ts` and `robots.ts` publish `/sitemap.xml` and `/robots.txt`.
 
@@ -94,8 +94,10 @@ allowlist only when it has a stable canonical URL and genuinely public content.
 
 ## Internationalization
 
-Interface locales are `en`, `es`, `fr`, `pt`, `de`, `it`, `pl`, `nl`, `ro`, `ru`, `tr`, `sv`, `da`,
-`fi`, and `hr`. They are distinct from study-language codes.
+Public metadata follows the [interface locale inventory](platform.instructions.md#language-roles-and-internationalization).
+For Simplified Chinese the document language is `zh-Hans` and the Open Graph locale is `zh_CN`;
+for Traditional Chinese they are `zh-Hant` and `zh_TW`. Japanese uses `ja` for the
+document language and `ja_JP` for Open Graph; Korean uses `ko` and `ko_KR`, and Czech uses `cs` and `cs_CZ`.
 
 The existing locale resolver prioritizes `NEXT_LOCALE`, then supported `Accept-Language` values,
 then English. Middleware forwards `x-next-locale` for the initial server render. The browser's
@@ -106,7 +108,7 @@ examples retain `TargetLanguageText` and their own `lang` attributes.
 All interface variants of a page share a single canonical URL. There are no `hreflang`,
 `x-default`, or Open Graph alternate-locale claims. Cookie-selected variants are not separately
 addressable language pages. Googlebot normally omits `Accept-Language`, so the default English
-response is important; translating metadata does not make all fifteen variants independently
+response is important; translating metadata does not make interface variants independently
 indexable.
 
 Independent international indexing requires a separately approved architecture with stable localized

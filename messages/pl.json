@@ -1,4 +1,24 @@
 {
+  "comprehensionExerciseTypes": {
+    "announcement": "Komunikat",
+    "article": "Artykuł",
+    "blog_post": "Wpis na blogu",
+    "conversation": "Rozmowa",
+    "debate": "Debata",
+    "dialogue": "Dialog",
+    "email": "E-mail",
+    "essay": "Esej",
+    "interview": "Wywiad",
+    "lecture": "Wykład",
+    "monologue": "Monolog",
+    "news": "Wiadomości",
+    "news_report": "Relacja informacyjna",
+    "notice": "Ogłoszenie",
+    "podcast": "Podcast",
+    "review": "Recenzja",
+    "story": "Opowiadanie",
+    "voicemail": "Wiadomość głosowa"
+  },
   "situations": {
     "title": "Ćwicz prawdziwe sytuacje",
     "description": "Wybierz scenariusz i ćwicz mówienie z Lingu, który wcieli się w osobę, z którą chcesz porozmawiać.",
@@ -435,6 +455,7 @@
     "nativeHelpTitle": "Pomoc w języku {language}",
     "nativeHelpLoading": "Przygotowuję pomoc w języku {language}...",
     "nativeHelpShow": "Pokaż pomoc w języku {language}",
+    "nativeHelpReload": "Odśwież stronę, aby zaktualizować język pomocy",
     "nativeHelpKeyPoints": "Kluczowe punkty",
     "nativeHelpCommonTraps": "Częste pułapki",
     "nativeHelpMiniGlossary": "Mini słowniczek",
@@ -962,7 +983,7 @@
       "finalScore": "Wynik końcowy",
       "correctCount": "{correct} / {total} poprawnych",
       "correctAnswer": "✓ Poprawna",
-      "incorrectAnswer": "✗ Niepoprawna — poprawna odpowiedź: {answer}",
+      "incorrectAnswer": "✗ Niepoprawna — poprawna odpowiedź: <answerText>{answer}</answerText>",
       "nextLevelFallback": "NASTĘPNY POZIOM",
       "advanceLabel": "GOTOWOŚĆ NA {level}",
       "advanceMessage": "Wykazujesz solidną znajomość poziomu {level}. Powtórz ocenę, aby skonfigurować plan {next}.",
@@ -1108,6 +1129,7 @@
     "noPlanHint": "Zajmuje około 10 minut"
   },
   "lesson": {
+    "savedHelp": "Zapisana pomoc",
     "loading": "Ładowanie lekcji...",
     "notFound": "Nie znaleziono lekcji",
     "backToPlan": "Wróć do planu",
@@ -1634,7 +1656,12 @@
         "sv": "Szwedzki",
         "da": "Duński",
         "fi": "Fiński",
-        "hr": "Chorwacki"
+        "hr": "Chorwacki",
+        "zh-Hans": "Chiński uproszczony",
+        "zh-Hant": "Chiński tradycyjny",
+        "ja": "Japoński",
+        "ko": "Koreański",
+        "cs": "Czeski"
       }
     }
   },
@@ -1848,6 +1875,11 @@
     "da": "Duński",
     "fi": "Fiński",
     "hr": "Chorwacki",
+    "zh-Hans": "Chiński uproszczony",
+    "zh-Hant": "Chiński tradycyjny",
+    "ja": "Japoński",
+    "ko": "Koreański",
+    "cs": "Czeski",
     "myLanguages": "Moje języki",
     "addLanguage": "Dodaj język",
     "selectLanguage": "Wybierz język, którego chcesz się uczyć",
@@ -2232,21 +2264,13 @@
   },
   "whatsNew": {
     "title": "Co nowego",
-    "version": "v1.14.25",
+    "version": "v1.14.30",
     "cta": "Rozumiem",
     "entry1": {
-      "label": "Ćwicz codzienne rozmowy",
-      "desc": "Przygotuj się na prawdziwe sytuacje dzięki 50 scenariuszom z życia codziennego, podróży, zakupów, życia towarzyskiego i pracy. Ćwicz w rozmowie głosowej z Lingu, który wcieli się w Twojego rozmówcę i dostosuje rozmowę do Twojego poziomu."
+      "label": "Więcej języków w FreeLingo",
+      "desc": "Chiński tradycyjny, chiński uproszczony, czeski, japoński i koreański są teraz dostępne zarówno jako język interfejsu, jak i język ojczysty."
     },
     "entry2": {
-      "label": "Twój plan, krok po kroku",
-      "desc": "Mój plan pokazuje teraz Twoją naukę jako trasę: sprawdzaj postępy, znajdź bieżący rozdział i odkrywaj kolejne etapy. Otwórz każdy rozdział, aby zobaczyć jego lekcje, kontynuować naukę lub powtórzyć ukończony materiał."
-    },
-    "entry3": {
-      "label": "Ćwicz gramatykę we własnym tempie",
-      "desc": "Dodawaj tematy z materiałów do gramatyki do swojej biblioteki i ćwicz w zestawach po pięć zadań, z poprawkami i wyjaśnieniami. Sprawdzaj wyniki, a po zakończeniu kontynuuj ćwiczenia w rozmowie głosowej z Lingu na podstawie tematu i Twoich odpowiedzi."
-    },
-    "entry6": {
       "label": "Płynniejsze korzystanie",
       "desc": "Poprawiliśmy też drobne błędy i dopracowaliśmy kilka szczegółów, aby codzienna nauka z FreeLingo była jeszcze przyjemniejsza."
     }

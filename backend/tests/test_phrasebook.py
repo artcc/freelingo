@@ -276,6 +276,7 @@ async def test_generate_phrasebook_native_help(client, test_user, monkeypatch):
     )
 
     assert response.status_code == 200
+    assert response.json()["native_language"] == "es"
     native_help = response.json()["native_help"]
     assert native_help["summary"] == "Resumen de situación"
     assert len(native_help["usage_tips"]) == 3
@@ -306,6 +307,7 @@ async def test_generate_phrasebook_native_help_uses_cache(client, test_user, mon
 
     assert first.status_code == 200
     assert second.status_code == 200
+    assert second.json()["native_language"] == "es"
     assert first.json() == second.json()
     assert fake_llm.calls == 1
 

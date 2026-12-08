@@ -51,6 +51,7 @@ from app.services.prompts.games import (
     vocabulary_pairs_prompt,
     vocabulary_pairs_review_prompt,
 )
+from app.services.prompts.grammar_practice import practice_instructions
 from app.services.prompts.lesson import (
     GRAMMAR_EXERCISE_RATIO,
     LESSON_TYPE_GUIDANCE,
@@ -563,6 +564,15 @@ def test_comprehension_prompts_use_target_language(language) -> None:
     if language == "de-DE":
         assert "standard German spelling and vocabulary as used in Germany" in listening
         assert "standard German spelling and vocabulary as used in Germany" in reading
+
+
+def test_mainland_chinese_practice_keeps_traditional_chinese_native_explanations() -> None:
+    prompt = practice_instructions("zh-CN", "zh-Hant", "A1", "A1")
+    assert get_native_language_name("zh-Hant") in prompt
+    assert "traditional characters" in prompt
+    assert "Target-language passages only" in prompt
+    assert "Use simplified Chinese characters" in prompt
+    assert "Preserve the script of any quoted target-language text" in prompt
 
 
 def test_comprehension_prompts_accept_language_aware_length_guidance() -> None:
