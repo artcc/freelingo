@@ -252,7 +252,8 @@ Exercises belong to a lesson (1 lesson → many exercises).
 - correct_answer — Type: text; Notes: Expected answer
 - user_answer — Type: text (nullable); Notes: User's submitted answer
 - score — Type: float (nullable); Notes: 0.0 – 1.0
-- feedback — Type: text (nullable); Notes: LLM-generated feedback
+- `feedback` — nullable text; generated or deterministic evaluation of the submitted answer.
+- `feedback_language` — nullable language code recorded with the evaluation. Existing feedback without language provenance keeps `NULL`.
 - explanation — Type: text (nullable); Notes: Target-language exercise explanation
 - corrections — Type: JSON (nullable); Notes: Free-write correction objects (`original`, `corrected`, `explanation`)
 - answered_at — Type: datetime (nullable); Notes: Set after answering

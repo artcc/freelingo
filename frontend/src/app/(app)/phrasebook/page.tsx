@@ -281,7 +281,11 @@ function CategoryCard({
                   className="text-fl-muted-3 hover:text-fl-fg font-mono text-sm transition-colors"
                 >
                   {nativeHelpError
-                    ? tCommon('retry')
+                    ? tCommon(
+                        nativeHelpError === 'reload'
+                          ? 'nativeHelpReload'
+                          : 'retry'
+                      )
                     : tCommon('nativeHelpShow', {
                         language: nativeLanguageName,
                       })}

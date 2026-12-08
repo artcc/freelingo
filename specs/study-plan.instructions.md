@@ -187,6 +187,13 @@ A lesson row is unique by `(study_plan_id, week_number, day_number, title)`. Exe
 lesson and persist question, options, correct/user answer, score, feedback, explanation, optional
 free-write corrections, and answer timestamp.
 
+The answer records the language of its feedback. On review, feedback and free-write correction
+explanations retain that language even if the learner has since changed their native preference.
+Original and corrected exercise text use the plan language. When a local feedback template quotes
+the correct answer or target phrase, the client uses `feedback_answer_parts` to mark only that
+answer in the plan language, both on submission and on review. Other feedback stays intact;
+older answers without a recorded feedback language are displayed without assigning one.
+
 Generated lesson content stores richer structures including target-language explanation, optional
 native explanation, exercise native explanation/hint and question translation, vocabulary support, grammar references, and unit
 metadata.

@@ -6,6 +6,7 @@ import {
   render,
   screen,
   waitFor,
+  within,
 } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { NextIntlClientProvider } from 'next-intl'
@@ -59,28 +60,33 @@ describe('Landing FAQ', () => {
       const list = new Intl.ListFormat(locale, { type: 'conjunction' }).format(
         names
       )
-      const { container } = render(
+      const { container: landing } = render(
         <NextIntlClientProvider locale={locale} messages={catalog}>
           <LandingFAQ />
+        </NextIntlClientProvider>
+      )
+      const { container: app } = render(
+        <NextIntlClientProvider locale={locale} messages={catalog}>
           <FAQPage />
         </NextIntlClientProvider>
       )
 
-      const publicAnswer = container.querySelector('[id$="-languages-answer"]')
-      expect(publicAnswer).toHaveTextContent(
+      const publicAnswer = landing.querySelector('[id$="-languages-answer"]')
+      expect(publicAnswer?.textContent).toBe(
         catalog.landing.faq.languages.answer.replace('{languages}', list)
       )
       fireEvent.click(
-        screen.getByRole('button', {
+        within(app).getByRole('button', {
           name: (name) =>
             name.replace(/\s*\+$/, '').replace(/\s+/g, ' ') ===
             catalog.faq.q_language.replace(/\s+/g, ' '),
         })
       )
-      expect(container.lastElementChild).toHaveTextContent(
+      expect(app).toHaveTextContent(
         catalog.faq.a_language.replace('{languages}', list).replace(/\s+/g, ' ')
       )
-      expect(container.textContent).not.toContain('{languages}')
+      expect(landing.textContent).not.toContain('{languages}')
+      expect(app.textContent).not.toContain('{languages}')
       await waitFor(() => expect(useConfigStore.getState().loaded).toBe(true))
     }
   )

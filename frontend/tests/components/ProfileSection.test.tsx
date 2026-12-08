@@ -666,6 +666,7 @@ describe('ProfileSection', () => {
           conversation_inactivity_timeout: 3,
         })
         expect(native).toHaveValue('ja')
+        expect(mockApiFetch).toHaveBeenCalledTimes(2)
       }
     )
 
@@ -793,6 +794,116 @@ describe('ProfileSection', () => {
 
   // ── Avatar remove ───────────────────────────────────────────
 
+  describe('when a concurrent PATCH sees a third avatar', () => {
+    const initialAvatar = 'data:image/png;base64,QQ=='
+    const remoteAvatar = 'data:image/png;base64,Qg=='
+
+    async function removeWhileSaving(first: 'profile' | 'avatar') {
+      useAuthStore.setState({ user: { ...defaultUser, avatar: initialAvatar } })
+      const profile = Promise.withResolvers<Response>()
+      const removed = Promise.withResolvers<Response>()
+      const read = Promise.withResolvers<Response>()
+      mockApiFetch
+        .mockReturnValueOnce(profile.promise)
+        .mockReturnValueOnce(removed.promise)
+        .mockReturnValueOnce(read.promise)
+      render(<ProfileSection />)
+      fireEvent.change(inputAfterLabelText('displayName'), {
+        target: { value: 'Saved name' },
+      })
+      fireEvent.click(screen.getByText('saveChanges'))
+      fireEvent.click(screen.getByText('avatarRemove'))
+
+      const patchResponse = Response.json({
+        id: defaultUser.id,
+        display_name: 'Saved name',
+        avatar: remoteAvatar,
+      })
+      const removeResponse = new Response(null, { status: 204 })
+      if (first === 'avatar') {
+        await act(async () => removed.resolve(removeResponse))
+        await act(async () => profile.resolve(patchResponse))
+      } else {
+        await act(async () => profile.resolve(patchResponse))
+        await act(async () => removed.resolve(removeResponse))
+      }
+
+      expect(mockApiFetch).toHaveBeenNthCalledWith(3, '/api/auth/me', {
+        signal: expect.any(AbortSignal),
+      })
+      expect(screen.getByText(/saved/)).toBeInTheDocument()
+      expect(useAuthStore.getState().user?.avatar).toBeNull()
+      return read
+    }
+
+    it.each(['profile', 'avatar'] as const)(
+      'reads just the current avatar when %s finishes first',
+      async (first) => {
+        const read = await removeWhileSaving(first)
+        act(() => {
+          const state = useAuthStore.getState()
+          state.setTokens('rotated-token')
+          state.setUser({ ...state.user!, conversation_inactivity_timeout: 7 })
+        })
+        const freshAvatar = first === 'profile' ? null : remoteAvatar
+        await act(async () => {
+          read.resolve(
+            Response.json({
+              id: defaultUser.id,
+              avatar: freshAvatar,
+              display_name: 'Stale name',
+              conversation_inactivity_timeout: 3,
+            })
+          )
+        })
+        expect(useAuthStore.getState().user).toMatchObject({
+          avatar: freshAvatar,
+          displayName: 'Saved name',
+          conversation_inactivity_timeout: 7,
+        })
+      }
+    )
+
+    it.each(['new avatar', 'new session', 'wrong response id'])(
+      'ignores the read after a %s',
+      async (change) => {
+        const read = await removeWhileSaving('avatar')
+        const state = useAuthStore.getState()
+        act(() => {
+          if (change === 'new avatar') {
+            state.setUser({ ...state.user!, avatar: initialAvatar })
+            state.setUser({ ...state.user!, avatar: null })
+          } else if (change === 'new session') {
+            state.startSession('another-token')
+            state.setUser({ ...defaultUser })
+          }
+        })
+        const latest = useAuthStore.getState().user
+        await act(async () => {
+          read.resolve(
+            Response.json({
+              id: change === 'wrong response id' ? 2 : defaultUser.id,
+              avatar: remoteAvatar,
+            })
+          )
+        })
+        expect(useAuthStore.getState().user).toBe(latest)
+      }
+    )
+
+    it('keeps the successful save and local avatar when the read fails', async () => {
+      const read = await removeWhileSaving('avatar')
+      await act(async () => read.reject(new Error('Network error')))
+      expect(screen.getByText(/serverError/)).toBeInTheDocument()
+      expect(screen.getByText(/saved/)).toBeInTheDocument()
+      expect(screen.queryByText(/saveFailed/)).toBeNull()
+      expect(useAuthStore.getState().user).toMatchObject({
+        displayName: 'Saved name',
+        avatar: null,
+      })
+    })
+  })
+
   it('ignores pending avatar and profile responses after replacing the session', async () => {
     const oldUser = { ...defaultUser, avatar: 'data:image/png;base64,QQ==' }
     const newUser = {
@@ -899,31 +1010,47 @@ describe('ProfileSection', () => {
 
   // ── Sends correct payload ──────────────────────────────────
 
-  it('sends null for empty email and bio', async () => {
-    useAuthStore.setState({
-      accessToken: 'test-token',
-      user: { ...defaultUser, email: '', bio: '' },
-    })
-    mockApiFetch.mockResolvedValue({
-      ok: true,
-      json: () => Promise.resolve({ id: 1 }),
-    })
+  it('restores persisted email and bio when the backend keeps fields sent as null', async () => {
+    mockApiFetch.mockResolvedValue(
+      Response.json({ ...defaultUser, display_name: defaultUser.displayName })
+    )
     render(<ProfileSection />)
+    const email = inputAfterLabelText('email')
+    const bio = inputAfterLabelText('bio')
+    fireEvent.change(email, { target: { value: '' } })
+    fireEvent.change(bio, { target: { value: '' } })
     fireEvent.click(screen.getByText('saveChanges'))
-    await waitFor(() => {
-      expect(mockApiFetch).toHaveBeenCalledWith(
-        '/api/auth/me',
-        expect.objectContaining({
-          body: expect.stringContaining('"email":null'),
-        })
-      )
-      expect(mockApiFetch).toHaveBeenCalledWith(
-        '/api/auth/me',
-        expect.objectContaining({
-          body: expect.stringContaining('"bio":null'),
+    await screen.findByText(/saved/)
+    expect(JSON.parse(mockApiFetch.mock.calls[0][1].body)).toMatchObject({
+      email: null,
+      bio: null,
+    })
+    expect(email).toHaveValue(defaultUser.email)
+    expect(bio).toHaveValue(defaultUser.bio)
+  })
+
+  it('keeps edits made after submit when the PATCH changes other saved fields', async () => {
+    const profile = Promise.withResolvers<Response>()
+    mockApiFetch.mockReturnValueOnce(profile.promise)
+    render(<ProfileSection />)
+    const email = inputAfterLabelText('email')
+    const bio = inputAfterLabelText('bio')
+    fireEvent.change(email, { target: { value: '' } })
+    fireEvent.change(bio, { target: { value: 'Submitted bio' } })
+    fireEvent.click(screen.getByText('saveChanges'))
+    fireEvent.change(bio, { target: { value: 'Still editing' } })
+    await act(async () => {
+      profile.resolve(
+        Response.json({
+          ...defaultUser,
+          display_name: defaultUser.displayName,
+          bio: 'Submitted bio',
         })
       )
     })
+    expect(useAuthStore.getState().user?.bio).toBe('Submitted bio')
+    expect(email).toHaveValue(defaultUser.email)
+    expect(bio).toHaveValue('Still editing')
   })
 
   it('includes password in payload when provided', async () => {

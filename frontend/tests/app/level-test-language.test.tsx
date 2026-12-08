@@ -1,0 +1,83 @@
+import { fireEvent, render, screen, within } from '@testing-library/react'
+import { NextIntlClientProvider } from 'next-intl'
+import { describe, expect, it, vi } from 'vitest'
+import messages from '../../../messages/ja.json'
+import LevelTestPage from '@/app/(app)/assessment/level-test/page'
+import { apiFetch } from '@/lib/api'
+
+vi.mock('@/lib/api', () => ({ apiFetch: vi.fn() }))
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  useSearchParams: () => new URLSearchParams('plan=42'),
+}))
+
+const question = {
+  id: 'lt-001',
+  skill: 'vocabulary',
+  difficulty: 'A1',
+  question: '哪一个是颜色？',
+  options: ['蓝色', '桌子'],
+  correct: '蓝色',
+}
+
+describe('level test in a Japanese interface', () => {
+  it.each([
+    { source: 'Chinese plan', targetLanguage: 'zh-CN', expectedLang: 'zh-CN' },
+    {
+      source: 'legacy response',
+      targetLanguage: undefined,
+      expectedLang: 'und',
+    },
+  ])(
+    'marks learned content and interface text separately: $source',
+    async ({ targetLanguage, expectedLang }) => {
+      vi.mocked(apiFetch).mockResolvedValueOnce(
+        Response.json({
+          plan_id: 42,
+          cefr_level: 'A1',
+          target_language: targetLanguage,
+          questions: [question],
+        })
+      )
+      render(
+        <NextIntlClientProvider locale="ja" messages={messages} timeZone="UTC">
+          <div lang="ja">
+            <LevelTestPage />
+          </div>
+        </NextIntlClientProvider>
+      )
+      fireEvent.click(
+        screen.getByRole('button', {
+          name: messages.assessment.startWarningConfirm,
+        })
+      )
+      const prompt = await screen.findByText(question.question)
+      expect(apiFetch).toHaveBeenCalledWith(
+        '/api/assessment/level-test/questions/42'
+      )
+      const options = question.options.map((option) => screen.getByText(option))
+      for (const text of [prompt, ...options]) {
+        expect(text).toHaveAttribute('lang', expectedLang)
+        if (targetLanguage) expect(text).toHaveClass('font-target-zh')
+      }
+      expect(screen.getByText('B.').closest('[lang]')).toHaveAttribute(
+        'lang',
+        'ja'
+      )
+
+      fireEvent.click(screen.getByRole('button', { name: /桌子/ }))
+      const confirm = screen.getByRole('button', {
+        name: messages.assessment.levelTest.confirm,
+      })
+      expect(confirm.closest('[lang]')).toHaveAttribute('lang', 'ja')
+      fireEvent.click(confirm)
+
+      const feedback = screen.getByText('✗ 不正解。正解：')
+      expect(feedback.closest('[lang]')).toHaveAttribute('lang', 'ja')
+      expect(within(feedback).getByText(question.correct)).toHaveAttribute(
+        'lang',
+        expectedLang
+      )
+    }
+  )
+})

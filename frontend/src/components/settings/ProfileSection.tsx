@@ -1,11 +1,11 @@
 'use client'
 
-import { useState, useEffect, useRef } from 'react'
+import { useState, useRef } from 'react'
 import { useTranslations, useLocale } from 'next-intl'
 import { apiFetch } from '@/lib/api'
 import { clearAvatarCache } from '@/lib/avatar-cache'
 import { mapUser } from '@/lib/mappers'
-import { useAuthStore } from '@/store/auth'
+import { useAuthStore, type User } from '@/store/auth'
 import { NATIVE_LANGUAGES, SUPPORTED_LOCALES } from '@/lib/locales'
 import { AuthAvatarImage } from '@/components/AuthAvatarImage'
 
@@ -40,27 +40,51 @@ function resizeImage(file: File, maxPx: number): Promise<Blob> {
   })
 }
 
+type DraftField =
+  | 'displayName'
+  | 'email'
+  | 'nativeLanguage'
+  | 'uiLocale'
+  | 'bio'
+  | 'password'
+  | 'confirmPassword'
+
+type Draft = Partial<Record<DraftField, string>>
+
+function conflictingAvatars(
+  initial: string | null,
+  local: string | null,
+  returned: string | null
+) {
+  return local !== initial && returned !== initial && returned !== local
+}
+
 export function ProfileSection({ title }: { title?: string } = {}) {
+  const sessionVersion = useAuthStore((s) => s.sessionVersion)
+  const user = useAuthStore((s) => s.user)
+  return (
+    <ProfileEditor
+      key={`${sessionVersion}:${user?.id}`}
+      user={user}
+      title={title}
+    />
+  )
+}
+
+function ProfileEditor({ title, user }: { title?: string; user: User | null }) {
   const t = useTranslations('settings')
   const tLang = useTranslations('languages')
+  const tErrors = useTranslations('errors')
   const currentLocale = useLocale()
-  const user = useAuthStore((s) => s.user)
-  const {
-    id: userId,
-    displayName: savedName,
-    email: savedEmail,
-    native_language: savedNativeLanguage,
-    ui_locale: savedUiLocale,
-    bio: savedBio,
-  } = user ?? {}
-
-  const [displayName, setDisplayName] = useState('')
-  const [email, setEmail] = useState('')
-  const [nativeLanguage, setNativeLanguage] = useState('es')
-  const [uiLocale, setUiLocale] = useState(currentLocale)
-  const [bio, setBio] = useState('')
-  const [password, setPassword] = useState('')
-  const [confirmPassword, setConfirmPassword] = useState('')
+  const [draft, setDraft] = useState<Draft>({})
+  const editsDuringSave = useRef<Draft | null>(null)
+  const displayName = draft.displayName ?? user?.displayName ?? ''
+  const email = draft.email ?? user?.email ?? ''
+  const nativeLanguage = draft.nativeLanguage ?? (user?.native_language || 'es')
+  const uiLocale = draft.uiLocale ?? (user?.ui_locale || currentLocale)
+  const bio = draft.bio ?? user?.bio ?? ''
+  const password = draft.password ?? ''
+  const confirmPassword = draft.confirmPassword ?? ''
   const [message, setMessage] = useState<{
     type: 'ok' | 'err'
     text: string
@@ -71,32 +95,64 @@ export function ProfileSection({ title }: { title?: string } = {}) {
   const [avatarUploading, setAvatarUploading] = useState(false)
   const [avatarError, setAvatarError] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (userId === undefined) return
-    setDisplayName(savedName || '')
-    setEmail(savedEmail || '')
-    setNativeLanguage(savedNativeLanguage || 'es')
-    setUiLocale(savedUiLocale || currentLocale)
-    setBio(savedBio || '')
-  }, [
-    userId,
-    savedName,
-    savedEmail,
-    savedNativeLanguage,
-    savedUiLocale,
-    savedBio,
-    currentLocale,
-  ])
+  function edit(field: DraftField, value: string) {
+    setDraft((current) => ({ ...current, [field]: value }))
+    if (editsDuringSave.current) editsDuringSave.current[field] = value
+  }
 
-  function applyAvatar(sessionVersion: number, avatar: string | null) {
+  async function refreshAvatar() {
+    setAvatarError(null)
+    const controller = new AbortController()
+    const unsubscribe = useAuthStore.subscribe((state, previous) => {
+      if (
+        state.sessionVersion !== previous.sessionVersion ||
+        state.user?.id !== previous.user?.id ||
+        state.user?.avatar !== previous.user?.avatar
+      ) {
+        controller.abort()
+      }
+    })
+    try {
+      const res = await apiFetch('/api/auth/me', { signal: controller.signal })
+      if (!res.ok) throw new Error()
+      const fresh = await res.json()
+      const { user: latest, setUser } = useAuthStore.getState()
+      if (controller.signal.aborted || !latest || fresh.id !== latest.id) return
+      if (fresh.avatar !== null && typeof fresh.avatar !== 'string') {
+        throw new Error()
+      }
+      if (latest.avatar !== fresh.avatar) {
+        clearAvatarCache()
+        setUser({ ...latest, avatar: fresh.avatar })
+      }
+    } catch {
+      if (!controller.signal.aborted) setAvatarError(tErrors('serverError'))
+    } finally {
+      unsubscribe()
+    }
+  }
+
+  function applyAvatar(
+    sessionVersion: number,
+    initial: string | null,
+    avatar: string | null
+  ) {
     const state = useAuthStore.getState()
-    if (state.sessionVersion !== sessionVersion || !state.user) return
+    if (
+      state.sessionVersion !== sessionVersion ||
+      !state.user ||
+      state.user.id !== user?.id
+    ) {
+      return
+    }
+    const local = state.user.avatar ?? null
     clearAvatarCache()
     state.setUser({ ...state.user, avatar })
+    if (conflictingAvatars(initial, local, avatar)) void refreshAvatar()
   }
 
   async function handleAvatarUpload(e: React.ChangeEvent<HTMLInputElement>) {
-    const { sessionVersion } = useAuthStore.getState()
+    const { sessionVersion, user: initial } = useAuthStore.getState()
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file) return
@@ -121,7 +177,7 @@ export function ProfileSection({ title }: { title?: string } = {}) {
       })
       if (!res.ok) throw new Error()
       const updated = await res.json()
-      applyAvatar(sessionVersion, updated.avatar)
+      applyAvatar(sessionVersion, initial?.avatar ?? null, updated.avatar)
     } catch {
       setAvatarError(t('saveFailed'))
     } finally {
@@ -130,13 +186,13 @@ export function ProfileSection({ title }: { title?: string } = {}) {
   }
 
   async function handleAvatarRemove() {
-    const { sessionVersion } = useAuthStore.getState()
+    const { sessionVersion, user: initial } = useAuthStore.getState()
     setAvatarUploading(true)
     setAvatarError(null)
     try {
       const res = await apiFetch('/api/auth/me/avatar', { method: 'DELETE' })
       if (!res.ok) throw new Error()
-      applyAvatar(sessionVersion, null)
+      applyAvatar(sessionVersion, initial?.avatar ?? null, null)
     } catch {
       setAvatarError(t('saveFailed'))
     } finally {
@@ -146,6 +202,7 @@ export function ProfileSection({ title }: { title?: string } = {}) {
 
   async function handleSave() {
     const { sessionVersion, user: userAtSubmit } = useAuthStore.getState()
+    if (!userAtSubmit) return
     setSaving(true)
     setMessage(null)
     if (password && password !== confirmPassword) {
@@ -153,6 +210,7 @@ export function ProfileSection({ title }: { title?: string } = {}) {
       setSaving(false)
       return
     }
+    editsDuringSave.current = {}
     try {
       const res = await apiFetch('/api/auth/me', {
         method: 'PATCH',
@@ -169,15 +227,23 @@ export function ProfileSection({ title }: { title?: string } = {}) {
       if (!res.ok) throw new Error(t('saveFailed'))
       const updated = await res.json()
       const state = useAuthStore.getState()
-      if (state.sessionVersion !== sessionVersion || !state.user) return
-      const profile = mapUser(updated, state.user)
-      if (state.user.avatar !== userAtSubmit?.avatar) {
-        profile.avatar = state.user.avatar
+      if (
+        state.sessionVersion !== sessionVersion ||
+        !state.user ||
+        state.user.id !== userAtSubmit.id ||
+        updated.id !== state.user.id
+      ) {
+        return
       }
+      const profile = mapUser(updated, state.user)
+      const initial = userAtSubmit.avatar ?? null
+      const local = state.user.avatar ?? null
+      const returned = profile.avatar ?? null
+      if (local !== initial) profile.avatar = local
       state.setUser(profile)
+      setDraft(editsDuringSave.current)
+      if (conflictingAvatars(initial, local, returned)) void refreshAvatar()
       setMessage({ type: 'ok', text: t('saved') })
-      setPassword('')
-      setConfirmPassword('')
 
       const opts = `path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax${window.location.protocol === 'https:' ? '; Secure' : ''}`
       document.cookie = `NEXT_LOCALE=${uiLocale}; ${opts}`
@@ -191,6 +257,7 @@ export function ProfileSection({ title }: { title?: string } = {}) {
         text: t('saveFailed'),
       })
     } finally {
+      editsDuringSave.current = null
       setSaving(false)
     }
   }
@@ -279,21 +346,28 @@ export function ProfileSection({ title }: { title?: string } = {}) {
 
       {[
         {
-          label: t('displayName'),
+          name: 'displayName' as const,
           value: displayName,
-          onChange: setDisplayName,
           type: 'text',
         },
-        { label: t('email'), value: email, onChange: setEmail, type: 'email' },
+        {
+          name: 'email' as const,
+          value: email,
+          type: 'email',
+        },
       ].map((field) => (
-        <div key={field.label}>
-          <label className="text-fl-muted-2 mb-2 block font-mono text-xs tracking-widest uppercase">
-            {field.label}
+        <div key={field.name}>
+          <label
+            htmlFor={`profile-${field.name}`}
+            className="text-fl-muted-2 mb-2 block font-mono text-xs tracking-widest uppercase"
+          >
+            {t(field.name)}
           </label>
           <input
+            id={`profile-${field.name}`}
             type={field.type}
             value={field.value}
-            onChange={(e) => field.onChange(e.target.value)}
+            onChange={(e) => edit(field.name, e.target.value)}
             autoCorrect={field.type === 'email' ? 'off' : undefined}
             autoCapitalize={field.type === 'email' ? 'none' : undefined}
             spellCheck={field.type === 'email' ? false : undefined}
@@ -308,7 +382,7 @@ export function ProfileSection({ title }: { title?: string } = {}) {
         </label>
         <textarea
           value={bio}
-          onChange={(e) => setBio(e.target.value)}
+          onChange={(e) => edit('bio', e.target.value)}
           rows={3}
           maxLength={500}
           placeholder={t('bioPlaceholder')}
@@ -329,7 +403,7 @@ export function ProfileSection({ title }: { title?: string } = {}) {
         <select
           id="profile-native-language"
           value={nativeLanguage}
-          onChange={(e) => setNativeLanguage(e.target.value)}
+          onChange={(e) => edit('nativeLanguage', e.target.value)}
           className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 w-full appearance-none border px-4 py-3 font-mono text-sm transition-colors focus:outline-none"
         >
           {[...NATIVE_LANGUAGES]
@@ -352,7 +426,7 @@ export function ProfileSection({ title }: { title?: string } = {}) {
         <select
           id="profile-ui-locale"
           value={uiLocale}
-          onChange={(e) => setUiLocale(e.target.value)}
+          onChange={(e) => edit('uiLocale', e.target.value)}
           className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 w-full appearance-none border px-4 py-3 font-mono text-sm transition-colors focus:outline-none"
         >
           {[...SUPPORTED_LOCALES]
@@ -375,7 +449,7 @@ export function ProfileSection({ title }: { title?: string } = {}) {
         <input
           type="password"
           value={password}
-          onChange={(e) => setPassword(e.target.value)}
+          onChange={(e) => edit('password', e.target.value)}
           placeholder={t('newPasswordPlaceholder')}
           autoCorrect="off"
           autoCapitalize="none"
@@ -391,7 +465,7 @@ export function ProfileSection({ title }: { title?: string } = {}) {
         <input
           type="password"
           value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
+          onChange={(e) => edit('confirmPassword', e.target.value)}
           placeholder={t('confirmPasswordPlaceholder')}
           disabled={!password}
           autoCorrect="off"

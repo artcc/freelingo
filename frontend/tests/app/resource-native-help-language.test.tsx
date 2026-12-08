@@ -114,7 +114,8 @@ describe.each([
   ({ name, page, catalog, help, native, target }) => {
     async function showHelp(
       responseLanguage: string | undefined,
-      nativeLanguage = 'zh-Hans'
+      nativeLanguage = 'zh-Hans',
+      firstRequestFails = false
     ) {
       const helpRequest = vi.fn(() =>
         Response.json({
@@ -125,6 +126,11 @@ describe.each([
           },
         })
       )
+      if (firstRequestFails) {
+        helpRequest.mockImplementationOnce(
+          () => new Response(null, { status: 503 })
+        )
+      }
       useAuthStore.setState({
         user: { id: 1, native_language: nativeLanguage } as User,
       })
@@ -199,6 +205,18 @@ describe.each([
       }
     )
 
+    it('retries a generation failure without reloading the page', async () => {
+      const reload = vi.fn()
+      vi.stubGlobal('location', { ...window.location, reload })
+      const helpRequest = await showHelp('zh-Hans', 'zh-Hans', true)
+      fireEvent.click(
+        await screen.findByRole('button', { name: messages.common.retry })
+      )
+      await screen.findByText(shared.summary)
+      expect(helpRequest).toHaveBeenCalledTimes(2)
+      expect(reload).not.toHaveBeenCalled()
+    })
+
     it.each([
       ['zh-Hans', 'zh-Hant'],
       ['fr', 'zh-Hant'],
@@ -211,14 +229,14 @@ describe.each([
         const reload = vi.fn()
         vi.stubGlobal('location', { ...window.location, reload })
         const helpRequest = await showHelp(responseLanguage, nativeLanguage)
-        const retry = await screen.findByRole('button', {
-          name: messages.common.retry,
+        const reloadPage = await screen.findByRole('button', {
+          name: messages.common.nativeHelpReload,
         })
         expect(screen.queryByText(shared.summary)).not.toBeInTheDocument()
         expect(screen.queryByText(/^Preparando ayuda/)).not.toBeInTheDocument()
         expect(helpRequest).toHaveBeenCalledTimes(1)
         expect(reload).not.toHaveBeenCalled()
-        fireEvent.click(retry)
+        fireEvent.click(reloadPage)
         expect(reload).toHaveBeenCalledTimes(1)
         expect(helpRequest).toHaveBeenCalledTimes(1)
       }

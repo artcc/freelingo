@@ -25,6 +25,7 @@ from app.schemas.lessons import (
     ExerciseAnswerRequest,
     ExerciseAnswerResponse,
     ExerciseResponse,
+    FeedbackAnswerParts,
     FreeWriteCorrection,
     LessonDetailResponse,
     LessonResponse,
@@ -210,9 +211,25 @@ _ANSWER_FEEDBACK: dict[str, dict[str, str]] = {
 }
 
 
-def _answer_feedback(native_language: str, key: str, *, answer: str = "") -> str:
-    messages = _ANSWER_FEEDBACK.get(native_language, _ANSWER_FEEDBACK["en"])
-    return messages[key].format(answer=answer)
+def _answer_feedback(feedback_language: str, key: str, *, answer: str = "") -> str:
+    return _ANSWER_FEEDBACK[feedback_language][key].format(answer=answer)
+
+
+def _feedback_answer_parts(exercise: Exercise) -> FeedbackAnswerParts | None:
+    messages = _ANSWER_FEEDBACK.get(exercise.feedback_language or "")
+    if not messages or not exercise.correct_answer:
+        return None
+    if exercise.exercise_type == "pronunciation":
+        template = messages["target_phrase"]
+    elif exercise.exercise_type in {"multiple_choice", "listening", "fill_blank"}:
+        template = messages["correct_answer"]
+    else:
+        return None
+
+    before, marker, after = template.partition("{answer}")
+    if marker and exercise.feedback == before + exercise.correct_answer + after:
+        return FeedbackAnswerParts(before=before, after=after)
+    return None
 
 
 def _exercise_has_technical_error(exercise: Exercise, content_exercise: dict | None = None) -> bool:
@@ -440,6 +457,8 @@ async def get_lesson(
                 user_answer=ex.user_answer,
                 score=ex.score,
                 feedback=ex.feedback,
+                feedback_language=ex.feedback_language,
+                feedback_answer_parts=_feedback_answer_parts(ex),
                 corrections=ex.corrections,
                 explanation=exp,
                 native_explanation=native_exp if isinstance(native_exp, str) else None,
@@ -597,6 +616,8 @@ async def answer_exercise(
             detail="Study plan not found for lesson",
         )
     target_language = plan.target_language
+    native_language = current_user.native_language
+    feedback_language = native_language if native_language in _ANSWER_FEEDBACK else "en"
 
     if exercise.answered_at is not None:
         raise HTTPException(
@@ -612,10 +633,10 @@ async def answer_exercise(
         is_correct = data.answer == exercise.correct_answer
         exercise.score = 1.0 if is_correct else 0.0
         exercise.feedback = (
-            _answer_feedback(current_user.native_language, "correct")
+            _answer_feedback(feedback_language, "correct")
             if is_correct
             else _answer_feedback(
-                current_user.native_language,
+                feedback_language,
                 "correct_answer",
                 answer=exercise.correct_answer,
             )
@@ -633,7 +654,7 @@ async def answer_exercise(
                 criteria=criteria,
                 answer=data.answer,
                 target_language=target_language,
-                native_language=current_user.native_language,
+                native_language=feedback_language,
             )
             sco = eval_result.score if hasattr(eval_result, "score") else eval_result["score"]
             fb = (
@@ -654,9 +675,7 @@ async def answer_exercise(
             ] or None
         except LLMTimeoutError, LLMUnavailableError, LLMError:
             exercise.score = 0.5
-            exercise.feedback = _answer_feedback(
-                current_user.native_language, "free_write_unavailable"
-            )
+            exercise.feedback = _answer_feedback(feedback_language, "free_write_unavailable")
     elif exercise.exercise_type == "fill_blank":
         try:
             eval_result = await evaluate_fill_blank(
@@ -665,7 +684,7 @@ async def answer_exercise(
                 correct_answer=exercise.correct_answer,
                 student_answer=data.answer,
                 target_language=target_language,
-                native_language=current_user.native_language,
+                native_language=feedback_language,
             )
             exercise.score = eval_result.score
             exercise.feedback = eval_result.feedback
@@ -677,10 +696,10 @@ async def answer_exercise(
             is_correct = ua == ca or ua in alternatives
             exercise.score = 1.0 if is_correct else 0.0
             exercise.feedback = (
-                _answer_feedback(current_user.native_language, "correct")
+                _answer_feedback(feedback_language, "correct")
                 if is_correct
                 else _answer_feedback(
-                    current_user.native_language,
+                    feedback_language,
                     "correct_answer",
                     answer=exercise.correct_answer,
                 )
@@ -693,7 +712,7 @@ async def answer_exercise(
                 target=exercise.correct_answer,
                 transcription=transcription,
                 target_language=target_language,
-                native_language=current_user.native_language,
+                native_language=feedback_language,
             )
             exercise.score = eval_result.score
             exercise.feedback = eval_result.feedback
@@ -708,10 +727,10 @@ async def answer_exercise(
             )
             exercise.score = 1.0 if is_close else 0.0
             exercise.feedback = (
-                _answer_feedback(current_user.native_language, "good_pronunciation")
+                _answer_feedback(feedback_language, "good_pronunciation")
                 if is_close
                 else _answer_feedback(
-                    current_user.native_language,
+                    feedback_language,
                     "target_phrase",
                     answer=exercise.correct_answer,
                 )
@@ -729,10 +748,10 @@ async def answer_exercise(
         )
         exercise.score = 1.0 if is_correct else 0.0
         exercise.feedback = (
-            _answer_feedback(current_user.native_language, "correct")
+            _answer_feedback(feedback_language, "correct")
             if is_correct
             else _answer_feedback(
-                current_user.native_language,
+                feedback_language,
                 "correct_answer",
                 answer=exercise.correct_answer,
             )
@@ -741,6 +760,7 @@ async def answer_exercise(
         raise HTTPException(status_code=409, detail="Unsupported exercise type")
 
     exercise.user_answer = data.answer
+    exercise.feedback_language = feedback_language
     exercise.answered_at = datetime.now(UTC).replace(tzinfo=None)
     await db.commit()
     await db.refresh(exercise)
@@ -758,6 +778,8 @@ async def answer_exercise(
         id=exercise.id,
         score=exercise.score,
         feedback=exercise.feedback,
+        feedback_language=exercise.feedback_language,
+        feedback_answer_parts=_feedback_answer_parts(exercise),
         correct_answer=exercise.correct_answer,
         corrections=exercise.corrections,
     )
@@ -836,6 +858,8 @@ async def regenerate_invalid_exercise(
         exercise.correct_answer = regenerated.correct
         exercise.explanation = regenerated.explanation
         exercise.feedback = None
+        exercise.feedback_language = None
+        exercise.corrections = None
         exercise.user_answer = None
         exercise.score = None
         exercise.answered_at = None
@@ -865,6 +889,7 @@ async def regenerate_invalid_exercise(
         user_answer=exercise.user_answer,
         score=exercise.score,
         feedback=exercise.feedback,
+        feedback_language=exercise.feedback_language,
         explanation=exercise.explanation,
         native_explanation=regenerated.native_explanation,
         native_hint=regenerated.native_hint,

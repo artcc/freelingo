@@ -131,6 +131,9 @@ profile requests are cancelled on unmount, including protection after response-b
 HTTP response alone is not proof that its profile still belongs to the current client session.
 Overlapping avatar and profile edits preserve both results: an avatar response updates only the
 avatar, and a profile response does not restore an avatar that changed while the save was in flight.
+If the two responses and the original profile disagree on the avatar, the client reads `/me`
+to reconcile just the avatar for the same session. A successful profile save shows the values
+the server actually stored, preserving edits made while the save was pending.
 
 A caller's AbortSignal also cancels its wait for the shared refresh and releases its loading-counter
 slot. It does not abort shared token rotation or log out other callers. A cancelled caller does not
