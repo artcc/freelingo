@@ -2232,21 +2232,9 @@
   },
   "whatsNew": {
     "title": "Nieuw",
-    "version": "v1.14.25",
+    "version": "v1.14.30",
     "cta": "Begrepen",
     "entry1": {
-      "label": "Oefen alledaagse gesprekken",
-      "desc": "Bereid je voor op echte situaties met 50 scenario's over het dagelijks leven, reizen, winkelen, sociale contacten en werk. Oefen mondeling met Lingu, die de rol van je gesprekspartner speelt en het gesprek aanpast aan jouw niveau."
-    },
-    "entry2": {
-      "label": "Je plan, stap voor stap",
-      "desc": "Mijn plan toont je leerproces nu als een route: bekijk je voortgang, vind je huidige onderdeel en ontdek de volgende stappen. Open elk onderdeel om de lessen te bekijken, verder te leren of te herhalen wat je hebt afgerond."
-    },
-    "entry3": {
-      "label": "Oefen grammatica in je eigen tempo",
-      "desc": "Voeg onderwerpen uit de grammaticabronnen toe aan je persoonlijke bibliotheek en oefen met reeksen van vijf oefeningen, met correcties en uitleg. Bekijk je resultaten en oefen daarna verder in een spraakgesprek met Lingu over het onderwerp en je antwoorden."
-    },
-    "entry6": {
       "label": "Een soepelere ervaring",
       "desc": "We hebben ook kleine fouten opgelost en een paar details verbeterd, zodat je elke dag met nog meer plezier leert met FreeLingo."
     }

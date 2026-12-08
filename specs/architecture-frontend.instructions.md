@@ -577,8 +577,9 @@ fall back to English according to the platform contract.
 For interface/native-language additions, follow
 [Add Interface or Native Language](add-ui-native-language.instructions.md). It owns the cross-project
 registration, catalog, packaging, script/direction, accessibility, and completion checklist. Current
-selectors and initial browser detection include additional explicit inventories; changing
-`SUPPORTED_LOCALES` alone does not complete an addition.
+selectors include additional explicit inventories; changing `SUPPORTED_LOCALES` alone does not
+complete an addition. Middleware and the pre-hydration browser check in `instrumentation-client.ts`
+use the shared matcher and inventory in `lib/locales.ts`.
 
 Locale selection, profile persistence, and cookies are coordinated by Settings and middleware. A
 target-language switch must not mutate UI locale or global account preferences.

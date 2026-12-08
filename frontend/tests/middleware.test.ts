@@ -79,6 +79,25 @@ describe('middleware', () => {
   })
 
   describe('locale detection', () => {
+    it.each([
+      ['zh-Hans-CN,fr-CA;q=0.8', 'fr'],
+      ['zh-Hant-CN,zh,es-MX;q=0.6', 'es'],
+      ['zh-SG,zh-HK,zh-MO', 'en'],
+      ['zh-TW,it;q=0,es;q=0.4,de;q=0.9', 'de'],
+    ])('forwards and persists the available locale for %s', (header, expected) => {
+      const res = middleware(createRequest('/login', { acceptLanguage: header }))
+      expect(res.headers.get('x-middleware-request-x-next-locale')).toBe(expected)
+      expect(res.cookies.get('NEXT_LOCALE')?.value).toBe(expected)
+    })
+
+    it('forwards an explicit English cookie ahead of browser preferences', () => {
+      const req = createRequest('/login', {
+        cookies: { NEXT_LOCALE: 'en' },
+        acceptLanguage: 'zh-CN,fr',
+      })
+      expect(middleware(req).headers.get('x-middleware-request-x-next-locale')).toBe('en')
+    })
+
     it('respects NEXT_LOCALE cookie and sets it in response', () => {
       const req = createRequest('/login', {
         cookies: { NEXT_LOCALE: 'es' },

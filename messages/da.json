@@ -2232,21 +2232,9 @@
   },
   "whatsNew": {
     "title": "Nyheder",
-    "version": "v1.14.25",
+    "version": "v1.14.30",
     "cta": "Forstået",
     "entry1": {
-      "label": "Øv hverdagens samtaler",
-      "desc": "Bliv klar til virkelige situationer med 50 scenarier om hverdagsliv, rejser, indkøb, socialt liv og arbejde. Øv dig mundtligt med Lingu, der spiller rollen som din samtalepartner og tilpasser samtalen til dit niveau."
-    },
-    "entry2": {
-      "label": "Din plan, trin for trin",
-      "desc": "Min plan viser nu din læring som et forløb: følg dine fremskridt, find din aktuelle enhed, og se de næste etaper. Åbn hver enhed for at se lektionerne, fortsætte med at lære eller repetere det, du har gennemført."
-    },
-    "entry3": {
-      "label": "Øv grammatik i dit eget tempo",
-      "desc": "Tilføj emner fra grammatikressourcerne til dit personlige bibliotek, og øv dig med sæt på fem øvelser med rettelser og forklaringer. Se dine resultater, og fortsæt derefter med at øve dig mundtligt med Lingu med udgangspunkt i emnet og dine svar."
-    },
-    "entry6": {
       "label": "En mere smidig oplevelse",
       "desc": "Vi har også rettet mindre fejl og forbedret nogle detaljer, så du får endnu mere glæde af din daglige læring med FreeLingo."
     }

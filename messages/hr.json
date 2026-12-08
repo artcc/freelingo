@@ -2232,21 +2232,9 @@
   },
   "whatsNew": {
     "title": "Novosti",
-    "version": "v1.14.25",
+    "version": "v1.14.30",
     "cta": "Razumijem",
     "entry1": {
-      "label": "Vježbaj svakodnevne razgovore",
-      "desc": "Pripremi se za stvarne situacije uz 50 scenarija iz svakodnevnog života, putovanja, kupovine, društvenog života i posla. Vježbaj u glasovnom razgovoru s Linguom, koji će preuzeti ulogu tvog sugovornika i prilagoditi razgovor tvojoj razini."
-    },
-    "entry2": {
-      "label": "Tvoj plan, korak po korak",
-      "desc": "Moj plan sada prikazuje tvoje učenje kao put: prati napredak, pronađi trenutačnu cjelinu i otkrij sljedeće etape. Otvori svaku cjelinu da vidiš njezine lekcije, nastaviš učiti ili ponoviš ono što si već završio."
-    },
-    "entry3": {
-      "label": "Vježbaj gramatiku svojim tempom",
-      "desc": "Dodaj teme iz gramatičkih materijala u svoju osobnu biblioteku i vježbaj uz skupove od pet zadataka s ispravcima i objašnjenjima. Pregledaj rezultate, a nakon završetka nastavi vježbati u glasovnom razgovoru s Linguom na temelju teme i svojih odgovora."
-    },
-    "entry6": {
       "label": "Ugodnije iskustvo",
       "desc": "Ispravili smo i manje pogreške te doradili pojedinosti kako bi svakodnevno učenje uz FreeLingo bilo ugodnije."
     }

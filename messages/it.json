@@ -2232,21 +2232,9 @@
   },
   "whatsNew": {
     "title": "Novità",
-    "version": "v1.14.25",
+    "version": "v1.14.30",
     "cta": "Capito",
     "entry1": {
-      "label": "Esercitati nelle conversazioni di ogni giorno",
-      "desc": "Preparati a situazioni reali con 50 scenari di vita quotidiana, viaggi, acquisti, vita sociale e lavoro. Esercitati a voce con Lingu, che interpreterà il tuo interlocutore e adatterà la conversazione al tuo livello."
-    },
-    "entry2": {
-      "label": "Il tuo piano, passo dopo passo",
-      "desc": "Il mio piano ora mostra il tuo apprendimento come un percorso: controlla i tuoi progressi, individua l'unità attuale e scopri le prossime tappe. Apri ogni unità per vedere le sue lezioni, continuare a imparare o ripassare ciò che hai completato."
-    },
-    "entry3": {
-      "label": "Esercitati con la grammatica al tuo ritmo",
-      "desc": "Aggiungi argomenti dalle risorse di Grammatica alla tua biblioteca personale ed esercitati con serie di cinque esercizi, con correzioni e spiegazioni. Consulta i tuoi risultati e, quando hai finito, continua a esercitarti a voce con Lingu sull'argomento e sulle tue risposte."
-    },
-    "entry6": {
       "label": "Un'esperienza più fluida",
       "desc": "Abbiamo anche corretto piccoli errori e curato alcuni dettagli per rendere ancora più piacevole imparare ogni giorno con FreeLingo."
     }

@@ -62,12 +62,13 @@ Before introducing regional variants, script subtags, or longer language codes, 
   allow at most five characters.
 - `backend/app/models/user.py`: native and UI columns currently use `String(10)`.
 - `backend/app/models/dashboard_banner.py`: `source_locale` currently uses `String(2)`.
-- `frontend/src/middleware.ts` and the initial browser script in `app/layout.tsx`: browser negotiation
-  currently reduces language tags to their base language.
+- `frontend/src/lib/locales.ts`: shared preference matching for `middleware.ts` and
+  `instrumentation-client.ts`. Follow the Chinese script/region rules in
+  [Platform](platform.instructions.md#language-roles-and-internationalization).
 - Speech aliases, Open Graph mappings, cache identities, persisted language fields, and tests.
 
 Define canonical spelling and regional fallback behavior before exposing a variant; do not collapse
-distinct requested variants through the existing base-language resolver. If storage changes are
+distinct requested variants to their base language. If storage changes are
 needed, commit a versioned Alembic revision following the existing chain. Adding another compatible
 short code does not by itself require a database migration. Database execution requires separate
 authorization under the project rules.
@@ -81,7 +82,7 @@ do not infer region from an unrelated target-language mapping or reporting count
 ### Interface registrations
 
 - `frontend/src/lib/locales.ts`: `SUPPORTED_LOCALES` and its derived type.
-- `frontend/src/app/layout.tsx`: initial browser detection inventory.
+- `frontend/src/instrumentation-client.ts`: initial browser detection using the shared inventory.
 - `frontend/src/middleware.ts` and `src/i18n/request.ts`: negotiation, request forwarding, and catalog
   resolution. A new short code normally reuses these algorithms; variants require explicit review.
 - `frontend/src/components/settings/ProfileSection.tsx`: interface options and save behavior.

@@ -2232,21 +2232,9 @@
   },
   "whatsNew": {
     "title": "Novedades",
-    "version": "v1.14.25",
+    "version": "v1.14.30",
     "cta": "Entendido",
     "entry1": {
-      "label": "Practica conversaciones del día a día",
-      "desc": "Prepárate para situaciones reales con 50 escenarios de vida cotidiana, viajes, compras, vida social y trabajo. Practica por voz con Lingu, que interpretará a tu interlocutor y adaptará la conversación a tu nivel."
-    },
-    "entry2": {
-      "label": "Tu plan, paso a paso",
-      "desc": "Ahora Mi plan muestra tu aprendizaje como un itinerario: consulta tu progreso, identifica la unidad actual y descubre las próximas etapas. Abre cada unidad para ver sus lecciones, continuar aprendiendo o repasar lo completado."
-    },
-    "entry3": {
-      "label": "Practica gramática a tu ritmo",
-      "desc": "Añade temas desde los recursos de Gramática a tu biblioteca personal y practica con tandas de cinco ejercicios, con correcciones y explicaciones. Consulta tus resultados y, al terminar, sigue practicando por voz con Lingu sobre el tema y tus respuestas."
-    },
-    "entry6": {
       "label": "Una experiencia más fluida",
       "desc": "También hemos corregido pequeños errores y pulido algunos detalles para que disfrutes más de tu día a día con FreeLingo."
     }

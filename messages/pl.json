@@ -2232,21 +2232,9 @@
   },
   "whatsNew": {
     "title": "Co nowego",
-    "version": "v1.14.25",
+    "version": "v1.14.30",
     "cta": "Rozumiem",
     "entry1": {
-      "label": "Ćwicz codzienne rozmowy",
-      "desc": "Przygotuj się na prawdziwe sytuacje dzięki 50 scenariuszom z życia codziennego, podróży, zakupów, życia towarzyskiego i pracy. Ćwicz w rozmowie głosowej z Lingu, który wcieli się w Twojego rozmówcę i dostosuje rozmowę do Twojego poziomu."
-    },
-    "entry2": {
-      "label": "Twój plan, krok po kroku",
-      "desc": "Mój plan pokazuje teraz Twoją naukę jako trasę: sprawdzaj postępy, znajdź bieżący rozdział i odkrywaj kolejne etapy. Otwórz każdy rozdział, aby zobaczyć jego lekcje, kontynuować naukę lub powtórzyć ukończony materiał."
-    },
-    "entry3": {
-      "label": "Ćwicz gramatykę we własnym tempie",
-      "desc": "Dodawaj tematy z materiałów do gramatyki do swojej biblioteki i ćwicz w zestawach po pięć zadań, z poprawkami i wyjaśnieniami. Sprawdzaj wyniki, a po zakończeniu kontynuuj ćwiczenia w rozmowie głosowej z Lingu na podstawie tematu i Twoich odpowiedzi."
-    },
-    "entry6": {
       "label": "Płynniejsze korzystanie",
       "desc": "Poprawiliśmy też drobne błędy i dopracowaliśmy kilka szczegółów, aby codzienna nauka z FreeLingo była jeszcze przyjemniejsza."
     }

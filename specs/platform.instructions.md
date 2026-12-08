@@ -462,8 +462,15 @@ notifications use the first administrator's native language with English fallbac
 
 The interface locales are `en`, `es`, `fr`, `pt`, `de`, `it`, `pl`, `nl`, `ro`, `ru`, `tr`, `sv`, `da`, `fi`, and `hr`. Locale
 resolution uses `NEXT_LOCALE`, then `Accept-Language`, then English. Only header entries with a parsed
-quality greater than 0 and no greater than 1 are considered. The initial browser script preserves a
-supported `NEXT_LOCALE` value even when `LOCALE_DETECTED` is absent. Middleware passes the selected
+quality greater than 0 and no greater than 1 are considered. Middleware and the initial browser
+check use the same matcher. For Chinese, explicit `Hans` or `Hant` takes precedence over region.
+Without an explicit script, CN/SG imply `zh-Hans` and TW/HK/MO imply `zh-Hant`. Bare `zh`, other
+regions without a script, and other explicit scripts do not imply either writing system.
+An unavailable script is skipped in favor of the next preferred language, never the other script.
+Neither Chinese script is currently enabled for the interface. Other current locales match by base
+language. The initial browser check uses `navigator.languages` in order, falling back to
+`navigator.language` if the list is empty, and preserves a supported `NEXT_LOCALE` value even when
+`LOCALE_DETECTED` is absent. Middleware passes the selected
 locale to server rendering; missing catalogs fall back to English. After a successful profile save,
 Settings synchronizes `NEXT_LOCALE` and `LOCALE_DETECTED` with the selected interface locale. It reloads
 when that selection differs from the currently rendered locale, even if the profile already stores
