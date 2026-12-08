@@ -5,6 +5,7 @@ import {
   Noto_Sans_JP,
   Noto_Sans_KR,
   Noto_Sans_SC,
+  Noto_Sans_TC,
 } from 'next/font/google'
 import './globals.css'
 import { ThemeProvider } from '@/components/ThemeProvider'
@@ -38,6 +39,12 @@ const notoSansKR = Noto_Sans_KR({
 
 const notoSansSC = Noto_Sans_SC({
   variable: '--font-noto-zh',
+  subsets: ['latin'],
+  preload: false,
+})
+
+const notoSansTC = Noto_Sans_TC({
+  variable: '--font-noto-zh-hant',
   subsets: ['latin'],
   preload: false,
 })
@@ -81,7 +88,7 @@ export default async function RootLayout({
     <html
       suppressHydrationWarning
       lang={locale}
-      className={`${geistSans.variable} ${geistMono.variable} ${notoSansJP.variable} ${notoSansKR.variable} ${notoSansSC.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${notoSansJP.variable} ${notoSansKR.variable} ${notoSansSC.variable} ${notoSansTC.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />

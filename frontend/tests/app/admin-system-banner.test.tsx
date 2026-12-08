@@ -1,8 +1,9 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import React from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import AdminSystemPage from '@/app/(app)/admin/system/page'
+import { SUPPORTED_LOCALES } from '@/lib/locales'
 
 const mockApiFetch = vi.hoisted(() => vi.fn())
 
@@ -28,26 +29,8 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/admin/system',
 }))
 
-const locales = [
-  'en',
-  'es',
-  'fr',
-  'pt',
-  'de',
-  'it',
-  'ru',
-  'nl',
-  'pl',
-  'ro',
-  'tr',
-  'sv',
-  'da',
-  'fi',
-  'hr',
-  'zh-Hans',
-]
 const generatedTranslations = Object.fromEntries(
-  locales.map((locale) => [
+  SUPPORTED_LOCALES.map((locale) => [
     locale,
     {
       title: `${locale} title`,
@@ -162,30 +145,30 @@ describe('Admin system dashboard banner', () => {
       )
 
     render(<AdminSystemPage />)
-    expect(await screen.findByText('16/16 complete')).toBeInTheDocument()
+    expect(await screen.findByText('17/17 complete')).toBeInTheDocument()
     expect(
       screen.getAllByLabelText('dashboardBanner.fieldTitle')[0]
     ).toHaveValue('en title')
 
     fireEvent.change(screen.getByLabelText('dashboardBanner.sourceLocale'), {
-      target: { value: 'zh-Hans' },
+      target: { value: 'zh-Hant' },
     })
     expect(
       screen.getAllByLabelText('dashboardBanner.fieldTitle')[0]
-    ).toHaveValue('zh-Hans title')
+    ).toHaveValue('zh-Hant title')
     fireEvent.click(screen.getByText('dashboardBanner.translate'))
 
     await waitFor(() => expect(mockApiFetch).toHaveBeenCalledTimes(2))
     expect(JSON.parse(mockApiFetch.mock.calls[1][1].body)).toEqual({
-      source_locale: 'zh-Hans',
-      title: 'zh-Hans title',
-      subtitle: 'zh-Hans subtitle',
-      description: 'zh-Hans description',
+      source_locale: 'zh-Hant',
+      title: 'zh-Hant title',
+      subtitle: 'zh-Hant subtitle',
+      description: 'zh-Hant description',
     })
   })
 
   it('loads a legacy announcement and requires missing locales before saving it', async () => {
-    const missing = ['tr', 'sv', 'da', 'fi', 'hr', 'zh-Hans']
+    const missing = ['tr', 'sv', 'da', 'fi', 'hr', 'zh-Hans', 'zh-Hant']
     const legacyTranslations = Object.fromEntries(
       Object.entries(generatedTranslations).filter(
         ([locale]) => !missing.includes(locale)
@@ -220,7 +203,7 @@ describe('Admin system dashboard banner', () => {
 
     render(<AdminSystemPage />)
 
-    expect(await screen.findByText('10/16 complete')).toBeVisible()
+    expect(await screen.findByText('10/17 complete')).toBeVisible()
     for (const [index, code] of missing.entries()) {
       expect(screen.getByText('dashboardBanner.save')).toBeDisabled()
       fireEvent.change(
@@ -242,13 +225,62 @@ describe('Admin system dashboard banner', () => {
           }
         )
       }
-      expect(screen.getByText(`${11 + index}/16 complete`)).toBeVisible()
+      expect(screen.getByText(`${11 + index}/17 complete`)).toBeVisible()
     }
     fireEvent.click(screen.getByText('dashboardBanner.save'))
     await waitFor(() => expect(mockApiFetch).toHaveBeenCalledTimes(2))
     const saved = JSON.parse(mockApiFetch.mock.calls[1][1].body)
     expect(saved.translations).toEqual(generatedTranslations)
     expect(saved.source_locale).toBe('en')
+  })
+
+  it('locks the banner draft while a translation or save is pending', async () => {
+    const banner = {
+      revision: 1,
+      source_locale: 'zh-Hans',
+      is_active: true,
+      translations: generatedTranslations,
+      updated_at: '2026-08-06T10:00:00Z',
+    }
+    const preview = Promise.withResolvers<Response>()
+    const save = Promise.withResolvers<Response>()
+    mockApiFetch.mockReset()
+    mockApiFetch
+      .mockResolvedValueOnce(Response.json(banner))
+      .mockReturnValueOnce(preview.promise)
+      .mockReturnValueOnce(save.promise)
+    render(<AdminSystemPage />)
+    await screen.findByText('17/17 complete')
+    const sourceLocale = screen.getByLabelText('dashboardBanner.sourceLocale')
+    const saveButton = screen.getByText('dashboardBanner.save')
+    const translateButton = screen.getByText('dashboardBanner.translate')
+    const draftControls = [
+      sourceLocale,
+      screen.getByLabelText('dashboardBanner.editTranslation'),
+      ...screen.getAllByRole('textbox'),
+      screen.getByRole('checkbox'),
+      translateButton,
+      saveButton,
+    ]
+
+    fireEvent.click(translateButton)
+    for (const control of draftControls) expect(control).toBeDisabled()
+    await act(async () =>
+      preview.resolve(Response.json({ translations: generatedTranslations }))
+    )
+    await screen.findByText('dashboardBanner.translateSuccess')
+    for (const control of draftControls) expect(control).toBeEnabled()
+    expect(sourceLocale).toHaveValue('zh-Hans')
+
+    fireEvent.click(saveButton)
+    for (const control of draftControls) expect(control).toBeDisabled()
+    expect(JSON.parse(mockApiFetch.mock.calls[2][1].body)).toMatchObject({
+      source_locale: 'zh-Hans',
+      translations: generatedTranslations,
+    })
+    await act(async () => save.resolve(Response.json(banner)))
+    await screen.findByText('dashboardBanner.saveSuccess')
+    for (const control of draftControls) expect(control).toBeEnabled()
   })
 
   it('keeps source editor content when translation fails', async () => {

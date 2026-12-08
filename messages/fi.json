@@ -1656,7 +1656,8 @@
         "da": "Tanska",
         "fi": "Suomi",
         "hr": "Kroatia",
-        "zh-Hans": "Kiina (yksinkertaistettu)"
+        "zh-Hans": "Kiina (yksinkertaistettu)",
+        "zh-Hant": "Kiina (perinteinen)"
       }
     }
   },
@@ -1871,6 +1872,7 @@
     "fi": "Suomi",
     "hr": "Kroatia",
     "zh-Hans": "Kiina (yksinkertaistettu)",
+    "zh-Hant": "Kiina (perinteinen)",
     "myLanguages": "Omat kielet",
     "addLanguage": "Lisää uusi kieli",
     "selectLanguage": "Valitse kieli, jota haluat opiskella",
@@ -2259,7 +2261,7 @@
     "cta": "Selvä",
     "entry1": {
       "label": "Lisää kieliä FreeLingoon",
-      "desc": "Voit nyt valita yksinkertaistetun kiinan käyttöliittymän kieleksi, äidinkieleksesi tai molemmiksi."
+      "desc": "Voit nyt valita yksinkertaistetun tai perinteisen kiinan käyttöliittymän kieleksi, äidinkieleksesi tai molemmiksi."
     },
     "entry2": {
       "label": "Sujuvampi käyttökokemus",

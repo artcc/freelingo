@@ -107,7 +107,8 @@ locales: `es`/`es-ES` requests Spain pronunciation, `pt`/`pt-PT` requests Portug
 and exact `pt-BR` requests Brazilian pronunciation before prefix lookup. Both Portuguese variants
 use ISO `pt` for STT; their full locale remains distinct for TTS instructions and cache identity.
 `en`/`en-GB` requests British pronunciation, and `en-US` requests American pronunciation.
-The `zh-Hans` interface locale requests mainland Mandarin for tour narration. Without a
+The `zh-Hans` interface locale requests mainland Mandarin for tour narration; `zh-Hant` requests
+Taiwan Mandarin. Without a
 language argument, instructions do not impose a regional accent. Conversation, Listening, and
 Phrasebook supply their full target-language code; the tour supplies its UI locale. Kokoro ignores
 this argument. Instructions do not change the text or voice.
@@ -130,8 +131,10 @@ The Gemini adapter uses the existing HTTPX client capabilities with REST
 `POST https://generativelanguage.googleapis.com/v1beta/interactions` and `x-goog-api-key`
 authentication. Requests use `store=false` and `stream=false`; spoken text is separate from style
 instructions. `speech_config` supplies the effective provider voice and an explicit regional language
-when context is available. For `zh-Hans`, the Gemini speech language is `zh-CN`; this mapping is
-specific to synthesis. Resource-owned STT still uses the study plan's recognition language.
+when the adapter has a provider language code. For `zh-Hans`, that code is `zh-CN`. For `zh-Hant`
+the adapter leaves the language unset for script detection and requests Taiwan Mandarin in the style
+instructions, preserving a separate cache identity. Neither mapping changes resource-owned STT,
+which still uses the study plan's recognition language.
 Without language context, no regional language is forced.
 
 The `speech_metadata.style` annotation uses the shared pronunciation instructions from

@@ -81,10 +81,14 @@ describe('middleware', () => {
   describe('locale detection', () => {
     it.each([
       ['zh-Hans-CN,fr-CA;q=0.8', 'zh-Hans'],
-      ['zh-Hant-CN,zh,es-MX;q=0.6', 'es'],
+      ['zh-Hant-CN,zh,es-MX;q=0.6', 'zh-Hant'],
+      ['zh-Hans-TW,zh-HK', 'zh-Hans'],
       ['zh-SG,zh-HK,zh-MO', 'zh-Hans'],
-      ['zh-Hant,zh-HK,zh-MO,zh', 'en'],
-      ['zh-TW,it;q=0,es;q=0.4,de;q=0.9', 'de'],
+      ['zh-Hant,zh-HK,zh-MO,zh', 'zh-Hant'],
+      ['zh-TW,it;q=0,es;q=0.4,de;q=0.9', 'zh-Hant'],
+      ['zh-TW;q=0,it;q=0,es;q=0.4,de;q=0.9', 'de'],
+      ['zh', 'en'],
+      ['zh,zh-Latn-TW,es-MX;q=0.6', 'es'],
     ])(
       'forwards and persists the available locale for %s',
       (header, expected) => {
@@ -98,15 +102,18 @@ describe('middleware', () => {
       }
     )
 
-    it('forwards an explicit English cookie ahead of browser preferences', () => {
-      const req = createRequest('/login', {
-        cookies: { NEXT_LOCALE: 'en' },
-        acceptLanguage: 'zh-CN,fr',
-      })
-      expect(
-        middleware(req).headers.get('x-middleware-request-x-next-locale')
-      ).toBe('en')
-    })
+    it.each(['en', 'zh-Hant'])(
+      'forwards an explicit %s cookie ahead of browser preferences',
+      (locale) => {
+        const req = createRequest('/login', {
+          cookies: { NEXT_LOCALE: locale },
+          acceptLanguage: 'zh-CN,fr',
+        })
+        expect(
+          middleware(req).headers.get('x-middleware-request-x-next-locale')
+        ).toBe(locale)
+      }
+    )
 
     it('respects NEXT_LOCALE cookie and sets it in response', () => {
       const req = createRequest('/login', {

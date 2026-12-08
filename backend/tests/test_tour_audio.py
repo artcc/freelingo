@@ -28,7 +28,12 @@ async def test_narration_requires_authentication(client, tour_service):
 
 
 @pytest.mark.parametrize(
-    ("locale", "text"), [("fr", "Pratiquez avec Lingu."), ("zh-Hans", "和 Lingu 一起练习。")]
+    ("locale", "text"),
+    [
+        ("fr", "Pratiquez avec Lingu."),
+        ("zh-Hans", "和 Lingu 一起练习。"),
+        ("zh-Hant", "和 Lingu 一起練習。"),
+    ],
 )
 async def test_client_text_interface_language_and_voice_are_cached(
     client, test_user, tour_service, locale, text
@@ -50,7 +55,7 @@ async def test_client_text_interface_language_and_voice_are_cached(
     [
         ("xx/step1", None, 404),
         ("zh-CN/step1", None, 404),
-        ("zh-Hant/step1", None, 404),
+        ("zh-TW/step1", None, 404),
         ("es/step8", None, 404),
         ("es/step1", "unknown", 400),
     ],
@@ -88,6 +93,13 @@ async def test_cache_identity_covers_effective_settings_and_text(tour_service):
     paths.add(await audio())
     assert len(paths) == 6
     assert tour_service.synthesize.await_count == 6
+
+
+async def test_chinese_tour_caches_same_text_separately_for_each_script(tour_service):
+    mainland = await get_tour_audio(tour_service, locale="zh-Hans", text="你好", voice=None)
+    taiwan = await get_tour_audio(tour_service, locale="zh-Hant", text="你好", voice=None)
+    assert mainland.name != taiwan.name
+    assert tour_service.synthesize.await_count == 2
 
 
 async def test_tour_regenerates_when_pronunciation_changes(tour_service, monkeypatch):

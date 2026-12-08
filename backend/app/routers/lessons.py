@@ -74,6 +74,13 @@ _ANSWER_FEEDBACK: dict[str, dict[str, str]] = {
         "good_pronunciation": "发音不错！",
         "target_phrase": "要朗读的是：{answer}",
     },
+    "zh-Hant": {
+        "correct": "答對了！",
+        "correct_answer": "正確答案是：{answer}",
+        "free_write_unavailable": "目前無法評閱你的寫作答案。",
+        "good_pronunciation": "發音不錯！",
+        "target_phrase": "這題要朗讀的是：{answer}",
+    },
     "en": {
         "correct": "Correct!",
         "correct_answer": "The correct answer is: {answer}",

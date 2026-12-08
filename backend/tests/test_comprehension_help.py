@@ -220,9 +220,10 @@ async def test_native_language_and_source_changes_invalidate_help(help_case):
     assert original.status_code == 200
     case.user.native_language = "zh-Hans"
     await case.db.commit()
-    case.llm.return_value = QuestionExplanationContent(
+    simplified_help = QuestionExplanationContent(
         explanation="文中提到，安娜是坐火车回家的。", evidence="Anna went home by train"
     )
+    case.llm.return_value = simplified_help
     response = await case.client.post(url, headers=case.headers)
     assert response.status_code == 200
     assert response.json()["native_language"] == "zh-Hans"
@@ -230,17 +231,34 @@ async def test_native_language_and_source_changes_invalidate_help(help_case):
     assert "Mandarin Chinese (Mainland China, simplified characters)" in (
         case.llm.await_args.args[0][0]["content"]
     )
+    simplified = response.json()
+    case.user.native_language = "zh-Hant"
+    await case.db.commit()
+    case.llm.return_value = QuestionExplanationContent(
+        explanation="文中提到，安娜是坐火車回家的。", evidence="Anna went home by train"
+    )
+    traditional = await case.client.post(url, headers=case.headers)
+    assert traditional.status_code == 200
+    assert traditional.json() == {
+        **case.llm.return_value.model_dump(),
+        "native_language": "zh-Hant",
+        "target_language": "en-US",
+    }
+    assert "traditional" in case.llm.await_args.args[0][0]["content"].lower()
     case.user.native_language = "es"
     await case.db.commit()
     restored = await case.client.post(url, headers=case.headers)
     assert restored.json() == original.json()
-    assert case.llm.await_count == 2
     case.user.native_language = "zh-Hans"
+    await case.db.commit()
+    assert (await case.client.post(url, headers=case.headers)).json() == simplified
+    assert case.llm.await_count == 3
     case.exercise.text += " She arrived at noon."
+    case.llm.return_value = simplified_help
     await case.db.commit()
     assert (await case.client.post(url, headers=case.headers)).status_code == 200
-    assert case.llm.await_count == 3
-    assert await case.db.scalar(select(func.count()).select_from(ResourceNativeHelp)) == 2
+    assert case.llm.await_count == 4
+    assert await case.db.scalar(select(func.count()).select_from(ResourceNativeHelp)) == 3
 
 
 @pytest.mark.asyncio

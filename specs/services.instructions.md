@@ -372,8 +372,8 @@ notifications. User-facing locale comes from the recipient; administrator notifi
 administrator's native language with English fallback. Notification failures after durable feedback or
 review creation are logged without rolling back that content.
 
-All seven email types support Simplified Chinese, with translated subject and body and
-`lang="zh-Hans"` on the HTML document. Each template declares the rendered content's locale. Omitted
+All seven email types support Simplified and Traditional Chinese, with translated subject and body and
+the corresponding `lang="zh-Hans"` or `lang="zh-Hant"` on the HTML document. Omitted
 or unsupported locales use English for both the content and the language attribute. Template values,
 including the locale attribute, retain the renderer's default HTML escaping.
 

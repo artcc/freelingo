@@ -16,6 +16,7 @@ import ru from '../../../messages/ru.json'
 import sv from '../../../messages/sv.json'
 import tr from '../../../messages/tr.json'
 import zhHans from '../../../messages/zh-Hans.json'
+import zhHant from '../../../messages/zh-Hant.json'
 
 const locales = {
   da,
@@ -33,6 +34,7 @@ const locales = {
   sv,
   tr,
   'zh-Hans': zhHans,
+  'zh-Hant': zhHant,
 }
 
 describe('admin i18n messages', () => {

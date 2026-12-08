@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { DashboardAnnouncement } from '@/components/dashboard/DashboardAnnouncement'
@@ -77,6 +77,29 @@ describe('DashboardAnnouncement', () => {
     ).toBe(7)
   })
 
+  it.each([204, 500])(
+    'ignores a previous session’s dismissal (%s)',
+    async (status) => {
+      const request = Promise.withResolvers<Response>()
+      mockApiFetch.mockReturnValueOnce(request.promise)
+      render(<DashboardAnnouncement />)
+      const button = screen.getByRole('button', { name: 'Cerrar anuncio' })
+      fireEvent.click(button)
+      expect(button).toBeDisabled()
+      act(() => {
+        useAuthStore.getState().startSession('next-session')
+        useAuthStore.getState().setUser({ ...user, id: 2 })
+      })
+      expect(button).toBeEnabled()
+      await act(async () => request.resolve(new Response(null, { status })))
+      expect(screen.getByText('Novedades')).toBeVisible()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      expect(
+        useAuthStore.getState().user?.dismissed_dashboard_banner_revision
+      ).toBeNull()
+    }
+  )
+
   it('remains visible and reports a compact error when dismissal fails', async () => {
     mockApiFetch.mockResolvedValue(new Response(null, { status: 500 }))
     render(<DashboardAnnouncement />)
@@ -92,14 +115,50 @@ describe('DashboardAnnouncement', () => {
     ).toBeNull()
   })
 
-  it('shows the English text of a legacy announcement in the Chinese interface', () => {
-    currentLocale.value = 'zh-Hans'
+  it.each(['zh-Hans', 'zh-Hant'])(
+    'shows the English text of a legacy announcement in the %s interface',
+    (locale) => {
+      currentLocale.value = locale
+      render(<DashboardAnnouncement />)
+      expect(screen.getByText('News')).toBeVisible()
+      expect(screen.getByText('News').closest('[lang]')).toHaveAttribute(
+        'lang',
+        'en'
+      )
+    }
+  )
+
+  it('does not substitute Simplified Chinese for a missing Traditional translation', () => {
+    currentLocale.value = 'zh-Hant'
+    useConfigStore.setState({
+      dashboardBanner: {
+        revision: 1,
+        translations: {
+          'zh-Hans': { title: '简讯', subtitle: '今天', description: '内容' },
+          'zh-Hant': null,
+        },
+      },
+    })
     render(<DashboardAnnouncement />)
-    expect(screen.getByText('News')).toBeVisible()
-    expect(screen.getByText('News').closest('[lang]')).toHaveAttribute(
-      'lang',
-      'en'
-    )
+    expect(screen.queryByRole('heading')).not.toBeInTheDocument()
+  })
+
+  it('prefers the exact Traditional Chinese text to other translations', () => {
+    currentLocale.value = 'zh-Hant'
+    useConfigStore.setState({
+      dashboardBanner: {
+        revision: 1,
+        translations: {
+          en: { title: 'News', subtitle: 'Today', description: 'English' },
+          'zh-Hans': { title: '简讯', subtitle: '今天', description: '内容' },
+          'zh-Hant': { title: '簡訊', subtitle: '今天', description: '內容' },
+        },
+      },
+    })
+    render(<DashboardAnnouncement />)
+    expect(
+      screen.getByRole('heading', { name: '簡訊' }).closest('[lang]')
+    ).toHaveAttribute('lang', 'zh-Hant')
   })
 
   it('does not render when the user dismissed the current revision', () => {

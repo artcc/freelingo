@@ -931,7 +931,11 @@ async def test_answer_fill_blank_llm_fallback_correct(client, test_user, db_sess
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     ("native_language", "expected_feedback"),
-    [("es", "La respuesta correcta es: Her"), ("zh-Hans", "正确答案是：Her")],
+    [
+        ("es", "La respuesta correcta es: Her"),
+        ("zh-Hans", "正确答案是：Her"),
+        ("zh-Hant", "正確答案是：Her"),
+    ],
 )
 async def test_answer_fill_blank_llm_fallback_wrong(
     client, test_user, db_session, native_language, expected_feedback

@@ -232,7 +232,11 @@ async def test_voice_native_support_policy_reaches_session_prompts_and_fallback(
 @pytest.mark.asyncio
 @pytest.mark.parametrize(
     ("locale", "language_name"),
-    [("fr", "French"), ("zh-Hans", "Mandarin Chinese (Mainland China, simplified characters)")],
+    [
+        ("fr", "French"),
+        ("zh-Hans", "Mandarin Chinese (Mainland China, simplified characters)"),
+        ("zh-Hant", "Mandarin Chinese (Taiwan, traditional characters)"),
+    ],
 )
 async def test_voice_native_support_uses_refreshed_profile_language(locale, language_name) -> None:
     pipeline = _make_pipeline(user_id=7, native_language="es", target_language="ja-JP")

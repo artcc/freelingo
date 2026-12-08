@@ -36,7 +36,10 @@ async def test_list_users_unauthenticated(client):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("native_language,target_language", [("es", "zh-CN"), ("zh-Hans", "en-GB")])
+@pytest.mark.parametrize(
+    "native_language,target_language",
+    [("es", "zh-CN"), ("zh-Hans", "en-GB"), ("zh-Hant", "zh-CN")],
+)
 async def test_create_user_as_admin(
     client, admin_user, db_session, native_language, target_language
 ):
@@ -284,7 +287,7 @@ async def test_create_invite_as_non_admin(client, test_user):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("code", ["xx", "zh", "zh-CN", "zh-Hant", "zh-hans"])
+@pytest.mark.parametrize("code", ["xx", "zh", "zh-CN", "zh-TW", "zh-hans", "zh-hant"])
 async def test_create_user_invalid_language(client, admin_user, code):
     """M-04: AdminUserCreate should reject unsupported native_language codes."""
     admin, headers = admin_user

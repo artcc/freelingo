@@ -463,10 +463,10 @@ pedagogical support, generated memories, deterministic learning feedback, voice-
 account emails use the native language where their domain contracts specify it. Administrator email
 notifications use the first administrator's native language with English fallback.
 
-The sixteen interface and native-language codes are `en`, `es`, `fr`, `pt`, `de`, `it`, `pl`, `nl`,
-`ro`, `ru`, `tr`, `sv`, `da`, `fi`, `hr`, and `zh-Hans`. For Simplified Chinese, account fields use
-exactly `zh-Hans`; interface copy and native-language support use mainland Mandarin written in
-simplified characters. The Chinese study language retains its separate code, `zh-CN`.
+The interface and native-language codes are `en`, `es`, `fr`, `pt`, `de`, `it`, `pl`, `nl`,
+`ro`, `ru`, `tr`, `sv`, `da`, `fi`, `hr`, `zh-Hans`, and `zh-Hant`. The two Chinese account codes
+are exact: `zh-Hans` uses mainland Mandarin in simplified characters; `zh-Hant` uses Taiwan Mandarin
+in traditional characters. The Chinese study language retains its separate code, `zh-CN`.
 
 Interface resolution uses `NEXT_LOCALE`, then `Accept-Language`, then English. Only header entries with a parsed
 quality greater than 0 and no greater than 1 are considered. Middleware and the initial browser
@@ -474,8 +474,8 @@ check use the same matcher. For Chinese, explicit `Hans` or `Hant` takes precede
 Without an explicit script, CN/SG imply `zh-Hans` and TW/HK/MO imply `zh-Hant`. Bare `zh`, other
 regions without a script, and other explicit scripts do not imply either writing system.
 An unavailable script is skipped in favor of the next preferred language, never the other script.
-`zh-Hans` is supported; `zh-Hant` is skipped. Other current locales match by base
-language. The initial browser check uses `navigator.languages` in order, falling back to
+Both Chinese scripts are supported. Other current locales match by base language.
+The initial browser check uses `navigator.languages` in order, falling back to
 `navigator.language` if the list is empty, and preserves a supported `NEXT_LOCALE` value even when
 `LOCALE_DETECTED` is absent. Middleware passes the selected
 locale to server rendering; missing catalogs fall back to English. After a successful profile save,

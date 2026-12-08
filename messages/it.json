@@ -1610,7 +1610,8 @@
         "da": "Danese",
         "fi": "Finlandese",
         "hr": "Croato",
-        "zh-Hans": "Cinese semplificato"
+        "zh-Hans": "Cinese semplificato",
+        "zh-Hant": "Cinese tradizionale"
       }
     }
   },
@@ -1871,6 +1872,7 @@
     "fi": "Finlandese",
     "hr": "Croato",
     "zh-Hans": "Cinese semplificato",
+    "zh-Hant": "Cinese tradizionale",
     "myLanguages": "Le mie lingue",
     "addLanguage": "Aggiungi lingua",
     "selectLanguage": "Seleziona la lingua che vuoi imparare",
@@ -2259,7 +2261,7 @@
     "cta": "Capito",
     "entry1": {
       "label": "Più lingue per usare FreeLingo",
-      "desc": "Ora puoi scegliere il cinese semplificato come lingua dell’interfaccia, come lingua madre o per entrambe le impostazioni."
+      "desc": "Ora puoi scegliere il cinese semplificato o tradizionale come lingua dell’interfaccia, come lingua madre o per entrambe le impostazioni."
     },
     "entry2": {
       "label": "Un'esperienza più fluida",

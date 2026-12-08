@@ -282,7 +282,7 @@ export default function AdminSystemPage() {
             {t('dashboardBanner.loading')}
           </div>
         ) : (
-          <div className="space-y-6">
+          <fieldset disabled={translating || saving} className="space-y-6">
             {bannerError && (
               <p
                 role="alert"
@@ -342,6 +342,7 @@ export default function AdminSystemPage() {
                   {t('dashboardBanner.fieldTitle')}
                 </span>
                 <input
+                  lang={sourceLocale}
                   value={source.title}
                   onChange={(event) =>
                     setSource((current) => ({
@@ -358,6 +359,7 @@ export default function AdminSystemPage() {
                   {t('dashboardBanner.fieldSubtitle')}
                 </span>
                 <input
+                  lang={sourceLocale}
                   value={source.subtitle}
                   onChange={(event) =>
                     setSource((current) => ({
@@ -374,6 +376,7 @@ export default function AdminSystemPage() {
                   {t('dashboardBanner.fieldDescription')}
                 </span>
                 <textarea
+                  lang={sourceLocale}
                   value={source.description}
                   onChange={(event) =>
                     setSource((current) => ({
@@ -445,6 +448,7 @@ export default function AdminSystemPage() {
                       {t('dashboardBanner.fieldTitle')}
                     </span>
                     <input
+                      lang={editorLocale}
                       value={editorTranslation.title}
                       onChange={(event) =>
                         updateTranslation('title', event.target.value)
@@ -458,6 +462,7 @@ export default function AdminSystemPage() {
                       {t('dashboardBanner.fieldSubtitle')}
                     </span>
                     <input
+                      lang={editorLocale}
                       value={editorTranslation.subtitle}
                       onChange={(event) =>
                         updateTranslation('subtitle', event.target.value)
@@ -471,6 +476,7 @@ export default function AdminSystemPage() {
                       {t('dashboardBanner.fieldDescription')}
                     </span>
                     <textarea
+                      lang={editorLocale}
                       value={editorTranslation.description}
                       onChange={(event) =>
                         updateTranslation('description', event.target.value)
@@ -519,7 +525,7 @@ export default function AdminSystemPage() {
                 </div>
               </div>
             )}
-          </div>
+          </fieldset>
         )}
       </section>
     </div>

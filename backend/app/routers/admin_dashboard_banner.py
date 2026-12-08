@@ -19,11 +19,11 @@ from app.services.llm_adapter import LLMError, llm_adapter
 
 router = APIRouter(prefix="/api/admin/dashboard-banner", tags=["admin"])
 
-_TRANSLATION_PROMPT = """Translate this dashboard announcement faithfully into all sixteen requested locales.
+_TRANSLATION_PROMPT = """Translate this dashboard announcement faithfully into all seventeen requested locales.
 Return a JSON object with a "translations" map keyed by these exact locale codes:
-en, es, fr, pt, de, it, ru, nl, pl, ro, tr, sv, da, fi, hr, zh-Hans.
+en, es, fr, pt, de, it, ru, nl, pl, ro, tr, sv, da, fi, hr, zh-Hans, zh-Hant.
 Each entry must contain title, subtitle, and description. Use Simplified Chinese for zh-Hans.
-Preserve the original tone and meaning.
+Use Traditional Chinese as written in Taiwan for zh-Hant. Preserve the original tone and meaning.
 Do not add claims, details, formatting, Markdown, or HTML. Every field must contain plain text only.
 For the source locale, copy each provided field exactly.
 

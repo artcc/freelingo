@@ -224,8 +224,8 @@ Verify them together for every template. Email links do not currently carry a lo
 Review `_COUNTRY_ESTIMATES` in `backend/app/services/revenuecat_service.py` when adding a native
 language. Follow `subscriptions-freemium.instructions.md`: this is optional reporting metadata, not
 verified residence. Explicitly choose a justified mapping or the existing empty estimate; do not
-invent a country just to fill the dictionary. `zh-Hans` leaves both the estimate and its source empty:
-the script identifies no country of residence.
+invent a country just to fill the dictionary. Both `zh-Hans` and `zh-Hant` leave the estimate and
+its source empty: neither writing system identifies a country of residence.
 
 ## 7. Complete interface announcements and speech
 

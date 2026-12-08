@@ -138,6 +138,13 @@
     font-family: var(--fl-interface-font);
   }
 
+  [lang='zh-Hant'] {
+    --fl-interface-font:
+      var(--font-geist-sans), var(--font-noto-zh-hant), 'PingFang TC',
+      'Microsoft JhengHei', sans-serif;
+    font-family: var(--fl-interface-font);
+  }
+
   * {
     @apply border-border outline-ring/50;
   }

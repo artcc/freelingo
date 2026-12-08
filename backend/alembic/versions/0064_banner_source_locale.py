@@ -21,14 +21,14 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    # The previous reader also rejects the new JSON key, even with a two-letter source.
+    # The previous reader rejects either Chinese script key, even with a two-letter source.
     op.execute("LOCK TABLE dashboard_banners IN ACCESS EXCLUSIVE MODE")
     op.execute("""
         DO $$
         BEGIN
             IF EXISTS (
                 SELECT 1 FROM dashboard_banners
-                WHERE length(source_locale) > 2 OR translations ? 'zh-Hans'
+                WHERE length(source_locale) > 2 OR translations ?| ARRAY['zh-Hans', 'zh-Hant']
             ) THEN
                 RAISE EXCEPTION 'Restore a legacy-compatible dashboard banner before downgrading';
             END IF;

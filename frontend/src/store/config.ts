@@ -8,7 +8,7 @@ export interface DashboardBannerTranslation {
 
 export interface DashboardBanner {
   revision: number
-  translations: Record<string, DashboardBannerTranslation>
+  translations: Partial<Record<string, DashboardBannerTranslation | null>>
 }
 
 interface ConfigStore {

@@ -1610,7 +1610,8 @@
         "da": "Danois",
         "fi": "Finnois",
         "hr": "Croate",
-        "zh-Hans": "Chinois simplifié"
+        "zh-Hans": "Chinois simplifié",
+        "zh-Hant": "Chinois traditionnel"
       }
     }
   },
@@ -1871,6 +1872,7 @@
     "fi": "Finnois",
     "hr": "Croate",
     "zh-Hans": "Chinois simplifié",
+    "zh-Hant": "Chinois traditionnel",
     "myLanguages": "Mes langues",
     "addLanguage": "Ajouter une langue",
     "selectLanguage": "Choisissez la langue que vous voulez apprendre",
@@ -2259,7 +2261,7 @@
     "cta": "Compris",
     "entry1": {
       "label": "Plus de langues pour utiliser FreeLingo",
-      "desc": "Tu peux désormais choisir le chinois simplifié comme langue de l’interface, comme langue maternelle ou pour les deux."
+      "desc": "Tu peux désormais choisir le chinois simplifié ou traditionnel comme langue de l’interface, comme langue maternelle ou pour les deux."
     },
     "entry2": {
       "label": "Une expérience plus fluide",

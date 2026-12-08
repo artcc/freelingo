@@ -1656,7 +1656,8 @@
         "da": "Danska",
         "fi": "Finska",
         "hr": "Kroatiska",
-        "zh-Hans": "Kinesiska (förenklad)"
+        "zh-Hans": "Kinesiska (förenklad)",
+        "zh-Hant": "Kinesiska (traditionell)"
       }
     }
   },
@@ -1871,6 +1872,7 @@
     "fi": "Finska",
     "hr": "Kroatiska",
     "zh-Hans": "Kinesiska (förenklad)",
+    "zh-Hant": "Kinesiska (traditionell)",
     "myLanguages": "Mina språk",
     "addLanguage": "Lägg till nytt språk",
     "selectLanguage": "Välj språket du vill lära dig",
@@ -2259,7 +2261,7 @@
     "cta": "Jag förstår",
     "entry1": {
       "label": "Fler språk i FreeLingo",
-      "desc": "Du kan nu välja förenklad kinesiska som språk i appen, som ditt modersmål eller både och."
+      "desc": "Du kan nu välja förenklad eller traditionell kinesiska som språk i appen, som ditt modersmål eller både och."
     },
     "entry2": {
       "label": "En smidigare upplevelse",

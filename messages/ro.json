@@ -1610,7 +1610,8 @@
         "da": "Daneză",
         "fi": "Finlandeză",
         "hr": "Croată",
-        "zh-Hans": "Chineză simplificată"
+        "zh-Hans": "Chineză simplificată",
+        "zh-Hant": "Chineză tradițională"
       }
     }
   },
@@ -1871,6 +1872,7 @@
     "fi": "Finlandeză",
     "hr": "Croată",
     "zh-Hans": "Chineză simplificată",
+    "zh-Hant": "Chineză tradițională",
     "myLanguages": "Limbile mele",
     "addLanguage": "Adaugă limbă",
     "selectLanguage": "Alege limba pe care vrei să o înveți",
@@ -2259,7 +2261,7 @@
     "cta": "Am înțeles",
     "entry1": {
       "label": "Mai multe limbi pentru FreeLingo",
-      "desc": "Acum poți alege chineza simplificată ca limbă a interfeței, ca limbă maternă sau pentru ambele opțiuni."
+      "desc": "Acum poți alege chineza simplificată sau tradițională ca limbă a interfeței, ca limbă maternă sau pentru ambele opțiuni."
     },
     "entry2": {
       "label": "O experiență mai fluidă",

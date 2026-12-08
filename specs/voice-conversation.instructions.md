@@ -334,7 +334,7 @@ ID owned by the user and a compatible target language. The current frontend does
 so normal voice starts create a new `source="voice"` conversation.
 Voice conversation titles use a native-language label and date. German, Danish, Finnish, and Croatian
 dates place an ordinal dot after the day; Croatian dates also end with a dot after the year.
-Simplified Chinese titles use the UTC date in year–month–day order, for example `2026年12月8日`.
+Simplified and Traditional Chinese titles use the UTC date in year–month–day order, for example `2026年12月8日`.
 
 Lesson, Grammar Practice, and Situations titles instead use the native-language equivalent of
 `Practice: {topic title}`, bounded to the existing 200-character title column. For Situations, the

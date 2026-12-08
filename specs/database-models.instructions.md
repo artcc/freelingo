@@ -163,7 +163,7 @@ Workflow rules live in `subscriptions-freemium.instructions.md`.
 Singleton global announcement managed by administrators and displayed on authenticated dashboards.
 
 - `id` — integer primary key constrained to `1` by `ck_dashboard_banners_singleton`.
-- `translations` — required PostgreSQL JSONB object keyed by canonical UI locale, each with `title`, `subtitle`, and `description`. New saves require all sixteen keys, including the exact JSON alias `zh-Hans`. Historical maps may omit `tr`, `sv`, `da`, `fi`, `hr`, or `zh-Hans` and remain readable without a backfill.
+- `translations` — required PostgreSQL JSONB object keyed by canonical UI locale, each with `title`, `subtitle`, and `description`. New saves require all seventeen keys, including the exact JSON aliases `zh-Hans` and `zh-Hant`. Historical maps may omit `tr`, `sv`, `da`, `fi`, `hr`, or either Chinese script and remain readable without a backfill.
 - `source_locale` — required `String(10)` containing the canonical UI locale used to create the translation set.
 - `is_active` — required boolean controlling public visibility; default `false` at the ORM level.
 - `revision` — required integer server revision, initially `1`. It increments when the source locale or translated content changes, but not for an active-state-only change.
@@ -172,6 +172,9 @@ Singleton global announcement managed by administrators and displayed on authent
 
 Dismissal is valid only for the currently active revision.
 Adding a missing locale to a stored banner changes its content and increments the revision on save.
+Before reverting to an application version that rejects a translation key, restore a banner
+compatible with that reader. The `0064` downgrade to the two-character source column also refuses
+to proceed if the source is longer or either Chinese script key is present.
 
 ## UserLanguage (`user_languages`)
 

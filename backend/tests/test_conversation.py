@@ -998,12 +998,16 @@ def test_voice_session_title_croatian() -> None:
     assert date.endswith(".")
 
 
-def test_voice_session_title_simplified_chinese() -> None:
+@pytest.mark.parametrize(
+    ("locale", "title"),
+    [("zh-Hans", "语音对话 — 2026年3月5日"), ("zh-Hant", "語音對話 — 2026年3月5日")],
+)
+def test_voice_session_title_chinese(locale: str, title: str) -> None:
     from app.services.language_helpers import voice_session_title
 
     with patch("app.services.language_helpers.datetime") as clock:
         clock.now.return_value = datetime(2026, 3, 5, tzinfo=UTC)
-        assert voice_session_title("zh-Hans") == "语音对话 — 2026年3月5日"
+        assert voice_session_title(locale) == title
         clock.now.assert_called_once_with(UTC)
 
 

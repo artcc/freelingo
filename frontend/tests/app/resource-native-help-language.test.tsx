@@ -106,12 +106,22 @@ describe.each([
 ])(
   '$name native help language',
   ({ name, page, catalog, help, native, target }) => {
-    async function showHelp(responseLanguage: string | undefined) {
+    async function showHelp(
+      responseLanguage: string | undefined,
+      nativeLanguage = 'zh-Hans'
+    ) {
       const helpRequest = vi.fn(() =>
-        Response.json({ native_language: responseLanguage, native_help: help })
+        Response.json({
+          native_language: responseLanguage,
+          native_help: {
+            ...help,
+            summary:
+              responseLanguage === 'zh-Hant' ? '學習日常問候。' : help.summary,
+          },
+        })
       )
       useAuthStore.setState({
-        user: { id: 1, native_language: 'zh-Hans' } as User,
+        user: { id: 1, native_language: nativeLanguage } as User,
       })
       useLanguageStore.setState({
         activeLanguage: getLanguageByCode('en-GB')!,
@@ -172,12 +182,21 @@ describe.each([
       ).toHaveAttribute('lang', 'es')
     })
 
-    it.each(['fr', undefined])(
+    it('uses the Traditional script for confirmed native help but not for study examples', async () => {
+      await showHelp('zh-Hant', 'zh-Hant')
+      const summary = await screen.findByText('學習日常問候。')
+      expect(summary.closest('[lang]')).toHaveAttribute('lang', 'zh-Hant')
+      for (const example of screen.getAllByText(target)) {
+        expect(example.closest('[lang]')).toHaveAttribute('lang', 'en-GB')
+      }
+    })
+
+    it.each(['zh-Hans', 'fr', undefined])(
       'rejects a mismatched or absent response language (%s) and offers manual recovery',
       async (responseLanguage) => {
         const reload = vi.fn()
         vi.stubGlobal('location', { ...window.location, reload })
-        const helpRequest = await showHelp(responseLanguage)
+        const helpRequest = await showHelp(responseLanguage, 'zh-Hant')
         const retry = await screen.findByRole('button', {
           name: messages.common.retry,
         })

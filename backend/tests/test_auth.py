@@ -7,7 +7,7 @@ from sqlalchemy.exc import OperationalError
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("native_language", ["es", "zh-Hans"])
+@pytest.mark.parametrize("native_language", ["es", "zh-Hans", "zh-Hant"])
 async def test_register_success(client, native_language):
     response = await client.post(
         "/api/auth/register",
@@ -626,7 +626,7 @@ async def test_patch_me_ui_locale_valid(client, test_user):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("code", ["zh", "zh-CN", "zh-Hant", "zh-hans", "xx"])
+@pytest.mark.parametrize("code", ["zh", "zh-CN", "zh-TW", "zh-hans", "zh-hant", "xx"])
 async def test_patch_me_rejects_unsupported_languages(client, test_user, code):
     """Unsupported UI and native language codes must be rejected with 422."""
     _, headers = test_user
@@ -712,28 +712,26 @@ async def test_patch_me_accepts_croatian_ui_locale_and_native_language(client, t
 
 
 @pytest.mark.asyncio
-async def test_patch_me_persists_simplified_chinese_preferences_independently(client, test_user):
+@pytest.mark.parametrize("ui,native", [("zh-Hans", "zh-Hant"), ("zh-Hant", "zh-Hans")])
+async def test_patch_me_persists_chinese_preferences_independently(client, test_user, ui, native):
     user, headers = test_user
     native_language, target_language = user.native_language, user.target_language
-    response = await client.patch("/api/auth/me", headers=headers, json={"ui_locale": "zh-Hans"})
+    response = await client.patch("/api/auth/me", headers=headers, json={"ui_locale": ui})
     assert response.status_code == 200
     assert response.json()["native_language"] == native_language
-    response = await client.patch(
-        "/api/auth/me", headers=headers, json={"native_language": "zh-Hans"}
-    )
+    response = await client.patch("/api/auth/me", headers=headers, json={"native_language": native})
     assert response.status_code == 200
     me = await client.get("/api/auth/me", headers=headers)
     assert me.status_code == 200
-    assert me.json()["ui_locale"] == me.json()["native_language"] == "zh-Hans"
+    assert me.json()["ui_locale"] == ui
+    assert me.json()["native_language"] == native
     assert me.json()["target_language"] == target_language
-    rejected = await client.patch(
-        "/api/auth/me", headers=headers, json={"target_language": "zh-Hans"}
-    )
+    rejected = await client.patch("/api/auth/me", headers=headers, json={"target_language": native})
     assert rejected.status_code == 422
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("code", ["xx", "zh", "zh-CN", "zh-Hant", "zh-hans"])
+@pytest.mark.parametrize("code", ["xx", "zh", "zh-CN", "zh-TW", "zh-hans", "zh-hant"])
 async def test_register_unsupported_native_language(client, code):
     """Registration must reject native_language codes outside SUPPORTED_LANGUAGES."""
     response = await client.post(

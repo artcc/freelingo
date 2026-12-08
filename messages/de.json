@@ -1656,7 +1656,8 @@
         "da": "Dänisch",
         "fi": "Finnisch",
         "hr": "Kroatisch",
-        "zh-Hans": "Chinesisch (vereinfacht)"
+        "zh-Hans": "Chinesisch (vereinfacht)",
+        "zh-Hant": "Chinesisch (traditionell)"
       }
     }
   },
@@ -1871,6 +1872,7 @@
     "fi": "Finnisch",
     "hr": "Kroatisch",
     "zh-Hans": "Chinesisch (vereinfacht)",
+    "zh-Hant": "Chinesisch (traditionell)",
     "myLanguages": "Meine Sprachen",
     "addLanguage": "Sprache hinzufügen",
     "selectLanguage": "Wähle die Sprache, die du lernen möchtest",
@@ -2259,7 +2261,7 @@
     "cta": "Verstanden",
     "entry1": {
       "label": "Mehr Sprachen für FreeLingo",
-      "desc": "Du kannst vereinfachtes Chinesisch jetzt als Anzeigesprache, als Muttersprache oder für beides auswählen."
+      "desc": "Du kannst jetzt vereinfachtes oder traditionelles Chinesisch als Anzeigesprache, als Muttersprache oder für beides auswählen."
     },
     "entry2": {
       "label": "Ein flüssigeres Erlebnis",

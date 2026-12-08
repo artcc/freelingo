@@ -1656,7 +1656,8 @@
         "da": "Duński",
         "fi": "Fiński",
         "hr": "Chorwacki",
-        "zh-Hans": "Chiński uproszczony"
+        "zh-Hans": "Chiński uproszczony",
+        "zh-Hant": "Chiński tradycyjny"
       }
     }
   },
@@ -1871,6 +1872,7 @@
     "fi": "Fiński",
     "hr": "Chorwacki",
     "zh-Hans": "Chiński uproszczony",
+    "zh-Hant": "Chiński tradycyjny",
     "myLanguages": "Moje języki",
     "addLanguage": "Dodaj język",
     "selectLanguage": "Wybierz język, którego chcesz się uczyć",
@@ -2259,7 +2261,7 @@
     "cta": "Rozumiem",
     "entry1": {
       "label": "Więcej języków w FreeLingo",
-      "desc": "Możesz teraz wybrać chiński uproszczony jako język interfejsu, język ojczysty lub w obu tych ustawieniach."
+      "desc": "Chiński uproszczony i chiński tradycyjny są teraz dostępne zarówno jako język interfejsu, jak i język ojczysty."
     },
     "entry2": {
       "label": "Płynniejsze korzystanie",

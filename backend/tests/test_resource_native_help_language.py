@@ -14,7 +14,7 @@ from app.routers import grammar, phrasebook, vocabulary
             "grammar",
             "topics",
             "slug",
-            {"explanation": "说明", "key_points": [], "examples": []},
+            {"explanation": "用法", "key_points": [], "examples": []},
         ),
         (
             phrasebook,
@@ -39,21 +39,31 @@ async def test_native_help_language_after_external_profile_update(
     catalog = await client.get(f"/api/{resource}?language=en-GB", headers=headers)
     resource_id = catalog.json()[collection][0][key]
     url = f"/api/{resource}/{resource_id}/native-help?language=en-GB"
-    updated = await client.patch(
-        "/api/auth/me", headers=headers, json={"native_language": "zh-Hans"}
-    )
-    assert updated.status_code == 200
-
-    content = {"summary": "学习要点", "common_traps": [], "mini_glossary": [], **fields}
+    content = {"common_traps": [], "mini_glossary": [], **fields}
 
     async def generate(messages, schema):
-        assert "Mandarin Chinese" in messages[0]["content"]
-        return schema(**content)
+        native_name = next(
+            line
+            for line in messages[0]["content"].splitlines()
+            if line.startswith("Student native language:")
+        ).lower()
+        if "traditional" in native_name:
+            return schema(summary="學習要點", **content)
+        assert "simplified" in native_name
+        return schema(summary="学习要点", **content)
 
     generator = AsyncMock(side_effect=generate)
     monkeypatch.setattr(router.llm_adapter, "structured_output", generator)
-    expected = {"native_language": "zh-Hans", "native_help": content}
-    for _ in range(2):
+    for locale, summary in (
+        ("zh-Hans", "学习要点"),
+        ("zh-Hant", "學習要點"),
+        ("zh-Hans", "学习要点"),
+    ):
+        updated = await client.patch(
+            "/api/auth/me", headers=headers, json={"native_language": locale}
+        )
+        assert updated.status_code == 200
+        expected = {"native_language": locale, "native_help": {**content, "summary": summary}}
         response = await client.post(url, headers=headers)
         assert response.status_code == 200
         assert response.json() == expected
@@ -75,4 +85,4 @@ async def test_native_help_language_after_external_profile_update(
     assert waited.status_code == 200
     assert waited.json() == expected
     assert reads == 2
-    generator.assert_awaited_once()
+    assert generator.await_count == 2

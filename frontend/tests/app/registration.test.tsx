@@ -164,6 +164,22 @@ describe('registration availability', () => {
     }
   )
 
+  it('registers Traditional Chinese as native independently of UI and study language', async () => {
+    vi.mocked(fetch).mockResolvedValueOnce(configResponse(true))
+    apiFetch.mockResolvedValueOnce(Response.json({ access_token: 'new-token' }))
+    const { container } = render(<RegisterPage />)
+    const native = await screen.findByRole('combobox', {
+      name: 'auth.register.nativeLanguage',
+    })
+    expect(native).toHaveValue('es')
+    fireEvent.change(native, { target: { value: 'zh-Hant' } })
+    await fillAndSubmit(container)
+    const body = JSON.parse(apiFetch.mock.calls[0][1].body)
+    expect(body.native_language).toBe('zh-Hant')
+    expect(body).not.toHaveProperty('ui_locale')
+    expect(body).not.toHaveProperty('target_language')
+  })
+
   it.each(['network', 'HTTP', 'missing flag'])(
     'keeps ordinary signup closed after a %s failure',
     async (failure) => {

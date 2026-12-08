@@ -431,16 +431,20 @@ describe('ProfileSection', () => {
     })
     mockApiFetch.mockResolvedValue({
       ok: true,
-      json: () => Promise.resolve({ id: 1, ui_locale: 'fr' }),
+      json: () => Promise.resolve({ id: 1, ui_locale: 'zh-Hant' }),
     })
     render(<ProfileSection />)
     fireEvent.change(selectAfterLabelText('uiLocale'), {
-      target: { value: 'fr' },
+      target: { value: 'zh-Hant' },
     })
     fireEvent.click(screen.getByText('saveChanges'))
     await waitFor(() => {
       expect(reloadSpy).toHaveBeenCalled()
     })
+    expect(document.cookie).toContain('NEXT_LOCALE=zh-Hant')
+    const body = JSON.parse(mockApiFetch.mock.calls[0][1].body)
+    expect(body).toMatchObject({ native_language: 'es', ui_locale: 'zh-Hant' })
+    expect(body).not.toHaveProperty('target_language')
   })
 
   it('does not reload page when ui locale stays the same', async () => {
@@ -892,6 +896,7 @@ describe('ProfileSection', () => {
     expect(options).toContain('fi')
     expect(options).toContain('hr')
     expect(options).toContain('zh-Hans')
+    expect(options).toContain('zh-Hant')
   })
 
   it('renders all ui locale options', () => {
@@ -914,28 +919,29 @@ describe('ProfileSection', () => {
     expect(options).toContain('fi')
     expect(options).toContain('hr')
     expect(options).toContain('zh-Hans')
+    expect(options).toContain('zh-Hant')
   })
 
-  it('saves Simplified Chinese as native without changing UI or study language', async () => {
-    mockApiFetch.mockResolvedValue({
-      ok: true,
-      json: async () => ({
-        id: 1,
-        native_language: 'zh-Hans',
-        ui_locale: 'en',
-      }),
-    })
-    render(<ProfileSection />)
-    fireEvent.change(screen.getByRole('combobox', { name: 'nativeLanguage' }), {
-      target: { value: 'zh-Hans' },
-    })
-    fireEvent.click(screen.getByText('saveChanges'))
-    await screen.findByText(/saved/)
-    const body = JSON.parse(mockApiFetch.mock.calls[0][1].body)
-    expect(body).toMatchObject({ native_language: 'zh-Hans', ui_locale: 'en' })
-    expect(body).not.toHaveProperty('target_language')
-    expect(document.cookie).toContain('NEXT_LOCALE=en')
-  })
+  it.each(['zh-Hans', 'zh-Hant'])(
+    'saves %s as native without changing UI or study language',
+    async (locale) => {
+      mockApiFetch.mockResolvedValue({
+        ok: true,
+        json: async () => ({ id: 1, native_language: locale, ui_locale: 'en' }),
+      })
+      render(<ProfileSection />)
+      fireEvent.change(
+        screen.getByRole('combobox', { name: 'nativeLanguage' }),
+        { target: { value: locale } }
+      )
+      fireEvent.click(screen.getByText('saveChanges'))
+      await screen.findByText(/saved/)
+      const body = JSON.parse(mockApiFetch.mock.calls[0][1].body)
+      expect(body).toMatchObject({ native_language: locale, ui_locale: 'en' })
+      expect(body).not.toHaveProperty('target_language')
+      expect(document.cookie).toContain('NEXT_LOCALE=en')
+    }
+  )
 
   // ── Avatar upload buttons ───────────────────────────────────
 

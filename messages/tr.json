@@ -1656,7 +1656,8 @@
         "da": "Danca",
         "fi": "Fince",
         "hr": "Hırvatça",
-        "zh-Hans": "Basitleştirilmiş Çince"
+        "zh-Hans": "Basitleştirilmiş Çince",
+        "zh-Hant": "Geleneksel Çince"
       }
     }
   },
@@ -1871,6 +1872,7 @@
     "fi": "Fince",
     "hr": "Hırvatça",
     "zh-Hans": "Basitleştirilmiş Çince",
+    "zh-Hant": "Geleneksel Çince",
     "myLanguages": "Dillerim",
     "addLanguage": "Yeni dil ekle",
     "selectLanguage": "Öğrenmek istediğiniz dili seçin",
@@ -2259,7 +2261,7 @@
     "cta": "Anladım",
     "entry1": {
       "label": "FreeLingo için daha fazla dil seçeneği",
-      "desc": "Artık Basitleştirilmiş Çinceyi arayüz diliniz, ana diliniz veya her ikisi olarak seçebilirsiniz."
+      "desc": "Artık Basitleştirilmiş Çinceyi veya Geleneksel Çinceyi arayüz diliniz, ana diliniz veya her ikisi olarak seçebilirsiniz."
     },
     "entry2": {
       "label": "Daha akıcı bir deneyim",

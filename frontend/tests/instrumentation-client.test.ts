@@ -7,7 +7,7 @@ describe('initial browser locale', () => {
     vi.resetModules()
     reload.mockClear()
     vi.stubGlobal('location', { reload })
-    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['zh-TW', 'fr-CA'])
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['zh', 'fr-CA'])
     document.documentElement.lang = 'en'
   })
 
@@ -25,14 +25,29 @@ describe('initial browser locale', () => {
     expect(reload).toHaveBeenCalledOnce()
   })
 
-  it('stores the supported script rather than the browser region', async () => {
-    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['zh-CN', 'fr'])
+  it.each([
+    ['zh-CN', 'zh-Hans'],
+    ['zh-TW', 'zh-Hant'],
+    ['zh-HK', 'zh-Hant'],
+    ['zh-MO', 'zh-Hant'],
+    ['zh-Hant-CN', 'zh-Hant'],
+    ['zh-Hans-TW', 'zh-Hans'],
+  ])('stores %s as the canonical %s cookie', async (tag, locale) => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue([tag, 'fr'])
     await import('@/instrumentation-client')
-    expect(document.cookie).toContain('NEXT_LOCALE=zh-Hans')
+    expect(document.cookie).toContain(`NEXT_LOCALE=${locale}`)
     expect(reload).toHaveBeenCalledOnce()
   })
 
-  it.each(['en', 'es', 'zh-Hans'])(
+  it('retains the server locale for a bare Chinese language preference', async () => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['zh'])
+    await import('@/instrumentation-client')
+    expect(document.cookie).not.toContain('NEXT_LOCALE=')
+    expect(document.cookie).toContain('LOCALE_DETECTED=1')
+    expect(reload).not.toHaveBeenCalled()
+  })
+
+  it.each(['en', 'es', 'zh-Hans', 'zh-Hant'])(
     'preserves an explicit %s cookie without a marker',
     async (locale) => {
       document.cookie = `NEXT_LOCALE=${locale};path=/`

@@ -98,6 +98,8 @@ async def test_email_declares_the_language_of_its_rendered_content(
     assert f'<html lang="{expected_locale}">' in message.body
     assert f"<title>{escape(title, quote=True)}</title>" in message.body
     assert escape(strings["footer"], quote=True) in message.body
+    if locale == "zh-Hant":
+        assert catalog["zh-Hans"]["footer"] not in message.body
     prefix = (
         strings.get("subject") or strings.get("subject_prefix") or strings["feature_subject_prefix"]
     )
@@ -106,13 +108,14 @@ async def test_email_declares_the_language_of_its_rendered_content(
     assert "{{" not in message.body
 
 
-async def test_missing_translation_uses_the_fallback_language_in_the_document(monkeypatch):
+@pytest.mark.parametrize("locale", ["zh-Hans", "zh-Hant"])
+async def test_missing_translation_uses_the_fallback_language_in_the_document(monkeypatch, locale):
     dispatch = AsyncMock()
     monkeypatch.setattr(email_service.settings, "EMAIL_ENABLED", True)
     monkeypatch.setattr(email_service, "_dispatch", dispatch)
-    monkeypatch.delitem(email_service._RESET_I18N, "zh-Hans")
+    monkeypatch.delitem(email_service._RESET_I18N, locale)
 
-    await email_service.send_reset_password_email("student@example.com", "小林", "token", "zh-Hans")
+    await email_service.send_reset_password_email("student@example.com", "小林", "token", locale)
 
     subject, _, body = dispatch.await_args.args
     assert subject == email_service._RESET_I18N["en"]["subject"]

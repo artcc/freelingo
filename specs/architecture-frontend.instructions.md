@@ -563,7 +563,8 @@ backend authorization.
   Cyrillic does not require romanization or CJK typography.
 - Use Geist Mono through `font-code` for branding, version labels, and technical text.
 - Preserve CJK font configuration and readable learned-language sizing through
-  `TargetLanguageText`.
+  `TargetLanguageText`. Interface and native-help text tagged `zh-Hans` or `zh-Hant`
+  uses the corresponding Simplified or Traditional Chinese font fallback.
 - Reuse established shadcn/ui primitives and domain components before introducing a new abstraction.
 - Preserve responsive desktop/mobile navigation and page behavior.
 
@@ -585,9 +586,9 @@ registration, catalog, packaging, script/direction, accessibility, and completio
 Registration, Settings, and administrative user creation share the native-language options.
 The interface selector and dashboard-banner editor use `SUPPORTED_LOCALES`. Middleware and the
 pre-hydration browser check in `instrumentation-client.ts` use the shared matcher in `lib/locales.ts`.
-`messages/zh-Hans.json` contains the Simplified Chinese interface, including localized names for
-interface and study languages. The interface label identifies the script (简体中文); the Chinese
-study-language label identifies the mainland variety.
+`messages/zh-Hans.json` and `messages/zh-Hant.json` contain the Simplified and Traditional Chinese
+interfaces. The interface labels identify the script (简体中文 or 繁體中文); the Chinese study-language
+label identifies the mainland variety.
 
 Locale selection, profile persistence, and cookies are coordinated by Settings and middleware. A
 target-language switch must not mutate UI locale or global account preferences.
@@ -597,7 +598,9 @@ default. In the dashboard-banner editor, selecting a source locale loads its cur
 into the source fields before translation. Both banner language selectors sort translated language
 names alphabetically using the active UI locale's collation. The translation editor marks only
 incomplete translations with a localized pending suffix, without adding completion checkmarks to
-options; the overall completion counter remains visible.
+options; the overall completion counter remains visible. While a translation preview is pending, the
+draft cannot be edited or saved with a different source.
+The dashboard applies a dismissal response only to the account session that submitted it.
 
 Login/registration, billing, comprehension-access, and voice errors map recognized response codes
 or validation cases to friendly catalog messages and use a localized fallback for unknown failures.
