@@ -216,13 +216,26 @@ async def test_native_language_and_source_changes_invalidate_help(help_case):
     case = help_case
     attempt_id = await submit(case)
     url = explanation_url(case, attempt_id)
-    assert (await case.client.post(url, headers=case.headers)).status_code == 200
-    case.user.native_language = "fr"
+    original = await case.client.post(url, headers=case.headers)
+    assert original.status_code == 200
+    case.user.native_language = "zh-Hans"
     await case.db.commit()
+    case.llm.return_value = QuestionExplanationContent(
+        explanation="文中提到，安娜是坐火车回家的。", evidence="Anna went home by train"
+    )
     response = await case.client.post(url, headers=case.headers)
     assert response.status_code == 200
-    assert response.json()["native_language"] == "fr"
-    assert "French" in case.llm.await_args.args[0][0]["content"]
+    assert response.json()["native_language"] == "zh-Hans"
+    assert response.json()["explanation"] == "文中提到，安娜是坐火车回家的。"
+    assert "Mandarin Chinese (Mainland China, simplified characters)" in (
+        case.llm.await_args.args[0][0]["content"]
+    )
+    case.user.native_language = "es"
+    await case.db.commit()
+    restored = await case.client.post(url, headers=case.headers)
+    assert restored.json() == original.json()
+    assert case.llm.await_count == 2
+    case.user.native_language = "zh-Hans"
     case.exercise.text += " She arrived at noon."
     await case.db.commit()
     assert (await case.client.post(url, headers=case.headers)).status_code == 200

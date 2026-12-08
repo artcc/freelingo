@@ -879,16 +879,18 @@ async def test_webhooks_do_not_write_profile_attributes(client, test_user, provi
     assert not provider.attribute_requests
 
 
-async def test_missing_email_and_unknown_language_clear_old_attributes(
-    db_session, test_user, provider
+@pytest.mark.parametrize("language", ["unknown", "zh-Hans"])
+async def test_missing_email_and_language_without_country_estimate_clear_old_attributes(
+    db_session, test_user, provider, language
 ):
     user, _ = test_user
     user.email = None
-    user.native_language = "unknown"
+    user.native_language = language
     await db_session.commit()
     await revenuecat_service.sync_customer_attributes(db_session, user.id)
     attributes = json.loads(provider.attribute_requests[0].content)["attributes"]
     assert attributes["$email"]["value"] == ""
+    assert attributes["native_language"]["value"] == language
     assert attributes["country_estimate"]["value"] == ""
     assert attributes["country_estimate_source"]["value"] == ""
 

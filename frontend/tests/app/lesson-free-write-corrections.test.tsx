@@ -241,6 +241,28 @@ describe('LessonPage free-write corrections', () => {
     expect(screen.queryByRole('button', { name: 'action' })).toBeNull()
   })
 
+  it('distinguishes stored help from the original explanation after a native-language change', async () => {
+    useAuthStore.getState().setUser({
+      ...useAuthStore.getState().user!,
+      native_language: 'zh-Hans',
+    })
+    mockApi(
+      lessonDetail({
+        exercise: {
+          user_answer: ANSWER,
+          score: 1,
+          explanation: 'Achte auf den Artikel.',
+          native_explanation: 'Fíjate en el artículo.',
+        },
+      })
+    )
+    await renderLesson()
+    const saved = await screen.findByText('Fíjate en el artículo.')
+    expect(saved.parentElement).toHaveTextContent('savedHelp')
+    expect(saved.parentElement).not.toHaveTextContent('zh-Hans')
+    expect(screen.getByText('Achte auf den Artikel.')).toBeVisible()
+  })
+
   it('offers practice immediately after successful lesson completion', async () => {
     const detail = lessonDetail({ exercise: { user_answer: ANSWER, score: 1 } })
     mocks.apiFetch.mockImplementation((url: string) => {

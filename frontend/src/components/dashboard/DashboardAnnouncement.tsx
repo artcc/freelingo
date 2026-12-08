@@ -23,12 +23,13 @@ export function DashboardAnnouncement() {
 
   if (!banner || dismissedRevision === banner.revision) return null
 
-  const translation =
-    banner.translations[locale] ??
-    banner.translations.en ??
-    Object.values(banner.translations)[0]
-
-  if (!translation) return null
+  const contentLocale = [
+    locale,
+    'en',
+    ...Object.keys(banner.translations),
+  ].find((key) => banner.translations[key])
+  if (!contentLocale) return null
+  const translation = banner.translations[contentLocale]
 
   async function dismiss() {
     setPending(true)
@@ -58,7 +59,7 @@ export function DashboardAnnouncement() {
           className="text-fl-accent mt-0.5 size-5 shrink-0"
           aria-hidden="true"
         />
-        <div className="min-w-0">
+        <div className="min-w-0" lang={contentLocale}>
           <h2
             id="dashboard-announcement-title"
             className="text-fl-fg font-mono text-lg font-bold whitespace-pre-wrap"
@@ -72,7 +73,11 @@ export function DashboardAnnouncement() {
             {translation.description}
           </p>
           {error && (
-            <p role="alert" className="text-fl-error mt-3 font-mono text-xs">
+            <p
+              role="alert"
+              lang={locale}
+              className="text-fl-error mt-3 font-mono text-xs"
+            >
               {t('announcementDismissError')}
             </p>
           )}

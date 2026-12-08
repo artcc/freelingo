@@ -1,4 +1,24 @@
 {
+  "comprehensionExerciseTypes": {
+    "announcement": "Durchsage",
+    "article": "Artikel",
+    "blog_post": "Blogbeitrag",
+    "conversation": "Gespräch",
+    "debate": "Debatte",
+    "dialogue": "Dialog",
+    "email": "E-Mail",
+    "essay": "Essay",
+    "interview": "Interview",
+    "lecture": "Vortrag",
+    "monologue": "Monolog",
+    "news": "Nachrichten",
+    "news_report": "Nachrichtenbericht",
+    "notice": "Aushang",
+    "podcast": "Podcast",
+    "review": "Rezension",
+    "story": "Erzählung",
+    "voicemail": "Sprachnachricht"
+  },
   "situations": {
     "title": "Übe Situationen aus dem Alltag",
     "description": "Wähle ein Szenario und übe mündlich mit Lingu, der die Rolle deines Gesprächspartners übernimmt.",
@@ -1108,6 +1128,7 @@
     "noPlanHint": "Dauert etwa 10 Minuten"
   },
   "lesson": {
+    "savedHelp": "Gespeicherte Lernhilfe",
     "loading": "Lektion wird geladen...",
     "notFound": "Lektion nicht gefunden",
     "backToPlan": "Zurück zum Plan",
@@ -1634,7 +1655,8 @@
         "sv": "Schwedisch",
         "da": "Dänisch",
         "fi": "Finnisch",
-        "hr": "Kroatisch"
+        "hr": "Kroatisch",
+        "zh-Hans": "Chinesisch (vereinfacht)"
       }
     }
   },
@@ -1848,6 +1870,7 @@
     "da": "Dänisch",
     "fi": "Finnisch",
     "hr": "Kroatisch",
+    "zh-Hans": "Chinesisch (vereinfacht)",
     "myLanguages": "Meine Sprachen",
     "addLanguage": "Sprache hinzufügen",
     "selectLanguage": "Wähle die Sprache, die du lernen möchtest",
@@ -2235,6 +2258,10 @@
     "version": "v1.14.30",
     "cta": "Verstanden",
     "entry1": {
+      "label": "Mehr Sprachen für FreeLingo",
+      "desc": "Du kannst vereinfachtes Chinesisch jetzt als Anzeigesprache, als Muttersprache oder für beides auswählen."
+    },
+    "entry2": {
       "label": "Ein flüssigeres Erlebnis",
       "desc": "Außerdem haben wir kleine Fehler behoben und an einigen Details gefeilt, damit dir das tägliche Lernen mit FreeLingo noch mehr Freude macht."
     }

@@ -1,4 +1,24 @@
 {
+  "comprehensionExerciseTypes": {
+    "announcement": "Anunț public",
+    "article": "Articol",
+    "blog_post": "Postare pe blog",
+    "conversation": "Conversație",
+    "debate": "Dezbatere",
+    "dialogue": "Dialog",
+    "email": "E-mail",
+    "essay": "Eseu",
+    "interview": "Interviu",
+    "lecture": "Prelegere",
+    "monologue": "Monolog",
+    "news": "Știre",
+    "news_report": "Reportaj de actualitate",
+    "notice": "Anunț scris",
+    "podcast": "Podcast",
+    "review": "Recenzie",
+    "story": "Povestire",
+    "voicemail": "Mesaj vocal"
+  },
   "situations": {
     "title": "Exersează situații reale",
     "description": "Alege un scenariu și exersează vorbirea cu Lingu, care va juca rolul persoanei cu care trebuie să discuți.",
@@ -1108,6 +1128,7 @@
     "noPlanHint": "Durează aproximativ 10 minute"
   },
   "lesson": {
+    "savedHelp": "Ajutor salvat",
     "loading": "Se încarcă lecția...",
     "notFound": "Lecția nu a fost găsită",
     "backToPlan": "Înapoi la plan",
@@ -1588,7 +1609,8 @@
         "sv": "Suedeză",
         "da": "Daneză",
         "fi": "Finlandeză",
-        "hr": "Croată"
+        "hr": "Croată",
+        "zh-Hans": "Chineză simplificată"
       }
     }
   },
@@ -1848,6 +1870,7 @@
     "da": "Daneză",
     "fi": "Finlandeză",
     "hr": "Croată",
+    "zh-Hans": "Chineză simplificată",
     "myLanguages": "Limbile mele",
     "addLanguage": "Adaugă limbă",
     "selectLanguage": "Alege limba pe care vrei să o înveți",
@@ -2235,6 +2258,10 @@
     "version": "v1.14.30",
     "cta": "Am înțeles",
     "entry1": {
+      "label": "Mai multe limbi pentru FreeLingo",
+      "desc": "Acum poți alege chineza simplificată ca limbă a interfeței, ca limbă maternă sau pentru ambele opțiuni."
+    },
+    "entry2": {
       "label": "O experiență mai fluidă",
       "desc": "Am corectat și mici erori și am finisat câteva detalii, ca învățarea de zi cu zi cu FreeLingo să fie și mai plăcută."
     }

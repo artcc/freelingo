@@ -67,6 +67,13 @@ LESSON_HELP_TIMEOUT_SECONDS = 20.0
 
 
 _ANSWER_FEEDBACK: dict[str, dict[str, str]] = {
+    "zh-Hans": {
+        "correct": "答对了！",
+        "correct_answer": "正确答案是：{answer}",
+        "free_write_unavailable": "暂时无法评估你的写作答案。",
+        "good_pronunciation": "发音不错！",
+        "target_phrase": "要朗读的是：{answer}",
+    },
     "en": {
         "correct": "Correct!",
         "correct_answer": "The correct answer is: {answer}",

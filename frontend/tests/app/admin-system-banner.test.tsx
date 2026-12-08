@@ -28,7 +28,24 @@ vi.mock('next/navigation', () => ({
   usePathname: () => '/admin/system',
 }))
 
-const locales = ['en', 'es', 'fr', 'pt', 'de', 'it', 'ru', 'nl', 'pl', 'ro', 'tr', 'sv', 'da', 'fi', 'hr']
+const locales = [
+  'en',
+  'es',
+  'fr',
+  'pt',
+  'de',
+  'it',
+  'ru',
+  'nl',
+  'pl',
+  'ro',
+  'tr',
+  'sv',
+  'da',
+  'fi',
+  'hr',
+  'zh-Hans',
+]
 const generatedTranslations = Object.fromEntries(
   locales.map((locale) => [
     locale,
@@ -145,30 +162,35 @@ describe('Admin system dashboard banner', () => {
       )
 
     render(<AdminSystemPage />)
-    expect(await screen.findByText('15/15 complete')).toBeInTheDocument()
-    expect(screen.getAllByLabelText('dashboardBanner.fieldTitle')[0]).toHaveValue(
-      'en title'
-    )
+    expect(await screen.findByText('16/16 complete')).toBeInTheDocument()
+    expect(
+      screen.getAllByLabelText('dashboardBanner.fieldTitle')[0]
+    ).toHaveValue('en title')
 
     fireEvent.change(screen.getByLabelText('dashboardBanner.sourceLocale'), {
-      target: { value: 'hr' },
+      target: { value: 'zh-Hans' },
     })
-    expect(screen.getAllByLabelText('dashboardBanner.fieldTitle')[0]).toHaveValue(
-      'hr title'
-    )
+    expect(
+      screen.getAllByLabelText('dashboardBanner.fieldTitle')[0]
+    ).toHaveValue('zh-Hans title')
     fireEvent.click(screen.getByText('dashboardBanner.translate'))
 
     await waitFor(() => expect(mockApiFetch).toHaveBeenCalledTimes(2))
     expect(JSON.parse(mockApiFetch.mock.calls[1][1].body)).toEqual({
-      source_locale: 'hr',
-      title: 'hr title',
-      subtitle: 'hr subtitle',
-      description: 'hr description',
+      source_locale: 'zh-Hans',
+      title: 'zh-Hans title',
+      subtitle: 'zh-Hans subtitle',
+      description: 'zh-Hans description',
     })
   })
 
   it('loads a legacy announcement and requires missing locales before saving it', async () => {
-    const { tr, sv, da, fi, hr, ...legacyTranslations } = generatedTranslations
+    const missing = ['tr', 'sv', 'da', 'fi', 'hr', 'zh-Hans']
+    const legacyTranslations = Object.fromEntries(
+      Object.entries(generatedTranslations).filter(
+        ([locale]) => !missing.includes(locale)
+      )
+    )
     mockApiFetch.mockReset()
     mockApiFetch
       .mockResolvedValueOnce(
@@ -177,7 +199,7 @@ describe('Admin system dashboard banner', () => {
             source_locale: 'en',
             is_active: true,
             revision: 4,
-            translations: legacyTranslations,
+            translations: { ...legacyTranslations, 'zh-Hans': null },
             updated_at: '2026-08-06T10:00:00Z',
           }),
           { status: 200, headers: { 'Content-Type': 'application/json' } }
@@ -198,76 +220,30 @@ describe('Admin system dashboard banner', () => {
 
     render(<AdminSystemPage />)
 
-    expect(await screen.findByText('10/15 complete')).toBeVisible()
-    expect(screen.getByText('dashboardBanner.save')).toBeDisabled()
-
-    fireEvent.change(screen.getByLabelText('dashboardBanner.editTranslation'), {
-      target: { value: 'tr' },
-    })
-    const [title, subtitle, description] = [
-      'dashboardBanner.fieldTitle',
-      'dashboardBanner.fieldSubtitle',
-      'dashboardBanner.fieldDescription',
-    ].map((label) => screen.getAllByLabelText(label)[1])
-    fireEvent.change(title, { target: { value: tr.title } })
-    fireEvent.change(subtitle, { target: { value: tr.subtitle } })
-    fireEvent.change(description, { target: { value: tr.description } })
-
-    expect(screen.getByText('11/15 complete')).toBeVisible()
-    expect(screen.getByText('dashboardBanner.save')).toBeDisabled()
-    fireEvent.change(screen.getByLabelText('dashboardBanner.editTranslation'), {
-      target: { value: 'sv' },
-    })
-    const [swedishTitle, swedishSubtitle, swedishDescription] = [
-      'dashboardBanner.fieldTitle',
-      'dashboardBanner.fieldSubtitle',
-      'dashboardBanner.fieldDescription',
-    ].map((label) => screen.getAllByLabelText(label)[1])
-    fireEvent.change(swedishTitle, { target: { value: sv.title } })
-    fireEvent.change(swedishSubtitle, { target: { value: sv.subtitle } })
-    fireEvent.change(swedishDescription, {
-      target: { value: sv.description },
-    })
-    expect(screen.getByText('12/15 complete')).toBeVisible()
-    expect(screen.getByText('dashboardBanner.save')).toBeDisabled()
-    fireEvent.change(screen.getByLabelText('dashboardBanner.editTranslation'), {
-      target: { value: 'da' },
-    })
-    const [danishTitle, danishSubtitle, danishDescription] = [
-      'dashboardBanner.fieldTitle',
-      'dashboardBanner.fieldSubtitle',
-      'dashboardBanner.fieldDescription',
-    ].map((label) => screen.getAllByLabelText(label)[1])
-    fireEvent.change(danishTitle, { target: { value: da.title } })
-    fireEvent.change(danishSubtitle, { target: { value: da.subtitle } })
-    fireEvent.change(danishDescription, { target: { value: da.description } })
-    expect(screen.getByText('13/15 complete')).toBeVisible()
-    expect(screen.getByText('dashboardBanner.save')).toBeDisabled()
-    fireEvent.change(screen.getByLabelText('dashboardBanner.editTranslation'), {
-      target: { value: 'fi' },
-    })
-    const [finnishTitle, finnishSubtitle, finnishDescription] = [
-      'dashboardBanner.fieldTitle',
-      'dashboardBanner.fieldSubtitle',
-      'dashboardBanner.fieldDescription',
-    ].map((label) => screen.getAllByLabelText(label)[1])
-    fireEvent.change(finnishTitle, { target: { value: fi.title } })
-    fireEvent.change(finnishSubtitle, { target: { value: fi.subtitle } })
-    fireEvent.change(finnishDescription, { target: { value: fi.description } })
-    expect(screen.getByText('14/15 complete')).toBeVisible()
-    expect(screen.getByText('dashboardBanner.save')).toBeDisabled()
-    fireEvent.change(screen.getByLabelText('dashboardBanner.editTranslation'), {
-      target: { value: 'hr' },
-    })
-    const [croatianTitle, croatianSubtitle, croatianDescription] = [
-      'dashboardBanner.fieldTitle',
-      'dashboardBanner.fieldSubtitle',
-      'dashboardBanner.fieldDescription',
-    ].map((label) => screen.getAllByLabelText(label)[1])
-    fireEvent.change(croatianTitle, { target: { value: hr.title } })
-    fireEvent.change(croatianSubtitle, { target: { value: hr.subtitle } })
-    fireEvent.change(croatianDescription, { target: { value: hr.description } })
-    expect(screen.getByText('15/15 complete')).toBeVisible()
+    expect(await screen.findByText('10/16 complete')).toBeVisible()
+    for (const [index, code] of missing.entries()) {
+      expect(screen.getByText('dashboardBanner.save')).toBeDisabled()
+      fireEvent.change(
+        screen.getByLabelText('dashboardBanner.editTranslation'),
+        {
+          target: { value: code },
+        }
+      )
+      const translation = generatedTranslations[code]
+      for (const [key, label] of [
+        ['title', 'fieldTitle'],
+        ['subtitle', 'fieldSubtitle'],
+        ['description', 'fieldDescription'],
+      ] as const) {
+        fireEvent.change(
+          screen.getAllByLabelText('dashboardBanner.' + label)[1],
+          {
+            target: { value: translation[key] },
+          }
+        )
+      }
+      expect(screen.getByText(`${11 + index}/16 complete`)).toBeVisible()
+    }
     fireEvent.click(screen.getByText('dashboardBanner.save'))
     await waitFor(() => expect(mockApiFetch).toHaveBeenCalledTimes(2))
     const saved = JSON.parse(mockApiFetch.mock.calls[1][1].body)

@@ -6,26 +6,8 @@ import { apiFetch } from '@/lib/api'
 import { clearAvatarCache } from '@/lib/avatar-cache'
 import { mapUser } from '@/lib/mappers'
 import { useAuthStore } from '@/store/auth'
-import { SUPPORTED_LOCALES } from '@/lib/locales'
+import { NATIVE_LANGUAGES, SUPPORTED_LOCALES } from '@/lib/locales'
 import { AuthAvatarImage } from '@/components/AuthAvatarImage'
-
-const LANGUAGES = [
-  'en',
-  'es',
-  'fr',
-  'pt',
-  'de',
-  'it',
-  'pl',
-  'nl',
-  'ro',
-  'ru',
-  'tr',
-  'sv',
-  'da',
-  'fi',
-  'hr',
-] as const
 
 function resizeImage(file: File, maxPx: number): Promise<Blob> {
   return new Promise((resolve, reject) => {
@@ -316,16 +298,20 @@ export function ProfileSection({ title }: { title?: string } = {}) {
       </div>
 
       <div>
-        <label className="text-fl-muted-2 mb-2 block font-mono text-xs tracking-widest uppercase">
+        <label
+          htmlFor="profile-native-language"
+          className="text-fl-muted-2 mb-2 block font-mono text-xs tracking-widest uppercase"
+        >
           {t('nativeLanguage')}
         </label>
         <select
+          id="profile-native-language"
           value={nativeLanguage}
           onChange={(e) => setNativeLanguage(e.target.value)}
           className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 w-full appearance-none border px-4 py-3 font-mono text-sm transition-colors focus:outline-none"
         >
-          {[...LANGUAGES]
-            .sort((a, b) => tLang(a).localeCompare(tLang(b)))
+          {[...NATIVE_LANGUAGES]
+            .sort((a, b) => tLang(a).localeCompare(tLang(b), currentLocale))
             .map((code) => (
               <option key={code} value={code}>
                 {tLang(code)}
@@ -335,16 +321,20 @@ export function ProfileSection({ title }: { title?: string } = {}) {
       </div>
 
       <div>
-        <label className="text-fl-muted-2 mb-2 block font-mono text-xs tracking-widest uppercase">
+        <label
+          htmlFor="profile-ui-locale"
+          className="text-fl-muted-2 mb-2 block font-mono text-xs tracking-widest uppercase"
+        >
           {t('uiLocale')}
         </label>
         <select
+          id="profile-ui-locale"
           value={uiLocale}
           onChange={(e) => setUiLocale(e.target.value)}
           className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 w-full appearance-none border px-4 py-3 font-mono text-sm transition-colors focus:outline-none"
         >
           {[...SUPPORTED_LOCALES]
-            .sort((a, b) => tLang(a).localeCompare(tLang(b)))
+            .sort((a, b) => tLang(a).localeCompare(tLang(b), currentLocale))
             .map((code) => (
               <option key={code} value={code}>
                 {tLang(code)}

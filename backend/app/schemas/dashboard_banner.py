@@ -6,7 +6,22 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 DashboardBannerLocale = Literal[
-    "en", "es", "fr", "pt", "de", "it", "ru", "nl", "pl", "ro", "tr", "sv", "da", "fi", "hr"
+    "en",
+    "es",
+    "fr",
+    "pt",
+    "de",
+    "it",
+    "ru",
+    "nl",
+    "pl",
+    "ro",
+    "tr",
+    "sv",
+    "da",
+    "fi",
+    "hr",
+    "zh-Hans",
 ]
 
 
@@ -27,7 +42,7 @@ class DashboardBannerTranslation(BaseModel):
 
 
 class DashboardBannerStoredTranslations(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid", serialize_by_alias=True)
 
     en: DashboardBannerTranslation
     es: DashboardBannerTranslation
@@ -44,6 +59,7 @@ class DashboardBannerStoredTranslations(BaseModel):
     da: DashboardBannerTranslation | None = None
     fi: DashboardBannerTranslation | None = None
     hr: DashboardBannerTranslation | None = None
+    zh_hans: DashboardBannerTranslation | None = Field(default=None, alias="zh-Hans")
 
 
 class DashboardBannerTranslations(DashboardBannerStoredTranslations):
@@ -52,6 +68,7 @@ class DashboardBannerTranslations(DashboardBannerStoredTranslations):
     da: DashboardBannerTranslation
     fi: DashboardBannerTranslation
     hr: DashboardBannerTranslation
+    zh_hans: DashboardBannerTranslation = Field(alias="zh-Hans")
 
 
 class DashboardBannerTranslateRequest(DashboardBannerTranslation):

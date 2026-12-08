@@ -48,8 +48,9 @@ const topics = ['A1', 'A2', 'B1'].map((level) => ({
   related: [],
 }))
 
-function helpResponse(summary: string) {
+function helpResponse(summary: string, nativeLanguage = 'es') {
   return Response.json({
+    native_language: nativeLanguage,
     native_help: {
       summary,
       explanation: 'Native explanation',
@@ -328,7 +329,10 @@ describe('grammar native help lifecycle', () => {
         expect(
           screen.queryByRole('button', { name: 'common.retry' })
         ).not.toBeInTheDocument()
-        await act(async () => current.resolve(helpResponse('Current help')))
+        const language = context === 'native language' ? 'fr' : 'es'
+        await act(async () =>
+          current.resolve(helpResponse('Current help', language))
+        )
         expect(screen.getByText('Current help')).toBeInTheDocument()
       }
     )
@@ -338,7 +342,7 @@ describe('grammar native help lifecycle', () => {
     help.mockResolvedValueOnce(new Response(null, { status: 503 }))
     await show()
     await screen.findByRole('button', { name: 'common.retry' })
-    help.mockResolvedValueOnce(helpResponse('French help'))
+    help.mockResolvedValueOnce(helpResponse('French help', 'fr'))
     act(() =>
       useAuthStore.setState({ user: { id: 1, native_language: 'fr' } as User })
     )

@@ -257,6 +257,8 @@ The Listening page keeps transient state locally. Its states are `loading`, `idl
   `architecture-frontend.instructions.md` (Shared comprehension client).
 - Generating state adds a delay warning after 15 seconds.
 - Exercise state shows topic, type, level, authenticated audio playback, and all questions.
+- The activity and history show the exercise type in the interface language. The backend stores and
+  returns the same `exercise_type` code (for example `dialogue`) in every locale.
 - Submission becomes available when every received question index has an answer.
 - Quota exhaustion disables submission and adds an inline paywall while retaining the loaded exercise,
   audio player, answers, and replay state. Confirmed access recovery restores manual submission without

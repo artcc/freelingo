@@ -840,7 +840,9 @@ function LessonContent() {
                   className="text-fl-label text-fl-muted-3 hover:text-fl-fg flex w-full items-center justify-between font-mono tracking-widest uppercase transition-colors"
                   aria-expanded={nativeExplanationOpen}
                 >
-                  <span>{nativeLanguageName}</span>
+                  <span>
+                    {nativeExplanation ? t('savedHelp') : nativeLanguageName}
+                  </span>
                   <span>{nativeExplanationOpen ? '−' : '+'}</span>
                 </button>
                 {nativeExplanationOpen &&
@@ -1137,7 +1139,9 @@ function LessonContent() {
                           ? '...'
                           : exerciseNativeHintErrorId === exercise.id
                             ? tCommon('retry')
-                            : `${t('showNativeHint')} ${nativeLanguageName}`}
+                            : exercise.native_hint
+                              ? t('hint')
+                              : `${t('showNativeHint')} ${nativeLanguageName}`}
                       </button>
                     )}
                   </div>
@@ -1412,7 +1416,7 @@ function LessonContent() {
                       {exercise.native_explanation && nativeLanguageName && (
                         <div className="border-fl-border mt-4 border-t pt-4">
                           <p className="text-fl-label text-fl-muted-3 mb-2 font-mono tracking-widest uppercase">
-                            {nativeLanguageName}
+                            {t('savedHelp')}
                           </p>
                           <p className="text-fl-muted-1 max-w-[70ch] text-base leading-relaxed">
                             {exercise.native_explanation}

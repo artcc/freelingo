@@ -29,6 +29,7 @@ _UI_LOCALES = {
     "ja": "ja-JP",
     "ko": "ko-KR",
     "zh": "zh-CN",
+    "zh-Hans": "zh-CN",
     "pl": "pl-PL",
     "nl": "nl-NL",
     "ro": "ro-RO",

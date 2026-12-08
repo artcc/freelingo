@@ -12,6 +12,7 @@ import {
   type GrammarTopic,
 } from '@/data/grammar'
 import { TargetLanguageText } from '@/components/TargetLanguageText'
+import type { ResourceNativeHelpResponse } from '@/data/types'
 import { useAuthStore } from '@/store/auth'
 import { useAnalyticsView } from '@/hooks/useAnalyticsView'
 import { useLanguageStore, waitForLanguageSwitch } from '@/store/language'
@@ -229,9 +230,14 @@ function GrammarTopicContent({
   const [nativeHelpOpen, setNativeHelpOpen] = useState(
     topic.level === 'A1' || topic.level === 'A2'
   )
-  const [nativeHelp, setNativeHelp] = useState<GrammarNativeHelp | null>(null)
+  const [helpResult, setHelpResult] =
+    useState<ResourceNativeHelpResponse<GrammarNativeHelp> | null>(null)
+  const nativeHelp = helpResult?.native_help
+  const nativeTextProps = { lang: helpResult?.native_language, dir: 'auto' }
   const [loadingNativeHelp, setLoadingNativeHelp] = useState(false)
-  const [nativeHelpError, setNativeHelpError] = useState(false)
+  const [nativeHelpError, setNativeHelpError] = useState<
+    'retry' | 'reload' | null
+  >(null)
   const helpRequest = useRef<AbortController | null>(null)
 
   useEffect(
@@ -268,7 +274,7 @@ function GrammarTopicContent({
       )
     }
     setLoadingNativeHelp(true)
-    setNativeHelpError(false)
+    setNativeHelpError(null)
     try {
       const help = await getGrammarNativeHelp(
         topic.slug,
@@ -276,10 +282,12 @@ function GrammarTopicContent({
         controller.signal
       )
       if (!isCurrent()) return
-      if (help) setNativeHelp(help)
-      else setNativeHelpError(true)
+      if (!help) setNativeHelpError('retry')
+      else if (help.native_language !== nativeLanguage)
+        setNativeHelpError('reload')
+      else setHelpResult(help)
     } catch {
-      if (isCurrent()) setNativeHelpError(true)
+      if (isCurrent()) setNativeHelpError('retry')
     } finally {
       if (isCurrent()) {
         helpRequest.current = null
@@ -426,7 +434,7 @@ function GrammarTopicContent({
                 </p>
               ) : nativeHelp ? (
                 <>
-                  <div className="space-y-2">
+                  <div {...nativeTextProps} className="space-y-2">
                     <p className="text-fl-muted-1 max-w-[70ch] text-base leading-relaxed">
                       {nativeHelp.summary}
                     </p>
@@ -440,7 +448,7 @@ function GrammarTopicContent({
                       <p className="text-fl-label text-fl-muted-3 font-mono tracking-widest uppercase">
                         {tCommon('nativeHelpKeyPoints')}
                       </p>
-                      <ul className="space-y-1">
+                      <ul {...nativeTextProps} className="space-y-1">
                         {nativeHelp.key_points.map((point, i) => (
                           <li
                             key={i}
@@ -467,7 +475,10 @@ function GrammarTopicContent({
                           >
                             {ex.sentence}
                           </TargetLanguageText>
-                          <p className="text-fl-muted-1 text-sm leading-relaxed">
+                          <p
+                            {...nativeTextProps}
+                            className="text-fl-muted-1 text-sm leading-relaxed"
+                          >
                             {ex.note}
                           </p>
                         </div>
@@ -481,7 +492,11 @@ function GrammarTopicContent({
                         {tCommon('nativeHelpCommonTraps')}
                       </p>
                       {nativeHelp.common_traps.map((trap, i) => (
-                        <div key={i} className="space-y-0.5">
+                        <div
+                          key={i}
+                          {...nativeTextProps}
+                          className="space-y-0.5"
+                        >
                           <p className="text-fl-muted-2 text-sm">
                             {trap.mistake}
                           </p>
@@ -506,11 +521,17 @@ function GrammarTopicContent({
                           >
                             {item.term}
                           </TargetLanguageText>
-                          <p className="text-fl-muted-2 text-sm">
+                          <p
+                            {...nativeTextProps}
+                            className="text-fl-muted-2 text-sm"
+                          >
                             {item.meaning}
                           </p>
                           {item.note && (
-                            <p className="text-fl-muted-1 text-sm leading-relaxed">
+                            <p
+                              {...nativeTextProps}
+                              className="text-fl-muted-1 text-sm leading-relaxed"
+                            >
                               {item.note}
                             </p>
                           )}
@@ -523,7 +544,11 @@ function GrammarTopicContent({
                 <div className="text-center">
                   <button
                     type="button"
-                    onClick={generateNativeHelp}
+                    onClick={
+                      nativeHelpError === 'reload'
+                        ? () => window.location.reload()
+                        : generateNativeHelp
+                    }
                     className="text-fl-muted-3 hover:text-fl-fg font-mono text-sm transition-colors"
                   >
                     {nativeHelpError

@@ -71,7 +71,10 @@ describe('public SEO contract', () => {
           url: page.alternates?.canonical,
           description: page.description,
           siteName: 'FreeLingo',
-          locale: expect.stringMatching(new RegExp(`^${locale}_[A-Z]{2}$`)),
+          locale:
+            locale === 'zh-Hans'
+              ? 'zh_CN'
+              : expect.stringMatching(new RegExp(`^${locale}_[A-Z]{2}$`)),
         })
         expect(page.twitter).toMatchObject({
           card: 'summary_large_image',

@@ -1,4 +1,24 @@
 {
+  "comprehensionExerciseTypes": {
+    "announcement": "Komunikat",
+    "article": "Artykuł",
+    "blog_post": "Wpis na blogu",
+    "conversation": "Rozmowa",
+    "debate": "Debata",
+    "dialogue": "Dialog",
+    "email": "E-mail",
+    "essay": "Esej",
+    "interview": "Wywiad",
+    "lecture": "Wykład",
+    "monologue": "Monolog",
+    "news": "Wiadomości",
+    "news_report": "Relacja informacyjna",
+    "notice": "Ogłoszenie",
+    "podcast": "Podcast",
+    "review": "Recenzja",
+    "story": "Opowiadanie",
+    "voicemail": "Wiadomość głosowa"
+  },
   "situations": {
     "title": "Ćwicz prawdziwe sytuacje",
     "description": "Wybierz scenariusz i ćwicz mówienie z Lingu, który wcieli się w osobę, z którą chcesz porozmawiać.",
@@ -1108,6 +1128,7 @@
     "noPlanHint": "Zajmuje około 10 minut"
   },
   "lesson": {
+    "savedHelp": "Zapisana pomoc",
     "loading": "Ładowanie lekcji...",
     "notFound": "Nie znaleziono lekcji",
     "backToPlan": "Wróć do planu",
@@ -1634,7 +1655,8 @@
         "sv": "Szwedzki",
         "da": "Duński",
         "fi": "Fiński",
-        "hr": "Chorwacki"
+        "hr": "Chorwacki",
+        "zh-Hans": "Chiński uproszczony"
       }
     }
   },
@@ -1848,6 +1870,7 @@
     "da": "Duński",
     "fi": "Fiński",
     "hr": "Chorwacki",
+    "zh-Hans": "Chiński uproszczony",
     "myLanguages": "Moje języki",
     "addLanguage": "Dodaj język",
     "selectLanguage": "Wybierz język, którego chcesz się uczyć",
@@ -2235,6 +2258,10 @@
     "version": "v1.14.30",
     "cta": "Rozumiem",
     "entry1": {
+      "label": "Więcej języków w FreeLingo",
+      "desc": "Możesz teraz wybrać chiński uproszczony jako język interfejsu, język ojczysty lub w obu tych ustawieniach."
+    },
+    "entry2": {
       "label": "Płynniejsze korzystanie",
       "desc": "Poprawiliśmy też drobne błędy i dopracowaliśmy kilka szczegółów, aby codzienna nauka z FreeLingo była jeszcze przyjemniejsza."
     }

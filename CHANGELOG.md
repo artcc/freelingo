@@ -6,9 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [1.14.30] - Unreleased
 
+### Added
+
+- Add Simplified Chinese (`zh-Hans`) as an interface and native language. Learners can choose it for the app independently of the language used for learning explanations and account emails.
+
 ### Changed
 
 - Distinguish Simplified and Traditional Chinese in browser language preferences. If the requested script is unavailable or unspecified and cannot be inferred from the region, use the next supported interface language in the browser’s list.
+- Show Reading and Listening exercise types in the interface language, both during an activity and in its history.
+
+### Fixed
+
+- Keep Enter from sending an unfinished chat message when confirming text with an input method editor.
+- Use the language returned with Grammar, Vocabulary, and Phrasebook help to avoid showing help for a different native language. Saved lesson explanations and hints no longer assume the learner's current native language.
+- Reject unsupported study-language codes when an administrator creates an account.
 
 ## [1.14.25] - 2026-11-28
 

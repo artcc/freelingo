@@ -228,6 +228,8 @@ The Reading page keeps transient state locally. Its states are `loading`, `idle`
   `architecture-frontend.instructions.md` (Shared comprehension client).
 - Generating state adds a delay warning after 15 seconds.
 - Exercise state shows the passage and questions together; there is no audio or readiness gate.
+- The activity and history show the exercise type in the interface language. The backend stores and
+  returns the same `exercise_type` code (for example `article`) in every locale.
 - Submission becomes available when every received question index has an answer.
 - Quota exhaustion disables submission and adds an inline paywall while retaining the passage,
   questions, answers, and replay state. Confirmed access recovery restores manual submission without

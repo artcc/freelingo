@@ -21,6 +21,7 @@ import ro from '../../../messages/ro.json'
 import ru from '../../../messages/ru.json'
 import sv from '../../../messages/sv.json'
 import tr from '../../../messages/tr.json'
+import zhHans from '../../../messages/zh-Hans.json'
 
 const { searchParams, apiFetch } = vi.hoisted(() => ({
   searchParams: new URLSearchParams(),
@@ -52,6 +53,7 @@ const catalogs = {
   ru,
   sv,
   tr,
+  'zh-Hans': zhHans,
 }
 type Locale = keyof typeof catalogs
 
@@ -71,6 +73,7 @@ const spanishSubtitles: Record<Locale, string> = {
   ru: 'Язык: испанский. Для чего ты хочешь его использовать? Выбери все подходящие цели.',
   sv: 'Språk: Spanska. Vad vill du använda det till? Välj alla som passar.',
   tr: 'Dil: İspanyolca. Bu dili ne için kullanmak istiyorsunuz? Uygun olanların hepsini seçin.',
+  'zh-Hans': '你选择了西班牙语。你想用它做什么？可多选。',
 }
 
 const onIntlError = vi.fn()

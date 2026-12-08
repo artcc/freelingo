@@ -1,4 +1,24 @@
 {
+  "comprehensionExerciseTypes": {
+    "announcement": "Annonce",
+    "article": "Article",
+    "blog_post": "Billet de blog",
+    "conversation": "Conversation",
+    "debate": "Débat",
+    "dialogue": "Dialogue",
+    "email": "Courriel",
+    "essay": "Essai",
+    "interview": "Entretien",
+    "lecture": "Conférence",
+    "monologue": "Monologue",
+    "news": "Reportage",
+    "news_report": "Reportage d’actualité",
+    "notice": "Avis",
+    "podcast": "Podcast",
+    "review": "Critique",
+    "story": "Récit",
+    "voicemail": "Message vocal"
+  },
   "situations": {
     "title": "Entraîne-toi en situation réelle",
     "description": "Choisis un scénario et entraîne-toi à l'oral avec Lingu, qui jouera le rôle de ton interlocuteur.",
@@ -1108,6 +1128,7 @@
     "noPlanHint": "Prend environ 10 minutes"
   },
   "lesson": {
+    "savedHelp": "Aide enregistrée",
     "loading": "Chargement de la leçon...",
     "notFound": "Leçon introuvable",
     "backToPlan": "Retour au plan",
@@ -1588,7 +1609,8 @@
         "sv": "Suédois",
         "da": "Danois",
         "fi": "Finnois",
-        "hr": "Croate"
+        "hr": "Croate",
+        "zh-Hans": "Chinois simplifié"
       }
     }
   },
@@ -1848,6 +1870,7 @@
     "da": "Danois",
     "fi": "Finnois",
     "hr": "Croate",
+    "zh-Hans": "Chinois simplifié",
     "myLanguages": "Mes langues",
     "addLanguage": "Ajouter une langue",
     "selectLanguage": "Choisissez la langue que vous voulez apprendre",
@@ -2235,6 +2258,10 @@
     "version": "v1.14.30",
     "cta": "Compris",
     "entry1": {
+      "label": "Plus de langues pour utiliser FreeLingo",
+      "desc": "Tu peux désormais choisir le chinois simplifié comme langue de l’interface, comme langue maternelle ou pour les deux."
+    },
+    "entry2": {
       "label": "Une expérience plus fluide",
       "desc": "Nous avons aussi corrigé de petits bugs et peaufiné quelques détails pour rendre ton apprentissage quotidien avec FreeLingo encore plus agréable."
     }

@@ -147,8 +147,14 @@ accuracy and progression separately from structural integrity checks.
 
 Grammar, Vocabulary, and Phrasebook can generate additional help in the authenticated user's native
 language. The client chooses target resource/language but cannot override native language.
-Help labels resolve the profile's native-language code through the UI locale's `languages` catalog;
-`targetLanguages` names only learning languages and cannot label every native language.
+Each native-help response includes the cache row's `native_language` alongside `native_help`, whether
+the help was generated or reused. The client compares that code with the profile language captured
+when requesting the help. A mismatch offers a page reload instead of showing the content. Results
+from an obsolete resource or language request are discarded.
+
+Labels use the interface locale's `languages` catalog. Native explanations and notes use the
+confirmed `native_language` as their `lang`, with automatic text direction. Examples, vocabulary
+terms, and phrases in the study language keep their own target-language markup.
 
 Generated help is cached globally in `resource_native_helps` by resource type/key, target language,
 native language, and source-content hash. Changing hashed source data invalidates the cache.

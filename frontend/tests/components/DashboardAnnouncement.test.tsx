@@ -6,10 +6,11 @@ import { useAuthStore, type User } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
 
 const mockApiFetch = vi.hoisted(() => vi.fn())
+const currentLocale = vi.hoisted(() => ({ value: 'es' }))
 
 vi.mock('@/lib/api', () => ({ apiFetch: mockApiFetch }))
 vi.mock('next-intl', () => ({
-  useLocale: () => 'es',
+  useLocale: () => currentLocale.value,
   useTranslations: () => (key: string) => {
     if (key === 'announcementDismiss') return 'Cerrar anuncio'
     if (key === 'announcementDismissError') return 'No se pudo cerrar'
@@ -29,6 +30,7 @@ const user = {
 
 describe('DashboardAnnouncement', () => {
   beforeEach(() => {
+    currentLocale.value = 'es'
     mockApiFetch.mockReset()
     useAuthStore.setState({ user })
     useConfigStore.setState({
@@ -88,6 +90,16 @@ describe('DashboardAnnouncement', () => {
     expect(
       useAuthStore.getState().user?.dismissed_dashboard_banner_revision
     ).toBeNull()
+  })
+
+  it('shows the English text of a legacy announcement in the Chinese interface', () => {
+    currentLocale.value = 'zh-Hans'
+    render(<DashboardAnnouncement />)
+    expect(screen.getByText('News')).toBeVisible()
+    expect(screen.getByText('News').closest('[lang]')).toHaveAttribute(
+      'lang',
+      'en'
+    )
   })
 
   it('does not render when the user dismissed the current revision', () => {

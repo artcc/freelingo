@@ -7,35 +7,21 @@ import { Loader2, Megaphone, ShieldAlert } from 'lucide-react'
 import { AdminNav } from '@/components/admin/AdminNav'
 import { AdminPageHeader } from '@/components/admin/AdminShell'
 import { apiFetch } from '@/lib/api'
+import { SUPPORTED_LOCALES as BANNER_LOCALES } from '@/lib/locales'
 import type { DashboardBannerTranslation } from '@/store/config'
 import { useConfigStore } from '@/store/config'
 
-const BANNER_LOCALES = [
-  'en',
-  'es',
-  'fr',
-  'pt',
-  'de',
-  'it',
-  'ru',
-  'nl',
-  'pl',
-  'ro',
-  'tr',
-  'sv',
-  'da',
-  'fi',
-  'hr',
-] as const
-
 type BannerLocale = (typeof BANNER_LOCALES)[number]
 type BannerTranslations = Record<BannerLocale, DashboardBannerTranslation>
+type StoredTranslations = Partial<
+  Record<BannerLocale, DashboardBannerTranslation | null>
+>
 
 interface AdminDashboardBanner {
   source_locale: BannerLocale
   is_active: boolean
   revision: number
-  translations: Partial<BannerTranslations>
+  translations: StoredTranslations
   created_at: string
   updated_at: string
 }
@@ -46,9 +32,14 @@ const EMPTY_TRANSLATION: DashboardBannerTranslation = {
   description: '',
 }
 
-function emptyTranslations(): BannerTranslations {
+function editableTranslations(
+  stored: StoredTranslations = {}
+): BannerTranslations {
   return Object.fromEntries(
-    BANNER_LOCALES.map((locale) => [locale, { ...EMPTY_TRANSLATION }])
+    BANNER_LOCALES.map((locale) => [
+      locale,
+      stored[locale] ?? { ...EMPTY_TRANSLATION },
+    ])
   ) as BannerTranslations
 }
 
@@ -75,7 +66,7 @@ export default function AdminSystemPage() {
   const [sourceLocale, setSourceLocale] = useState<BannerLocale>(defaultLocale)
   const [source, setSource] = useState({ ...EMPTY_TRANSLATION })
   const [translations, setTranslations] =
-    useState<BannerTranslations>(emptyTranslations)
+    useState<BannerTranslations>(editableTranslations)
   const [hasTranslations, setHasTranslations] = useState(false)
   const [editorLocale, setEditorLocale] = useState<BannerLocale>(defaultLocale)
   const [isActive, setIsActive] = useState(true)
@@ -94,7 +85,7 @@ export default function AdminSystemPage() {
           setSource({
             ...(banner.translations[banner.source_locale] ?? EMPTY_TRANSLATION),
           })
-          setTranslations({ ...emptyTranslations(), ...banner.translations })
+          setTranslations(editableTranslations(banner.translations))
           setHasTranslations(true)
           setIsActive(banner.is_active)
           setRevision(banner.revision)
@@ -176,10 +167,7 @@ export default function AdminSystemPage() {
       const saved: AdminDashboardBanner = await response.json()
       setRevision(saved.revision)
       setUpdatedAt(saved.updated_at)
-      const savedTranslations = {
-        ...emptyTranslations(),
-        ...saved.translations,
-      }
+      const savedTranslations = editableTranslations(saved.translations)
       setTranslations(savedTranslations)
       setIsActive(saved.is_active)
       useConfigStore.setState({

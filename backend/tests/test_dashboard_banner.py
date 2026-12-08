@@ -1,12 +1,31 @@
 from __future__ import annotations
 
 import pytest
+from pydantic import ValidationError
 
 from app.models.dashboard_banner import DashboardBanner
+from app.schemas.auth import SUPPORTED_UI_LOCALES
 from app.schemas.dashboard_banner import DashboardBannerTranslationResponse
 from app.services.llm_adapter import LLMError
 
-LOCALES = ("en", "es", "fr", "pt", "de", "it", "ru", "nl", "pl", "ro", "tr", "sv", "da", "fi", "hr")
+LOCALES = (
+    "en",
+    "es",
+    "fr",
+    "pt",
+    "de",
+    "it",
+    "ru",
+    "nl",
+    "pl",
+    "ro",
+    "tr",
+    "sv",
+    "da",
+    "fi",
+    "hr",
+    "zh-Hans",
+)
 
 
 def banner_translations(label: str = "Notice") -> dict[str, dict[str, str]]:
@@ -47,16 +66,13 @@ async def test_config_and_admin_banner_default_to_null(client, admin_user):
 
 
 @pytest.mark.asyncio
-async def test_existing_ten_locale_banner_remains_readable_until_turkish_is_added(
-    client, admin_user, db_session
+@pytest.mark.parametrize("legacy_count", [10, 11, 12, 13, 14, 15])
+async def test_legacy_banner_remains_readable_until_all_missing_translations_are_added(
+    client, admin_user, db_session, legacy_count
 ):
     _, headers = admin_user
-    legacy_translations = banner_translations()
-    legacy_translations.pop("tr")
-    legacy_translations.pop("sv")
-    legacy_translations.pop("da")
-    legacy_translations.pop("fi")
-    legacy_translations.pop("hr")
+    translations = banner_translations()
+    legacy_translations = {locale: translations[locale] for locale in LOCALES[:legacy_count]}
     db_session.add(
         DashboardBanner(
             id=1,
@@ -79,142 +95,41 @@ async def test_existing_ten_locale_banner_remains_readable_until_turkish_is_adde
         "translations": legacy_translations,
     }
 
-    missing_tr = await client.put(
+    incomplete = await client.put(
         "/api/admin/dashboard-banner",
         headers=headers,
         json=banner_update(translations=legacy_translations),
     )
-    assert missing_tr.status_code == 422
+    assert incomplete.status_code == 422
 
-
-@pytest.mark.asyncio
-async def test_existing_eleven_locale_banner_remains_readable_until_swedish_is_added(
-    client, admin_user, db_session
-):
-    _, headers = admin_user
-    legacy_translations = banner_translations()
-    legacy_translations.pop("sv")
-    legacy_translations.pop("da")
-    legacy_translations.pop("fi")
-    legacy_translations.pop("hr")
-    db_session.add(
-        DashboardBanner(
-            id=1,
-            source_locale="en",
-            is_active=True,
-            translations=legacy_translations,
-            revision=5,
-        )
-    )
-    await db_session.commit()
-
-    response = await client.get("/api/admin/dashboard-banner", headers=headers)
-    assert response.status_code == 200
-    assert response.json()["translations"] == legacy_translations
-    assert response.json()["revision"] == 5
-
-    missing_sv = await client.put(
-        "/api/admin/dashboard-banner",
-        headers=headers,
-        json=banner_update(translations=legacy_translations),
-    )
-    assert missing_sv.status_code == 422
-
-
-@pytest.mark.asyncio
-async def test_existing_twelve_locale_banner_remains_readable_until_danish_is_added(
-    client, admin_user, db_session
-):
-    _, headers = admin_user
-    translations = banner_translations()
-    translations.pop("da")
-    translations.pop("fi")
-    translations.pop("hr")
-    db_session.add(
-        DashboardBanner(
-            id=1,
-            source_locale="en",
-            is_active=True,
-            translations=translations,
-            revision=6,
-        )
-    )
-    await db_session.commit()
-
-    response = await client.get("/api/admin/dashboard-banner", headers=headers)
-    assert response.status_code == 200
-    assert response.json()["translations"] == translations
-    assert response.json()["revision"] == 6
-
-    missing_da = await client.put(
+    completed = await client.put(
         "/api/admin/dashboard-banner",
         headers=headers,
         json=banner_update(translations=translations),
     )
-    assert missing_da.status_code == 422
+    assert completed.status_code == 200
+    assert completed.json()["revision"] == 5
+    assert completed.json()["translations"] == translations
 
 
-@pytest.mark.asyncio
-async def test_existing_thirteen_locale_banner_remains_readable_until_finnish_is_added(
-    client, admin_user, db_session
-):
-    _, headers = admin_user
+def test_translation_result_uses_canonical_locale_for_schema_and_round_trip():
     translations = banner_translations()
-    translations.pop("fi")
-    translations.pop("hr")
-    db_session.add(
-        DashboardBanner(
-            id=1,
-            source_locale="en",
-            is_active=True,
-            translations=translations,
-            revision=7,
-        )
+    payload = {"translations": translations}
+    result = DashboardBannerTranslationResponse.model_validate(payload)
+    assert result.model_dump() == payload
+    assert (
+        DashboardBannerTranslationResponse.model_validate_json(result.model_dump_json()) == result
     )
-    await db_session.commit()
+    schema = DashboardBannerTranslationResponse.model_json_schema()
+    fields = schema["$defs"]["DashboardBannerTranslations"]
+    assert set(fields["required"]) == set(fields["properties"]) == SUPPORTED_UI_LOCALES
 
-    response = await client.get("/api/admin/dashboard-banner", headers=headers)
-    assert response.status_code == 200
-    assert response.json()["translations"] == translations
-    assert response.json()["revision"] == 7
-
-    missing_fi = await client.put(
-        "/api/admin/dashboard-banner",
-        headers=headers,
-        json=banner_update(translations=translations),
-    )
-    assert missing_fi.status_code == 422
-
-
-@pytest.mark.asyncio
-async def test_existing_fourteen_locale_banner_remains_readable_until_croatian_is_added(
-    client, admin_user, db_session
-):
-    _, headers = admin_user
-    translations = banner_translations()
-    translations.pop("hr")
-    db_session.add(
-        DashboardBanner(
-            id=1,
-            source_locale="en",
-            is_active=True,
-            translations=translations,
-            revision=8,
-        )
-    )
-    await db_session.commit()
-
-    response = await client.get("/api/admin/dashboard-banner", headers=headers)
-    assert response.status_code == 200
-    assert response.json()["translations"] == translations
-    assert response.json()["revision"] == 8
-
-    missing_hr = await client.put(
-        "/api/admin/dashboard-banner",
-        headers=headers,
-        json=banner_update(translations=translations),
-    )
-    assert missing_hr.status_code == 422
+    chinese = translations.pop("zh-Hans")
+    with pytest.raises(ValidationError):
+        DashboardBannerTranslationResponse.model_validate(payload)
+    translations["zh_hans"] = chinese
+    with pytest.raises(ValidationError):
+        DashboardBannerTranslationResponse.model_validate(payload)
 
 
 @pytest.mark.asyncio
@@ -246,7 +161,7 @@ async def test_translate_banner_returns_all_locales_and_preserves_stripped_sourc
 ):
     _, headers = admin_user
     generated = banner_translations("Generated")
-    generated["en"] = {
+    generated["zh-Hans"] = {
         "title": "Wrong source",
         "subtitle": "Wrong source",
         "description": "Wrong source",
@@ -254,6 +169,8 @@ async def test_translate_banner_returns_all_locales_and_preserves_stripped_sourc
 
     async def fake_structured_output(messages, schema):
         assert "plain text only" in messages[0]["content"]
+        assert "Source locale: zh-Hans" in messages[0]["content"]
+        assert "Simplified Chinese for zh-Hans" in messages[0]["content"]
         assert schema is DashboardBannerTranslationResponse
         return schema(translations=generated)
 
@@ -265,26 +182,24 @@ async def test_translate_banner_returns_all_locales_and_preserves_stripped_sourc
         "/api/admin/dashboard-banner/translate",
         headers=headers,
         json={
-            "source_locale": "en",
-            "title": "  Planned maintenance  ",
-            "subtitle": "  Brief interruption  ",
-            "description": "  Service returns shortly.  ",
+            "source_locale": "zh-Hans",
+            "title": "  维护通知  ",
+            "subtitle": "  服务将短暂中断  ",
+            "description": "  维护结束后即可继续使用。  ",
         },
     )
 
     assert response.status_code == 200
     translations = response.json()["translations"]
     assert set(translations) == set(LOCALES)
-    assert translations["en"] == {
-        "title": "Planned maintenance",
-        "subtitle": "Brief interruption",
-        "description": "Service returns shortly.",
+    assert translations["zh-Hans"] == {
+        "title": "维护通知",
+        "subtitle": "服务将短暂中断",
+        "description": "维护结束后即可继续使用。",
     }
-    assert "tr" in translations
-    assert "sv" in translations
-    assert "da" in translations
-    assert "fi" in translations
-    assert "hr" in translations
+    for locale in LOCALES:
+        if locale != "zh-Hans":
+            assert translations[locale] == generated[locale]
 
     # Translation is a preview and must not create the singleton.
     banner_response = await client.get("/api/admin/dashboard-banner", headers=headers)
@@ -297,7 +212,7 @@ async def test_translate_banner_accepts_turkish_source(client, admin_user, monke
     generated = banner_translations("Generated")
 
     async def fake_structured_output(messages, schema):
-        assert "all fifteen requested locales" in messages[0]["content"]
+        assert "all sixteen requested locales" in messages[0]["content"]
         assert "Source locale: tr" in messages[0]["content"]
         return schema(translations=generated)
 
@@ -414,12 +329,13 @@ async def test_banner_revision_changes_only_for_content_and_public_config_hides_
         headers=headers,
         json=banner_update(
             active=True,
-            source_locale="fr",
+            source_locale="zh-Hans",
             translations=changed_translations,
         ),
     )
     assert source_changed.status_code == 200
     assert source_changed.json()["revision"] == 3
+    assert source_changed.json()["source_locale"] == "zh-Hans"
 
 
 @pytest.mark.asyncio

@@ -14,6 +14,7 @@ from app.models.lesson import Exercise, Lesson
 from app.models.user_language import UserLanguage
 from app.routers import conversation as router
 from app.routers import flashcards as flashcards_router
+from app.schemas.auth import SUPPORTED_LANGUAGES
 from app.schemas.flashcards import GeneratedFlashcard
 from app.services.conversation_pipeline import ConversationPipeline
 from app.services.language_helpers import lesson_practice_title
@@ -461,13 +462,12 @@ async def test_practice_context_survives_greeting_history_truncation_and_memory_
     assert "LESSON_CONTEXT_MARKER" in pipeline.system_prompt
 
 
-@pytest.mark.parametrize(
-    "locale",
-    ["en", "es", "fr", "pt", "de", "it", "pl", "nl", "ro", "ru", "tr", "sv", "da", "fi", "hr"],
-)
+@pytest.mark.parametrize("locale", sorted(SUPPORTED_LANGUAGES))
 def test_practice_title_fits_storage_and_has_localized_prefix(locale):
     title = lesson_practice_title(locale, "A" * 255)
     assert len(title) == 200
     assert title.endswith("A")
     if locale != "en":
         assert not title.startswith("Practice:")
+    if locale == "zh-Hans":
+        assert title == "练习：" + "A" * 197

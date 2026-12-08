@@ -23,6 +23,7 @@ vi.mock('next/navigation', () => ({
 }))
 
 vi.mock('next-intl', () => ({
+  useLocale: () => 'en',
   useTranslations: (namespace: string) => (key: string) =>
     `${namespace}.${key}`,
 }))
@@ -320,7 +321,10 @@ describe('registration availability', () => {
       await waitFor(() => expect(useConfigStore.getState().loaded).toBe(true))
       expect(
         screen.getByRole('link', { name: 'auth.register.login' })
-      ).toHaveAttribute('href', `/login?plan=${plan}&invite=token%2Bwith%2Fsymbols`)
+      ).toHaveAttribute(
+        'href',
+        `/login?plan=${plan}&invite=token%2Bwith%2Fsymbols`
+      )
       for (const page of ['terms', 'privacy']) {
         expect(
           screen.getByRole('link', { name: `auth.register.${page}Link` })

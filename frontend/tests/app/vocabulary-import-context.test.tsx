@@ -368,8 +368,9 @@ it.each(['language', 'account', 'native-language', 'plan'] as const)(
     )
     expect(helps).toBe(2)
     expect(oldSignal.aborted).toBe(true)
-    const response = (summary: string) =>
+    const response = (summary: string, nativeLanguage: string) =>
       json({
+        native_language: nativeLanguage,
         native_help: {
           summary,
           study_tips: [],
@@ -379,12 +380,16 @@ it.each(['language', 'account', 'native-language', 'plan'] as const)(
           practice_prompts: [],
         },
       })
-    await act(async () => oldHelp(response('Obsolete English help')))
+    await act(async () => oldHelp(response('Obsolete English help', 'es')))
     expect(screen.queryByText('Obsolete English help')).not.toBeInTheDocument()
     expect(
       screen.getByText(`Preparing help in ${language}...`)
     ).toBeInTheDocument()
-    await act(async () => newHelp(response('Current help')))
+    await act(async () =>
+      newHelp(
+        response('Current help', change === 'native-language' ? 'fr' : 'es')
+      )
+    )
     expect(screen.getByText('Current help')).toBeInTheDocument()
   }
 )

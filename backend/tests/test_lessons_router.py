@@ -929,9 +929,16 @@ async def test_answer_fill_blank_llm_fallback_correct(client, test_user, db_sess
 
 
 @pytest.mark.asyncio
-async def test_answer_fill_blank_llm_fallback_wrong(client, test_user, db_session):
+@pytest.mark.parametrize(
+    ("native_language", "expected_feedback"),
+    [("es", "La respuesta correcta es: Her"), ("zh-Hans", "正确答案是：Her")],
+)
+async def test_answer_fill_blank_llm_fallback_wrong(
+    client, test_user, db_session, native_language, expected_feedback
+):
     """When LLM fails, fallback string comparison marks wrong answer."""
     user, headers = test_user
+    user.native_language = native_language
     lesson, exercise = await _create_lesson_with_exercise(
         db_session,
         user.id,
@@ -954,8 +961,7 @@ async def test_answer_fill_blank_llm_fallback_wrong(client, test_user, db_sessio
     assert response.status_code == 200
     data = response.json()
     assert data["score"] == 0.0
-    assert "Her" in data["feedback"]
-    assert "La respuesta correcta" in data["feedback"]
+    assert data["feedback"] == expected_feedback
 
 
 @pytest.mark.asyncio

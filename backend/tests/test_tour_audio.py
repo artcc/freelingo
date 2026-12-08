@@ -27,22 +27,33 @@ async def test_narration_requires_authentication(client, tour_service):
     tour_service.synthesize.assert_not_called()
 
 
-async def test_client_text_interface_language_and_voice_are_cached(client, test_user, tour_service):
+@pytest.mark.parametrize(
+    ("locale", "text"), [("fr", "Pratiquez avec Lingu."), ("zh-Hans", "和 Lingu 一起练习。")]
+)
+async def test_client_text_interface_language_and_voice_are_cached(
+    client, test_user, tour_service, locale, text
+):
     _, headers = test_user
-    url = "/api/tts/tour/fr/step6"
-    body = {"text": "Pratiquez avec Lingu.", "voice": "male"}
+    url = f"/api/tts/tour/{locale}/step6"
+    body = {"text": text, "voice": "male"}
     first = await client.post(url, headers=headers, json=body)
     second = await client.post(url, headers=headers, json=body)
     assert first.status_code == second.status_code == 200
     assert first.content == second.content == b"RIFFtour-audio"
     assert first.headers["content-type"] == "audio/wav"
     assert first.headers["cache-control"] == "no-store"
-    tour_service.synthesize.assert_awaited_once_with(body["text"], "male", language="fr")
+    tour_service.synthesize.assert_awaited_once_with(text, "male", language=locale)
 
 
 @pytest.mark.parametrize(
     ("path", "voice", "status"),
-    [("xx/step1", None, 404), ("es/step8", None, 404), ("es/step1", "unknown", 400)],
+    [
+        ("xx/step1", None, 404),
+        ("zh-CN/step1", None, 404),
+        ("zh-Hant/step1", None, 404),
+        ("es/step8", None, 404),
+        ("es/step1", "unknown", 400),
+    ],
 )
 async def test_locale_step_and_voice_are_validated(
     client, test_user, tour_service, path, voice, status

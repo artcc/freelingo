@@ -25,12 +25,22 @@ describe('initial browser locale', () => {
     expect(reload).toHaveBeenCalledOnce()
   })
 
-  it.each(['en', 'es'])('preserves an explicit %s cookie without a marker', async (locale) => {
-    document.cookie = `NEXT_LOCALE=${locale};path=/`
+  it('stores the supported script rather than the browser region', async () => {
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['zh-CN', 'fr'])
     await import('@/instrumentation-client')
-    expect(document.cookie).toContain(`NEXT_LOCALE=${locale}`)
-    expect(reload).not.toHaveBeenCalled()
+    expect(document.cookie).toContain('NEXT_LOCALE=zh-Hans')
+    expect(reload).toHaveBeenCalledOnce()
   })
+
+  it.each(['en', 'es', 'zh-Hans'])(
+    'preserves an explicit %s cookie without a marker',
+    async (locale) => {
+      document.cookie = `NEXT_LOCALE=${locale};path=/`
+      await import('@/instrumentation-client')
+      expect(document.cookie).toContain(`NEXT_LOCALE=${locale}`)
+      expect(reload).not.toHaveBeenCalled()
+    }
+  )
 
   it('does not repeat detection after it has been marked', async () => {
     document.cookie = 'LOCALE_DETECTED=1;path=/'

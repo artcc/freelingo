@@ -298,6 +298,9 @@ Text chat stores conversations and messages in PostgreSQL and isolates retrieval
 It can operate without a plan using A2 and the active language or `en-GB`; with a plan, persisted plan
 level and language are authoritative.
 
+Enter sends the written-chat draft unless the learner is composing text with an input method editor
+(IME). Enter used to confirm a candidate leaves the draft unsent. Shift+Enter also leaves it unsent.
+
 Tutor context includes profile, goals, plan/progress information, native and target languages, and
 global memories. It does not currently inject a current-unit topic list or recent-mistake list.
 Lingu prioritizes conversational continuity and selective corrections, responding primarily in the
@@ -460,14 +463,18 @@ pedagogical support, generated memories, deterministic learning feedback, voice-
 account emails use the native language where their domain contracts specify it. Administrator email
 notifications use the first administrator's native language with English fallback.
 
-The interface locales are `en`, `es`, `fr`, `pt`, `de`, `it`, `pl`, `nl`, `ro`, `ru`, `tr`, `sv`, `da`, `fi`, and `hr`. Locale
-resolution uses `NEXT_LOCALE`, then `Accept-Language`, then English. Only header entries with a parsed
+The sixteen interface and native-language codes are `en`, `es`, `fr`, `pt`, `de`, `it`, `pl`, `nl`,
+`ro`, `ru`, `tr`, `sv`, `da`, `fi`, `hr`, and `zh-Hans`. For Simplified Chinese, account fields use
+exactly `zh-Hans`; interface copy and native-language support use mainland Mandarin written in
+simplified characters. The Chinese study language retains its separate code, `zh-CN`.
+
+Interface resolution uses `NEXT_LOCALE`, then `Accept-Language`, then English. Only header entries with a parsed
 quality greater than 0 and no greater than 1 are considered. Middleware and the initial browser
 check use the same matcher. For Chinese, explicit `Hans` or `Hant` takes precedence over region.
 Without an explicit script, CN/SG imply `zh-Hans` and TW/HK/MO imply `zh-Hant`. Bare `zh`, other
 regions without a script, and other explicit scripts do not imply either writing system.
 An unavailable script is skipped in favor of the next preferred language, never the other script.
-Neither Chinese script is currently enabled for the interface. Other current locales match by base
+`zh-Hans` is supported; `zh-Hant` is skipped. Other current locales match by base
 language. The initial browser check uses `navigator.languages` in order, falling back to
 `navigator.language` if the list is empty, and preserves a supported `NEXT_LOCALE` value even when
 `LOCALE_DETECTED` is absent. Middleware passes the selected

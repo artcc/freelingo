@@ -93,9 +93,7 @@ function mockMapUserImpl(data: Record<string, any>, current: any) {
 function inputAfterLabelText(text: string) {
   const label = screen.getByText(text)
   return label.parentElement!.querySelector('input, textarea, select') as
-    | HTMLInputElement
-    | HTMLTextAreaElement
-    | HTMLSelectElement
+    HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
 }
 
 function selectAfterLabelText(text: string) {
@@ -893,6 +891,7 @@ describe('ProfileSection', () => {
     expect(options).toContain('da')
     expect(options).toContain('fi')
     expect(options).toContain('hr')
+    expect(options).toContain('zh-Hans')
   })
 
   it('renders all ui locale options', () => {
@@ -914,6 +913,28 @@ describe('ProfileSection', () => {
     expect(options).toContain('da')
     expect(options).toContain('fi')
     expect(options).toContain('hr')
+    expect(options).toContain('zh-Hans')
+  })
+
+  it('saves Simplified Chinese as native without changing UI or study language', async () => {
+    mockApiFetch.mockResolvedValue({
+      ok: true,
+      json: async () => ({
+        id: 1,
+        native_language: 'zh-Hans',
+        ui_locale: 'en',
+      }),
+    })
+    render(<ProfileSection />)
+    fireEvent.change(screen.getByRole('combobox', { name: 'nativeLanguage' }), {
+      target: { value: 'zh-Hans' },
+    })
+    fireEvent.click(screen.getByText('saveChanges'))
+    await screen.findByText(/saved/)
+    const body = JSON.parse(mockApiFetch.mock.calls[0][1].body)
+    expect(body).toMatchObject({ native_language: 'zh-Hans', ui_locale: 'en' })
+    expect(body).not.toHaveProperty('target_language')
+    expect(document.cookie).toContain('NEXT_LOCALE=en')
   })
 
   // ── Avatar upload buttons ───────────────────────────────────

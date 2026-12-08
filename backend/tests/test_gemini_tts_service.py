@@ -122,6 +122,7 @@ async def test_request_contract_returns_original_wav(service, mock_http, voice, 
         ("ja", "ja-JP"),
         ("ko", "ko-KR"),
         ("zh", "zh-CN"),
+        ("zh-Hans", "zh-CN"),
         ("pl", "pl-PL"),
         ("nl", "nl-NL"),
         ("ro", "ro-RO"),
@@ -281,6 +282,9 @@ def test_cache_tracks_effective_configuration_and_language(service, monkeypatch)
     assert key != service.get_cache_key("Text", language="en-US")
     assert key != service.get_cache_key("Text")
     assert key != service.get_cache_key("Other text", language="en-GB")
+    mandarin = service.get_cache_key("你好", language="zh-Hans")
+    assert mandarin == service.get_cache_key("你好", language="zh-CN")
+    assert mandarin != service.get_cache_key("你好", language="zh-TW")
     assert service.get_cache_key("Text", language="pt-PT") != service.get_cache_key(
         "Text", language="pt-BR"
     )

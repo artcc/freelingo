@@ -42,6 +42,14 @@ def _get_mail_config() -> ConnectionConfig:
 
 
 _VERIFY_I18N: dict[str, dict[str, str]] = {
+    "zh-Hans": {
+        "greeting": "{name}，你好！",
+        "subject": "验证你的 FreeLingo 账号",
+        "body": "感谢你注册 FreeLingo。<br />请点击下方按钮验证邮箱。链接在 <strong>24 小时</strong>内有效。",
+        "button": "验证我的账号",
+        "link_fallback": "如果点击按钮后没有反应，请将以下链接复制到浏览器地址栏中打开：",
+        "footer": "如果这个账号不是你注册的，请忽略这封邮件。",
+    },
     "en": {
         "greeting": "Hi {name},",
         "subject": "Verify your FreeLingo account",
@@ -165,6 +173,14 @@ _VERIFY_I18N: dict[str, dict[str, str]] = {
 }
 
 _RESET_I18N: dict[str, dict[str, str]] = {
+    "zh-Hans": {
+        "greeting": "{name}，你好！",
+        "subject": "重置你的 FreeLingo 密码",
+        "body": "我们收到了你的 FreeLingo 账号的密码重置请求。<br />请点击下方按钮设置新密码。链接在 <strong>1 小时</strong>内有效。",
+        "button": "重置密码",
+        "link_fallback": "如果点击按钮后没有反应，请将以下链接复制到浏览器地址栏中打开：",
+        "footer": "如果你没有申请重置密码，请忽略这封邮件。",
+    },
     "en": {
         "greeting": "Hi {name},",
         "subject": "Reset your FreeLingo password",
@@ -288,6 +304,16 @@ _RESET_I18N: dict[str, dict[str, str]] = {
 }
 
 _WELCOME_I18N: dict[str, dict[str, str]] = {
+    "zh-Hans": {
+        "subject": "欢迎使用 FreeLingo！",
+        "greeting": "{name}，你好！",
+        "body": "你的账号已准备就绪。按以下步骤开始学习吧：",
+        "step1": "完成<strong>水平测试</strong>，了解你目前的语言水平（A1–C2）、强项和薄弱环节。",
+        "step2": "根据你的水平和目标生成<strong>学习计划</strong>，每周学什么一目了然。",
+        "step3": "完成今天的第一节课，开启你的连续学习记录。",
+        "button": "进入学习主页",
+        "footer": "祝你学习愉快！",
+    },
     "en": {
         "subject": "Welcome to FreeLingo!",
         "greeting": "Hi {name},",
@@ -442,6 +468,12 @@ _WELCOME_I18N: dict[str, dict[str, str]] = {
 
 
 _DELETION_I18N: dict[str, dict[str, str]] = {
+    "zh-Hans": {
+        "subject": "你的 FreeLingo 账号已注销",
+        "greeting": "{name}，你好！",
+        "body": "你的 FreeLingo 账号已注销。我们已从服务器中永久删除你的所有数据。",
+        "footer": "如果你没有申请注销账号，请立即联系我们。",
+    },
     "en": {
         "subject": "Your FreeLingo account has been deleted",
         "greeting": "Hi {name},",
@@ -535,6 +567,15 @@ _DELETION_I18N: dict[str, dict[str, str]] = {
 }
 
 _CONTACT_I18N: dict[str, dict[str, str]] = {
+    "zh-Hans": {
+        "email_title": "联系表单留言",
+        "subject_prefix": "【FreeLingo 用户来信】",
+        "logo": "FreeLingo：联系表单",
+        "from_label": "发件人",
+        "subject_label": "主题",
+        "message_label": "留言内容",
+        "footer": "此邮件通过 FreeLingo 联系表单发送",
+    },
     "en": {
         "email_title": "Contact form message",
         "subject_prefix": "[FreeLingo Contact]",
@@ -673,6 +714,19 @@ _CONTACT_I18N: dict[str, dict[str, str]] = {
 }
 
 _FEEDBACK_I18N: dict[str, dict[str, str]] = {
+    "zh-Hans": {
+        "email_title": "收到新的用户反馈",
+        "logo": "FreeLingo：新反馈",
+        "feature_label": "功能建议",
+        "bug_label": "问题报告",
+        "feature_subject_prefix": "【功能建议】",
+        "bug_subject_prefix": "【问题报告】",
+        "author_label": "提交人",
+        "title_label": "标题",
+        "description_label": "详细说明",
+        "cta": "前往管理后台查看",
+        "footer": "FreeLingo 用户反馈区",
+    },
     "en": {
         "email_title": "New feedback submitted",
         "logo": "FreeLingo: New Feedback",
@@ -871,6 +925,18 @@ _FEEDBACK_I18N: dict[str, dict[str, str]] = {
 }
 
 _REVIEW_I18N: dict[str, dict[str, str]] = {
+    "zh-Hans": {
+        "email_title": "收到新的用户评价",
+        "subject_prefix": "【新评价】",
+        "logo": "FreeLingo：新评价",
+        "author_label": "评价人",
+        "rating_label": "评分",
+        "language_label": "正在学习的语言",
+        "comment_label": "评价内容",
+        "empty_comment": "未填写评价内容。",
+        "cta": "前往管理后台查看",
+        "footer": "FreeLingo 评价审核",
+    },
     "en": {
         "email_title": "New review submitted",
         "subject_prefix": "[New Review]",
@@ -1054,11 +1120,18 @@ _REVIEW_I18N: dict[str, dict[str, str]] = {
 }
 
 
+def _localized_strings(
+    catalog: dict[str, dict[str, str]], locale: str
+) -> tuple[str, dict[str, str]]:
+    resolved = locale if locale in catalog else "en"
+    return resolved, catalog[resolved]
+
+
 def _render_template(name: str, context: dict, locale: str = "en") -> str:
     """Render a plain HTML template, escaping interpolated values by default."""
     path = _TEMPLATES_DIR / name
     html = path.read_text(encoding="utf-8")
-    context = {**context, "locale": locale if locale in _VERIFY_I18N else "en"}
+    context = {**context, "locale": locale}
     for key, value in context.items():
         rendered = str(value) if isinstance(value, _SafeHtml) else escape(str(value), quote=True)
         html = html.replace(f"{{{{{key}}}}}", rendered)
@@ -1085,11 +1158,12 @@ async def send_verification_email(
     """Send email verification link in the user's native language."""
     if not settings.EMAIL_ENABLED:
         return
-    strings = _VERIFY_I18N.get(locale, _VERIFY_I18N["en"])
+    locale, strings = _localized_strings(_VERIFY_I18N, locale)
     url = f"{settings.APP_BASE_URL}/verify-email?token={token}"
     html = _render_template(
         "verify_email.html",
         {
+            "email_title": strings["subject"],
             "greeting": strings["greeting"].format(name=display_name),
             "body": _safe_html(strings["body"]),
             "button": strings["button"],
@@ -1109,11 +1183,12 @@ async def send_reset_password_email(
     """Send password reset link in the user's native language."""
     if not settings.EMAIL_ENABLED:
         return
-    strings = _RESET_I18N.get(locale, _RESET_I18N["en"])
+    locale, strings = _localized_strings(_RESET_I18N, locale)
     url = f"{settings.APP_BASE_URL}/reset-password?token={token}"
     html = _render_template(
         "reset_password.html",
         {
+            "email_title": strings["subject"],
             "greeting": strings["greeting"].format(name=display_name),
             "body": _safe_html(strings["body"]),
             "button": strings["button"],
@@ -1131,11 +1206,12 @@ async def send_welcome_email(to: str, display_name: str, locale: str = "en") -> 
     """Send a welcome email with onboarding steps in the user's native language."""
     if not settings.EMAIL_ENABLED:
         return
-    strings = _WELCOME_I18N.get(locale, _WELCOME_I18N["en"])
+    locale, strings = _localized_strings(_WELCOME_I18N, locale)
     url = f"{settings.APP_BASE_URL}/dashboard"
     html = _render_template(
         "welcome.html",
         {
+            "email_title": strings["subject"],
             "greeting": strings["greeting"].format(name=display_name),
             "body": _safe_html(strings["body"]),
             "step1": _safe_html(strings["step1"]),
@@ -1160,7 +1236,7 @@ async def send_contact_email(
     if not settings.CONTACT_EMAIL:
         logger.warning("CONTACT_EMAIL is not configured — contact form submission dropped")
         return
-    strings = _CONTACT_I18N.get(locale, _CONTACT_I18N["en"])
+    locale, strings = _localized_strings(_CONTACT_I18N, locale)
     html = _render_template(
         "contact.html",
         {
@@ -1196,10 +1272,11 @@ async def send_account_deleted_email(to: str, display_name: str, locale: str = "
     """Send account deletion confirmation in the user's native language."""
     if not settings.EMAIL_ENABLED:
         return
-    strings = _DELETION_I18N.get(locale, _DELETION_I18N["en"])
+    locale, strings = _localized_strings(_DELETION_I18N, locale)
     html = _render_template(
         "account_deleted.html",
         {
+            "email_title": strings["subject"],
             "greeting": strings["greeting"].format(name=display_name),
             "body": _safe_html(strings["body"]),
             "footer": strings["footer"],
@@ -1229,7 +1306,7 @@ async def send_feedback_notification(
     if not settings.CONTACT_EMAIL:
         logger.warning("CONTACT_EMAIL is not configured — feedback notification dropped")
         return
-    strings = _FEEDBACK_I18N.get(locale, _FEEDBACK_I18N["en"])
+    locale, strings = _localized_strings(_FEEDBACK_I18N, locale)
     type_label = strings["feature_label"] if entry_type == "feature" else strings["bug_label"]
     admin_url = f"{settings.APP_BASE_URL}/admin/feedback"
     html = _render_template(
@@ -1279,7 +1356,7 @@ async def send_review_notification(
     if not settings.CONTACT_EMAIL:
         logger.warning("CONTACT_EMAIL is not configured — review notification dropped")
         return
-    strings = _REVIEW_I18N.get(locale, _REVIEW_I18N["en"])
+    locale, strings = _localized_strings(_REVIEW_I18N, locale)
     admin_url = f"{settings.APP_BASE_URL}/admin/reviews"
     html = _render_template(
         "review_submitted.html",

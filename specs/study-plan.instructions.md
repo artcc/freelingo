@@ -193,6 +193,10 @@ metadata.
 
 Existing lesson JSON with only the older core vocabulary/explanation fields remains readable. Runtime
 response mapping must tolerate absent optional native-support and enriched-vocabulary fields.
+Saved lesson explanations, exercise explanations, and hints do not record which native language
+they were written in. Display them with a neutral, localized label such as “Saved help” or “Hint”,
+even if the profile now names another language. A control requesting new help may name the current
+native language. Question translations have their own language and source checks below.
 
 ## Lesson lifecycle
 

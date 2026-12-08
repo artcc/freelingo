@@ -1,4 +1,24 @@
 {
+  "comprehensionExerciseTypes": {
+    "announcement": "Obavijest preko razglasa",
+    "article": "Članak",
+    "blog_post": "Objava na blogu",
+    "conversation": "Razgovor",
+    "debate": "Rasprava",
+    "dialogue": "Dijalog",
+    "email": "E-poruka",
+    "essay": "Esej",
+    "interview": "Intervju",
+    "lecture": "Predavanje",
+    "monologue": "Monolog",
+    "news": "Vijest",
+    "news_report": "Novinski izvještaj",
+    "notice": "Obavijest",
+    "podcast": "Podcast",
+    "review": "Recenzija",
+    "story": "Priča",
+    "voicemail": "Glasovna poruka"
+  },
   "situations": {
     "title": "Vježbaj stvarne situacije",
     "description": "Odaberi scenarij i vježbaj govor s Linguom, koji će glumiti osobu s kojom trebaš razgovarati.",
@@ -1108,6 +1128,7 @@
     "noPlanHint": "Traje oko 10 minuta"
   },
   "lesson": {
+    "savedHelp": "Spremljena pomoć",
     "loading": "Učitavanje lekcije...",
     "notFound": "Lekcija nije pronađena",
     "backToPlan": "Natrag na plan",
@@ -1588,7 +1609,8 @@
         "sv": "Švedski",
         "da": "Danski",
         "fi": "Finski",
-        "hr": "Hrvatski"
+        "hr": "Hrvatski",
+        "zh-Hans": "Kineski (pojednostavljeni)"
       }
     }
   },
@@ -1848,6 +1870,7 @@
     "da": "Danski",
     "fi": "Finski",
     "hr": "Hrvatski",
+    "zh-Hans": "Kineski (pojednostavljeni)",
     "myLanguages": "Moji jezici",
     "addLanguage": "Dodaj novi jezik",
     "selectLanguage": "Odaberi jezik koji želiš učiti",
@@ -2235,6 +2258,10 @@
     "version": "v1.14.30",
     "cta": "Razumijem",
     "entry1": {
+      "label": "Više jezika za korištenje aplikacije FreeLingo",
+      "desc": "Sada možeš odabrati pojednostavljeni kineski kao jezik sučelja, kao materinski jezik ili kao oboje."
+    },
+    "entry2": {
       "label": "Ugodnije iskustvo",
       "desc": "Ispravili smo i manje pogreške te doradili pojedinosti kako bi svakodnevno učenje uz FreeLingo bilo ugodnije."
     }

@@ -1,4 +1,24 @@
 {
+  "comprehensionExerciseTypes": {
+    "announcement": "Anons",
+    "article": "Makale",
+    "blog_post": "Blog yazısı",
+    "conversation": "Sohbet",
+    "debate": "Münazara",
+    "dialogue": "Diyalog",
+    "email": "E-posta",
+    "essay": "Deneme",
+    "interview": "Röportaj",
+    "lecture": "Konferans",
+    "monologue": "Monolog",
+    "news": "Haber",
+    "news_report": "Haber dosyası",
+    "notice": "Duyuru",
+    "podcast": "Podcast",
+    "review": "İnceleme",
+    "story": "Öykü",
+    "voicemail": "Sesli mesaj"
+  },
   "situations": {
     "title": "Gerçek yaşam durumlarını çalış",
     "description": "Bir senaryo seç ve konuşman gereken kişiyi canlandıracak Lingu ile sesli pratik yap.",
@@ -1108,6 +1128,7 @@
     "noPlanHint": "Yaklaşık 10 dakika sürer"
   },
   "lesson": {
+    "savedHelp": "Kaydedilen yardım",
     "loading": "Ders yükleniyor...",
     "notFound": "Ders bulunamadı",
     "backToPlan": "Plana Dön",
@@ -1634,7 +1655,8 @@
         "sv": "İsveççe",
         "da": "Danca",
         "fi": "Fince",
-        "hr": "Hırvatça"
+        "hr": "Hırvatça",
+        "zh-Hans": "Basitleştirilmiş Çince"
       }
     }
   },
@@ -1848,6 +1870,7 @@
     "da": "Danca",
     "fi": "Fince",
     "hr": "Hırvatça",
+    "zh-Hans": "Basitleştirilmiş Çince",
     "myLanguages": "Dillerim",
     "addLanguage": "Yeni dil ekle",
     "selectLanguage": "Öğrenmek istediğiniz dili seçin",
@@ -2235,6 +2258,10 @@
     "version": "v1.14.30",
     "cta": "Anladım",
     "entry1": {
+      "label": "FreeLingo için daha fazla dil seçeneği",
+      "desc": "Artık Basitleştirilmiş Çinceyi arayüz diliniz, ana diliniz veya her ikisi olarak seçebilirsiniz."
+    },
+    "entry2": {
       "label": "Daha akıcı bir deneyim",
       "desc": "FreeLingo ile günlük öğreniminizi daha keyifli hâle getirmek için küçük hataları da düzelttik ve bazı ayrıntıları iyileştirdik."
     }

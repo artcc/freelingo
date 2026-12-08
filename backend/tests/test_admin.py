@@ -1,8 +1,11 @@
 from unittest.mock import AsyncMock
 
 import pytest
+from sqlalchemy import func, select
 
 from app.core.config import settings
+from app.models.user import User
+from app.models.user_language import UserLanguage
 
 
 @pytest.mark.asyncio
@@ -33,8 +36,11 @@ async def test_list_users_unauthenticated(client):
 
 
 @pytest.mark.asyncio
-async def test_create_user_as_admin(client, admin_user):
-    admin, headers = admin_user
+@pytest.mark.parametrize("native_language,target_language", [("es", "zh-CN"), ("zh-Hans", "en-GB")])
+async def test_create_user_as_admin(
+    client, admin_user, db_session, native_language, target_language
+):
+    _, headers = admin_user
 
     response = await client.post(
         "/api/admin/users",
@@ -44,15 +50,52 @@ async def test_create_user_as_admin(client, admin_user):
             "email": "newadminuser@example.com",
             "password": "Test1234!@",
             "display_name": "New Admin User",
-            "native_language": "es",
-            "target_language": "en",
+            "native_language": native_language,
+            "target_language": target_language,
             "role": "user",
         },
     )
     assert response.status_code == 200
     data = response.json()
     assert data["username"] == "newadminuser"
+    assert data["native_language"] == native_language
     assert data["role"] == "user"
+    user = await db_session.get(User, data["id"])
+    assert user.native_language == native_language
+    assert user.target_language == target_language
+    memberships = await db_session.execute(
+        select(UserLanguage.target_language, UserLanguage.is_active).where(
+            UserLanguage.user_id == user.id
+        )
+    )
+    assert memberships.all() == [(target_language, True)]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("target_language", ["zh-Hans", "zh-Hant", "zh-cn", "en"])
+async def test_create_user_invalid_target_is_rejected_before_persistence(
+    client, admin_user, db_session, target_language
+):
+    _, headers = admin_user
+    count_memberships = select(func.count()).select_from(UserLanguage)
+    memberships_before = await db_session.scalar(count_memberships)
+
+    response = await client.post(
+        "/api/admin/users",
+        headers=headers,
+        json={
+            "username": "invalidtarget",
+            "email": "invalidtarget@example.com",
+            "password": "Test1234!@",
+            "display_name": "Invalid Target",
+            "native_language": "zh-Hans",
+            "target_language": target_language,
+        },
+    )
+    assert response.status_code == 422
+    assert [error["loc"] for error in response.json()["detail"]] == [["body", "target_language"]]
+    assert await db_session.scalar(select(User.id).where(User.username == "invalidtarget")) is None
+    assert await db_session.scalar(count_memberships) == memberships_before
 
 
 @pytest.mark.asyncio
@@ -68,7 +111,7 @@ async def test_create_user_duplicate_username(client, admin_user):
             "password": "Test1234!@",
             "display_name": "Dup",
             "native_language": "es",
-            "target_language": "en",
+            "target_language": "en-GB",
         },
     )
     response = await client.post(
@@ -80,7 +123,7 @@ async def test_create_user_duplicate_username(client, admin_user):
             "password": "Test1234!@",
             "display_name": "Dup2",
             "native_language": "fr",
-            "target_language": "en",
+            "target_language": "en-GB",
         },
     )
     assert response.status_code == 409
@@ -241,7 +284,8 @@ async def test_create_invite_as_non_admin(client, test_user):
 
 
 @pytest.mark.asyncio
-async def test_create_user_invalid_language(client, admin_user):
+@pytest.mark.parametrize("code", ["xx", "zh", "zh-CN", "zh-Hant", "zh-hans"])
+async def test_create_user_invalid_language(client, admin_user, code):
     """M-04: AdminUserCreate should reject unsupported native_language codes."""
     admin, headers = admin_user
 
@@ -250,9 +294,11 @@ async def test_create_user_invalid_language(client, admin_user):
         headers=headers,
         json={
             "username": "langtest",
+            "email": "langtest@example.com",
             "password": "Test1234!@",
             "display_name": "Lang Test",
-            "native_language": "xx",  # unsupported
+            "native_language": code,
+            "target_language": "en-GB",
             "role": "user",
         },
     )

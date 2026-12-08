@@ -15,6 +15,7 @@ import ro from '../../../messages/ro.json'
 import ru from '../../../messages/ru.json'
 import sv from '../../../messages/sv.json'
 import tr from '../../../messages/tr.json'
+import zhHans from '../../../messages/zh-Hans.json'
 
 const locales = {
   da,
@@ -31,6 +32,7 @@ const locales = {
   ru,
   sv,
   tr,
+  'zh-Hans': zhHans,
 }
 
 describe('admin i18n messages', () => {
@@ -48,7 +50,7 @@ describe('admin i18n messages', () => {
 })
 
 describe('shared interface messages', () => {
-  it('renders generic errors and vocabulary counts in all fifteen locales', () => {
+  it('renders generic errors and vocabulary counts in all interface locales', () => {
     for (const [locale, messages] of Object.entries({ en, ...locales })) {
       const errors: string[] = []
       const t = createTranslator({

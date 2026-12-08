@@ -52,16 +52,16 @@ then search for the current constants, codes, dictionaries, explicit language co
 test arrays to find additional consumers. Reconcile any moved files with their current equivalents.
 Do not assume that this checklist replaces code discovery.
 
-The current application uses short, lowercase language codes for UI/native preferences and regional
-BCP-47 codes for study languages. Account validators use exact allow-list membership; they are not a
-general BCP-47 normalizer.
+UI/native preferences use lowercase language codes or a canonical script tag such as `zh-Hans`.
+Study languages have their own regional codes. Account validators use exact allow-list membership;
+browser language matching does not supply aliases for account writes.
 
 Before introducing regional variants, script subtags, or longer language codes, inspect:
 
 - `backend/app/schemas/auth.py` and `schemas/admin.py`: native/profile locale input limits currently
-  allow at most five characters.
+  allow at most ten characters.
 - `backend/app/models/user.py`: native and UI columns currently use `String(10)`.
-- `backend/app/models/dashboard_banner.py`: `source_locale` currently uses `String(2)`.
+- `backend/app/models/dashboard_banner.py`: `source_locale` uses `String(10)`.
 - `frontend/src/lib/locales.ts`: shared preference matching for `middleware.ts` and
   `instrumentation-client.ts`. Follow the Chinese script/region rules in
   [Platform](platform.instructions.md#language-roles-and-internationalization).
@@ -93,10 +93,9 @@ do not infer region from an unrelated target-language mapping or reporting count
 ### Native-language registrations
 
 - `backend/app/schemas/auth.py`: `SUPPORTED_LANGUAGES`, used by registration and profile validation.
-- `backend/app/schemas/admin.py`: native-language `SUPPORTED_LANGUAGES` for administrative creation.
-- `frontend/src/app/(auth)/register/page.tsx`: native-language options.
-- `frontend/src/components/settings/ProfileSection.tsx`: native-language options.
-- `frontend/src/app/(app)/admin/users/page.tsx`: administrative native-language options.
+- `backend/app/schemas/admin.py`: administrative creation imports the native inventory from `schemas/auth.py`.
+- Public registration, Settings, and administrative user creation share the frontend native-language
+  options. Update that inventory and keep each selector bound to it.
 - `backend/app/services/language_helpers.py`: `_NATIVE_LANGUAGE_NAMES`.
 
 Keep backend and frontend inventories aligned for each role. Public registration, profile updates,
@@ -219,14 +218,14 @@ use the first administrator's native language with English fallback, not the sen
 subjects, body, buttons, footer, interpolations, and the shared `backend/app/templates/email/`
 templates, including document title, `lang`, escaping, and direction.
 
-The renderer currently resolves the HTML language using `_VERIFY_I18N`; partially extending email
-catalogs can therefore mislabel another template's fallback content. Verify content and HTML language
-together for every message type. Email links do not currently carry a locale override.
+Resolve both content and HTML language from the catalog for that message type, including its fallback.
+Verify them together for every template. Email links do not currently carry a locale override.
 
 Review `_COUNTRY_ESTIMATES` in `backend/app/services/revenuecat_service.py` when adding a native
 language. Follow `subscriptions-freemium.instructions.md`: this is optional reporting metadata, not
 verified residence. Explicitly choose a justified mapping or the existing empty estimate; do not
-invent a country just to fill the dictionary.
+invent a country just to fill the dictionary. `zh-Hans` leaves both the estimate and its source empty:
+the script identifies no country of residence.
 
 ## 7. Complete interface announcements and speech
 
@@ -238,7 +237,8 @@ For a new UI locale, coordinate:
   write/translation-result schemas.
 - `backend/app/routers/admin_dashboard_banner.py`: translation prompt's locale inventory/count and
   preservation of source text.
-- `frontend/src/app/(app)/admin/system/page.tsx`: editor options, completeness checks, and labels.
+- `frontend/src/app/(app)/admin/system/page.tsx`: editor options and completeness use the UI locale
+  inventory; translate the corresponding labels in each catalog.
 - `frontend/src/components/dashboard/DashboardAnnouncement.tsx` and `src/store/config.ts`:
   announcement selection, response types, and missing-translation behavior.
 
@@ -260,7 +260,7 @@ The tour speaks the interface language independently of native and learning lang
 - `backend/app/services/tour_audio.py`: language-aware text/configuration cache identity.
 - `backend/app/services/prompts/speech.py`: `_SPEECH_LANGUAGES` and
   `_PRONUNCIATION_GUIDANCE` together; a recognized language must have its required guidance.
-- `backend/app/services/gemini_tts_service.py`: short UI-to-regional aliases.
+- `backend/app/services/gemini_tts_service.py`: UI-to-provider language aliases.
 - Frontend tour/proxy behavior and the translated tour text.
 
 Check support for the configured provider/model and intended pronunciation using applicable provider

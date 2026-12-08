@@ -25,6 +25,7 @@ import NoPlanBanner from '@/components/plan/NoPlanBanner'
 import { ExerciseGenerationLoading } from '@/components/ui/exercise-generation-loading'
 import { Pagination } from '@/components/ui/pagination'
 import { TargetLanguageText } from '@/components/TargetLanguageText'
+import { ExerciseTypeLabel } from '@/components/comprehension/ExerciseTypeLabel'
 import { QuestionExplanation } from '@/components/comprehension/QuestionExplanation'
 import {
   ReviewPrompt,
@@ -470,7 +471,8 @@ function ReadingPage() {
                       {item.exercise.topic}
                     </p>
                     <p className="text-fl-label text-fl-muted-3 mt-0.5 font-mono tracking-widest uppercase">
-                      {item.exercise.level} · {item.exercise.exercise_type}
+                      {item.exercise.level} ·{' '}
+                      <ExerciseTypeLabel type={item.exercise.exercise_type} />
                     </p>
                   </div>
                   <div className="shrink-0 text-right">
@@ -722,7 +724,9 @@ function ReadingPage() {
             {t('title')}
           </h1>
           <p className="text-fl-label text-fl-muted-3 mt-0.5 font-mono tracking-widest uppercase">
-            {exercise.level} · {exercise.exercise_type} · {exercise.topic}
+            {exercise.level} ·{' '}
+            <ExerciseTypeLabel type={exercise.exercise_type} /> ·{' '}
+            {exercise.topic}
           </p>
         </div>
         <button

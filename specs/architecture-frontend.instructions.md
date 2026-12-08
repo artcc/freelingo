@@ -105,6 +105,11 @@ forward `/ws/*` to the backend.
 
 ## Shared comprehension client
 
+Reading and Listening use `components/comprehension/ExerciseTypeLabel.tsx` in the activity and
+history views. It resolves known `exercise_type` codes through `comprehensionExerciseTypes` in the
+active UI catalog. For an unknown code it displays the stored value with underscores and hyphens
+replaced by spaces.
+
 Listening and Reading share `hooks/useExerciseGeneration.ts` and `lib/exercise-generation.ts`.
 The hook loads missing or invalidated language context before querying exercises. Context loading
 is cancellable and bounded to 20 seconds; failure exits the loading screen with a localized error
@@ -576,10 +581,13 @@ fall back to English according to the platform contract.
 
 For interface/native-language additions, follow
 [Add Interface or Native Language](add-ui-native-language.instructions.md). It owns the cross-project
-registration, catalog, packaging, script/direction, accessibility, and completion checklist. Current
-selectors include additional explicit inventories; changing `SUPPORTED_LOCALES` alone does not
-complete an addition. Middleware and the pre-hydration browser check in `instrumentation-client.ts`
-use the shared matcher and inventory in `lib/locales.ts`.
+registration, catalog, packaging, script/direction, accessibility, and completion checklist.
+Registration, Settings, and administrative user creation share the native-language options.
+The interface selector and dashboard-banner editor use `SUPPORTED_LOCALES`. Middleware and the
+pre-hydration browser check in `instrumentation-client.ts` use the shared matcher in `lib/locales.ts`.
+`messages/zh-Hans.json` contains the Simplified Chinese interface, including localized names for
+interface and study languages. The interface label identifies the script (简体中文); the Chinese
+study-language label identifies the mainland variety.
 
 Locale selection, profile persistence, and cookies are coordinated by Settings and middleware. A
 target-language switch must not mutate UI locale or global account preferences.
@@ -599,7 +607,7 @@ those error surfaces. Voice diagnostics remain separate from learner-facing copy
 Product copy names Lingu when describing the tutor's actions, conversations, and exercise preparation.
 References to AI remain appropriate for technology, providers, and usage; this editorial convention
 does not replace disclosures in privacy policies or terms. Apply wording consistently by meaning
-across all fifteen UI catalogs, preserving translation keys, interpolation variables, and rich-text
+across all UI catalogs, preserving translation keys, interpolation variables, and rich-text
 tags. Reading and Listening generation descriptions name Lingu without promising a fixed wait time.
 
 Authenticated FAQ copy in `faq` describes the selected study language, optional beginner entry at A1,
@@ -614,7 +622,7 @@ only to administrators. Stable question IDs preserve the open answer when condit
 One answer is expanded at a time across all sections, with semantic headings, labeled answer regions,
 and keyboard-accessible buttons exposing `aria-expanded` and `aria-controls`.
 
-All fifteen catalogs include guidance on multiple languages, grammar practice, games, memories,
+All catalogs include guidance on multiple languages, grammar practice, games, memories,
 free/Premium access and trials, quota renewal, and subscription cancellation. Contextual links lead
 to the relevant feature or Settings panel. Commercial copy distinguishes no-card and subscription
 trials, shared quotas and general account limits without hardcoding configurable prices or allowances.

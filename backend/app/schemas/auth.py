@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import re
 from datetime import UTC, datetime
+from typing import Annotated
 
 PASSWORD_PATTERN = re.compile(r"^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{10,25}$")
 
@@ -16,7 +17,7 @@ def validate_password_strength(v: str) -> str:
     return v
 
 
-from pydantic import BaseModel, EmailStr, Field, field_serializer, field_validator
+from pydantic import AfterValidator, BaseModel, EmailStr, Field, field_serializer, field_validator
 
 SUPPORTED_LANGUAGES = {
     "en",
@@ -34,6 +35,7 @@ SUPPORTED_LANGUAGES = {
     "da",
     "fi",
     "hr",
+    "zh-Hans",
 }
 
 SUPPORTED_TARGET_LANGUAGES: set[str] = {
@@ -58,6 +60,15 @@ SUPPORTED_TARGET_LANGUAGES: set[str] = {
     "pt-PT",
     "zh-CN",
 }
+
+
+def _known_target_language(code: str) -> str:
+    if code not in SUPPORTED_TARGET_LANGUAGES:
+        raise ValueError(f"Unsupported target language. Choose from: {SUPPORTED_TARGET_LANGUAGES}")
+    return code
+
+
+TargetLanguageCode = Annotated[str, AfterValidator(_known_target_language)]
 
 
 def get_available_languages() -> list[str]:
@@ -85,6 +96,7 @@ SUPPORTED_UI_LOCALES: set[str] = {
     "da",
     "fi",
     "hr",
+    "zh-Hans",
 }
 
 VALID_LEARNING_GOALS: set[str] = {
@@ -104,8 +116,8 @@ class RegisterRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=10, max_length=25)
     display_name: str | None = Field(default=None, max_length=100)
-    native_language: str = Field(min_length=2, max_length=5)
-    target_language: str = "en-GB"
+    native_language: str = Field(min_length=2, max_length=10)
+    target_language: TargetLanguageCode = "en-GB"
     invite_token: str | None = None
 
     @field_validator("password")
@@ -118,15 +130,6 @@ class RegisterRequest(BaseModel):
     def validate_language(cls, v: str) -> str:
         if v not in SUPPORTED_LANGUAGES:
             raise ValueError(f"Unsupported language code: {v}")
-        return v
-
-    @field_validator("target_language")
-    @classmethod
-    def validate_target_language(cls, v: str) -> str:
-        if v not in SUPPORTED_TARGET_LANGUAGES:
-            raise ValueError(
-                f"Unsupported target language. Choose from: {SUPPORTED_TARGET_LANGUAGES}"
-            )
         return v
 
 
@@ -205,9 +208,9 @@ class UserUpdateRequest(BaseModel):
     display_name: str | None = Field(default=None, max_length=100)
     email: EmailStr | None = None
     password: str | None = Field(default=None, min_length=10, max_length=25)
-    native_language: str | None = Field(default=None, min_length=2, max_length=5)
-    target_language: str | None = None
-    ui_locale: str | None = Field(default=None, min_length=2, max_length=5)
+    native_language: str | None = Field(default=None, min_length=2, max_length=10)
+    target_language: TargetLanguageCode | None = None
+    ui_locale: str | None = Field(default=None, min_length=2, max_length=10)
     conversation_max_duration: int | None = None
     conversation_inactivity_timeout: int | None = None
     conversation_speech_pause: int | None = None
@@ -226,15 +229,6 @@ class UserUpdateRequest(BaseModel):
     def validate_native_language(cls, v: str | None) -> str | None:
         if v is not None and v not in SUPPORTED_LANGUAGES:
             raise ValueError(f"Unsupported language code: {v}")
-        return v
-
-    @field_validator("target_language")
-    @classmethod
-    def validate_target_language(cls, v: str | None) -> str | None:
-        if v is not None and v not in SUPPORTED_TARGET_LANGUAGES:
-            raise ValueError(
-                f"Unsupported target language. Choose from: {SUPPORTED_TARGET_LANGUAGES}"
-            )
         return v
 
     @field_validator("ui_locale", mode="before")

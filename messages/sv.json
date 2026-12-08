@@ -1,4 +1,24 @@
 {
+  "comprehensionExerciseTypes": {
+    "announcement": "Utrop",
+    "article": "Artikel",
+    "blog_post": "Blogginlägg",
+    "conversation": "Samtal",
+    "debate": "Debatt",
+    "dialogue": "Dialog",
+    "email": "E-postmeddelande",
+    "essay": "Essä",
+    "interview": "Intervju",
+    "lecture": "Föreläsning",
+    "monologue": "Monolog",
+    "news": "Nyhetsrapport",
+    "news_report": "Nyhetsreportage",
+    "notice": "Anslag",
+    "podcast": "Podd",
+    "review": "Recension",
+    "story": "Berättelse",
+    "voicemail": "Röstmeddelande"
+  },
   "situations": {
     "title": "Öva på verkliga situationer",
     "description": "Välj ett scenario och öva muntligt med Lingu, som spelar personen du behöver prata med.",
@@ -1108,6 +1128,7 @@
     "noPlanHint": "Tar cirka 10 minuter"
   },
   "lesson": {
+    "savedHelp": "Sparad hjälp",
     "loading": "Laddar lektion...",
     "notFound": "Lektionen hittades inte",
     "backToPlan": "Tillbaka till planen",
@@ -1634,7 +1655,8 @@
         "sv": "Svenska",
         "da": "Danska",
         "fi": "Finska",
-        "hr": "Kroatiska"
+        "hr": "Kroatiska",
+        "zh-Hans": "Kinesiska (förenklad)"
       }
     }
   },
@@ -1848,6 +1870,7 @@
     "da": "Danska",
     "fi": "Finska",
     "hr": "Kroatiska",
+    "zh-Hans": "Kinesiska (förenklad)",
     "myLanguages": "Mina språk",
     "addLanguage": "Lägg till nytt språk",
     "selectLanguage": "Välj språket du vill lära dig",
@@ -2235,6 +2258,10 @@
     "version": "v1.14.30",
     "cta": "Jag förstår",
     "entry1": {
+      "label": "Fler språk i FreeLingo",
+      "desc": "Du kan nu välja förenklad kinesiska som språk i appen, som ditt modersmål eller både och."
+    },
+    "entry2": {
       "label": "En smidigare upplevelse",
       "desc": "Vi har också rättat mindre fel och förbättrat några detaljer så att det blir ännu roligare att lära sig med FreeLingo varje dag."
     }

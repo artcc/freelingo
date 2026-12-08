@@ -1,4 +1,24 @@
 {
+  "comprehensionExerciseTypes": {
+    "announcement": "Kuulutus",
+    "article": "Artikkeli",
+    "blog_post": "Blogikirjoitus",
+    "conversation": "Keskustelu",
+    "debate": "Väittely",
+    "dialogue": "Vuoropuhelu",
+    "email": "Sähköpostiviesti",
+    "essay": "Essee",
+    "interview": "Haastattelu",
+    "lecture": "Luento",
+    "monologue": "Monologi",
+    "news": "Uutinen",
+    "news_report": "Uutisraportti",
+    "notice": "Ilmoitus",
+    "podcast": "Podcast",
+    "review": "Arvostelu",
+    "story": "Kertomus",
+    "voicemail": "Vastaajaviesti"
+  },
   "situations": {
     "title": "Harjoittele tosielämän tilanteita",
     "description": "Valitse tilanne ja harjoittele puhumista Lingun kanssa. Lingu esittää keskustelukumppaniasi.",
@@ -1108,6 +1128,7 @@
     "noPlanHint": "Kestää noin 10 minuuttia"
   },
   "lesson": {
+    "savedHelp": "Tallennettu ohje",
     "loading": "Ladataan oppituntia...",
     "notFound": "Oppituntia ei löytynyt",
     "backToPlan": "Takaisin suunnitelmaan",
@@ -1634,7 +1655,8 @@
         "sv": "Ruotsi",
         "da": "Tanska",
         "fi": "Suomi",
-        "hr": "Kroatia"
+        "hr": "Kroatia",
+        "zh-Hans": "Kiina (yksinkertaistettu)"
       }
     }
   },
@@ -1848,6 +1870,7 @@
     "da": "Tanska",
     "fi": "Suomi",
     "hr": "Kroatia",
+    "zh-Hans": "Kiina (yksinkertaistettu)",
     "myLanguages": "Omat kielet",
     "addLanguage": "Lisää uusi kieli",
     "selectLanguage": "Valitse kieli, jota haluat opiskella",
@@ -2235,6 +2258,10 @@
     "version": "v1.14.30",
     "cta": "Selvä",
     "entry1": {
+      "label": "Lisää kieliä FreeLingoon",
+      "desc": "Voit nyt valita yksinkertaistetun kiinan käyttöliittymän kieleksi, äidinkieleksesi tai molemmiksi."
+    },
+    "entry2": {
       "label": "Sujuvampi käyttökokemus",
       "desc": "Korjasimme myös pieniä virheitä ja hioimme yksityiskohtia, jotta FreeLingolla oppiminen olisi joka päivä entistä mukavampaa."
     }
