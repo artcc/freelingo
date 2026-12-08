@@ -17,7 +17,8 @@ def tour_service(monkeypatch, tmp_path):
     service.synthesize = AsyncMock(return_value=b"RIFFtour-audio")
     monkeypatch.setattr(settings, "AUDIO_STORAGE_PATH", str(tmp_path))
     monkeypatch.setattr(settings, "TTS_PROVIDER", "openai")
-    monkeypatch.setattr(app.state, "tts_service", service, raising=False)
+    # Starlette stores state attributes in this mapping, not in the instance __dict__.
+    monkeypatch.setitem(app.state._state, "tts_service", service)
     return service
 
 
@@ -129,7 +130,7 @@ async def test_kokoro_keeps_configured_voice(client, test_user, tour_service, mo
     service = KokoroTTSService("http://unused", "af_heart")
     service.synthesize = AsyncMock(return_value=b"ID3kokoro")
     monkeypatch.setattr(settings, "TTS_PROVIDER", "local")
-    monkeypatch.setattr(app.state, "tts_service", service)
+    monkeypatch.setitem(app.state._state, "tts_service", service)
     _, headers = test_user
     first = await client.post(
         "/api/tts/tour/es/step1", headers=headers, json={"text": TEXT, "voice": "coral"}
