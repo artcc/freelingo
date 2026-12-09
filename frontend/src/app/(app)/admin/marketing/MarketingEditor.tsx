@@ -45,7 +45,9 @@ function MessageFields({
   return (
     <>
       <label className={styles.field}>
-        {t('subject')}
+        <span className="text-fl-muted-2 text-xs tracking-widest uppercase">
+          {t('subject')}
+        </span>
         <input
           lang={language}
           readOnly={readOnly}
@@ -54,7 +56,9 @@ function MessageFields({
         />
       </label>
       <label className={styles.field}>
-        {t('body')}
+        <span className="text-fl-muted-2 text-xs tracking-widest uppercase">
+          {t('body')}
+        </span>
         <textarea
           lang={language}
           readOnly={readOnly}
@@ -172,8 +176,11 @@ export function MarketingEditor({
         <AdminPanel title={t('source')}>
           <div className="space-y-4 p-5">
             <label className={styles.field}>
-              {t('source')}
+              <span className="text-fl-muted-2 text-xs tracking-widest uppercase">
+                {t('source')}
+              </span>
               <select
+                className="text-xs"
                 value={sourceLocale}
                 disabled={frozen}
                 onChange={(e) => {
@@ -192,7 +199,7 @@ export function MarketingEditor({
             />
             {!frozen && (
               <button
-                className={styles.button}
+                className={`${styles.button} ${styles.translate}`}
                 disabled={!validMessage(source)}
                 onClick={() => perform(translate)}
               >
@@ -205,8 +212,11 @@ export function MarketingEditor({
           <AdminPanel title={t('translations')}>
             <div className="space-y-4 p-5">
               <label className={styles.field}>
-                {t('translations')}
+                <span className="text-fl-muted-2 text-xs tracking-widest uppercase">
+                  {t('translations')}
+                </span>
                 <select
+                  className="text-xs"
                   value={reviewLocale}
                   onChange={(e) => {
                     setReviewLocale(e.target.value as Language)
@@ -246,10 +256,14 @@ export function MarketingEditor({
             {t('openSend')}
           </button>
         )}
-        {busy && <span role="status">{t('loading')}</span>}
+        {busy && (
+          <span role="status" className="text-fl-muted-2 text-xs">
+            {t('loading')}
+          </span>
+        )}
       </div>
       {error && (
-        <p role="alert" className="text-fl-error-fg">
+        <p role="alert" className="text-fl-error-fg text-xs">
           {t('error')}
         </p>
       )}

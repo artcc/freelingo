@@ -128,21 +128,27 @@ function MarketingWorkspace({
 
   return (
     <>
-      <p className="text-fl-muted-1">{t('description')}</p>
+      <p className="text-fl-muted-2 text-xs">{t('description')}</p>
       <div className="border-fl-border bg-fl-surface space-y-2 border p-5">
         {audience ? (
           <>
-            <p>
+            <p className="font-semibold tabular-nums">
               {t('audience', {
                 active: audience.opted_in,
                 total: audience.total,
               })}
             </p>
-            {!audience.email_enabled && <p role="status">{t('disabled')}</p>}
+            {!audience.email_enabled && (
+              <p role="status" className="text-fl-muted-2 text-xs">
+                {t('disabled')}
+              </p>
+            )}
           </>
         ) : audienceError ? (
           <div className="flex items-center gap-3">
-            <p role="alert">{t('error')}</p>
+            <p role="alert" className="text-fl-error-fg text-xs">
+              {t('error')}
+            </p>
             <button
               className={styles.button}
               onClick={() => setRetry((value) => value + 1)}
@@ -151,7 +157,9 @@ function MarketingWorkspace({
             </button>
           </div>
         ) : (
-          <p role="status">{t('loading')}</p>
+          <p role="status" className="text-fl-muted-2 text-xs">
+            {t('loading')}
+          </p>
         )}
       </div>
       {(campaignId === null || prepared !== null) && (
@@ -195,7 +203,7 @@ export default function AdminMarketingPage() {
       : 'en'
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4 p-6">
+    <div className="mx-auto max-w-6xl space-y-4 p-6 font-sans text-sm">
       <AdminPageHeader
         title={t('marketingPanel.title')}
         eyebrow={`${t('title')} / ${t('marketing')}`}

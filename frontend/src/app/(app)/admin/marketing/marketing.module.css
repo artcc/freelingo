@@ -1,22 +1,60 @@
 .button {
-  min-height: 2.5rem;
-  padding: 0.5rem 1rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  max-width: 100%;
+  padding: 0.75rem 1rem;
   border: 1px solid var(--fl-border);
-  color: var(--fl-fg);
-  font-size: 0.875rem;
+  background-color: transparent;
+  color: var(--fl-muted-1);
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1rem;
+  letter-spacing: 0.1em;
+  text-align: center;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 150ms, border-color 150ms, color 150ms;
 }
 
 .button:hover:enabled {
-  border-color: var(--fl-fg);
+  border-color: var(--fl-border-2);
+  color: var(--fl-fg);
+}
+
+.button:focus-visible {
+  outline: 2px solid var(--fl-accent);
+  outline-offset: 2px;
 }
 
 .button:disabled {
-  opacity: 0.45;
+  cursor: not-allowed;
+  opacity: 0.4;
 }
 
+.translate,
 .primary {
-  background: var(--fl-fg);
+  border-color: transparent;
+  font-size: 0.875rem;
+}
+
+.translate {
+  background-color: var(--fl-fg);
   color: var(--fl-bg);
+}
+
+.primary,
+.translate:hover:enabled {
+  background-color: var(--fl-accent);
+  border-color: transparent;
+  color: var(--fl-accent-fg);
+}
+
+.primary:hover:enabled {
+  background-color: color-mix(in srgb, var(--fl-accent) 90%, var(--fl-surface));
+  border-color: transparent;
+  color: var(--fl-accent-fg);
 }
 
 .field {

@@ -180,7 +180,7 @@ export function CampaignDelivery({
       <div className="flex flex-wrap gap-3">
         <button
           ref={openButton}
-          className={styles.button}
+          className={`${styles.button} ${styles.primary}`}
           disabled={action === 'discard'}
           onClick={reopen}
         >
@@ -197,7 +197,11 @@ export function CampaignDelivery({
           {t(canDiscard && initial ? 'backToDraft' : 'newCampaign')}
         </button>
       </div>
-      {!open && (readError || actionError) && <p role="alert">{t('error')}</p>}
+      {!open && (readError || actionError) && (
+        <p role="alert" className="text-fl-error-fg text-xs">
+          {t('error')}
+        </p>
+      )}
       {open && (
         <dialog
           ref={dialogRef}
@@ -210,7 +214,10 @@ export function CampaignDelivery({
         >
           <div className="space-y-4 p-5">
             <header className="flex items-center justify-between gap-4">
-              <h2 id="campaign-title" className="text-lg font-semibold">
+              <h2
+                id="campaign-title"
+                className="text-fl-label text-fl-muted-2 tracking-widest uppercase"
+              >
                 {t('modalTitle')}
               </h2>
               <button className={styles.button} onClick={() => setOpen(false)}>
@@ -218,11 +225,11 @@ export function CampaignDelivery({
               </button>
             </header>
             {(readError || actionError) && (
-              <p role="alert" className="text-fl-error-fg">
+              <p role="alert" className="text-fl-error-fg text-xs">
                 {t('error')}
               </p>
             )}
-            <div role="status" className="text-fl-muted-1 text-sm">
+            <div role="status" className="text-fl-muted-1 text-xs">
               {sync === 'loading' && <p>{t('loading')}</p>}
               {(sending || campaign?.running) && <p>{t('sending')}</p>}
               {campaign?.stopped && <p>{t('stopped')}</p>}
@@ -278,14 +285,14 @@ export function CampaignDelivery({
                           </span>
                           <span
                             id={`status-${code}`}
-                            className="text-fl-muted-1 text-sm"
+                            className="text-fl-label text-fl-muted-2 tracking-widest uppercase"
                           >
                             {t(lot.status)}
                           </span>
                         </label>
                         <p
                           id={`progress-${code}`}
-                          className="text-fl-muted-1 ms-6 text-sm"
+                          className="text-fl-muted-1 ms-6 text-xs tabular-nums"
                         >
                           {t('progress', {
                             accepted: lot.accepted,
