@@ -201,7 +201,8 @@ function ProfileEditor({ title, user }: { title?: string; user: User | null }) {
   }
 
   async function handleSave() {
-    const { sessionVersion, user: userAtSubmit } = useAuthStore.getState()
+    const { sessionVersion, user: userAtSubmit, marketingEmailRevision } =
+      useAuthStore.getState()
     if (!userAtSubmit) return
     setSaving(true)
     setMessage(null)
@@ -240,7 +241,7 @@ function ProfileEditor({ title, user }: { title?: string; user: User | null }) {
       const local = state.user.avatar ?? null
       const returned = profile.avatar ?? null
       if (local !== initial) profile.avatar = local
-      state.setUser(profile)
+      state.setUser(profile, marketingEmailRevision)
       setDraft(editsDuringSave.current)
       if (conflictingAvatars(initial, local, returned)) void refreshAvatar()
       setMessage({ type: 'ok', text: t('saved') })

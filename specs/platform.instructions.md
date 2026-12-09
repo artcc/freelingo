@@ -51,6 +51,12 @@ token, creates a refresh token in Redis, and sets the refresh token cookie. The 
 form does not select target language; it relies initially on backend default `en-GB` and redirects to
 onboarding.
 
+Registration offers a separate, optional, unchecked box for FreeLingo offers and important project
+updates by email. In Settings → Legal, the signed-in user can see and change the account-wide
+preference. Toggling it saves immediately; a failed save restores the last confirmed state and
+displays an error. This choice does not affect operational account emails. Activation dates and
+legacy account semantics are defined in [Database models](database-models.instructions.md#user-users).
+
 Login uses email and password. Missing-user verification performs a dummy bcrypt comparison to reduce
 credential-enumeration timing differences. Password validation requires 10-25 characters with an
 uppercase letter, number, and symbol.

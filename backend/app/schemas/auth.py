@@ -127,6 +127,7 @@ class RegisterRequest(BaseModel):
     native_language: str = Field(min_length=2, max_length=10)
     target_language: TargetLanguageCode = "en-GB"
     invite_token: str | None = None
+    marketing_email_opt_in: bool = Field(default=False, strict=True)
 
     @field_validator("password")
     @classmethod
@@ -162,6 +163,7 @@ class UserResponse(BaseModel):
     id: int
     username: str
     email: str | None
+    marketing_email_opt_in: bool
     display_name: str
     role: str
     native_language: str
@@ -213,6 +215,7 @@ class UserResponse(BaseModel):
 
 
 class UserUpdateRequest(BaseModel):
+    marketing_email_opt_in: bool | None = Field(default=None, strict=True)
     display_name: str | None = Field(default=None, max_length=100)
     email: EmailStr | None = None
     password: str | None = Field(default=None, min_length=10, max_length=25)

@@ -19,6 +19,7 @@ export interface User {
   username: string
   displayName: string
   email?: string
+  marketing_email_opt_in?: boolean
   native_language?: string
   target_language?: string
   ui_locale?: string | null
@@ -77,9 +78,13 @@ interface AuthStore {
   sessionVersion: number
   accessToken: string | null
   user: User | null
+  /** A boolean is the requested value while the authenticated PATCH is pending. */
+  marketingEmailSave: boolean | 'failed' | null
+  /** Advances on a confirmed save, even when two toggles return to the original value. */
+  marketingEmailRevision: number
   startSession: (access: string) => void
   setTokens: (access: string) => void
-  setUser: (user: User) => void
+  setUser: (user: User, marketingEmailRevisionAtRequest?: number) => void
   setDismissedDashboardBannerRevision: (revision: number) => void
   logout: () => void
 }
@@ -88,15 +93,28 @@ export const useAuthStore = create<AuthStore>((set) => ({
   sessionVersion: 0,
   accessToken: null,
   user: null,
+  marketingEmailSave: null,
+  marketingEmailRevision: 0,
   startSession: (access: string) =>
     set((state) => ({
       sessionVersion: state.sessionVersion + 1,
       accessToken: access,
       user: null,
+      marketingEmailSave: null,
     })),
   // Token rotation preserves the session identity used by in-flight requests.
   setTokens: (access: string) => set({ accessToken: access }),
-  setUser: (user: User) => set({ user }),
+  setUser: (user, marketingEmailRevisionAtRequest) =>
+    set((state) => ({
+      user:
+        marketingEmailRevisionAtRequest !== undefined &&
+        state.marketingEmailRevision !== marketingEmailRevisionAtRequest &&
+        state.user?.id === user.id
+          ? { ...user, marketing_email_opt_in: state.user.marketing_email_opt_in }
+          : user,
+      marketingEmailSave:
+        user.id === state.user?.id ? state.marketingEmailSave : null,
+    })),
   setDismissedDashboardBannerRevision: (revision: number) =>
     set((state) => ({
       user: state.user
@@ -111,6 +129,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
       sessionVersion: state.sessionVersion + 1,
       accessToken: null,
       user: null,
+      marketingEmailSave: null,
     }))
   },
 }))

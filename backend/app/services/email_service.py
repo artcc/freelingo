@@ -1551,7 +1551,7 @@ async def send_account_deleted_email(to: str, display_name: str, locale: str = "
         return
     locale, strings = _localized_strings(_DELETION_I18N, locale)
     html = _render_template(
-        "account_deleted.html",
+        "account_message.html",
         {
             "email_title": strings["subject"],
             "greeting": strings["greeting"].format(name=display_name),

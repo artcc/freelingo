@@ -18,6 +18,12 @@ export function mapUser(
     username: data.username,
     displayName: data.display_name,
     email: data.email,
+    marketing_email_opt_in:
+      typeof data.marketing_email_opt_in === 'boolean'
+        ? data.marketing_email_opt_in
+        : current?.id === data.id
+          ? current?.marketing_email_opt_in
+          : undefined,
     native_language: data.native_language,
     target_language: data.target_language,
     ui_locale: data.ui_locale ?? current?.ui_locale ?? null,

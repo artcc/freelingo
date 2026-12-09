@@ -142,6 +142,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
           setTokens(access_token)
         }
         // Fetch user info if not already loaded
+        const { marketingEmailRevision } = useAuthStore.getState()
         const meRes = await apiFetch('/api/auth/me', {
           signal: controller.signal,
         })
@@ -153,7 +154,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
         }
         const me = await meRes.json()
         if (obsolete()) return
-        setUser(mapUser(me))
+        setUser(mapUser(me), marketingEmailRevision)
 
         if (me.learning_goals === null) {
           router.replace('/onboarding')
@@ -416,7 +417,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <p className="text-fl-label text-fl-muted-4 font-code mb-2 tracking-wider">
-            v1.14.30
+            v1.14.35
           </p>
           <button
             onClick={() => setLogoutConfirm(true)}
@@ -524,7 +525,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
                 </Link>
               )}
               <p className="text-fl-label text-fl-muted-4 font-code mb-2 tracking-wider">
-                v1.14.30
+                v1.14.35
               </p>
               <button
                 onClick={() => {

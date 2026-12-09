@@ -65,7 +65,7 @@ afterEach(() => {
 async function fillAndSubmit(container: HTMLElement) {
   const form = container.querySelector('form')!
   const inputs = form.querySelectorAll('input')
-  // Existing form order: username, display name, email, passwords, legal acceptance.
+  // Existing text field order: username, display name, email, passwords.
   const values = [
     'learner',
     'Learner',
@@ -76,11 +76,33 @@ async function fillAndSubmit(container: HTMLElement) {
   values.forEach((value, index) =>
     fireEvent.change(inputs[index], { target: { value } })
   )
-  fireEvent.click(screen.getByRole('checkbox'))
+  fireEvent.click(screen.getByRole('checkbox', { name: /termsAccept/ }))
   await act(async () => fireEvent.submit(form))
 }
 
 describe('registration availability', () => {
+  it.each([false, true])(
+    'submits the chosen marketing email preference (opt-in=%s)',
+    async (optIn) => {
+      vi.mocked(fetch).mockResolvedValueOnce(configResponse(true))
+      apiFetch.mockResolvedValueOnce(
+        Response.json({ access_token: 'new-token' })
+      )
+      const { container } = render(<RegisterPage />)
+      const marketing = await screen.findByRole('checkbox', {
+        name: 'auth.register.marketingEmailOptIn',
+      })
+      expect(marketing).not.toBeChecked()
+      if (optIn) fireEvent.click(marketing)
+      expect(
+        screen.getByRole('checkbox', { name: /termsAccept/ })
+      ).not.toBeChecked()
+      await fillAndSubmit(container)
+      const body = JSON.parse(apiFetch.mock.calls[0][1].body)
+      expect(body.marketing_email_opt_in).toBe(optIn)
+    }
+  )
+
   it.each(['replace-session', 'unmount'])(
     'ignores a late login profile after %s',
     async (action) => {

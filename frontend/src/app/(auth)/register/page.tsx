@@ -35,6 +35,7 @@ function RegisterForm() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [displayName, setDisplayName] = useState('')
   const [nativeLanguage, setNativeLanguage] = useState('es')
+  const [marketingEmailOptIn, setMarketingEmailOptIn] = useState(false)
   const [termsAccepted, setTermsAccepted] = useState(false)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
@@ -71,14 +72,15 @@ function RegisterForm() {
         useAuthStore.getState().sessionVersion !== sessionVersion
       try {
         const sanitizedUsername = username.replace(/\s+/g, '_').toLowerCase()
-        const body: Record<string, string | null> = {
+        const body = {
           username: sanitizedUsername,
           email,
           password,
           display_name: displayName || username,
           native_language: nativeLanguage,
+          marketing_email_opt_in: marketingEmailOptIn,
+          invite_token: invite || undefined,
         }
-        if (invite) body.invite_token = invite
 
         const res = await apiFetch('/api/auth/register', {
           method: 'POST',
@@ -132,6 +134,7 @@ function RegisterForm() {
       confirmPassword,
       displayName,
       nativeLanguage,
+      marketingEmailOptIn,
       termsAccepted,
       invite,
       selectedPlan,
@@ -341,6 +344,16 @@ function RegisterForm() {
                 </button>
               </div>
             </div>
+
+            <label className="text-fl-muted-2 flex cursor-pointer items-start gap-3 py-1 font-mono text-xs leading-relaxed select-none">
+              <input
+                type="checkbox"
+                checked={marketingEmailOptIn}
+                onChange={(e) => setMarketingEmailOptIn(e.target.checked)}
+                className="accent-fl-accent mt-0.5 h-4 w-4 flex-shrink-0 cursor-pointer"
+              />
+              {t('marketingEmailOptIn')}
+            </label>
 
             {/* Legal acceptance */}
             <div className="flex items-start gap-3 py-1">

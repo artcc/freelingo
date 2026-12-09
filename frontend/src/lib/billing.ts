@@ -27,13 +27,14 @@ export async function createCheckout(
     const conflict = await response.json()
     assertCurrent()
     if (conflict?.detail === 'subscription_already_active') {
+      const { marketingEmailRevision } = useAuthStore.getState()
       const profile = await apiFetch('/api/auth/me', { signal })
       assertCurrent()
       if (!profile.ok) throw new Error('Subscription profile refresh failed')
       const data = await profile.json()
       assertCurrent()
       const user = mapUser(data)
-      useAuthStore.getState().setUser(user)
+      useAuthStore.getState().setUser(user, marketingEmailRevision)
       if (isSubscribed(user, true)) return null
     }
   }

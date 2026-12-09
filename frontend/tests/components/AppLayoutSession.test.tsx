@@ -35,6 +35,7 @@ const profile = {
   display_name: 'Learner',
   role: 'user',
   is_verified: true,
+  marketing_email_opt_in: true,
   learning_goals: [],
   conversation_max_duration: 1800,
   conversation_inactivity_timeout: 180,
@@ -104,6 +105,7 @@ describe('AppLayout session restoration after a full reload', () => {
       expect.soft(navigation.push).not.toHaveBeenCalled()
       expect.soft(useAuthStore.getState().accessToken).toBe('restored-token')
       expect.soft(useAuthStore.getState().user?.id).toBe(profile.id)
+      expect.soft(useAuthStore.getState().user?.marketing_email_opt_in).toBe(true)
       expect.soft(localStorage.getItem(TOUR_STORAGE_KEY)).toBe('1')
       expect.soft(localStorage.getItem('fl_cookie_consent')).toBe('accepted')
       expect(screen.getByText('Authenticated content')).toBeInTheDocument()

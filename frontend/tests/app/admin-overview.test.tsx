@@ -105,6 +105,14 @@ describe('AdminOverviewPage', () => {
     for (const link of links) {
       expect(link.getAttribute('data-prefetch')).toBe('false')
     }
+    expect(screen.getByRole('link', { name: 'marketing' })).toHaveAttribute(
+      'href',
+      '/admin/marketing'
+    )
+    expect(screen.getByText('marketingDesc').closest('a')).toHaveAttribute(
+      'href',
+      '/admin/marketing'
+    )
   })
 
   it('shows a translated error when stats fail to load', async () => {

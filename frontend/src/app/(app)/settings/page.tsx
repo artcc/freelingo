@@ -19,6 +19,7 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { useLogout } from '@/hooks/useLogout'
 import { useBillingPortal } from '@/hooks/useBillingPortal'
 import { ProfileSection } from '@/components/settings/ProfileSection'
+import { MarketingEmailSection } from '@/components/settings/MarketingEmailSection'
 import { ConversationSection } from '@/components/settings/ConversationSection'
 import { VoiceSection } from '@/components/settings/VoiceSection'
 import { UsageLimitsSection } from '@/components/settings/UsageLimitsSection'
@@ -216,6 +217,7 @@ export default function SettingsPage() {
         </SettingsPanel>
 
         <SettingsPanel id="legal" title={t('sectionLegal')}>
+          <MarketingEmailSection />
           <div className="border-fl-border bg-fl-surface border p-6">
             <div className="border-fl-border mb-4 flex items-center gap-2 border-b pb-4">
               <span className="text-fl-label text-fl-muted-2">●</span>
