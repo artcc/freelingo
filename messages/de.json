@@ -781,6 +781,8 @@
     "cardCurrentUsage": "Aktuelle Nutzung",
     "cardProductReview": "Produktbewertung",
     "cardLegalDocuments": "Rechtliche Dokumente",
+    "marketingEmailTitle": "Mitteilungen per E-Mail",
+    "marketingEmailHint": "Du kannst diese Einstellung jederzeit ändern. Sie hat keinen Einfluss auf E-Mails, die du zur Verwaltung deines Kontos brauchst.",
     "sectionReview": "Bewertung",
     "reviewDescription": "Teile deine Erfahrung mit FreeLingo. Wenn du eine bereits freigegebene Bewertung bearbeitest, wird sie vor der öffentlichen Anzeige erneut geprüft.",
     "reviewPending": "Wartet auf Freigabe",

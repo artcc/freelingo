@@ -781,6 +781,8 @@
     "cardCurrentUsage": "현재 사용량",
     "cardProductReview": "FreeLingo 이용 후기",
     "cardLegalDocuments": "약관 및 정책 문서",
+    "marketingEmailTitle": "이메일 알림",
+    "marketingEmailHint": "이 설정은 언제든지 변경할 수 있습니다. 계정 관리에 필요한 이메일은 이 설정과 관계없이 발송됩니다.",
     "sectionReview": "이용 후기",
     "reviewDescription": "FreeLingo를 사용한 소감을 들려주세요. 이미 승인된 후기를 수정하면 다시 검토한 후에 공개됩니다.",
     "reviewPending": "승인 대기 중",

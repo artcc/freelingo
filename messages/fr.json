@@ -781,6 +781,8 @@
     "cardCurrentUsage": "Utilisation actuelle",
     "cardProductReview": "Avis produit",
     "cardLegalDocuments": "Documents légaux",
+    "marketingEmailTitle": "Communications par e-mail",
+    "marketingEmailHint": "Vous pouvez modifier cette préférence à tout moment. Elle n’a aucun effet sur les e-mails nécessaires à la gestion de votre compte.",
     "sectionReview": "Avis",
     "reviewDescription": "Partagez votre expérience avec FreeLingo. Si vous modifiez un avis déjà approuvé, il sera de nouveau examiné avant d'apparaître publiquement.",
     "reviewPending": "En attente d'approbation",

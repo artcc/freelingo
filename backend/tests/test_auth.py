@@ -82,9 +82,40 @@ async def test_register_marketing_email_consent(client, db_session, preference):
         headers={"Authorization": f"Bearer {response.json()['access_token']}"},
     )
     assert updated.status_code == 200
+    assert updated.json()["marketing_email_opt_in"] is opted_in
     await db_session.refresh(user)
     assert user.marketing_email_opt_in is opted_in
     assert user.marketing_email_enabled_at == enabled_at
+
+
+@pytest.mark.asyncio
+async def test_update_marketing_email_preference(client, test_user, db_session):
+    user, headers = test_user
+    url = "/api/auth/me"
+    initial = await client.get(url, headers=headers)
+    assert initial.json()["marketing_email_opt_in"] is False
+    assert "marketing_email_enabled_at" not in initial.json()
+
+    for opted_in in (True, True, False, True):
+        previous = user.marketing_email_opt_in
+        enabled_at = user.marketing_email_enabled_at
+        response = await client.patch(
+            url, headers=headers, json={"marketing_email_opt_in": opted_in}
+        )
+        assert response.status_code == 200
+        assert response.json()["marketing_email_opt_in"] is opted_in
+        await db_session.refresh(user)
+        assert user.marketing_email_opt_in is opted_in
+        if opted_in and not previous:
+            assert user.marketing_email_enabled_at is not None
+            if enabled_at is not None:
+                assert user.marketing_email_enabled_at > enabled_at
+        else:
+            assert user.marketing_email_enabled_at == enabled_at
+
+    invalid = await client.patch(url, headers=headers, json={"marketing_email_opt_in": "false"})
+    assert invalid.status_code == 422
+    assert (await client.get(url, headers=headers)).json()["marketing_email_opt_in"] is True
 
 
 @pytest.mark.asyncio

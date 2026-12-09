@@ -173,6 +173,7 @@ export default function OnboardingPage() {
         target_language: targetLanguage,
         learning_goals: selectedGoals,
       }
+      const { marketingEmailRevision } = useAuthStore.getState()
       const res = await apiFetch('/api/auth/me', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
@@ -183,7 +184,7 @@ export default function OnboardingPage() {
       const updated = await res.json()
       if (obsolete()) return
       const mapped = mapUser(updated, user)
-      setUser(mapped)
+      setUser(mapped, marketingEmailRevision)
       const config = useConfigStore.getState()
       if (!config.loaded) throw new Error('Configuration unavailable')
       const trialActive = isFreemiumTrialActive(mapped, config.stripeEnabled)

@@ -781,6 +781,8 @@
     "cardCurrentUsage": "Aktuell användning",
     "cardProductReview": "Produktomdöme",
     "cardLegalDocuments": "Juridiska dokument",
+    "marketingEmailTitle": "Meddelanden via e-post",
+    "marketingEmailHint": "Du kan ändra den här inställningen när som helst. Den påverkar inte de mejl som behövs för att hantera ditt konto.",
     "sectionReview": "Omdöme",
     "reviewDescription": "Berätta om din upplevelse av FreeLingo. Om du redigerar ett redan godkänt omdöme behöver det granskas igen innan det visas offentligt.",
     "reviewPending": "Väntar på godkännande",

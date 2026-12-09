@@ -781,6 +781,8 @@
     "cardCurrentUsage": "Trenutačna upotreba",
     "cardProductReview": "Recenzija proizvoda",
     "cardLegalDocuments": "Pravni dokumenti",
+    "marketingEmailTitle": "Poruke e-poštom",
+    "marketingEmailHint": "Ovu postavku možeš promijeniti u bilo kojem trenutku. Ona ne utječe na poruke e-pošte potrebne za upravljanje tvojim računom.",
     "sectionReview": "Recenzija",
     "reviewDescription": "Podijeli svoje iskustvo s FreeLingom. Ako urediš već odobrenu recenziju, morat će proći ponovni pregled prije javnog prikazivanja.",
     "reviewPending": "Čeka odobrenje",

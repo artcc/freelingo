@@ -163,6 +163,7 @@ class UserResponse(BaseModel):
     id: int
     username: str
     email: str | None
+    marketing_email_opt_in: bool
     display_name: str
     role: str
     native_language: str
@@ -214,6 +215,7 @@ class UserResponse(BaseModel):
 
 
 class UserUpdateRequest(BaseModel):
+    marketing_email_opt_in: bool | None = Field(default=None, strict=True)
     display_name: str | None = Field(default=None, max_length=100)
     email: EmailStr | None = None
     password: str | None = Field(default=None, min_length=10, max_length=25)

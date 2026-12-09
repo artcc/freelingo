@@ -10,7 +10,11 @@ import { SPEECH_PAUSE_OPTIONS, type SpeechPause } from '@/lib/conversation-vad'
 export function ConversationSection({ title }: { title?: string } = {}) {
   const t = useTranslations('settings')
   const user = useAuthStore((s) => s.user)
-  const setUser = useAuthStore((s) => s.setUser)
+  const sessionVersion = useAuthStore((s) => s.sessionVersion)
+  const userId = user?.id
+  const duration = user?.conversation_max_duration
+  const inactivity = user?.conversation_inactivity_timeout
+  const pause = user?.conversation_speech_pause
 
   const [convMaxDuration, setConvMaxDuration] = useState<900 | 1800>(1800)
   const [convInactivityTimeout, setConvInactivityTimeout] = useState<
@@ -24,17 +28,14 @@ export function ConversationSection({ title }: { title?: string } = {}) {
   const [savingConv, setSavingConv] = useState(false)
 
   useEffect(() => {
-    if (user) {
-      setConvMaxDuration((user.conversation_max_duration as 900 | 1800) || 1800)
-      setConvInactivityTimeout(
-        (user.conversation_inactivity_timeout as 60 | 180 | 300) || 180
-      )
-      setConvSpeechPause((user.conversation_speech_pause as SpeechPause) || 0)
-    }
-  }, [user])
+    setConvMaxDuration((duration as 900 | 1800) || 1800)
+    setConvInactivityTimeout((inactivity as 60 | 180 | 300) || 180)
+    setConvSpeechPause((pause as SpeechPause) || 0)
+  }, [sessionVersion, userId, duration, inactivity, pause])
 
   async function handleSaveConversation() {
-    const { sessionVersion } = useAuthStore.getState()
+    if (!user) return
+    const { marketingEmailRevision } = useAuthStore.getState()
     setSavingConv(true)
     setConvMessage(null)
     try {
@@ -49,8 +50,15 @@ export function ConversationSection({ title }: { title?: string } = {}) {
       })
       if (!res.ok) throw new Error(t('saveFailed'))
       const updated = await res.json()
-      if (useAuthStore.getState().sessionVersion !== sessionVersion) return
-      setUser(mapUser(updated, user))
+      const current = useAuthStore.getState()
+      if (
+        current.sessionVersion !== sessionVersion ||
+        current.user?.id !== user.id ||
+        updated.id !== user.id
+      ) {
+        return
+      }
+      current.setUser(mapUser(updated, current.user), marketingEmailRevision)
       setConvMessage({ type: 'ok', text: t('conversationSaved') })
     } catch {
       setConvMessage({

@@ -781,6 +781,8 @@
     "cardCurrentUsage": "目前用量",
     "cardProductReview": "產品評價",
     "cardLegalDocuments": "法律文件",
+    "marketingEmailTitle": "電子郵件通知",
+    "marketingEmailHint": "你可以隨時變更這項設定。管理帳號所需的電子郵件不受影響。",
     "sectionReview": "評價",
     "reviewDescription": "分享你使用 FreeLingo 的體驗。如果修改已通過審核的評價，修改後的內容需重新審核才能公開顯示。",
     "reviewPending": "待審核",

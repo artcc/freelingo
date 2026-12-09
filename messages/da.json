@@ -781,6 +781,8 @@
     "cardCurrentUsage": "Aktuelt forbrug",
     "cardProductReview": "Produktanmeldelse",
     "cardLegalDocuments": "Juridiske dokumenter",
+    "marketingEmailTitle": "Beskeder via e-mail",
+    "marketingEmailHint": "Du kan til enhver tid ændre denne indstilling. Den påvirker ikke de e-mails, der er nødvendige for at administrere din konto.",
     "sectionReview": "Anmeldelse",
     "reviewDescription": "Fortæl om din oplevelse med FreeLingo. Hvis du redigerer en anmeldelse, som allerede er godkendt, skal den vurderes igen, før den vises offentligt.",
     "reviewPending": "Afventer godkendelse",

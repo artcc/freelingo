@@ -781,6 +781,8 @@
     "cardCurrentUsage": "Nykyinen käyttö",
     "cardProductReview": "Tuotearvostelu",
     "cardLegalDocuments": "Oikeudelliset asiakirjat",
+    "marketingEmailTitle": "Sähköpostiviestintä",
+    "marketingEmailHint": "Voit muuttaa tätä asetusta milloin tahansa. Se ei vaikuta tilisi hallintaan tarvittaviin sähköpostiviesteihin.",
     "sectionReview": "Arvostelu",
     "reviewDescription": "Kerro kokemuksestasi FreeLingossa. Jos muokkaat jo hyväksyttyä arvostelua, se tarkistetaan uudelleen ennen julkista näyttämistä.",
     "reviewPending": "Odottaa hyväksyntää",

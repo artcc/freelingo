@@ -151,6 +151,11 @@ source IDs remain private; failed attempts never reveal the solution.
 
 ## Auth — `/api/auth`
 
+For the account email preference, `POST /register` accepts an optional JSON boolean
+`marketing_email_opt_in` (default `false`). Authenticated profile responses include the current
+boolean, but not its activation date. `PATCH /me` accepts `true` or `false` to set the preference;
+omitting it or sending `null` leaves it unchanged. Strings and numbers are rejected with HTTP 422.
+
 - **POST `/register`** — Rate limit: 5/min (+ invite-gated). Creates account (respects `ALLOW_REGISTRATION`, invite token, and `BLOCKED_EMAIL_DOMAINS`). Password policy: 10–25 chars, at least one uppercase letter, one number, and one symbol. Returns `access_token` + sets httpOnly refresh cookie — no separate login step needed. Rejects blocked domains or invalid password with HTTP 422.
 - **POST `/login`** — Rate limit: 10/min. Returns `access_token` (JWT) and sets the refresh token in an httpOnly cookie. Lifetimes derive from backend `Settings.ACCESS_TOKEN_EXPIRE_MINUTES` and `Settings.REFRESH_TOKEN_EXPIRE_DAYS` (`backend/app/core/config.py`, with environment overrides); see `platform.instructions.md`.
 - **POST `/refresh`** — Rate limit: 60/min. Requires a valid refresh cookie, rotates it and returns a new `access_token`. Optional `Authorization: Bearer ...` and `X-Expected-User-ID` (positive PostgreSQL-range integer; invalid values return 422) restrict renewal to the client's known account. The bearer must have a valid HS256 signature and `sub`/`exp` claims; expiry is ignored only for this context comparison. Invalid bearer context returns 401. Each supplied expectation must match the account in Redis; a mismatch returns 409 `auth_context_changed` before consuming the refresh token or setting a replacement cookie. Expectations never authorize renewal without a valid cookie. Omitting both supports initial restoration with no known client identity.

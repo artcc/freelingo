@@ -4,6 +4,7 @@
 
 ## Project
 
+- Keep all project agent instructions in this root `AGENTS.md`. Do not create `AGENTS.md` files in any subdirectory.
 - Monorepo: `backend/` (Python 3.14, FastAPI) and `frontend/` (Next.js 16 App Router), with PostgreSQL 16 and Redis 7.
 - Before changing Next.js code in `frontend/`, read the relevant guide in `frontend/node_modules/next/dist/docs/` for the installed version and follow its deprecation notices.
 - The backend owns business logic and proxies every external service; the frontend must not call LLM, TTS, or STT providers directly.

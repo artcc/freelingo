@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Added
 
 - Add an optional, unchecked box at registration for emails about FreeLingo offers and important project updates, separate from acceptance of the terms. The account records when the preference was enabled and keeps it when the email address changes.
+- Show the current email preference in Settings → Legal. Turning it on or off saves immediately and does not affect account-related emails.
 
 ### Changed
 

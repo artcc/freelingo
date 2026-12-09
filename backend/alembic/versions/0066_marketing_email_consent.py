@@ -26,7 +26,7 @@ def upgrade() -> None:
             "marketing_email_enabled_at",
             sa.DateTime(),
             nullable=True,
-            server_default=sa.text("statement_timestamp() AT TIME ZONE 'UTC'"),
+            server_default=sa.text("timezone('UTC', statement_timestamp())"),
         ),
     )
     op.alter_column("users", "marketing_email_opt_in", server_default=sa.false())

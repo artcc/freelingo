@@ -781,6 +781,8 @@
     "cardCurrentUsage": "Current usage",
     "cardProductReview": "Product review",
     "cardLegalDocuments": "Legal documents",
+    "marketingEmailTitle": "Email communications",
+    "marketingEmailHint": "You can change this preference at any time. It doesn't affect the emails you need to manage your account.",
     "sectionReview": "Review",
     "reviewDescription": "Share your experience with FreeLingo. If you edit an already approved review, it will go back to review before appearing publicly.",
     "reviewPending": "Pending approval",

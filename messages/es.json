@@ -781,6 +781,8 @@
     "cardCurrentUsage": "Uso actual",
     "cardProductReview": "Reseña del producto",
     "cardLegalDocuments": "Documentos legales",
+    "marketingEmailTitle": "Comunicaciones por correo",
+    "marketingEmailHint": "Puedes cambiar esta preferencia en cualquier momento. No afecta a los correos necesarios para gestionar tu cuenta.",
     "sectionReview": "Reseña",
     "reviewDescription": "Comparte tu experiencia con FreeLingo. Si editas una reseña ya aprobada, volverá a revisión antes de mostrarse públicamente.",
     "reviewPending": "Pendiente de aprobación",

@@ -142,6 +142,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
           setTokens(access_token)
         }
         // Fetch user info if not already loaded
+        const { marketingEmailRevision } = useAuthStore.getState()
         const meRes = await apiFetch('/api/auth/me', {
           signal: controller.signal,
         })
@@ -153,7 +154,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
         }
         const me = await meRes.json()
         if (obsolete()) return
-        setUser(mapUser(me))
+        setUser(mapUser(me), marketingEmailRevision)
 
         if (me.learning_goals === null) {
           router.replace('/onboarding')

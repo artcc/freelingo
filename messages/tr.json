@@ -781,6 +781,8 @@
     "cardCurrentUsage": "Mevcut kullanım",
     "cardProductReview": "Ürün yorumu",
     "cardLegalDocuments": "Yasal belgeler",
+    "marketingEmailTitle": "E-posta bildirimleri",
+    "marketingEmailHint": "Bu tercihi istediğiniz zaman değiştirebilirsiniz. Bu tercih, hesabınızı yönetmek için gereken e-postaları etkilemez.",
     "sectionReview": "Yorum",
     "reviewDescription": "FreeLingo deneyiminizi paylaşın. Onaylanmış bir yorumu düzenlerseniz, herkese açık olarak görünmeden önce tekrar incelemeye gönderilir.",
     "reviewPending": "Onay bekliyor",

@@ -781,6 +781,8 @@
     "cardCurrentUsage": "当前用量",
     "cardProductReview": "产品评价",
     "cardLegalDocuments": "法律文件",
+    "marketingEmailTitle": "邮件通知",
+    "marketingEmailHint": "你可以随时更改此设置。管理账号所需的邮件不受影响。",
     "sectionReview": "评价",
     "reviewDescription": "分享你使用 FreeLingo 的体验。如果修改已通过审核的评价，修改后的内容需重新审核才能公开展示。",
     "reviewPending": "待审核",
