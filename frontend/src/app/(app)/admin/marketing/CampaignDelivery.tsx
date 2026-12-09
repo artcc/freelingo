@@ -43,7 +43,9 @@ export function CampaignDelivery({
   const [sync, setSync] = useState<'ready' | 'loading' | 'error' | 'expired'>(
     initial ? 'ready' : 'loading'
   )
-  const [actionError, setActionError] = useState(false)
+  const [actionError, setActionError] = useState<'failed' | Language[] | null>(
+    null
+  )
   const [action, setAction] = useState<'send' | 'discard' | null>(null)
   const [refresh, setRefresh] = useState(0)
   const lock = useRef(false)
@@ -77,6 +79,14 @@ export function CampaignDelivery({
         discardUncertain.current = false
         setCampaign(status)
         setSync('ready')
+        setActionError((error) => {
+          if (!Array.isArray(error)) return error
+          const confirmed = error.every((locale) => {
+            const lot = status.lots[locale]
+            return lot && lot.status !== 'pending'
+          })
+          return confirmed ? null : error
+        })
         if (status.running || sending) timer = setTimeout(readStatus, 1500)
       } catch (error) {
         if (!active) return
@@ -124,17 +134,22 @@ export function CampaignDelivery({
     if (lock.current || blocked || !count) return
     lock.current = true
     setAction('send')
-    setActionError(false)
+    setActionError(null)
     setSelected([])
+    const locales = selection.map((lot) => lot.code)
     try {
-      const locales = selection.map((lot) => lot.code)
       const status = readCampaign(
         await request(`${path}/send`, 'POST', { locales }),
         id
       )
       setCampaign(status)
-    } catch {
-      setActionError(true)
+    } catch (error) {
+      // The send endpoint uses 503 for disabled delivery. Explicit refusals
+      // remain failures even if another tab later sends the same locales.
+      const rejected =
+        error instanceof MarketingRequestError &&
+        (error.status < 500 || error.status === 503)
+      setActionError(rejected ? 'failed' : locales)
     } finally {
       // The POST may have reached the server even when its response was lost.
       // Confirm its outcome on the same campaign before enabling another send.
@@ -156,7 +171,7 @@ export function CampaignDelivery({
     if (lock.current || sync !== 'ready' || !untouched(campaign)) return
     lock.current = true
     setAction('discard')
-    setActionError(false)
+    setActionError(null)
     try {
       await request(path, 'DELETE')
       onDiscarded()
@@ -165,7 +180,7 @@ export function CampaignDelivery({
         !(error instanceof MarketingRequestError) ||
         error.status === 404 ||
         error.status >= 500
-      setActionError(true)
+      setActionError('failed')
       setSync('loading')
       setRefresh((value) => value + 1)
     } finally {
@@ -175,6 +190,9 @@ export function CampaignDelivery({
   }
 
   const canDiscard = sync !== 'expired' && untouched(campaign)
+  const canReturnToDraft =
+    initial !== null && (canDiscard || sync === 'expired')
+  const leaveCampaign = canReturnToDraft ? onDiscarded : onNew
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap gap-3">
@@ -192,9 +210,9 @@ export function CampaignDelivery({
             action !== null ||
             (sync !== 'expired' && (sync !== 'ready' || campaign?.running))
           }
-          onClick={canDiscard ? discard : onNew}
+          onClick={canDiscard ? discard : leaveCampaign}
         >
-          {t(canDiscard && initial ? 'backToDraft' : 'newCampaign')}
+          {t(canReturnToDraft ? 'backToDraft' : 'newCampaign')}
         </button>
       </div>
       {!open && (readError || actionError) && (

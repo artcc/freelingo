@@ -10,6 +10,7 @@ export function ConversationSection({ title }: { title?: string } = {}) {
   const t = useTranslations('settings')
   const user = useAuthStore((s) => s.user)
   const sessionVersion = useAuthStore((s) => s.sessionVersion)
+  const savingConv = useAuthStore((s) => s.conversationTimingSave !== null)
   const userId = user?.id
   const duration = user?.conversation_max_duration
   const inactivity = user?.conversation_inactivity_timeout
@@ -24,7 +25,6 @@ export function ConversationSection({ title }: { title?: string } = {}) {
     type: 'ok' | 'err'
     text: string
   } | null>(null)
-  const [savingConv, setSavingConv] = useState(false)
 
   useEffect(() => {
     setConvMaxDuration((duration as 900 | 1800) || 1800)
@@ -33,8 +33,19 @@ export function ConversationSection({ title }: { title?: string } = {}) {
   }, [sessionVersion, userId, duration, inactivity, pause])
 
   async function handleSaveConversation() {
-    if (!user) return
-    setSavingConv(true)
+    const state = useAuthStore.getState()
+    if (
+      !user ||
+      !state.accessToken ||
+      state.sessionVersion !== sessionVersion ||
+      state.user?.id !== user.id ||
+      state.conversationTimingSave !== null
+    ) {
+      return
+    }
+
+    const save = Symbol()
+    useAuthStore.setState({ conversationTimingSave: save })
     setConvMessage(null)
     try {
       const res = await apiFetch('/api/auth/me', {
@@ -50,27 +61,35 @@ export function ConversationSection({ title }: { title?: string } = {}) {
       const updated = await res.json()
       const current = useAuthStore.getState()
       if (
-        current.sessionVersion !== sessionVersion ||
-        current.user?.id !== user.id ||
-        updated.id !== user.id
+        current.conversationTimingSave !== save ||
+        current.user?.id !== user.id
       ) {
         return
       }
-      current.setUser({
-        ...current.user,
-        conversation_max_duration: updated.conversation_max_duration,
-        conversation_inactivity_timeout:
-          updated.conversation_inactivity_timeout,
-        conversation_speech_pause: updated.conversation_speech_pause,
+      if (updated.id !== user.id) throw new Error(t('saveFailed'))
+      useAuthStore.setState({
+        user: {
+          ...current.user,
+          conversation_max_duration: updated.conversation_max_duration,
+          conversation_inactivity_timeout:
+            updated.conversation_inactivity_timeout,
+          conversation_speech_pause: updated.conversation_speech_pause,
+        },
+        preferenceRevisions: {
+          ...current.preferenceRevisions,
+          conversationTiming:
+            current.preferenceRevisions.conversationTiming + 1,
+        },
       })
       setConvMessage({ type: 'ok', text: t('conversationSaved') })
     } catch {
-      setConvMessage({
-        type: 'err',
-        text: t('saveFailed'),
-      })
+      if (useAuthStore.getState().conversationTimingSave === save) {
+        setConvMessage({ type: 'err', text: t('saveFailed') })
+      }
     } finally {
-      setSavingConv(false)
+      if (useAuthStore.getState().conversationTimingSave === save) {
+        useAuthStore.setState({ conversationTimingSave: null })
+      }
     }
   }
 
@@ -93,8 +112,9 @@ export function ConversationSection({ title }: { title?: string } = {}) {
               <button
                 key={val}
                 type="button"
+                disabled={savingConv}
                 onClick={() => setConvMaxDuration(val)}
-                className={`flex-1 border py-3 font-mono text-xs tracking-widest uppercase transition-colors ${
+                className={`flex-1 border py-3 font-mono text-xs tracking-widest uppercase transition-colors disabled:opacity-40 ${
                   convMaxDuration === val
                     ? 'border-fl-accent bg-fl-accent text-fl-accent-fg'
                     : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'
@@ -115,8 +135,9 @@ export function ConversationSection({ title }: { title?: string } = {}) {
               <button
                 key={val}
                 type="button"
+                disabled={savingConv}
                 onClick={() => setConvInactivityTimeout(val)}
-                className={`flex-1 border py-3 font-mono text-xs tracking-widest uppercase transition-colors ${
+                className={`flex-1 border py-3 font-mono text-xs tracking-widest uppercase transition-colors disabled:opacity-40 ${
                   convInactivityTimeout === val
                     ? 'border-fl-accent bg-fl-accent text-fl-accent-fg'
                     : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'
@@ -137,8 +158,9 @@ export function ConversationSection({ title }: { title?: string } = {}) {
               <button
                 key={val}
                 type="button"
+                disabled={savingConv}
                 onClick={() => setConvSpeechPause(val)}
-                className={`border py-3 font-mono text-xs tracking-widest uppercase transition-colors ${
+                className={`border py-3 font-mono text-xs tracking-widest uppercase transition-colors disabled:opacity-40 ${
                   convSpeechPause === val
                     ? 'border-fl-accent bg-fl-accent text-fl-accent-fg'
                     : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'

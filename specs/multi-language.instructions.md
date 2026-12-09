@@ -259,7 +259,10 @@ Dependencies that require a plan distinguish `No active language set` from
 - fetch, add, switch, and remove operations.
 
 `fetchLanguages` returns a success boolean and preserves the previous snapshot and invalidation
-state on failure. Consumers share the in-flight query for the current context and authentication
+state on failure within the same session. Replacing the session discards the previous account's
+languages, progress and pending switch. An old mutation cannot invalidate the new account's
+snapshot; rotating its access token does not reset the current session.
+Consumers share the in-flight query for the current context and authentication
 session, with a 20-second timeout including authentication-refresh wait. An optional caller signal
 cancels only that consumer's wait (returning false); the shared query can still update the store for
 the persistent selector and other pages. An already cancelled caller starts no query.

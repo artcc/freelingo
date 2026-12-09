@@ -76,18 +76,24 @@ export function isFreemiumTrialActive(
 
 export type LanguagePreferenceField = 'ui_locale' | 'native_language'
 type PreferenceRevisions = Record<
-  LanguagePreferenceField | 'marketing_email_opt_in',
+  LanguagePreferenceField | 'marketing_email_opt_in' | 'conversationTiming',
   number
 >
+
+export interface MarketingEmailRequest {
+  phase: 'saving' | 'checking' | 'unknown'
+  requested: boolean
+}
 
 interface AuthStore {
   sessionVersion: number
   accessToken: string | null
   user: User | null
-  /** A boolean is the requested value while the authenticated PATCH is pending. */
-  marketingEmailSave: boolean | 'failed' | null
+  marketingEmailSave: MarketingEmailRequest | 'failed' | null
   profileSaving: boolean
-  /** Per-field counters protect confirmed saves from older full-profile responses. */
+  /** Only the request holding this session's lock may publish timings or release it. */
+  conversationTimingSave: symbol | null
+  /** Counters protect confirmed preferences from older full-profile responses. */
   preferenceRevisions: PreferenceRevisions
   languagePreferenceSave: {
     field: LanguagePreferenceField
@@ -106,7 +112,9 @@ export const useAuthStore = create<AuthStore>((set) => ({
   user: null,
   marketingEmailSave: null,
   profileSaving: false,
+  conversationTimingSave: null,
   preferenceRevisions: {
+    conversationTiming: 0,
     marketing_email_opt_in: 0,
     ui_locale: 0,
     native_language: 0,
@@ -119,6 +127,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
       user: null,
       marketingEmailSave: null,
       profileSaving: false,
+      conversationTimingSave: null,
       languagePreferenceSave: null,
     })),
   // Token rotation preserves the session identity used by in-flight requests.
@@ -128,6 +137,18 @@ export const useAuthStore = create<AuthStore>((set) => ({
       const current = state.user
       const sameAccount = current?.id === user.id
       if (sameAccount && revisionsAtRequest !== undefined) {
+        if (
+          state.preferenceRevisions.conversationTiming !==
+          revisionsAtRequest.conversationTiming
+        ) {
+          user = {
+            ...user,
+            conversation_max_duration: current.conversation_max_duration,
+            conversation_inactivity_timeout:
+              current.conversation_inactivity_timeout,
+            conversation_speech_pause: current.conversation_speech_pause,
+          }
+        }
         for (const field of [
           'marketing_email_opt_in',
           'native_language',
@@ -142,6 +163,9 @@ export const useAuthStore = create<AuthStore>((set) => ({
         user,
         marketingEmailSave: sameAccount ? state.marketingEmailSave : null,
         profileSaving: sameAccount && state.profileSaving,
+        conversationTimingSave: sameAccount
+          ? state.conversationTimingSave
+          : null,
         languagePreferenceSave: sameAccount
           ? state.languagePreferenceSave
           : null,
@@ -163,6 +187,7 @@ export const useAuthStore = create<AuthStore>((set) => ({
       user: null,
       marketingEmailSave: null,
       profileSaving: false,
+      conversationTimingSave: null,
       languagePreferenceSave: null,
     }))
   },

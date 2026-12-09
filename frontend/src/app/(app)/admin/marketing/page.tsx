@@ -33,7 +33,7 @@ function MarketingWorkspace({
   const common = useTranslations('common')
   const [audience, setAudience] = useState<Audience | null>(null)
   const [audienceError, setAudienceError] = useState(false)
-  const [retry, setRetry] = useState(0)
+  const [audienceRevision, setAudienceRevision] = useState(0)
   const [campaignId, setCampaignId] = useState<string | null | undefined>(
     undefined
   )
@@ -112,7 +112,7 @@ function MarketingWorkspace({
     return () => {
       active = false
     }
-  }, [request, retry])
+  }, [request, audienceRevision])
 
   function remember(campaign: Campaign | null) {
     if (lifetime.current?.signal.aborted || !currentSession()) return
@@ -124,13 +124,14 @@ function MarketingWorkspace({
     }
     setPrepared(campaign)
     setCampaignId(campaign?.id ?? null)
+    if (campaign) setAudienceRevision((value) => value + 1)
   }
 
   return (
     <>
       <p className="text-fl-muted-2 text-xs">{t('description')}</p>
       <div className="border-fl-border bg-fl-surface space-y-2 border p-5">
-        {audience ? (
+        {audience && (
           <>
             <p className="font-semibold tabular-nums">
               {t('audience', {
@@ -144,19 +145,21 @@ function MarketingWorkspace({
               </p>
             )}
           </>
-        ) : audienceError ? (
+        )}
+        {audienceError && (
           <div className="flex items-center gap-3">
             <p role="alert" className="text-fl-error-fg text-xs">
               {t('error')}
             </p>
             <button
               className={styles.button}
-              onClick={() => setRetry((value) => value + 1)}
+              onClick={() => setAudienceRevision((value) => value + 1)}
             >
               {common('retry')}
             </button>
           </div>
-        ) : (
+        )}
+        {!audience && !audienceError && (
           <p role="status" className="text-fl-muted-2 text-xs">
             {t('loading')}
           </p>

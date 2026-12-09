@@ -15,6 +15,8 @@ Changing the original invalidates its translations. All twenty versions must be 
 preparing a campaign. The preview renders the selected language with the same HTML template as
 the individual email. Editorial text is escaped; only HTTPS links are made clickable. The localized
 footer links directly to the email preference in Account and privacy (`/settings/account#privacy`).
+Signing in from this link preserves the destination. The initial setting for pre-existing accounts
+and the meaning of its activation date are defined in [Database models](database-models.instructions.md#user-users).
 Previewing or translating never sends mail.
 
 ## Audience and selection
@@ -37,6 +39,9 @@ the selection and return to the draft: this invalidates the campaign ID in every
 editor's current text and translations. The next preparation takes a new snapshot. Once delivery
 starts, the content is frozen for every batch.
 
+If the temporary preparation expires while the editor is still open, the admin may return to the
+draft and prepare a fresh audience without losing the reviewed translations.
+
 ## Delivery
 
 Only the backend sends mail. Each SMTP message has one recipient, without CC or BCC. The
@@ -45,9 +50,10 @@ selection runs per installation at a time, at up to five messages per second acr
 Every environment uses this same pace; separate installations do not share their SMTP allowance.
 The same batch cannot be started twice. Completed batches remain disabled.
 
-Acceptance means that SMTP accepted the message, not that it arrived in the inbox. An invalid
-address, an explicit rejection or a lost SMTP response counts as an attempt without confirmed
-acceptance. Transport or quota interruptions stop the send without automatically replaying messages.
+Acceptance is recorded when the SMTP server accepts `DATA`; it does not confirm inbox delivery.
+An invalid address or a permanent recipient-specific rejection (including a full mailbox) affects
+only that recipient. Sender quota, transport failures and ambiguous replies stop the send without
+automatically replaying messages.
 The admin can subsequently confirm batches that have not started. Campaign state is
 temporary: Redis expires the snapshot and status after one hour without a delivery update.
 There is no scheduler or automatic recovery of in-flight sends after a restart.

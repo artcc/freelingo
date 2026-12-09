@@ -3,6 +3,7 @@
 import re
 from collections import Counter
 from collections.abc import Iterator
+from contextlib import closing
 from email.message import EmailMessage
 from email.utils import formatdate, make_msgid
 from functools import cache
@@ -10,7 +11,12 @@ from html import escape
 from pathlib import Path
 
 import aiosmtplib
-from aiosmtplib.errors import SMTPDataError, SMTPRecipientRefused, SMTPRecipientsRefused
+from aiosmtplib.errors import (
+    SMTPDataError,
+    SMTPNotSupported,
+    SMTPRecipientRefused,
+    SMTPRecipientsRefused,
+)
 from email_validator import EmailNotValidError, validate_email
 from pydantic import HttpUrl, ValidationError
 
@@ -41,7 +47,7 @@ _FOOTER = {
 }
 
 _URL = re.compile(
-    r"""https?://[^\s<>"'«»“”‘’。！？，、；：「」『』〈〉《》【】〔〕〖〗〘〙〚〛（）［］｛｝｢｣\x00-\x1f\x7f]+""",
+    r"""https?://[^\s<>"«»“”‘’。！？，、；：「」『』〈〉《》【】〔〕〖〗〘〙〚〛（）［］｛｝｢｣\x00-\x1f\x7f]+""",
     re.IGNORECASE,
 )
 _PLACEHOLDER = re.compile(r"\{\{(\w+)\}\}")
@@ -58,9 +64,14 @@ class MarketingTransportError(Exception):
 def _urls(text: str) -> Iterator[tuple[int, str]]:
     for match in _URL.finditer(text):
         url = match.group().rstrip(".,!?:;")
-        for opening, closing in (("(", ")"), ("[", "]"), ("{", "}")):
-            while url.endswith(closing) and url.count(closing) > url.count(opening):
+        # A straight apostrophe is valid in a URI. Strip the closing quote of a
+        # quoted URL, but retain apostrophes within its path and query.
+        quoted = match.start() > 0 and text[match.start() - 1] == "'"
+        for opening, ending in (("(", ")"), ("[", "]"), ("{", "}")):
+            while url.endswith(ending) and url.count(ending) > url.count(opening):
                 url = url[:-1]
+        if quoted:
+            url = url.removesuffix("'").rstrip(".,!?:;")
         yield match.start(), url
 
 
@@ -114,10 +125,24 @@ def render_marketing_email(locale: str, subject: str, body: str) -> str:
     return _PLACEHOLDER.sub(lambda match: fields[match[1]], _template())
 
 
-def _permanent_recipient_failure(code: int, message: str) -> bool:
-    # A provider may return 550 for an exhausted sender quota. Only explicit
-    # destination failures are individual; policy blocks and vague replies stop the batch.
-    if not 500 <= code < 600 or re.search(r"quota|limit|credit|5\.4\.5", message, re.I):
+def _permanent_recipient_failure(code: int, message: str, address: str) -> bool:
+    if not 500 <= code < 600:
+        return False
+    # Providers echo the rejected address, which can itself contain words like "credit".
+    diagnostic = message.casefold().replace(address.casefold(), "")
+    if re.search(r"\b5\.4\.5\b", diagnostic):
+        return False
+    if re.search(
+        r"^\s*5\.2\.2(?:\s|$)|\bmailbox (?:is )?(?:full|over quota)\b|"
+        r"\bmailbox quota exceeded\b",
+        diagnostic,
+    ):
+        # A permanent full mailbox affects this address, unless the diagnostic
+        # also indicates a sender limit or policy block.
+        return not re.search(
+            r"\b(?:sender|sending|outbound|daily|monthly|rate|credits?|5\.7\.\d+)\b", diagnostic
+        )
+    if re.search(r"\b(?:quotas?|limit(?:s|ed)?|credits?)\b", diagnostic):
         return False
     return bool(
         re.search(
@@ -125,8 +150,7 @@ def _permanent_recipient_failure(code: int, message: str) -> bool:
             r"\b(?:user unknown|unknown (?:user|recipient)|no such (?:user|mailbox|recipient)|"
             r"(?:mailbox|recipient) (?:does not exist|not found)|invalid recipient address|"
             r"(?:contact|recipient) (?:is unsubscribed|has unsubscribed|is suppressed))\b",
-            message,
-            re.I,
+            diagnostic,
         )
     )
 
@@ -135,10 +159,11 @@ async def send_marketing_email(to: str, locale: str, subject: str, body: str) ->
     if not settings.EMAIL_ENABLED:
         raise MarketingTransportError("Email delivery is disabled")
     try:
-        address = validate_email(to, check_deliverability=False).normalized
+        validated = validate_email(to, check_deliverability=False)
     except EmailNotValidError:
         raise MarketingRecipientError("Invalid recipient address") from None
 
+    address = validated.ascii_email or validated.normalized
     try:
         html = render_marketing_email(locale, subject, body)
         message = EmailMessage()
@@ -149,10 +174,7 @@ async def send_marketing_email(to: str, locale: str, subject: str, body: str) ->
         message["Message-ID"] = make_msgid(domain=message["From"].addresses[0].domain)
         message.set_content(f"{body}\n\n{_FOOTER[locale]}\n{_settings_url()}")
         message.add_alternative(html, subtype="html")
-        refused, _ = await aiosmtplib.send(
-            message,
-            sender=settings.SMTP_FROM,
-            recipients=[address],
+        smtp = aiosmtplib.SMTP(
             hostname=settings.SMTP_HOST,
             port=settings.SMTP_PORT,
             username=settings.SMTP_USER or None,
@@ -161,20 +183,35 @@ async def send_marketing_email(to: str, locale: str, subject: str, body: str) ->
             start_tls=settings.SMTP_TLS,
             validate_certs=True,
         )
+        # send_message returns after DATA. Closing locally avoids waiting for QUIT
+        # after acceptance and preserves the worker's single deadline on cancellation.
+        with closing(smtp):
+            await smtp.connect()
+            refused, _ = await smtp.send_message(
+                message, sender=settings.SMTP_FROM, recipients=[address]
+            )
     except SMTPRecipientsRefused as exc:
         failures = exc.recipients
         individual = len(failures) == 1 and _permanent_recipient_failure(
-            failures[0].code, failures[0].message
+            failures[0].code, failures[0].message, address
         )
     except (SMTPRecipientRefused, SMTPDataError) as exc:
-        individual = _permanent_recipient_failure(exc.code, exc.message)
+        individual = _permanent_recipient_failure(exc.code, exc.message, address)
+    except SMTPNotSupported as exc:
+        individual = (
+            validated.ascii_email is None
+            and settings.SMTP_FROM.isascii()
+            and "SMTPUTF8 is not supported" in exc.message
+        )
     except Exception:
         raise MarketingTransportError("Marketing email delivery failed") from None
     else:
         if not refused:
             return
         reply = refused.get(address)
-        individual = reply is not None and _permanent_recipient_failure(reply.code, reply.message)
+        individual = reply is not None and _permanent_recipient_failure(
+            reply.code, reply.message, address
+        )
 
     if individual:
         raise MarketingRecipientError("Recipient permanently rejected")

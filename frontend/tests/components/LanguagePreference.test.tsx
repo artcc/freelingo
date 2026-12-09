@@ -13,7 +13,10 @@ import { ProfileSection } from '@/components/settings/ProfileSection'
 import { apiFetch } from '@/lib/api'
 import { type User, useAuthStore } from '@/store/auth'
 
+const refresh = vi.fn()
+
 vi.mock('@/lib/api', () => ({ apiFetch: vi.fn() }))
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
   useLocale: () => 'en',
@@ -110,12 +113,13 @@ describe('LanguagePreference', () => {
       })
       expect(document.cookie).toContain('NEXT_LOCALE=en')
       expect(document.cookie).not.toContain('LOCALE_DETECTED')
+      expect(refresh).not.toHaveBeenCalled()
       expect(reload).not.toHaveBeenCalled()
     }
   )
 
   it.each(['zh-Hant', 'ja', 'ko', 'cs', 'fi', 'en'])(
-    'applies %s after confirmation and reloads only when the rendered locale changes',
+    'applies %s after confirmation and refreshes only when the rendered locale changes',
     async (locale) => {
       const finish = pendingResponse()
       render(<LanguagePreference field="ui_locale" />)
@@ -129,6 +133,7 @@ describe('LanguagePreference', () => {
         body: JSON.stringify({ ui_locale: locale }),
       })
       expect(document.cookie).not.toContain('LOCALE_DETECTED')
+      expect(refresh).not.toHaveBeenCalled()
       await finish({ ...user, ui_locale: locale })
       expect(useAuthStore.getState().user).toEqual({
         ...user,
@@ -136,9 +141,60 @@ describe('LanguagePreference', () => {
       })
       expect(document.cookie.split('; ')).toContain(`NEXT_LOCALE=${locale}`)
       expect(document.cookie).toContain('LOCALE_DETECTED=1')
-      expect(reload).toHaveBeenCalledTimes(locale === 'en' ? 0 : 1)
+      expect(refresh).toHaveBeenCalledTimes(locale === 'en' ? 0 : 1)
+      expect(reload).not.toHaveBeenCalled()
     }
   )
+
+  it('preserves the unsaved native selection when applying the interface language', async () => {
+    const finish = pendingResponse()
+    render(
+      <>
+        <section aria-label="Interface">
+          <LanguagePreference field="ui_locale" />
+        </section>
+        <LanguagePreference field="native_language" />
+      </>
+    )
+    fireEvent.change(screen.getByLabelText('nativeLanguage'), {
+      target: { value: 'cs' },
+    })
+    fireEvent.change(screen.getByLabelText('uiLocale'), {
+      target: { value: 'ja' },
+    })
+    const ui = screen.getByRole('region', { name: 'Interface' })
+    fireEvent.click(within(ui).getByText('saveChanges'))
+    await finish({ ...user, ui_locale: 'ja' })
+
+    expect(refresh).toHaveBeenCalledOnce()
+    expect(reload).not.toHaveBeenCalled()
+    expect(screen.getByLabelText('nativeLanguage')).toHaveValue('cs')
+    expect(useAuthStore.getState().user?.native_language).toBe('es')
+  })
+
+  it('preserves the Account draft when an interface save finishes after navigation', async () => {
+    const finish = pendingResponse()
+    const view = render(<LanguagePreference field="ui_locale" />)
+    fireEvent.change(screen.getByLabelText('uiLocale'), {
+      target: { value: 'ja' },
+    })
+    fireEvent.click(screen.getByText('saveChanges'))
+    view.rerender(<ProfileSection />)
+    fireEvent.change(screen.getByLabelText('displayName'), {
+      target: { value: 'Unsaved name' },
+    })
+    await finish({ ...user, ui_locale: 'ja' })
+
+    expect(document.cookie.split('; ')).toContain('NEXT_LOCALE=ja')
+    expect(document.cookie).toContain('LOCALE_DETECTED=1')
+    expect(refresh).toHaveBeenCalledOnce()
+    expect(reload).not.toHaveBeenCalled()
+    expect(screen.getByLabelText('displayName')).toHaveValue('Unsaved name')
+    view.rerender(<LanguagePreference field="ui_locale" />)
+    expect(screen.getByLabelText('uiLocale')).toHaveValue('ja')
+    expect(screen.getByLabelText('uiLocale')).toBeEnabled()
+    expect(refresh).toHaveBeenCalledOnce()
+  })
 
   it.each([
     [1, 'fi', 500],
@@ -154,6 +210,7 @@ describe('LanguagePreference', () => {
       expect(screen.getByRole('alert')).toHaveTextContent('saveFailed')
       expect(useAuthStore.getState().user).toBe(user)
       expect(document.cookie).not.toContain('LOCALE_DETECTED')
+      expect(refresh).not.toHaveBeenCalled()
       expect(reload).not.toHaveBeenCalled()
     }
   )
@@ -175,6 +232,7 @@ describe('LanguagePreference', () => {
     expect(screen.getByLabelText('uiLocale')).toBeDisabled()
     expect(useAuthStore.getState().user?.ui_locale).toBe('ja')
     expect(document.cookie).not.toContain('LOCALE_DETECTED')
+    expect(refresh).not.toHaveBeenCalled()
     expect(reload).not.toHaveBeenCalled()
     await finishNew({ ...user, ui_locale: 'ja' })
     expect(screen.getByLabelText('uiLocale')).toBeEnabled()
@@ -233,6 +291,7 @@ describe('LanguagePreference', () => {
       target_language: 'en-GB',
       conversation_max_duration: 900,
     })
+    expect(refresh).not.toHaveBeenCalled()
     expect(reload).not.toHaveBeenCalled()
   })
 })

@@ -59,6 +59,7 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  window.history.replaceState(null, '', '/')
   vi.unstubAllGlobals()
 })
 
@@ -398,14 +399,27 @@ describe('registration availability', () => {
   })
 
   it.each([
-    ['monthly', [], '/settings/plan?plan=monthly'],
-    ['yearly', [], '/settings/plan?plan=yearly'],
-    ['yearly', null, '/onboarding?plan=yearly'],
-    ['https://example.com', [], '/dashboard'],
-  ])(
-    'continues login plan=%s without starting checkout',
-    async (plan, goals, destination) => {
-      searchParams.set('plan', String(plan))
+    ['?plan=monthly&from=account#privacy', [], '/settings/plan?plan=monthly'],
+    ['?plan=yearly', [], '/settings/plan?plan=yearly'],
+    ['?plan=yearly&from=account#privacy', null, '/onboarding?plan=yearly'],
+    ['?plan=https://example.com', [], '/dashboard'],
+    ['?from=account#privacy', [], '/settings/account#privacy'],
+    ['?from=account#memories', [], '/settings/account#memories'],
+    ['?from=account', [], '/settings/account'],
+    ['?from=account#unknown', [], '/settings/account'],
+    ['?from=account#privacy', null, '/settings/account#privacy'],
+    ['?from=account#memories', null, '/onboarding'],
+    ['?from=account', null, '/onboarding'],
+    ['#privacy', null, '/onboarding'],
+    ['?from=https://example.com#privacy', [], '/dashboard'],
+    ['#privacy', [], '/dashboard'],
+  ] as const)(
+    'routes login %s with goals %j to %s',
+    async (suffix, goals, destination) => {
+      window.history.replaceState(null, '', `/login${suffix}`)
+      new URLSearchParams(window.location.search).forEach((value, key) =>
+        searchParams.set(key, value)
+      )
       apiFetch
         .mockResolvedValueOnce(
           new Response(JSON.stringify({ access_token: 'login-token' }))

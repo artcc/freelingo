@@ -1,6 +1,7 @@
 'use client'
 
 import { useId, useState } from 'react'
+import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { apiFetch } from '@/lib/api'
 import { NATIVE_LANGUAGES, SUPPORTED_LOCALES } from '@/lib/locales'
@@ -25,6 +26,7 @@ function PreferenceEditor({ field }: { field: LanguagePreferenceField }) {
   const t = useTranslations('settings')
   const tLang = useTranslations('languages')
   const locale = useLocale()
+  const router = useRouter()
   const id = useId()
   const user = useAuthStore((s) => s.user)
   const authenticated = useAuthStore((s) => !!s.accessToken)
@@ -86,7 +88,7 @@ function PreferenceEditor({ field }: { field: LanguagePreferenceField }) {
         const opts = `path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax${window.location.protocol === 'https:' ? '; Secure' : ''}`
         document.cookie = `NEXT_LOCALE=${selected}; ${opts}`
         document.cookie = `LOCALE_DETECTED=1; ${opts}`
-        if (selected !== locale) window.location.reload()
+        if (selected !== locale) router.refresh()
       }
     } catch {
       setMessage('saveFailed')

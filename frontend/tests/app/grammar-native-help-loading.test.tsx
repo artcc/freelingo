@@ -103,6 +103,13 @@ beforeEach(() => {
     invalidationVersion: 0,
   })
   api.mockImplementation((url: string, options: RequestInit) => {
+    if (url === '/api/languages')
+      return Promise.resolve(
+        Response.json({
+          languages: [{ target_language: 'en-GB', is_active: true }],
+          all_supported_languages: ['en-GB'],
+        })
+      )
     if (url === '/api/study-plan/current')
       return Promise.resolve(Response.json(null))
     if (url.includes('/native-help')) return help(url, options)
@@ -319,6 +326,8 @@ describe('grammar native help lifecycle', () => {
         })
         await screen.findByText('common.nativeHelpLoading')
         expect(help).toHaveBeenCalledTimes(2)
+        if (context === 'session')
+          expect(api).toHaveBeenCalledWith('/api/languages', expect.anything())
         expect(signal.aborted).toBe(true)
         await act(async () => {
           if (outcome === 'success') old.resolve(helpResponse('Obsolete help'))

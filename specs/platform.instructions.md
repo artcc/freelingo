@@ -53,8 +53,12 @@ onboarding.
 
 Registration offers a separate, optional, unchecked box for FreeLingo offers and important project
 updates by email. Under Account and privacy (`/settings/account#privacy`), the signed-in user can
-see and change the account-wide preference. Toggling it saves immediately; a failed save restores the last confirmed state and
-displays an error. This choice does not affect operational account emails. Activation dates and
+see and change the account-wide preference. Toggling it saves immediately. A rejected change shows
+the last confirmed state; an uncertain result is reconciled by reading the profile. If the read
+also fails, the user can retry it without submitting another change. This choice does not affect
+operational account emails. The email footer preserves this destination through login. An authenticated
+account with onboarding pending can change the preference there without opening the rest of the app.
+Activation dates and
 legacy account semantics are defined in [Database models](database-models.instructions.md#user-users).
 
 Login uses email and password. Missing-user verification performs a dummy bcrypt comparison to reduce
@@ -497,8 +501,8 @@ The initial browser check uses `navigator.languages` in order, falling back to
 `LOCALE_DETECTED` is absent. Middleware passes the selected
 locale to server rendering; missing catalogs fall back to English. At `/settings/preferences#interface`,
 saving the interface language updates only `ui_locale` in the profile. After confirmation in the same
-account session, Settings synchronizes `NEXT_LOCALE` and `LOCALE_DETECTED` and reloads if the selection
-differs from the currently rendered locale, even if the profile already stored the selected value.
+account session, Settings synchronizes `NEXT_LOCALE` and `LOCALE_DETECTED` and refreshes the rendered
+locale without losing other drafts if the selection differs, even if the profile already stored it.
 A failed save leaves locale cookies and the displayed language unchanged.
 
 The frontend registration form initially selects native `es`, independently of the rendered UI, and

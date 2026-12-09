@@ -23,7 +23,7 @@ class MarketingContent(BaseModel):
     @field_validator("subject")
     @classmethod
     def single_line(cls, value: str) -> str:
-        if "\r" in value or "\n" in value:
+        if value.splitlines() != [value]:
             raise ValueError("Subject must be a single line")
         return value
 

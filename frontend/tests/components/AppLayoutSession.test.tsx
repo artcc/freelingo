@@ -1,12 +1,12 @@
 import { StrictMode } from 'react'
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const navigation = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }))
 
 vi.mock('next/navigation', () => ({
   useRouter: () => navigation,
-  usePathname: () => '/dashboard',
+  usePathname: () => window.location.pathname,
 }))
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => key,
@@ -49,6 +49,7 @@ function json(value: unknown, status = 200) {
 }
 
 beforeEach(() => {
+  window.history.replaceState(null, '', '/dashboard')
   vi.clearAllMocks()
   useAuthStore.setState({ accessToken: null, user: null })
   useConfigStore.setState({ loaded: true, stripeEnabled: false })
@@ -105,7 +106,9 @@ describe('AppLayout session restoration after a full reload', () => {
       expect.soft(navigation.push).not.toHaveBeenCalled()
       expect.soft(useAuthStore.getState().accessToken).toBe('restored-token')
       expect.soft(useAuthStore.getState().user?.id).toBe(profile.id)
-      expect.soft(useAuthStore.getState().user?.marketing_email_opt_in).toBe(true)
+      expect
+        .soft(useAuthStore.getState().user?.marketing_email_opt_in)
+        .toBe(true)
       expect.soft(localStorage.getItem(TOUR_STORAGE_KEY)).toBe('1')
       expect.soft(localStorage.getItem('fl_cookie_consent')).toBe('accepted')
       expect(screen.getByText('Authenticated content')).toBeInTheDocument()
@@ -119,30 +122,102 @@ describe('AppLayout session restoration after a full reload', () => {
     }
   )
 
-  it('still clears client authentication when the refresh cookie is genuinely invalid', async () => {
-    vi.mocked(fetch).mockImplementation(async (url) => {
-      if (url === '/api/auth/refresh') {
-        return json({ detail: 'Invalid or expired refresh token' }, 401)
-      }
-      if (url === '/api/feedback/unread-summary')
-        return json({ unread_count: 0 })
-      throw new Error(`Unexpected request: ${String(url)}`)
-    })
+  it.each([
+    ['/dashboard', '/login'],
+    ['/settings/account?ignored=1#privacy', '/login?from=account#privacy'],
+    ['/settings/account#memories', '/login?from=account#memories'],
+    ['/settings/account', '/login?from=account'],
+  ])(
+    'clears client authentication and routes from %s when the refresh cookie is invalid',
+    async (path, target) => {
+      window.history.replaceState(null, '', path)
+      vi.mocked(fetch).mockImplementation(async (url) => {
+        if (url === '/api/auth/refresh') {
+          return json({ detail: 'Invalid or expired refresh token' }, 401)
+        }
+        if (url === '/api/feedback/unread-summary')
+          return json({ unread_count: 0 })
+        throw new Error(`Unexpected request: ${String(url)}`)
+      })
 
-    await act(async () => {
-      render(
-        <AppLayout>
-          <div>Authenticated content</div>
-        </AppLayout>
+      await act(async () => {
+        render(
+          <AppLayout>
+            <div>Authenticated content</div>
+          </AppLayout>
+        )
+      })
+
+      expect(navigation.push).toHaveBeenCalledWith(target)
+      expect(useAuthStore.getState().accessToken).toBeNull()
+      expect(useAuthStore.getState().user).toBeNull()
+      expect(localStorage.getItem(TOUR_STORAGE_KEY)).toBeNull()
+      expect(localStorage.getItem('fl_cookie_consent')).toBe('accepted')
+    }
+  )
+
+  it.each([true, false])(
+    'lets an unfinished account withdraw email consent without mounting app content (existing token: %s)',
+    async (existingToken) => {
+      window.history.replaceState(null, '', '/settings/account#privacy')
+      if (existingToken) useAuthStore.getState().startSession('active-token')
+      const unfinishedProfile = { ...profile, learning_goals: null }
+      vi.mocked(fetch).mockImplementation(async (url, options) => {
+        if (url === '/api/auth/refresh')
+          return json({ access_token: 'restored' })
+        if (url === '/api/auth/me' && options?.method === 'PATCH') {
+          return json({ ...unfinishedProfile, marketing_email_opt_in: false })
+        }
+        if (url === '/api/auth/me') return json(unfinishedProfile)
+        throw new Error(`Unexpected request: ${String(url)}`)
+      })
+      render(<AppLayout>Restricted content</AppLayout>)
+
+      const checkbox = await screen.findByRole('checkbox')
+      expect(checkbox).toBeChecked()
+      expect(screen.queryByText('Restricted content')).not.toBeInTheDocument()
+      expect(screen.getByRole('link')).toHaveAttribute('href', '/onboarding')
+      await act(async () => fireEvent.click(checkbox))
+      expect(fetch).toHaveBeenCalledWith(
+        '/api/auth/me',
+        expect.objectContaining({
+          method: 'PATCH',
+          body: JSON.stringify({ marketing_email_opt_in: false }),
+        })
       )
-    })
+      expect(checkbox).not.toBeChecked()
+      expect(useAuthStore.getState().user).toMatchObject({
+        marketing_email_opt_in: false,
+        learning_goals: null,
+      })
+      expect(navigation.replace).not.toHaveBeenCalled()
 
-    expect(navigation.push).toHaveBeenCalledWith('/login')
-    expect(useAuthStore.getState().accessToken).toBeNull()
-    expect(useAuthStore.getState().user).toBeNull()
-    expect(localStorage.getItem(TOUR_STORAGE_KEY)).toBeNull()
-    expect(localStorage.getItem('fl_cookie_consent')).toBe('accepted')
-  })
+      act(() => {
+        window.history.replaceState(null, '', '/settings/account#memories')
+        window.dispatchEvent(new HashChangeEvent('hashchange'))
+      })
+      expect(navigation.replace).toHaveBeenCalledWith('/onboarding')
+      expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+      expect(screen.queryByText('Restricted content')).not.toBeInTheDocument()
+    }
+  )
+
+  it.each(['/settings/account', '/settings/plan', '/dashboard#privacy'])(
+    'requires onboarding before mounting %s',
+    async (path) => {
+      window.history.replaceState(null, '', path)
+      useAuthStore.getState().startSession('active-token')
+      vi.mocked(fetch).mockResolvedValueOnce(
+        json({ ...profile, learning_goals: null })
+      )
+      await act(async () => {
+        render(<AppLayout>Restricted content</AppLayout>)
+      })
+      expect(navigation.replace).toHaveBeenCalledWith('/onboarding')
+      expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+      expect(screen.queryByText('Restricted content')).not.toBeInTheDocument()
+    }
+  )
 
   it.each([200, 401])(
     'ignores a refresh response with status %s after unmount',

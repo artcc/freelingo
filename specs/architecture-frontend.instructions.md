@@ -599,6 +599,8 @@ language, and the selected theme. Its two shortcuts open `/settings/studies#lang
 All pages share a navigation bar that marks the current page with `aria-current="page"`. Overview
 comes first; the other links sort by their translated labels using the interface locale's collation
 rules. Sections within Preferences and Studies use the same ordering for their translated headings.
+Conversation timing saves are scoped to the account session: leaving and reopening Studies neither
+duplicates a pending save nor allows an older profile read to overwrite the confirmed settings.
 Bookmarks to former Settings pages and section anchors still open the corresponding controls:
 `/settings/memories` opens `/settings/account#memories`, and `/settings/legal` opens `/settings/account#privacy`.
 `/settings/review` redirects to `/help/review`, the authenticated Help page for product reviews.

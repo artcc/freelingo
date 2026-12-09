@@ -148,25 +148,135 @@ describe('marketing email settings', () => {
     expect(useAuthStore.getState().user?.subscription_status).toBe('active')
   })
 
+  it('keeps the confirmed value on an explicit rejection without reloading', async () => {
+    const finish = pendingResponse()
+    render(<MarketingEmailSection />)
+    fireEvent.click(checkbox())
+    await finish({}, 422)
+    expect(screen.getByRole('alert')).toHaveTextContent('settings.saveFailed')
+    expect(checkbox()).toBeChecked()
+    expect(checkbox()).toBeEnabled()
+    expect(apiFetch).toHaveBeenCalledTimes(1)
+  })
+
   it.each([
     { status: 500, body: {} },
     { status: 200, body: { id: 1, marketing_email_opt_in: true } },
     { status: 200, body: { id: 2, marketing_email_opt_in: false } },
     { status: 200, body: { id: 1, marketing_email_opt_in: 'false' } },
   ])(
-    'restores the confirmed choice after an unsuccessful confirmation: $body',
+    'reads the actual value after an ambiguous PATCH: $status $body',
     async ({ status, body }) => {
       const finish = pendingResponse()
+      const finishRead = pendingResponse()
       render(<MarketingEmailSection />)
       fireEvent.click(checkbox())
       expect(checkbox()).not.toBeChecked()
       await finish(body, status)
+      expect(apiFetch).toHaveBeenLastCalledWith('/api/auth/me', {
+        method: 'GET',
+        cache: 'no-store',
+      })
+      expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+      await finishRead(profile)
       expect(screen.getByRole('alert')).toHaveTextContent('settings.saveFailed')
       expect(checkbox()).toBeChecked()
       expect(checkbox()).toBeEnabled()
       expect(useAuthStore.getState().user?.marketing_email_opt_in).toBe(true)
     }
   )
+
+  it('recovers a committed opt-out after the PATCH response is lost, merging only that field', async () => {
+    vi.mocked(apiFetch).mockRejectedValueOnce(new TypeError('Network error'))
+    const finishRead = pendingResponse()
+    render(<MarketingEmailSection />)
+    fireEvent.click(checkbox())
+    await screen.findByText('common.checking')
+    const updatedUser = { ...mapUser(profile), displayName: 'New name' }
+    act(() => useAuthStore.getState().setUser(updatedUser))
+    await finishRead({ ...profile, marketing_email_opt_in: false })
+    expect(checkbox()).not.toBeChecked()
+    expect(checkbox()).toBeEnabled()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(useAuthStore.getState().user).toEqual({
+      ...updatedUser,
+      marketing_email_opt_in: false,
+    })
+    const methods = vi
+      .mocked(apiFetch)
+      .mock.calls.map(([, opts]) => opts?.method)
+    expect(methods).toEqual(['PATCH', 'GET'])
+  })
+
+  it.each([
+    { status: 503, body: {} },
+    { status: 200, body: { ...profile, id: 2 } },
+    { status: 200, body: { ...profile, marketing_email_opt_in: null } },
+  ])(
+    'keeps an unknown preference across remount and retries only the GET: $status $body',
+    async ({ status, body }) => {
+      vi.mocked(apiFetch).mockRejectedValueOnce(new TypeError('Network error'))
+      const finishRead = pendingResponse()
+      const first = render(<MarketingEmailSection />)
+      fireEvent.click(checkbox())
+      await screen.findByText('common.checking')
+      await finishRead(body, status)
+      first.unmount()
+      render(<MarketingEmailSection />)
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'settings.marketingEmailUnknown'
+      )
+      expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+      const retry = pendingResponse()
+      fireEvent.click(screen.getByRole('button', { name: 'common.retry' }))
+      expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+      expect(screen.queryByRole('button')).not.toBeInTheDocument()
+      await retry({ ...profile, marketing_email_opt_in: false })
+      expect(checkbox()).not.toBeChecked()
+      expect(checkbox()).toBeEnabled()
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+      const methods = vi
+        .mocked(apiFetch)
+        .mock.calls.map(([, opts]) => opts?.method)
+      expect(methods).toEqual(['PATCH', 'GET', 'GET'])
+    }
+  )
+
+  it('does not reconcile a lost PATCH using a new login to the same account', async () => {
+    const lost = Promise.withResolvers<Response>()
+    vi.mocked(apiFetch).mockReturnValueOnce(lost.promise)
+    render(<MarketingEmailSection />)
+    fireEvent.click(checkbox())
+    act(() => {
+      useAuthStore.getState().startSession('second-token')
+      useAuthStore.getState().setUser(mapUser(profile))
+    })
+    await act(async () => lost.reject(new TypeError('Network error')))
+    expect(apiFetch).toHaveBeenCalledTimes(1)
+    expect(checkbox()).toBeChecked()
+    expect(checkbox()).toBeEnabled()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+  })
+
+  it('ignores a reconciliation that completes after a new login to the same account', async () => {
+    vi.mocked(apiFetch).mockRejectedValueOnce(new TypeError('Network error'))
+    const finishRead = pendingResponse()
+    render(<MarketingEmailSection />)
+    fireEvent.click(checkbox())
+    await screen.findByText('common.checking')
+    act(() => {
+      useAuthStore.getState().startSession('second-token')
+      useAuthStore.getState().setUser(mapUser(profile))
+    })
+    const finishSecond = pendingResponse()
+    fireEvent.click(checkbox())
+    await finishRead({ ...profile, marketing_email_opt_in: false })
+    expect(checkbox()).toBeDisabled()
+    expect(useAuthStore.getState().user?.marketing_email_opt_in).toBe(true)
+    await finishSecond({ ...profile, marketing_email_opt_in: false })
+    expect(checkbox()).toBeEnabled()
+    expect(checkbox()).not.toBeChecked()
+  })
 
   it('locks the change across navigation and ignores responses after a new login to the same account', async () => {
     const finishFirst = pendingResponse()

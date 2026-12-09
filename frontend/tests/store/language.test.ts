@@ -358,19 +358,88 @@ describe('useLanguageStore — fetchLanguages', () => {
     expect(await subscriber).toBe(true)
   })
 
-  it('does not publish recovery from a previous authentication session', async () => {
-    let finish!: (response: Response) => void
-    mockApiFetch.mockReturnValueOnce(
-      new Promise((resolve) => {
-        finish = resolve
-      })
-    )
-    const old = useLanguageStore.getState().fetchLanguages()
+  it('clears the previous session immediately, even if the new lookup fails', async () => {
+    mockApiFetch.mockResolvedValueOnce(mockResponse(fullResponse))
+    const { fetchLanguages, invalidateLanguages } = useLanguageStore.getState()
+    expect(await fetchLanguages()).toBe(true)
+    invalidateLanguages()
+    const snapshot = useLanguageStore.getState()
+    expect(snapshot.userLanguages[0].plan?.cefr_level).toBe('B1')
+
+    const previous = Promise.withResolvers<Response>()
+    const current = Promise.withResolvers<Response>()
+    mockApiFetch
+      .mockReturnValueOnce(previous.promise)
+      .mockReturnValueOnce(current.promise)
+    const old = fetchLanguages()
+    useAuthStore.getState().setTokens('rotated')
+    expect(useLanguageStore.getState()).toBe(snapshot)
+    const sameSession = fetchLanguages()
+    expect(mockApiFetch).toHaveBeenCalledTimes(2)
+
+    useAuthStore.getState().logout()
+    const empty = {
+      activeLanguage: null,
+      userLanguages: [],
+      availableLanguageCodes: [],
+      needsRefresh: false,
+      isSwitching: false,
+    }
+    expect(useLanguageStore.getState()).toMatchObject({
+      ...empty,
+      invalidationVersion: snapshot.invalidationVersion + 1,
+    })
     useAuthStore.getState().startSession('another-session')
-    finish(mockResponse(fullResponse))
+    const lookup = fetchLanguages()
+    const replacement = useLanguageStore.getState()
+    expect(replacement).toMatchObject({
+      ...empty,
+      invalidationVersion: snapshot.invalidationVersion + 2,
+    })
+    previous.resolve(mockResponse(fullResponse))
     expect(await old).toBe(false)
-    expect(useLanguageStore.getState().activeLanguage).toBeNull()
+    expect(await sameSession).toBe(false)
+    const shared = fetchLanguages()
+    expect(mockApiFetch).toHaveBeenCalledTimes(3)
+    current.resolve(mockResponse(null, false, 503))
+    expect(await lookup).toBe(false)
+    expect(await shared).toBe(false)
+    expect(useLanguageStore.getState()).toBe(replacement)
   })
+
+  it.each([
+    ['switchLanguage', 'success'],
+    ['switchLanguage', 'server error'],
+    ['switchLanguage', 'network error'],
+    ['addLanguage', 'success'],
+    ['removeLanguage', 'success'],
+  ] as const)(
+    'ignores a previous session’s %s (%s) during the new session’s switch',
+    async (operation, outcome) => {
+      const previous = Promise.withResolvers<Response>()
+      const current = Promise.withResolvers<Response>()
+      mockApiFetch
+        .mockReturnValueOnce(previous.promise)
+        .mockReturnValueOnce(current.promise)
+      const old = useLanguageStore.getState()[operation]('es-ES')
+      useAuthStore.getState().startSession('replacement')
+      const switching = useLanguageStore.getState().switchLanguage('it-IT')
+      const replacement = useLanguageStore.getState()
+      expect(replacement.isSwitching).toBe(true)
+
+      if (outcome === 'network error') previous.reject(new Error('offline'))
+      else if (outcome === 'server error')
+        previous.resolve(mockResponse(null, false, 502))
+      else previous.resolve(mockResponse({}))
+      expect(await old).toBe(false)
+      expect(useLanguageStore.getState()).toBe(replacement)
+      expect(mockApiFetch).toHaveBeenCalledTimes(2)
+
+      current.resolve(mockResponse(null, false, 422))
+      expect(await switching).toBe(false)
+      expect(useLanguageStore.getState().isSwitching).toBe(false)
+    }
+  )
 
   it.each(['add', 'remove'])(
     'does not reuse a pre-mutation query after %s',
@@ -620,20 +689,31 @@ describe('useLanguageStore — addLanguage', () => {
       .mockResolvedValueOnce(mockResponse(response('pt-BR')))
     expect(await useLanguageStore.getState().addLanguage('pt-BR')).toBe(true)
     expect(useLanguageStore.getState().activeLanguage?.code).toBe('pt-BR')
-    expect(useLanguageStore.getState().availableLanguageCodes).toEqual(['pt-BR', 'pt-PT'])
+    expect(useLanguageStore.getState().availableLanguageCodes).toEqual([
+      'pt-BR',
+      'pt-PT',
+    ])
 
     mockApiFetch
       .mockResolvedValueOnce(mockResponse({}))
       .mockResolvedValueOnce(mockResponse(response('pt-PT')))
     expect(await useLanguageStore.getState().switchLanguage('pt-PT')).toBe(true)
-    expect(useLanguageStore.getState().activeLanguage?.flagPath).toBe('/flags/portugal.jpg')
+    expect(useLanguageStore.getState().activeLanguage?.flagPath).toBe(
+      '/flags/portugal.jpg'
+    )
 
     mockApiFetch
       .mockResolvedValueOnce(mockResponse(null, true, 204))
       .mockResolvedValueOnce(mockResponse(response('pt-PT', ['pt-PT'])))
     expect(await useLanguageStore.getState().removeLanguage('pt-BR')).toBe(true)
-    expect(mockApiFetch).toHaveBeenCalledWith('/api/languages/pt-BR', { method: 'DELETE' })
-    expect(useLanguageStore.getState().userLanguages.map((lang) => lang.target_language)).toEqual(['pt-PT'])
+    expect(mockApiFetch).toHaveBeenCalledWith('/api/languages/pt-BR', {
+      method: 'DELETE',
+    })
+    expect(
+      useLanguageStore
+        .getState()
+        .userLanguages.map((lang) => lang.target_language)
+    ).toEqual(['pt-PT'])
     expect(useLanguageStore.getState().activeLanguage?.code).toBe('pt-PT')
   })
 
@@ -667,14 +747,18 @@ describe('useLanguageStore — addLanguage', () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ target_language: code }),
       })
-      expect(useLanguageStore.getState().activeLanguage?.flagPath).toBe(flagPath)
+      expect(useLanguageStore.getState().activeLanguage?.flagPath).toBe(
+        flagPath
+      )
       expect(useLanguageStore.getState().activeLanguage?.code).toBe(code)
       expect(useLanguageStore.getState().availableLanguageCodes).toContain(code)
 
       mockApiFetch
         .mockResolvedValueOnce(mockResponse({}))
         .mockResolvedValueOnce(mockResponse(response('en-GB')))
-      expect(await useLanguageStore.getState().switchLanguage('en-GB')).toBe(true)
+      expect(await useLanguageStore.getState().switchLanguage('en-GB')).toBe(
+        true
+      )
       expect(useLanguageStore.getState().activeLanguage?.code).toBe('en-GB')
 
       mockApiFetch
@@ -692,7 +776,9 @@ describe('useLanguageStore — addLanguage', () => {
       mockApiFetch
         .mockResolvedValueOnce(mockResponse({}))
         .mockResolvedValueOnce(mockResponse(response('en-GB')))
-      expect(await useLanguageStore.getState().switchLanguage('en-GB')).toBe(true)
+      expect(await useLanguageStore.getState().switchLanguage('en-GB')).toBe(
+        true
+      )
 
       mockApiFetch
         .mockResolvedValueOnce(mockResponse(null, true, 204))
@@ -702,7 +788,9 @@ describe('useLanguageStore — addLanguage', () => {
         method: 'DELETE',
       })
       expect(
-        useLanguageStore.getState().userLanguages.map((lang) => lang.target_language)
+        useLanguageStore
+          .getState()
+          .userLanguages.map((lang) => lang.target_language)
       ).toEqual(['en-GB'])
       expect(useLanguageStore.getState().activeLanguage?.code).toBe('en-GB')
     }

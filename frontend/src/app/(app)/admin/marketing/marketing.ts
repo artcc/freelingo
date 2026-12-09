@@ -56,7 +56,9 @@ export function validMessage(value: unknown): value is Message {
     record(value) &&
     typeof value.subject === 'string' &&
     value.subject.trim().length > 0 &&
-    !/[\r\n]/.test(value.subject) &&
+    [...value.subject].every(
+      (char) => !'\n\r\v\f\x1c\x1d\x1e\x85\u2028\u2029'.includes(char)
+    ) &&
     [...value.subject].length <= subjectLimit &&
     typeof value.body === 'string' &&
     value.body.trim().length > 0 &&

@@ -52,23 +52,26 @@ describe('middleware', () => {
       }
     )
 
-    it.each(protectedPaths)(
-      'allows %s with refresh_token',
-      (path) => {
-        const req = createRequest(path, {
-          cookies: { refresh_token: 'valid-token' },
-        })
-        const res = middleware(req)
+    it.each(protectedPaths)('allows %s with refresh_token', (path) => {
+      const req = createRequest(path, {
+        cookies: { refresh_token: 'valid-token' },
+      })
+      const res = middleware(req)
 
-        expect(res.status).toBe(200)
-      }
-    )
+      expect(res.status).toBe(200)
+    })
 
     it('allows public routes without refresh_token', () => {
       const req = createRequest('/login')
       const res = middleware(req)
 
       expect(res.status).toBe(200)
+    })
+
+    it('lets unknown paths with a similar name reach the not-found page', () => {
+      expect(
+        middleware(createRequest('/help/reviews')).headers.get('location')
+      ).toBeNull()
     })
 
     it('redirects for nested protected routes', () => {
@@ -86,6 +89,19 @@ describe('middleware', () => {
       expect(res.status).toBe(307)
     })
   })
+
+  it.each([
+    ['/settings/account?token=private&plan=monthly', '/login?from=account'],
+    ['/settings/account/other?from=account', '/login'],
+    ['/dashboard?from=account', '/login'],
+  ])(
+    'sets the login destination for %s without forwarding its query',
+    (path, target) => {
+      const res = middleware(createRequest(path))
+      expect(res.status).toBe(307)
+      expect(res.headers.get('location')).toBe(`http://localhost:3000${target}`)
+    }
+  )
 
   describe('locale detection', () => {
     it.each([

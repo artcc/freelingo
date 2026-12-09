@@ -187,6 +187,41 @@ describe('LanguageSwitcher', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
+  it('hides the previous account’s language and level during a failed lookup', async () => {
+    const lookup = Promise.withResolvers<boolean>()
+    const { userLanguages } = useLanguageStore.getState()
+    seedStore({
+      userLanguages: [
+        ...userLanguages,
+        {
+          target_language: 'es-ES',
+          is_active: false,
+          plan: null,
+          progress: null,
+        },
+      ],
+      fetchLanguages: vi
+        .fn()
+        .mockResolvedValueOnce(true)
+        .mockReturnValueOnce(lookup.promise),
+    })
+    render(<LanguageSwitcher />)
+    fireEvent.click(screen.getByRole('button'))
+    expect(screen.getByText('B1')).toBeVisible()
+
+    act(() => {
+      useAuthStore.getState().logout()
+      useAuthStore.getState().startSession('new-account')
+    })
+    expect(screen.getByRole('status')).toBeVisible()
+    expect(screen.queryByText('en-US')).toBeNull()
+    expect(screen.queryByText('B1')).toBeNull()
+    await act(async () => lookup.resolve(false))
+    expect(screen.getByRole('alert')).toBeVisible()
+    expect(screen.queryByText('en-US')).toBeNull()
+    expect(screen.queryByText('B1')).toBeNull()
+  })
+
   it('does not open dropdown when only one language', () => {
     render(<LanguageSwitcher />)
     const button = screen.getByRole('button')

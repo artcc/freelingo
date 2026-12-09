@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
@@ -8,6 +8,7 @@ import { ChevronDown } from 'lucide-react'
 import { useAuthStore, isSubscribed } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
 import { apiFetch, requestAccessToken } from '@/lib/api'
+import { accountPrivacyHref, loginHrefForPage } from '@/lib/login-navigation'
 import { mapUser } from '@/lib/mappers'
 import { useLogout } from '@/hooks/useLogout'
 import { useTrialStatus } from '@/hooks/useTrialStatus'
@@ -22,12 +23,43 @@ import {
 } from '@/components/ui/page-loading-boundary'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
 import { AuthAvatarImage } from '@/components/AuthAvatarImage'
+import { MarketingEmailSection } from '@/components/settings/MarketingEmailSection'
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <PageLoadingProvider>
       <AppLayoutContent>{children}</AppLayoutContent>
     </PageLoadingProvider>
+  )
+}
+
+function subscribeToHashChange(notify: () => void) {
+  window.addEventListener('hashchange', notify)
+  return () => window.removeEventListener('hashchange', notify)
+}
+
+function PendingOnboarding() {
+  const pathname = usePathname()
+  const router = useRouter()
+  const t = useTranslations('onboarding')
+  const hash = useSyncExternalStore(
+    subscribeToHashChange,
+    () => window.location.hash
+  )
+  const showPreference = pathname + hash === accountPrivacyHref
+
+  useEffect(() => {
+    if (!showPreference) router.replace('/onboarding')
+  }, [router, showPreference])
+
+  if (!showPreference) return null
+  return (
+    <main id="privacy" className="mx-auto max-w-lg space-y-4 p-6">
+      <MarketingEmailSection />
+      <Link href="/onboarding" className="text-fl-accent underline">
+        {t('title')}
+      </Link>
+    </main>
   )
 }
 
@@ -116,7 +148,8 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
   const showPremiumBadge = stripeEnabled && !isSubscribed(user, stripeEnabled)
   const showPremiumAction = configLoaded && !!user && showPremiumBadge
   const { trialDaysLeft } = useTrialStatus()
-  useFreemiumStatusRefresh(!initializing)
+  const shellReady = !initializing && !!user && user.learning_goals !== null
+  useFreemiumStatusRefresh(shellReady)
 
   async function handleResendVerification() {
     const res = await apiFetch('/api/auth/resend-verification', {
@@ -148,23 +181,16 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
           signal: controller.signal,
         })
         if (obsolete()) return
-        if (!meRes.ok) {
-          logout()
-          router.push('/login')
-          return
-        }
+        if (!meRes.ok) throw new Error('Profile lookup failed')
         const me = await meRes.json()
         if (obsolete()) return
         setUser(mapUser(me), preferenceRevisions)
-
-        if (me.learning_goals === null) {
-          router.replace('/onboarding')
-          return
-        }
       } catch {
         if (obsolete()) return
         logout()
-        router.push('/login')
+        router.push(
+          loginHrefForPage(window.location.pathname, window.location.hash)
+        )
       } finally {
         if (!canceled) setInitializing(false)
       }
@@ -178,7 +204,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
   }, [])
 
   useEffect(() => {
-    if (initializing) return
+    if (!shellReady) return
 
     async function loadFeedbackUnreadCount() {
       try {
@@ -199,7 +225,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
         loadFeedbackUnreadCount
       )
     }
-  }, [initializing])
+  }, [shellReady])
 
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 48rem)')
@@ -210,13 +236,15 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
     return () => desktop.removeEventListener('change', closeMenuOnDesktop)
   }, [])
 
-  if (initializing) {
+  if (initializing || !user) {
     return (
       <PageLoadingViewport className="h-dvh">
         <PageLoading label={tCommon('initializing')} className="bg-fl-bg" />
       </PageLoadingViewport>
     )
   }
+
+  if (user.learning_goals === null) return <PendingOnboarding />
 
   const feedbackBadgeText =
     feedbackUnreadCount > 99

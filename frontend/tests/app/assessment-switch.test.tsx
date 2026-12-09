@@ -302,14 +302,37 @@ describe('Assessment voice offer', () => {
     const oldStatus = deferred<Response>()
     useConfigStore.setState({ stripeEnabled: true })
     useAuthStore.getState().setUser(learner)
-    vi.mocked(fetch).mockImplementation(async (url) => {
+    vi.mocked(fetch).mockImplementation(async (url, options) => {
+      const authorization = new Headers(options?.headers).get('Authorization')
+      const firstUser = authorization === 'Bearer token'
+      if (!firstUser && authorization !== 'Bearer new-session')
+        return json({}, 401)
+      if (url === '/api/languages') {
+        if (firstUser) return json(summary())
+        return json({
+          languages: [
+            {
+              target_language: 'de-DE',
+              is_active: true,
+              plan: {
+                id: 20,
+                cefr_level: 'B1',
+                progress_day: 0,
+                total_days: 48,
+                completion_pct: 0,
+              },
+              progress: null,
+            },
+          ],
+        })
+      }
       if (url === '/api/study-plan/current')
         return json({ cefr_level: 'B1', created_at: '2026-01-01' })
       if (String(url).startsWith('/api/assessment/bank'))
         return json({ questions: bank })
       if (url === '/api/assessment/voice-trial')
         return json({
-          plan_id: 8,
+          plan_id: firstUser ? 8 : 20,
           cefr_level: 'B1',
           voice_trial: {
             available: true,
@@ -317,7 +340,6 @@ describe('Assessment voice offer', () => {
             duration_seconds: 83,
           },
         })
-      const firstUser = useAuthStore.getState().user?.id === learner.id
       if (url === '/api/freemium/status')
         return firstUser ? oldStatus.promise : json(free)
       if (url === '/api/auth/quota')
@@ -341,6 +363,11 @@ describe('Assessment voice offer', () => {
     })
     fireEvent.click(screen.getByRole('button', { name: action }))
     expect(sessionStorage.getItem('assessment_voice_trial')).toBeNull()
+    expect(JSON.parse(sessionStorage.getItem('voice_context')!)).toMatchObject({
+      userId: 2,
+      planId: 20,
+      targetLanguage: 'de-DE',
+    })
   })
 })
 

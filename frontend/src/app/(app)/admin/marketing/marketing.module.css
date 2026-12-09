@@ -15,7 +15,10 @@
   text-align: center;
   text-transform: uppercase;
   cursor: pointer;
-  transition: background-color 150ms, border-color 150ms, color 150ms;
+  transition:
+    background-color 150ms,
+    border-color 150ms,
+    color 150ms;
 }
 
 .button:hover:enabled {
