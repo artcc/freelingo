@@ -127,6 +127,7 @@ class RegisterRequest(BaseModel):
     native_language: str = Field(min_length=2, max_length=10)
     target_language: TargetLanguageCode = "en-GB"
     invite_token: str | None = None
+    marketing_email_opt_in: bool = Field(default=False, strict=True)
 
     @field_validator("password")
     @classmethod

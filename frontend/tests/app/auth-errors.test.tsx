@@ -67,7 +67,13 @@ function renderForm(page: 'login' | 'register', locale: keyof typeof catalogs) {
   values.forEach((value, index) =>
     fireEvent.change(inputs[index], { target: { value } })
   )
-  if (page === 'register') fireEvent.click(screen.getByRole('checkbox'))
+  if (page === 'register') {
+    fireEvent.click(
+      screen.getByLabelText(catalogs[locale].auth.register.termsAccept, {
+        exact: false,
+      })
+    )
+  }
   return form
 }
 

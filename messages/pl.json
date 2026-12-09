@@ -625,6 +625,7 @@
       "andWord": "oraz",
       "privacyLink": "Politykę prywatności",
       "termsRequired": "Musisz zaakceptować regulamin, aby kontynuować",
+      "marketingEmailOptIn": "Chcę otrzymywać e-mailem oferty i informacje o ważnych nowościach w FreeLingo. Bez spamu.",
       "invalidPassword": "Hasło musi mieć od 10 do 25 znaków i zawierać co najmniej jedną wielką literę, cyfrę i symbol",
       "invalidUsernameChars": "Nazwa użytkownika może zawierać tylko litery, cyfry, myślniki, podkreślenia i kropki"
     },
@@ -796,7 +797,7 @@
     "terms": {
       "pageTitle": "Regulamin",
       "seoDescription": "Poznaj zasady FreeLingo dotyczące kont, dozwolonego użytkowania, bezpłatnego dostępu i subskrypcji platformy do nauki języków.",
-      "updated": "Ostatnia aktualizacja: sierpień 2026",
+      "updated": "Ostatnia aktualizacja: 9 grudnia 2026",
       "s1Title": "1. O FreeLingo",
       "s1Body": "FreeLingo to platforma do nauki języków wspierana przez AI, dostępna w dwóch trybach: (1) samodzielnie hostowana, gdzie uruchamiasz ją na własnej infrastrukturze bezpłatnie, oraz (2) jako usługa hostowana prowadzona przez zespół FreeLingo, z darmowym planem i płatnymi subskrypcjami. Korzystając z tej usługi w dowolnym trybie, wyrażasz zgodę na niniejszy Regulamin.",
       "s2Title": "2. Dopuszczalne użytkowanie",
@@ -807,6 +808,7 @@
       "s2i4": "Używać automatycznych skryptów lub botów do nadużywania funkcji korepetytora AI.",
       "s3Title": "3. Konta użytkowników",
       "s3Body": "Aby utworzyć konto i korzystać z FreeLingo, musisz mieć ukończone 16 lat. Rejestrując się, potwierdzasz, że spełniasz ten wymóg wiekowy. Jeśli dowiemy się, że konto należy do osoby poniżej 16. roku życia, usuniemy je wraz ze wszystkimi powiązanymi danymi bez powiadomienia. Jesteś odpowiedzialny(-a) za zachowanie poufności swoich danych logowania i za wszelką aktywność na swoim koncie.",
+      "marketingEmails": "Osobno prosimy o zgodę na przesyłanie e-mailem ofert i informacji o ważnych nowościach w FreeLingo. Akceptacja regulaminu nie oznacza wyrażenia tej zgody. Możesz założyć konto i korzystać z niego bez jej udzielania. Twój wybór nie dotyczy wiadomości e-mail niezbędnych do obsługi konta. Możesz w każdej chwili wyłączyć te wiadomości w ustawieniach konta.",
       "s4Title": "4. Treści i interakcje z AI",
       "s4Body": "Rozmowy z korepetytorem AI są przechowywane w bazie danych dla ciągłości nauki. W usłudze hostowanej czat AI i funkcje głosowe są przetwarzane za pośrednictwem API OpenAI, a Twoje treści podlegają zasadom użytkowania OpenAI. AI może generować niedokładne odpowiedzi — zawsze stosuj własny osąd. FreeLingo nie ponosi odpowiedzialności za treści generowane przez modele językowe. Treści generowane przez korepetytora AI (ćwiczenia, poprawki, wyjaśnienia i inne materiały) należą do Ciebie do użytku osobistego. FreeLingo nie rości sobie praw własności do Twoich rozmów ani do treści z nich generowanych.",
       "s5Title": "5. Tryby usługi",
@@ -831,7 +833,7 @@
     "privacy": {
       "pageTitle": "Polityka prywatności",
       "seoDescription": "Dowiedz się, jak FreeLingo przetwarza dane osobowe, pamięć przeglądarki i anonimowe statystyki oraz jak korzystać z praw do prywatności.",
-      "updated": "Ostatnia aktualizacja: 10 października 2026",
+      "updated": "Ostatnia aktualizacja: 9 grudnia 2026",
       "s1Title": "1. Przegląd",
       "s1Body": "FreeLingo jest dostępny jako aplikacja samodzielnie hostowana i jako usługa hostowana. W przypadku wdrożeń samodzielnie hostowanych wszystkie dane są przechowywane wyłącznie na serwerze operatora, a autorzy projektu FreeLingo nie mają do nich dostępu.",
       "s2Title": "2. Dane, które zbieramy",
@@ -847,13 +849,14 @@
       "s2i9": "Globalne wspomnienia i preferencje konta, których korepetytor AI uczy się podczas rozmów lub które dodajesz ręcznie, aby personalizować interakcje we wszystkich językach.",
       "s2i10": "Propozycje funkcji, zgłoszenia błędów, komentarze i głosy przesyłane za pośrednictwem tablicy sugestii. Publicznie wyświetlana jest tylko Twoja nazwa użytkownika; wszyscy użytkownicy mogą przeglądać opublikowane sugestie i zgłoszenia.",
       "s3Title": "3. Jak wykorzystujemy Twoje dane",
-      "s3Intro": "Twoje dane są wykorzystywane wyłącznie w celu świadczenia usługi nauki FreeLingo:",
+      "s3Intro": "Wykorzystujemy Twoje dane w następujących celach:",
       "s3i1": "Uwierzytelnianie i utrzymywanie sesji.",
       "s3i2": "Personalizacja planu nauki i interakcji z korepetytorem.",
       "s3i3": "Śledzenie postępów w nauce w czasie.",
       "s3i4": "Generowanie kontekstowych odpowiedzi korepetytora AI.",
       "s3i5": "Zapamiętywanie Twoich preferencji i kontekstu, aby korepetytor AI mógł oferować bardziej spersonalizowane interakcje.",
       "s3i6": "Wyświetlanie i zarządzanie propozycjami funkcji i zgłoszeniami błędów społeczności.",
+      "s3i7": "Wysyłanie na Twój adres e-mail ofert i informacji o ważnych nowościach w FreeLingo wyłącznie za Twoją zgodą (art. 6 ust. 1 lit. a RODO). Zapisujemy datę udzielenia zgody. Możesz ją w każdej chwili wycofać w ustawieniach konta. Wycofanie zgody nie wpływa na Twoje konto.",
       "s3Footer": "Twoje dane nigdy nie są sprzedawane, wynajmowane ani udostępniane stronom trzecim w celach marketingowych.",
       "s4Title": "4. Zewnętrzne usługi AI",
       "s4Body": "W usłudze hostowanej czat AI, synteza mowy (TTS) i transkrypcja mowy (STT) są świadczone za pośrednictwem API OpenAI. Treści rozmów i dźwięk są wysyłane do OpenAI w celu przetworzenia, zgodnie z Polityką prywatności OpenAI (openai.com/privacy). Przetwarzanie płatności jest obsługiwane przez Stripe, Inc. (USA); Stripe przetwarza dane płatnicze bezpośrednio i nie przechowujemy danych kart płatniczych na naszych serwerach — Twoje dane transakcyjne podlegają Polityce prywatności Stripe (stripe.com/privacy). W przypadku wdrożeń samodzielnie hostowanych operator wybiera dostawcę AI; domyślnie używana jest lokalna instancja Ollama i żadne dane nie opuszczają serwera.",
@@ -2264,13 +2267,17 @@
   },
   "whatsNew": {
     "title": "Co nowego",
-    "version": "v1.14.30",
+    "version": "v1.14.35",
     "cta": "Rozumiem",
     "entry1": {
       "label": "Więcej języków w FreeLingo",
       "desc": "Chiński tradycyjny, chiński uproszczony, czeski, japoński i koreański są teraz dostępne zarówno jako język interfejsu, jak i język ojczysty."
     },
     "entry2": {
+      "label": "Regulamin i prywatność",
+      "desc": "Zaktualizowaliśmy regulamin i politykę prywatności."
+    },
+    "entry3": {
       "label": "Płynniejsze korzystanie",
       "desc": "Poprawiliśmy też drobne błędy i dopracowaliśmy kilka szczegółów, aby codzienna nauka z FreeLingo była jeszcze przyjemniejsza."
     }

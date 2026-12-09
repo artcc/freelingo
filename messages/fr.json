@@ -625,6 +625,7 @@
       "andWord": "et la",
       "privacyLink": "Politique de confidentialité",
       "termsRequired": "Vous devez accepter les conditions pour continuer",
+      "marketingEmailOptIn": "Je souhaite recevoir par e-mail les offres et les actualités importantes de FreeLingo. Pas de spam.",
       "invalidPassword": "Le mot de passe doit comporter entre 10 et 25 caractères et inclure au moins une majuscule, un chiffre et un symbole",
       "invalidUsernameChars": "Le nom d'utilisateur ne peut contenir que des lettres, des chiffres, des tirets, des tirets bas et des points"
     },
@@ -796,7 +797,7 @@
     "terms": {
       "pageTitle": "Conditions d'utilisation",
       "seoDescription": "Consultez les conditions de FreeLingo concernant les comptes, les usages autorisés, l'accès gratuit et les abonnements à la plateforme de langues.",
-      "updated": "Dernière mise à jour : août 2026",
+      "updated": "Dernière mise à jour : 9 décembre 2026",
       "s1Title": "1. À propos de FreeLingo",
       "s1Body": "FreeLingo est une plateforme d'apprentissage des langues propulsée par l'IA, disponible en deux modes : (1) auto-hébergé, où vous l'exécutez sur votre propre infrastructure sans frais, et (2) comme service hébergé opéré par l'équipe FreeLingo, avec un forfait gratuit et des abonnements payants. En utilisant ce service dans l'un ou l'autre mode, vous acceptez ces Conditions d'utilisation.",
       "s2Title": "2. Utilisation acceptable",
@@ -807,6 +808,7 @@
       "s2i4": "Utiliser des scripts automatisés ou des bots pour abuser des fonctions de tutorat IA.",
       "s3Title": "3. Comptes utilisateurs",
       "s3Body": "Vous devez avoir au moins 16 ans pour créer un compte et utiliser FreeLingo. En vous inscrivant, vous confirmez que vous remplissez cette condition d'âge. Si nous apprenons qu'un compte appartient à une personne de moins de 16 ans, nous le supprimerons ainsi que toutes les données associées sans préavis. Vous êtes responsable de la confidentialité de vos identifiants et de toutes les activités effectuées sous votre compte. L'opérateur de l'instance — vous-même pour les déploiements auto-hébergés, ou l'équipe FreeLingo pour le service hébergé — peut suspendre ou résilier les comptes qui enfreignent ces conditions.",
+      "marketingEmails": "Nous demandons votre accord séparément pour vous envoyer les offres et les actualités importantes de FreeLingo par e-mail. Accepter ces conditions ne vaut pas accord pour ces envois. Vous pouvez créer et utiliser votre compte sans donner cet accord. Votre choix ne concerne pas les e-mails nécessaires au fonctionnement de votre compte. Vous pouvez désactiver ces e-mails à tout moment dans les paramètres de votre compte.",
       "s4Title": "4. Contenu et interactions avec l'IA",
       "s4Body": "Les conversations avec le tuteur IA sont stockées dans la base de données pour la continuité de l'apprentissage. Dans le service hébergé, le chat et les fonctionnalités vocales sont traités via l'API d'OpenAI, et votre contenu est soumis aux politiques d'utilisation d'OpenAI. L'IA peut produire des réponses inexactes — faites toujours preuve de discernement. FreeLingo n'est pas responsable du contenu généré par les modèles de langage sous-jacents. Le contenu généré par le tuteur IA (exercices, corrections, explications et autres supports) vous appartient pour votre usage personnel. FreeLingo ne revendique aucun droit de propriété sur vos conversations ni sur le contenu généré à partir de celles-ci.",
       "s5Title": "5. Modalités du service",
@@ -831,7 +833,7 @@
     "privacy": {
       "pageTitle": "Politique de confidentialité",
       "seoDescription": "Découvrez comment FreeLingo traite les données personnelles, le stockage du navigateur et les statistiques anonymes, ainsi que vos droits.",
-      "updated": "Dernière mise à jour : 10 octobre 2026",
+      "updated": "Dernière mise à jour : 9 décembre 2026",
       "s1Title": "1. Aperçu",
       "s1Body": "FreeLingo est disponible en tant qu'application auto-hébergée et en tant que service hébergé. Pour les déploiements auto-hébergés, toutes les données sont stockées exclusivement sur le serveur de l'opérateur et les auteurs du projet FreeLingo n'y ont pas accès. Pour le service hébergé, l'équipe FreeLingo agit en tant que responsable du traitement et cette politique décrit comment vos données personnelles sont collectées, utilisées et protégées.",
       "s2Title": "2. Données collectées",
@@ -847,13 +849,14 @@
       "s2i9": "Souvenirs et préférences globaux de votre compte, appris par le tuteur IA pendant les conversations ou ajoutés manuellement, afin de personnaliser les interactions dans toutes vos langues d'apprentissage.",
       "s2i10": "Suggestions, signalements de bugs, commentaires et votes que vous soumettez via le tableau de suggestions. Seul votre nom d'utilisateur est affiché publiquement ; tous les utilisateurs peuvent voir les suggestions et signalements publiés.",
       "s3Title": "3. Utilisation de vos données",
-      "s3Intro": "Vos données sont utilisées exclusivement pour fournir l'expérience d'apprentissage FreeLingo :",
+      "s3Intro": "Nous utilisons vos données aux fins suivantes :",
       "s3i1": "Vous authentifier et maintenir votre session.",
       "s3i2": "Personnaliser votre plan d'étude et vos interactions avec le tuteur.",
       "s3i3": "Suivre votre progression d'apprentissage au fil du temps.",
       "s3i4": "Générer des réponses contextuelles du tuteur IA.",
       "s3i5": "Mémoriser vos préférences et votre contexte pour que le tuteur IA puisse vous offrir des interactions plus personnalisées.",
       "s3i6": "Afficher et gérer les suggestions et signalements de bugs de la communauté.",
+      "s3i7": "Vous envoyer les offres et les actualités importantes de FreeLingo à votre adresse e-mail uniquement avec votre consentement, conformément à l'article 6, paragraphe 1, point a), du RGPD. Nous enregistrons la date de votre consentement. Vous pouvez le retirer à tout moment dans les paramètres de votre compte, sans que cela affecte votre compte.",
       "s3Footer": "Vos données ne sont jamais vendues, louées ou partagées avec des services de marketing tiers.",
       "s4Title": "4. Services IA externes",
       "s4Body": "Dans le service hébergé, le chat IA, la synthèse vocale (TTS) et la transcription vocale (STT) sont fournis via l'API d'OpenAI. Le contenu de vos conversations et l'audio sont envoyés à OpenAI pour traitement, conformément à la Politique de confidentialité d'OpenAI (openai.com/privacy). Le traitement des paiements est assuré par Stripe, Inc. (États-Unis) ; Stripe traite les données de paiement directement et nous ne stockons pas les données de votre carte bancaire sur nos serveurs — vos données de transaction sont soumises à la Politique de confidentialité de Stripe (stripe.com/privacy). Pour les déploiements auto-hébergés, l'opérateur choisit le fournisseur IA ; par défaut, une instance Ollama locale est utilisée et aucune donnée ne quitte le serveur.",
@@ -2264,13 +2267,17 @@
   },
   "whatsNew": {
     "title": "Nouveautés",
-    "version": "v1.14.30",
+    "version": "v1.14.35",
     "cta": "Compris",
     "entry1": {
       "label": "Plus de langues pour utiliser FreeLingo",
       "desc": "Tu peux désormais choisir le chinois simplifié, le chinois traditionnel, le coréen, le japonais ou le tchèque comme langue de l’interface, comme langue maternelle ou pour les deux."
     },
     "entry2": {
+      "label": "Conditions d’utilisation et confidentialité",
+      "desc": "Nous avons mis à jour nos conditions d’utilisation et notre politique de confidentialité."
+    },
+    "entry3": {
       "label": "Une expérience plus fluide",
       "desc": "Nous avons aussi corrigé de petits bugs et peaufiné quelques détails pour rendre ton apprentissage quotidien avec FreeLingo encore plus agréable."
     }

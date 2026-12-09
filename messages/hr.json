@@ -625,6 +625,7 @@
       "andWord": "i",
       "privacyLink": "Pravila privatnosti",
       "termsRequired": "Za nastavak moraš prihvatiti uvjete",
+      "marketingEmailOptIn": "Želim e-poštom primati ponude i važne novosti iz FreeLinga. Bez neželjene pošte.",
       "invalidPassword": "Lozinka mora imati 10–25 znakova, barem jedno veliko slovo, jedan broj i jedan simbol",
       "invalidUsernameChars": "Korisničko ime smije sadržavati samo slova, brojeve, crtice, podvlake i točke"
     },
@@ -796,7 +797,7 @@
     "terms": {
       "pageTitle": "Uvjeti korištenja",
       "seoDescription": "Pročitaj uvjete FreeLinga o računima, dopuštenoj upotrebi, besplatnom pristupu i pretplatama na platformu za učenje jezika.",
-      "updated": "Posljednje ažuriranje: kolovoz 2026.",
+      "updated": "Posljednje ažuriranje: 9. prosinca 2026.",
       "s1Title": "1. O FreeLingu",
       "s1Body": "FreeLingo je platforma otvorenog koda za učenje jezika uz AI, dostupna na dva načina: (1) samostalnim hostanjem, kada je besplatno pokrećeš na vlastitoj infrastrukturi, i (2) kao hostirana usluga kojom upravlja tim FreeLingo, s besplatnim i plaćenim planovima. Korištenjem usluge na bilo koji od tih načina prihvaćaš ove Uvjete korištenja.",
       "s2Title": "2. Dopuštena upotreba",
@@ -807,6 +808,7 @@
       "s2i4": "Koristiti automatizirane skripte ili botove za zloupotrebu funkcija AI učitelja.",
       "s3Title": "3. Korisnički računi",
       "s3Body": "Moraš imati najmanje 16 godina da bi stvorio račun i koristio FreeLingo. Registracijom potvrđuješ da ispunjavaš taj dobni uvjet. Ako saznamo da račun pripada osobi mlađoj od 16 godina, izbrisat ćemo ga i sve povezane podatke bez prethodne obavijesti. Odgovoran si za čuvanje svojih pristupnih podataka i sve aktivnosti na računu. Upravitelj instance – ti pri samostalnom hostanju ili tim FreeLingo za hostiranu uslugu – može privremeno ili trajno zatvoriti račune koji krše ove uvjete.",
+      "marketingEmails": "Ponude i važne novosti iz FreeLinga šaljemo ti e-poštom samo uz tvoju zasebnu privolu. Račun možeš stvoriti i koristiti bez te privole. Prihvaćanjem uvjeta korištenja ne daješ privolu za takve poruke. Poruke e-pošte koje su nužne za upravljanje računom šaljemo neovisno o tvojem izboru. Privolu možeš u svakom trenutku povući u postavkama svojeg računa.",
       "s4Title": "4. Sadržaj i interakcije s AI-jem",
       "s4Body": "Razgovori s AI učiteljem pohranjuju se u bazu podataka radi kontinuiteta učenja. U hostiranoj usluzi AI chat i glasovne funkcije obrađuju se putem OpenAI API-ja, a tvoj sadržaj podliježe pravilima korištenja OpenAI-ja. AI može dati netočne odgovore – uvijek prosuđuj sam. FreeLingo ne odgovara za sadržaj koji stvaraju temeljni jezični modeli. Sadržaj koji stvara AI učitelj (vježbe, ispravci, objašnjenja i drugi materijali) pripada tebi za osobnu upotrebu. FreeLingo ne polaže pravo vlasništva nad tvojim razgovorima ni sadržajem nastalim iz njih.",
       "s5Title": "5. Načini pružanja usluge",
@@ -831,7 +833,7 @@
     "privacy": {
       "pageTitle": "Pravila privatnosti",
       "seoDescription": "Saznaj kako FreeLingo obrađuje osobne podatke, pohranu preglednika i anonimnu statistiku te kako ostvariti svoja prava na privatnost.",
-      "updated": "Posljednje ažuriranje: 10. listopada 2026.",
+      "updated": "Posljednje ažuriranje: 9. prosinca 2026.",
       "s1Title": "1. Pregled",
       "s1Body": "FreeLingo je dostupan kao aplikacija za samostalno hostanje i kao hostirana usluga. Pri samostalnom hostanju svi se podaci pohranjuju isključivo na poslužitelju upravitelja i autori projekta FreeLingo nemaju pristup njima. Za hostiranu uslugu tim FreeLingo voditelj je obrade podataka; ova pravila objašnjavaju kako se tvoji osobni podaci prikupljaju, koriste i štite.",
       "s2Title": "2. Podaci koje prikupljamo",
@@ -847,13 +849,14 @@
       "s2i9": "Opće uspomene i postavke računa koje AI učitelj nauči tijekom razgovora ili ih samostalno dodaš kako bi prilagodio buduće interakcije na svim jezicima koje učiš.",
       "s2i10": "Prijedlozi značajki, prijave pogrešaka, komentari i glasovi koje šalješ putem ploče za povratne informacije. Javno se prikazuje samo tvoje korisničko ime; svi korisnici mogu vidjeti objavljene prijedloge i prijave.",
       "s3Title": "3. Kako koristimo tvoje podatke",
-      "s3Intro": "Tvoji se podaci koriste isključivo za pružanje FreeLingova iskustva učenja:",
+      "s3Intro": "Tvoje podatke koristimo samo u sljedeće svrhe:",
       "s3i1": "Za provjeru identiteta i održavanje sesije.",
       "s3i2": "Za prilagodbu plana učenja i razgovora s učiteljem.",
       "s3i3": "Za praćenje napretka u učenju tijekom vremena.",
       "s3i4": "Za generiranje odgovora AI učitelja prilagođenih kontekstu.",
       "s3i5": "Za pamćenje tvojih postavki i okolnosti kako bi učitelj mogao bolje prilagoditi buduće razgovore.",
       "s3i6": "Za prikaz i upravljanje prijedlozima značajki i prijavama pogrešaka korisnika.",
+      "s3i7": "Tvoju adresu e-pošte koristimo za slanje ponuda i važnih novosti iz FreeLinga samo uz tvoju privolu (čl. 6. st. 1. t. a GDPR-a). Bilježimo datum davanja privole. Privolu možeš u svakom trenutku povući u postavkama svojeg računa. Povlačenje privole ne utječe na tvoj račun.",
       "s3Footer": "Tvoji se podaci nikada ne prodaju, ne iznajmljuju niti dijele s uslugama oglašavanja trećih strana.",
       "s4Title": "4. Vanjske AI usluge",
       "s4Body": "U hostiranoj usluzi AI chat, sinteza govora (TTS) i transkripcija govora (STT) pružaju se putem OpenAI API-ja. Sadržaj tvojih razgovora i zvuk šalju se OpenAI-ju na obradu u skladu s njegovim Pravilima privatnosti (openai.com/privacy). Plaćanja obrađuje Stripe, Inc. (SAD); Stripe izravno obrađuje podatke o plaćanju, a mi ne pohranjujemo podatke o karticama na svojim poslužiteljima – na podatke o transakcijama primjenjuju se Stripeova Pravila privatnosti (stripe.com/privacy). Pri samostalnom hostanju upravitelj bira AI pružatelja; zadano se koristi lokalna instanca Ollame i podaci ne napuštaju poslužitelj.",
@@ -2264,13 +2267,17 @@
   },
   "whatsNew": {
     "title": "Novosti",
-    "version": "v1.14.30",
+    "version": "v1.14.35",
     "cta": "Razumijem",
     "entry1": {
       "label": "Više jezika za korištenje aplikacije FreeLingo",
       "desc": "Češki, japanski, korejski, pojednostavljeni kineski i tradicionalni kineski sada su dostupni i za jezik sučelja i za materinski jezik."
     },
     "entry2": {
+      "label": "Uvjeti korištenja i privatnost",
+      "desc": "Ažurirali smo uvjete korištenja i pravila privatnosti."
+    },
+    "entry3": {
       "label": "Ugodnije iskustvo",
       "desc": "Ispravili smo i manje pogreške te doradili pojedinosti kako bi svakodnevno učenje uz FreeLingo bilo ugodnije."
     }

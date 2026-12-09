@@ -625,6 +625,7 @@
       "andWord": "og",
       "privacyLink": "Privatlivspolitikken",
       "termsRequired": "Du skal acceptere vilkårene for at fortsætte",
+      "marketingEmailOptIn": "Jeg vil gerne modtage tilbud og vigtige nyheder fra FreeLingo via e-mail. Ingen spam.",
       "invalidPassword": "Adgangskoden skal være på 10–25 tegn og indeholde mindst ét stort bogstav, ét tal og ét symbol",
       "invalidUsernameChars": "Brugernavnet må kun indeholde bogstaver, tal, bindestreger, understreger og punktummer"
     },
@@ -796,7 +797,7 @@
     "terms": {
       "pageTitle": "Brugervilkår",
       "seoDescription": "Læs FreeLingos vilkår om konti, tilladt brug, gratis adgang og abonnementer på platformen til sprogindlæring.",
-      "updated": "Senest opdateret: august 2026",
+      "updated": "Senest opdateret: 9. december 2026",
       "s1Title": "1. Om FreeLingo",
       "s1Body": "FreeLingo er en open source-platform til sprogindlæring med AI, som kan bruges på to måder: (1) ved selvhosting, hvor du kører tjenesten på din egen infrastruktur uden omkostninger, og (2) som en hostet tjeneste drevet af FreeLingo-teamet med et gratis abonnement og betalte abonnementer. Ved at bruge tjenesten på en af disse måder accepterer du disse brugervilkår.",
       "s2Title": "2. Tilladt brug",
@@ -807,6 +808,7 @@
       "s2i4": "Bruge automatiserede scripts eller bots til at misbruge AI-lærerens funktioner.",
       "s3Title": "3. Brugerkonti",
       "s3Body": "Du skal være mindst 16 år for at oprette en konto og bruge FreeLingo. Ved at registrere dig bekræfter du, at du opfylder alderskravet. Hvis vi bliver opmærksomme på, at en konto tilhører en person under 16 år, sletter vi den og alle tilknyttede data uden varsel. Du er ansvarlig for at holde dine loginoplysninger fortrolige og for al aktivitet på din konto. Instansens operatør – dig selv ved selvhosting eller FreeLingo-teamet for den hostede tjeneste – kan suspendere eller lukke konti, som overtræder disse vilkår.",
+      "marketingEmails": "Vi sender kun tilbud og vigtige nyheder fra FreeLingo via e-mail, hvis du giver særskilt samtykke. Du kan oprette og bruge din konto uden at give samtykke. Du giver ikke samtykke ved at acceptere brugervilkårene. Dit valg påvirker ikke de e-mails, der er nødvendige for at administrere din konto. Du kan til enhver tid trække dit samtykke tilbage i dine kontoindstillinger.",
       "s4Title": "4. Indhold og AI-interaktioner",
       "s4Body": "Samtaler med AI-læreren gemmes i databasen, så du kan fortsætte din læring. I den hostede tjeneste behandles AI-chat og stemmefunktioner via OpenAI's API, og dit indhold er underlagt OpenAI's brugspolitikker. AI kan give upræcise svar – brug altid din egen dømmekraft. FreeLingo er ikke ansvarlig for indhold genereret af de underliggende sprogmodeller. Indhold genereret af AI-læreren (øvelser, rettelser, forklaringer og andet materiale) tilhører dig til personlig brug. FreeLingo gør ikke krav på ejerskab over dine samtaler eller det indhold, der genereres på baggrund af dem.",
       "s5Title": "5. Tjenestens former",
@@ -831,7 +833,7 @@
     "privacy": {
       "pageTitle": "Privatlivspolitik",
       "seoDescription": "Læs, hvordan FreeLingo behandler personoplysninger, browserlagring og anonym statistik, og hvordan du kan udøve dine privatlivsrettigheder.",
-      "updated": "Senest opdateret: 10. oktober 2026",
+      "updated": "Senest opdateret: 9. december 2026",
       "s1Title": "1. Overblik",
       "s1Body": "FreeLingo tilbydes som en selvhostet app og som en hostet tjeneste. Ved selvhosting opbevares alle data udelukkende på operatørens server, og FreeLingo-projektets ophavspersoner har ikke adgang til dem. For den hostede tjeneste er FreeLingo-teamet dataansvarlig, og denne politik beskriver, hvordan dine personoplysninger indsamles, bruges og beskyttes.",
       "s2Title": "2. Oplysninger, vi indsamler",
@@ -847,13 +849,14 @@
       "s2i9": "Globale kontohukommelser og præferencer, som AI-læreren lærer under samtaler, eller som du selv tilføjer for at tilpasse fremtidige interaktioner på tværs af læringssprog.",
       "s2i10": "Funktionsforslag, fejlrapporter, kommentarer og stemmer, som du indsender via feedbacktavlen. Kun dit brugernavn vises offentligt; alle brugere kan se offentliggjorte forslag og rapporter.",
       "s3Title": "3. Sådan bruger vi dine oplysninger",
-      "s3Intro": "Dine oplysninger bruges udelukkende til at give dig FreeLingos læringsoplevelse:",
+      "s3Intro": "Vi bruger kun dine oplysninger til følgende formål:",
       "s3i1": "Til at bekræfte din identitet og opretholde din session.",
       "s3i2": "Til at tilpasse din læringsplan og dine samtaler med læreren.",
       "s3i3": "Til at følge dine læringsfremskridt over tid.",
       "s3i4": "Til at generere kontekstafhængige svar fra AI-læreren.",
       "s3i5": "Til at huske dine præferencer og din situation, så læreren kan tilpasse fremtidige interaktioner.",
       "s3i6": "Til at vise og administrere brugernes funktionsforslag og fejlrapporter.",
+      "s3i7": "Vi bruger kun din e-mailadresse til at sende tilbud og vigtige nyheder fra FreeLingo, hvis du giver samtykke (GDPR artikel 6, stk. 1, litra a). Vi registrerer datoen for dit samtykke. Du kan til enhver tid trække det tilbage i dine kontoindstillinger. Det påvirker ikke din konto.",
       "s3Footer": "Dine oplysninger bliver aldrig solgt, udlejet eller delt med tredjeparters markedsføringstjenester.",
       "s4Title": "4. Eksterne AI-tjenester",
       "s4Body": "I den hostede tjeneste leveres AI-chat, talesyntese (TTS) og transskription af tale (STT) via OpenAI's API. Indholdet af dine samtaler og lyd sendes til OpenAI til behandling i henhold til OpenAI's privatlivspolitik (openai.com/privacy). Betalinger håndteres af Stripe, Inc. (USA); Stripe behandler betalingsoplysninger direkte, og vi gemmer ikke kortoplysninger på vores servere – dine transaktionsoplysninger er omfattet af Stripes privatlivspolitik (stripe.com/privacy). Ved selvhosting vælger operatøren AI-udbyder; som standard bruges en lokal Ollama-instans, og ingen data forlader serveren.",
@@ -2264,13 +2267,17 @@
   },
   "whatsNew": {
     "title": "Nyheder",
-    "version": "v1.14.30",
+    "version": "v1.14.35",
     "cta": "Forstået",
     "entry1": {
       "label": "Flere sprog i FreeLingo",
       "desc": "Du kan nu vælge forenklet kinesisk, japansk, koreansk, tjekkisk og traditionelt kinesisk både som sprog i appen og som modersmål."
     },
     "entry2": {
+      "label": "Vilkår og privatliv",
+      "desc": "Vi har opdateret vores brugervilkår og privatlivspolitik."
+    },
+    "entry3": {
       "label": "En mere smidig oplevelse",
       "desc": "Vi har også rettet mindre fejl og forbedret nogle detaljer, så du får endnu mere glæde af din daglige læring med FreeLingo."
     }

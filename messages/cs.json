@@ -625,6 +625,7 @@
       "andWord": "a",
       "privacyLink": "zásady ochrany osobních údajů",
       "termsRequired": "Chcete-li pokračovat, musíte přijmout podmínky používání.",
+      "marketingEmailOptIn": "Chci e-mailem dostávat nabídky a důležité novinky od FreeLingo. Žádný spam.",
       "invalidPassword": "Heslo musí mít 10–25 znaků a obsahovat alespoň jedno velké písmeno, jednu číslici a jeden speciální znak.",
       "invalidUsernameChars": "Použijte písmena A–Z bez diakritiky, číslice, spojovníky, podtržítka nebo tečky. Mezery se nahradí podtržítky."
     },
@@ -796,7 +797,7 @@
     "terms": {
       "pageTitle": "Podmínky používání",
       "seoDescription": "Seznamte se s podmínkami používání jazykové platformy FreeLingo. Najdete zde pravidla pro účty, používání služby, bezplatný přístup i placené předplatné.",
-      "updated": "Poslední aktualizace: srpen 2026",
+      "updated": "Poslední aktualizace: 9. prosince 2026",
       "s1Title": "1. O platformě FreeLingo",
       "s1Body": "FreeLingo je platforma s otevřeným zdrojovým kódem pro výuku jazyků s pomocí umělé inteligence. Je k dispozici ve dvou podobách: (1) jako bezplatný software, který provozujete na vlastní infrastruktuře, a (2) jako hostovaná služba, kterou provozuje tým FreeLingo a která nabízí bezplatný tarif i placené předplatné. Používáním služby v kterékoli z těchto podob vyjadřujete souhlas s těmito podmínkami používání.",
       "s2Title": "2. Pravidla používání",
@@ -807,6 +808,7 @@
       "s2i4": "používat automatizované skripty nebo boty ke zneužívání funkcí AI tutora.",
       "s3Title": "3. Uživatelské účty",
       "s3Body": "Abyste si mohli vytvořit účet a používat FreeLingo, musí vám být alespoň 16 let. Registrací potvrzujete, že tuto věkovou podmínku splňujete. Pokud zjistíme, že účet patří osobě mladší 16 let, smažeme jej spolu se všemi souvisejícími údaji bez předchozího upozornění. Odpovídáte za utajení svých přihlašovacích údajů a za veškerou činnost uskutečněnou prostřednictvím vašeho účtu. Provozovatelem jste při provozu na vlastní infrastruktuře vy, u hostované služby je jím tým FreeLingo. Provozovatel může pozastavit nebo zrušit účty uživatelů, kteří tyto podmínky porušují.",
+      "marketingEmails": "Nabídky a důležité novinky od FreeLingo vám budeme zasílat e-mailem pouze s vaším samostatným souhlasem. Účet si můžete vytvořit a používat i bez tohoto souhlasu. Přijetím podmínek používání tento souhlas neudělujete. E-maily nezbytné pro správu vašeho účtu vám zasíláme bez ohledu na tuto volbu. Souhlas můžete kdykoli odvolat v nastavení svého účtu.",
       "s4Title": "4. Obsah a komunikace s umělou inteligencí",
       "s4Body": "Konverzace s AI tutorem se ukládají do databáze, abyste mohli ve studiu navázat tam, kde jste skončili. V hostované službě využívají AI chat a hlasové funkce rozhraní API společnosti OpenAI. Na váš obsah se vztahují pravidla používání OpenAI. Odpovědi umělé inteligence mohou být nepřesné, proto vždy používejte vlastní úsudek. FreeLingo neodpovídá za obsah vytvořený použitými jazykovými modely. Obsah, který AI tutor vytvoří (cvičení, opravy, vysvětlení a další materiály), patří vám pro vaše osobní použití. FreeLingo si nečiní nárok na vlastnictví vašich konverzací ani obsahu, který z nich vznikne.",
       "s5Title": "5. Způsoby poskytování služby",
@@ -831,7 +833,7 @@
     "privacy": {
       "pageTitle": "Zásady ochrany osobních údajů",
       "seoDescription": "Zjistěte, jak FreeLingo nakládá s osobními údaji, jak využívá úložiště prohlížeče a anonymní statistiky a jak můžete uplatnit svá práva v oblasti ochrany osobních údajů.",
-      "updated": "Poslední aktualizace: 10. října 2026",
+      "updated": "Poslední aktualizace: 9. prosince 2026",
       "s1Title": "1. Přehled",
       "s1Body": "FreeLingo je k dispozici jako aplikace pro provoz na vlastní infrastruktuře i jako hostovaná služba. Při provozu na vlastní infrastruktuře spravuje úložiště aplikace provozovatel. Autoři projektu FreeLingo nemají k údajům této instalace automaticky přístup. U hostované služby je správcem osobních údajů tým FreeLingo. Tyto zásady popisují, jak vaše osobní údaje shromažďujeme, používáme a chráníme.",
       "s2Title": "2. Jaké údaje shromažďujeme",
@@ -847,13 +849,14 @@
       "s2i9": "Záznamy v paměti účtu a preference společné pro všechny studované jazyky. AI tutor si je ukládá při konverzacích nebo je přidáváte ručně, aby vám mohl další konverzace přizpůsobit.",
       "s2i10": "Návrhy funkcí, hlášení chyb, komentáře a hlasy, které přidáte na nástěnku zpětné vazby. Přihlášení uživatelé vidí zveřejněné návrhy, hlášení i komentáře. V rozhraní se zobrazuje jméno, které si autor zvolil pro zobrazení, a údaj o tom, zda je správcem. Rozhraní API pro zpětnou vazbu vrací také identifikátor uživatele, uživatelské jméno a roli autora.",
       "s3Title": "3. Jak vaše údaje používáme",
-      "s3Intro": "Vaše údaje používáme výhradně k zajištění výuky na platformě FreeLingo, a to k těmto účelům:",
+      "s3Intro": "Vaše údaje používáme pouze k těmto účelům:",
       "s3i1": "Ověření vaší totožnosti a udržení přihlášení.",
       "s3i2": "Přizpůsobení studijního plánu a komunikace s tutorem vašim potřebám.",
       "s3i3": "Sledování vašeho pokroku ve studiu v průběhu času.",
       "s3i4": "Vytváření odpovědí AI tutora odpovídajících kontextu.",
       "s3i5": "Zapamatování vašich preferencí a souvislostí, aby vám AI tutor mohl komunikaci lépe přizpůsobit.",
       "s3i6": "Zobrazování a správa návrhů funkcí a hlášení chyb od komunity.",
+      "s3i7": "Vaši e-mailovou adresu používáme k zasílání nabídek a důležitých novinek od FreeLingo pouze s vaším souhlasem podle čl. 6 odst. 1 písm. a) GDPR. Zaznamenáváme datum udělení souhlasu. Souhlas můžete kdykoli odvolat v nastavení svého účtu. Odvolání nemá vliv na váš účet.",
       "s3Footer": "Vaše údaje nikdy neprodáváme, nepronajímáme ani nesdílíme s marketingovými službami třetích stran.",
       "s4Title": "4. Externí služby umělé inteligence",
       "s4Body": "V hostované službě využíváme pro AI chat, syntézu řeči (TTS) a přepis řeči na text (STT) rozhraní API společnosti OpenAI. Obsah vašich konverzací a zvukové nahrávky odesíláme ke zpracování společnosti OpenAI v souladu s jejími zásadami ochrany osobních údajů (openai.com/privacy). Platby zajišťuje společnost Stripe, Inc. (USA). Platební údaje zpracovává přímo Stripe a údaje o platebních kartách na našich serverech neukládáme. Na údaje o vašich transakcích se vztahují zásady ochrany osobních údajů Stripe (stripe.com/privacy). Při provozu na vlastní infrastruktuře vybírá poskytovatele AI provozovatel. Ve výchozím nastavení požadavky na jazykový model zpracovává místní instance Ollama a data z těchto požadavků neopouštějí server.",
@@ -2264,13 +2267,17 @@
   },
   "whatsNew": {
     "title": "Co je nového",
-    "version": "v1.14.30",
+    "version": "v1.14.35",
     "cta": "Rozumím",
     "entry1": {
       "label": "FreeLingo v dalších jazycích",
       "desc": "Češtinu, japonštinu, korejštinu, tradiční čínštinu a zjednodušenou čínštinu si teď můžete zvolit jako jazyk rozhraní, jako mateřský jazyk nebo pro obojí."
     },
     "entry2": {
+      "label": "Podmínky a soukromí",
+      "desc": "Aktualizovali jsme podmínky používání a zásady ochrany osobních údajů."
+    },
+    "entry3": {
       "label": "Příjemnější učení",
       "desc": "Opravili jsme také drobné chyby a doladili několik detailů, aby se vám s FreeLingo každý den učilo příjemněji."
     }

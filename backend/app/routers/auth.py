@@ -99,6 +99,10 @@ async def register(
     user = User(
         username=data.username,
         email=data.email,
+        marketing_email_opt_in=data.marketing_email_opt_in,
+        marketing_email_enabled_at=(
+            datetime.now(UTC).replace(tzinfo=None) if data.marketing_email_opt_in else None
+        ),
         display_name=data.display_name or data.username,
         hashed_password=hash_password(data.password),
         native_language=data.native_language,

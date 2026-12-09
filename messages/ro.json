@@ -625,6 +625,7 @@
       "andWord": "și",
       "privacyLink": "Politica de confidențialitate",
       "termsRequired": "Trebuie să accepți termenii pentru a continua",
+      "marketingEmailOptIn": "Vreau să primesc prin e-mail oferte și noutăți importante de la FreeLingo. Fără spam.",
       "invalidPassword": "Parola trebuie să aibă între 10 şi 25 de caractere şi să includă cel puțin o majusculă, o cifră şi un simbol",
       "invalidUsernameChars": "Numele de utilizator poate conține doar litere, cifre, cratime, underscore și puncte"
     },
@@ -796,7 +797,7 @@
     "terms": {
       "pageTitle": "Termeni și condiții",
       "seoDescription": "Consultă termenii FreeLingo privind conturile, utilizarea acceptabilă, accesul gratuit și abonamentele la platforma de învățare a limbilor.",
-      "updated": "Ultima actualizare: august 2026",
+      "updated": "Ultima actualizare: 9 decembrie 2026",
       "s1Title": "1. Despre FreeLingo",
       "s1Body": "FreeLingo este o platformă de învățare a limbilor bazată pe AI, disponibilă în două moduri: (1) auto-găzduită, pe care o poți rula pe propria infrastructură fără costuri, și (2) ca serviciu găzduit gestionat de echipa FreeLingo, cu un plan gratuit și abonamente plătite.",
       "s2Title": "2. Utilizare permisă",
@@ -807,6 +808,7 @@
       "s2i4": "Folosești scripturi automate sau boți pentru a abuza de funcțiile tutorului AI.",
       "s3Title": "3. Conturi de utilizator",
       "s3Body": "Trebuie să ai cel puțin 16 ani pentru a crea un cont și a folosi FreeLingo. Prin înregistrare, confirmi că îndeplinești această cerință de vârstă.",
+      "marketingEmails": "Îți cerem acordul separat pentru a-ți trimite prin e-mail oferte și noutăți importante de la FreeLingo. Acceptarea acestor termeni nu înseamnă că îți dai acordul pentru aceste mesaje. Îți poți crea și folosi contul și fără acest acord. Alegerea ta nu afectează mesajele de e-mail necesare pentru funcționarea contului. Poți dezactiva oricând aceste e-mailuri din setările contului.",
       "s4Title": "4. Conținut și interacțiuni AI",
       "s4Body": "Conversațiile cu tutorele AI sunt stocate în baza de date pentru continuitatea învățării. AI poate oferi răspunsuri incorecte — folosește întotdeauna propriul tău raționament. Conținutul generat de tutorele AI (exerciții, corecturi, explicații și alte materiale) îți aparține pentru uz personal. FreeLingo nu revendică drepturi de proprietate asupra conversațiilor tale sau asupra conținutului generat din acestea.",
       "s5Title": "5. Moduri de serviciu",
@@ -831,7 +833,7 @@
     "privacy": {
       "pageTitle": "Politică de confidențialitate",
       "seoDescription": "Află cum gestionează FreeLingo datele personale, stocarea în browser și statisticile anonime și cum îți poți exercita drepturile de confidențialitate.",
-      "updated": "Ultima actualizare: 10 octombrie 2026",
+      "updated": "Ultima actualizare: 9 decembrie 2026",
       "s1Title": "1. Prezentare generală",
       "s1Body": "FreeLingo este disponibil ca aplicație auto-găzduită și ca serviciu găzduit. Pentru implementările auto-găzduite, toate datele sunt stocate exclusiv pe serverul operatorului.",
       "s2Title": "2. Date pe care le colectăm",
@@ -847,13 +849,14 @@
       "s2i9": "Amintiri și preferințe globale ale contului, pe care tutorele AI le învață în conversații sau pe care le adaugi manual pentru a personaliza interacțiunile în toate limbile studiate.",
       "s2i10": "Sugestii, rapoarte de erori, comentarii și voturi pe care le trimiți prin panoul de sugestii. Doar numele tău de utilizator este afișat public; toți utilizatorii pot vedea sugestiile și rapoartele publicate.",
       "s3Title": "3. Cum folosim datele tale",
-      "s3Intro": "Datele tale sunt folosite exclusiv pentru a furniza experiența de învățare FreeLingo:",
+      "s3Intro": "Folosim datele tale în următoarele scopuri:",
       "s3i1": "Autentificare și gestionarea sesiunilor.",
       "s3i2": "Personalizarea planului de studiu și interacțiunilor cu tutorele.",
       "s3i3": "Urmărirea progresului în învățare în timp.",
       "s3i4": "Generarea răspunsurilor contextuale ale tutorului AI.",
       "s3i5": "Reținerea preferințelor și contextului tău pentru ca tutorele AI să îți poată oferi interacțiuni mai personalizate.",
       "s3i6": "Afișarea și gestionarea sugestiilor și rapoartelor de erori ale comunității.",
+      "s3i7": "Trimiterea de oferte și noutăți importante de la FreeLingo la adresa ta de e-mail numai cu consimțământul tău (art. 6 alin. (1) lit. (a) din GDPR). Înregistrăm data la care îți dai consimțământul. Îl poți retrage oricând din setările contului, fără ca acest lucru să îți afecteze contul.",
       "s3Footer": "Datele tale nu vor fi niciodată vândute, închiriate sau partajate cu servicii de marketing terțe.",
       "s4Title": "4. Servicii AI externe",
       "s4Body": "În serviciul găzduit, chat-ul AI, sinteza vocală (TTS) şi transcrierea vocii (STT) sunt furnizate prin API-ul OpenAI. Conţinutul conversaţiilor şi audio-ul sunt trimise către OpenAI pentru procesare, conform Politicii de confidenţialitate a OpenAI (openai.com/privacy). Procesarea plăţilor este gestionată de Stripe, Inc. (SUA); Stripe procesează datele de plată direct şi nu stocăm datele cardului tău pe serverele noastre — datele tale de tranzacţie sunt supuse Politicii de confidenţialitate a Stripe (stripe.com/privacy).",
@@ -2264,13 +2267,17 @@
   },
   "whatsNew": {
     "title": "Noutăți",
-    "version": "v1.14.30",
+    "version": "v1.14.35",
     "cta": "Am înțeles",
     "entry1": {
       "label": "Mai multe limbi pentru FreeLingo",
       "desc": "Acum poți alege ceha, chineza simplificată, chineza tradițională, coreeana sau japoneza ca limbă a interfeței, ca limbă maternă sau pentru ambele opțiuni."
     },
     "entry2": {
+      "label": "Termeni și confidențialitate",
+      "desc": "Am actualizat termenii de utilizare și politica de confidențialitate."
+    },
+    "entry3": {
       "label": "O experiență mai fluidă",
       "desc": "Am corectat și mici erori și am finisat câteva detalii, ca învățarea de zi cu zi cu FreeLingo să fie și mai plăcută."
     }

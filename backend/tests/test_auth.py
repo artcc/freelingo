@@ -53,6 +53,41 @@ async def test_register_success(client, native_language):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "preference", [{}, {"marketing_email_opt_in": False}, {"marketing_email_opt_in": True}]
+)
+async def test_register_marketing_email_consent(client, db_session, preference):
+    from app.models.user import User
+
+    response = await client.post(
+        "/api/auth/register",
+        json={
+            "username": "learner",
+            "email": "learner@example.com",
+            "password": "Test1234!@",
+            "native_language": "es",
+            **preference,
+        },
+    )
+    assert response.status_code == 200
+    user = await db_session.get(User, response.json()["id"])
+    opted_in = preference.get("marketing_email_opt_in", False)
+    assert user.marketing_email_opt_in is opted_in
+    enabled_at = user.marketing_email_enabled_at
+    assert (enabled_at is not None) is opted_in
+
+    updated = await client.patch(
+        "/api/auth/me",
+        json={"email": "another@example.com"},
+        headers={"Authorization": f"Bearer {response.json()['access_token']}"},
+    )
+    assert updated.status_code == 200
+    await db_session.refresh(user)
+    assert user.marketing_email_opt_in is opted_in
+    assert user.marketing_email_enabled_at == enabled_at
+
+
+@pytest.mark.asyncio
 async def test_register_duplicate_username(client):
     await client.post(
         "/api/auth/register",

@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.35] - Unreleased
+
+### Added
+
+- Add an optional, unchecked box at registration for emails about FreeLingo offers and important project updates, separate from acceptance of the terms. The account records when the preference was enabled and keeps it when the email address changes.
+
+### Changed
+
+- Migration `0066_marketing_email_consent` enables the email preference for existing accounts and records the migration time as their activation date.
+- Update the Terms of Service and Privacy Policy in all 20 interface languages to distinguish optional emails from account emails and describe withdrawal through account settings.
+
 ## [1.14.30] - 2026-12-08
 
 ### Added

@@ -625,6 +625,7 @@
       "andWord": "ve",
       "privacyLink": "Gizlilik Politikası",
       "termsRequired": "Devam etmek için koşulları kabul etmelisiniz",
+      "marketingEmailOptIn": "FreeLingo'nun fırsatlarından ve önemli yeniliklerinden e-postayla haberdar olmak istiyorum. Spam göndermeyiz.",
       "invalidPassword": "Parola 10-25 karakter olmalı ve en az bir büyük harf, bir rakam ve bir sembol içermelidir",
       "invalidUsernameChars": "Kullanıcı adı yalnızca harf, rakam, kısa çizgi, alt çizgi ve nokta içerebilir"
     },
@@ -796,7 +797,7 @@
     "terms": {
       "pageTitle": "Hizmet Koşulları",
       "seoDescription": "FreeLingo dil öğrenme platformunun hesaplar, kabul edilebilir kullanım, ücretsiz erişim ve aboneliklerle ilgili hizmet koşullarını okuyun.",
-      "updated": "Son güncelleme: Ağustos 2026",
+      "updated": "Son güncelleme: 9 Aralık 2026",
       "s1Title": "1. FreeLingo Hakkında",
       "s1Body": "FreeLingo, iki şekilde kullanılabilen, yapay zekâ destekli açık kaynaklı bir dil öğrenme platformudur: (1) kendi altyapınızda ücretsiz olarak çalıştırdığınız, kendi kendine barındırılan kurulum ve (2) FreeLingo ekibi tarafından işletilen, ücretsiz plan ve ücretli abonelikler sunan barındırılan hizmet. Bu hizmeti her iki şekilde de kullanarak bu Hizmet Koşulları'nı kabul etmiş olursunuz.",
       "s2Title": "2. Kabul Edilebilir Kullanım",
@@ -807,6 +808,7 @@
       "s2i4": "Yapay zekâ eğitmenlik özelliklerini kötüye kullanmak için otomatik betikler veya botlar kullanmak.",
       "s3Title": "3. Kullanıcı Hesapları",
       "s3Body": "Hesap oluşturmak ve FreeLingo'yu kullanmak için en az 16 yaşında olmalısınız. Kaydolarak bu yaş şartını karşıladığınızı onaylarsınız. Bir hesabın 16 yaşından küçük birine ait olduğunu fark edersek, hesabı ve ilişkili tüm verileri bildirimde bulunmadan sileriz. Hesap bilgilerinizin gizliliğini korumaktan ve hesabınız altında gerçekleşen tüm etkinliklerden siz sorumlusunuz. Kurulumun işletmecisi — kendi kendine barındırılan kurulumlarda siz, barındırılan hizmette FreeLingo ekibi — bu koşulları ihlal eden hesapları askıya alabilir veya kapatabilir.",
+      "marketingEmails": "FreeLingo'nun fırsatları ve önemli yenilikleri hakkında yalnızca ayrıca onay verirseniz e-posta göndeririz. Hesap oluşturmak veya hesabınızı kullanmak için bu onayı vermeniz gerekmez. Bu koşulları kabul etmeniz, bu e-postaları almayı kabul ettiğiniz anlamına gelmez. Hesabınızın yönetimi için gerekli e-postaları bu tercihinizden bağımsız olarak göndeririz. Bu e-postaları hesap ayarlarınızdan istediğiniz zaman kapatabilirsiniz.",
       "s4Title": "4. İçerik ve Yapay Zekâ Etkileşimleri",
       "s4Body": "Yapay zekâ eğitmeniyle yaptığınız konuşmalar, öğrenmenin sürekliliği için veritabanında saklanır. Barındırılan hizmette yapay zekâ sohbet ve ses özellikleri OpenAI API'si üzerinden işlenir ve içeriğiniz OpenAI'nin kullanım politikalarına tabidir. Yapay zekâ hatalı yanıtlar üretebilir — her zaman kendi muhakemenizi kullanın. FreeLingo, altta yatan dil modellerinin ürettiği içerikten sorumlu değildir. Yapay zekâ eğitmeninin ürettiği içerik (alıştırmalar, düzeltmeler, açıklamalar ve diğer materyaller) kişisel kullanımınız için size aittir. FreeLingo, konuşmalarınız veya bunlardan üretilen içerik üzerinde mülkiyet iddia etmez.",
       "s5Title": "5. Hizmet Şekilleri",
@@ -831,7 +833,7 @@
     "privacy": {
       "pageTitle": "Gizlilik Politikası",
       "seoDescription": "FreeLingo'nun kişisel verileri, tarayıcı depolamasını ve anonim istatistikleri nasıl işlediğini ve gizlilik haklarınızı nasıl kullanacağınızı öğrenin.",
-      "updated": "Son güncelleme: 10 Ekim 2026",
+      "updated": "Son güncelleme: 9 Aralık 2026",
       "s1Title": "1. Genel Bakış",
       "s1Body": "FreeLingo, kendi kendine barındırılan bir uygulama ve barındırılan bir hizmet olarak kullanılabilir. Kendi kendine barındırılan kurulumlarda tüm veriler yalnızca işletmecinin sunucusunda saklanır ve FreeLingo proje yazarlarının bu verilere erişimi yoktur. Barındırılan hizmette veri sorumlusu FreeLingo ekibidir ve bu politika, kişisel verilerinizin nasıl toplandığını, kullanıldığını ve korunduğunu açıklar.",
       "s2Title": "2. Topladığımız Veriler",
@@ -847,13 +849,14 @@
       "s2i9": "Yapay zekâ eğitmeninin konuşmalar sırasında öğrendiği veya öğrendiğiniz diller genelinde gelecekteki etkileşimleri kişiselleştirmek için sizin elle eklediğiniz genel hesap anıları ve tercihleri.",
       "s2i10": "Geri bildirim panosu üzerinden gönderdiğiniz özellik istekleri, hata bildirimleri, yorumlar ve oylar. Herkese açık olarak yalnızca kullanıcı adınız gösterilir; yayımlanan öneri ve bildirimleri tüm kullanıcılar görebilir.",
       "s3Title": "3. Verilerinizi Nasıl Kullanıyoruz",
-      "s3Intro": "Verileriniz yalnızca FreeLingo öğrenme deneyimini sunmak için kullanılır:",
+      "s3Intro": "Verilerinizi yalnızca aşağıdaki amaçlarla kullanırız:",
       "s3i1": "Kimliğinizi doğrulamak ve oturumunuzu sürdürmek.",
       "s3i2": "Çalışma planınızı ve eğitmen etkileşimlerinizi kişiselleştirmek.",
       "s3i3": "Öğrenme ilerlemenizi zaman içinde takip etmek.",
       "s3i4": "Bağlama uygun yapay zekâ eğitmeni yanıtları üretmek.",
       "s3i5": "Yapay zekâ eğitmeninin size daha kişiselleştirilmiş etkileşimler sunabilmesi için tercihlerinizi ve bağlamınızı hatırlamak.",
       "s3i6": "Topluluğun özellik isteklerini ve hata bildirimlerini göstermek ve yönetmek.",
+      "s3i7": "E-posta adresinizi FreeLingo'nun fırsatlarını ve önemli yeniliklerini size duyurmak için yalnızca rızanızla kullanırız (GDPR md. 6(1)(a)). Rıza verdiğiniz tarihi kaydederiz. Rızanızı hesap ayarlarınızdan istediğiniz zaman geri çekebilirsiniz. Bu, hesabınızı etkilemez.",
       "s3Footer": "Verileriniz hiçbir zaman satılmaz, kiralanmaz veya üçüncü taraf pazarlama hizmetleriyle paylaşılmaz.",
       "s4Title": "4. Harici Yapay Zekâ Hizmetleri",
       "s4Body": "Barındırılan hizmette yapay zekâ sohbeti, ses sentezi (TTS) ve ses deşifresi (STT) OpenAI API'si üzerinden sağlanır. Konuşma içeriğiniz ve ses kayıtlarınız işlenmek üzere OpenAI'ye gönderilir ve OpenAI Gizlilik Politikası'na (openai.com/privacy) tabidir. Ödeme işlemleri Stripe, Inc. (ABD) tarafından yürütülür; Stripe ödeme verilerini doğrudan işler ve biz kart bilgilerini sunucularımızda saklamayız — işlem verileriniz Stripe Gizlilik Politikası'na (stripe.com/privacy) tabidir. Kendi kendine barındırılan kurulumlarda yapay zekâ sağlayıcısını işletmeci seçer; varsayılan olarak yerel bir Ollama kurulumu kullanılır ve hiçbir veri sunucudan çıkmaz.",
@@ -2264,13 +2267,17 @@
   },
   "whatsNew": {
     "title": "Yenilikler",
-    "version": "v1.14.30",
+    "version": "v1.14.35",
     "cta": "Anladım",
     "entry1": {
       "label": "FreeLingo için daha fazla dil seçeneği",
       "desc": "Artık Basitleştirilmiş Çinceyi, Çekçeyi, Geleneksel Çinceyi, Japoncayı veya Koreceyi arayüz diliniz, ana diliniz veya her ikisi olarak seçebilirsiniz."
     },
     "entry2": {
+      "label": "Hizmet koşulları ve gizlilik",
+      "desc": "Hizmet koşullarımızı ve gizlilik politikamızı güncelledik."
+    },
+    "entry3": {
       "label": "Daha akıcı bir deneyim",
       "desc": "FreeLingo ile günlük öğreniminizi daha keyifli hâle getirmek için küçük hataları da düzelttik ve bazı ayrıntıları iyileştirdik."
     }

@@ -69,6 +69,7 @@ export default function PrivacyPage() {
     t('s3i4'),
     t('s3i5'),
     t('s3i6'),
+    t('s3i7'),
   ]
 
   return (
