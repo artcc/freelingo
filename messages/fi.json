@@ -266,7 +266,7 @@
     "history": "Harjoitteluhistoria",
     "noHistory": "Ei vielä harjoituskertoja.",
     "score": "{correct}/{answered} oikein",
-    "generating": "Valmistellaan harjoituksia…",
+    "generating": "Valmistellaan harjoituksia...",
     "ready": "Valmis jatkettavaksi",
     "completed": "Harjoitus valmis",
     "failed": "Luominen epäonnistui",
@@ -1562,7 +1562,7 @@
       "translate": "Valmistele käännökset",
       "translations": "Käännökset",
       "preview": "Esikatselu",
-      "openSend": "Lähetä…",
+      "openSend": "Lähetä...",
       "modalTitle": "Lähetä kielittäin",
       "selectAll": "Valitse kaikki kielet",
       "confirmSend": "Lähetä ({count})",
@@ -1577,7 +1577,7 @@
       "disabled": "Sähköpostin lähetys on poistettu käytöstä.",
       "newCampaign": "Uusi kampanja",
       "empty": "Ei vastaanottajia.",
-      "loading": "Ladataan…"
+      "loading": "Ladataan..."
     },
     "adminRequired": "Ylläpitäjän oikeudet vaaditaan",
     "usersLoadError": "Käyttäjiä ei voitu ladata",

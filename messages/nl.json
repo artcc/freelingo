@@ -266,7 +266,7 @@
     "history": "Sessiegeschiedenis",
     "noHistory": "Nog geen sessies.",
     "score": "{correct}/{answered} goed",
-    "generating": "Oefeningen voorbereiden…",
+    "generating": "Oefeningen voorbereiden...",
     "ready": "Klaar om verder te gaan",
     "completed": "Oefening voltooid",
     "failed": "Genereren mislukt",
@@ -1562,7 +1562,7 @@
       "translate": "Vertalingen voorbereiden",
       "translations": "Vertalingen",
       "preview": "Voorbeeld",
-      "openSend": "Versturen…",
+      "openSend": "Versturen...",
       "modalTitle": "Versturen per taal",
       "selectAll": "Alle talen selecteren",
       "confirmSend": "Versturen ({count})",
@@ -1577,7 +1577,7 @@
       "disabled": "Het versturen van e-mail is uitgeschakeld.",
       "newCampaign": "Nieuwe campagne",
       "empty": "Geen ontvangers.",
-      "loading": "Laden…"
+      "loading": "Laden..."
     },
     "adminRequired": "Admin-toegang vereist",
     "usersLoadError": "Kan gebruikers niet laden",

@@ -266,7 +266,7 @@
     "history": "Sessionshistorik",
     "noHistory": "Inga sessioner ännu.",
     "score": "{correct}/{answered} rätt",
-    "generating": "Förbereder övningar…",
+    "generating": "Förbereder övningar...",
     "ready": "Redo att fortsätta",
     "completed": "Övningen är klar",
     "failed": "Det gick inte att skapa övningarna",
@@ -1562,7 +1562,7 @@
       "translate": "Förbered översättningar",
       "translations": "Översättningar",
       "preview": "Förhandsvisning",
-      "openSend": "Skicka…",
+      "openSend": "Skicka...",
       "modalTitle": "Skicka per språk",
       "selectAll": "Välj alla språk",
       "confirmSend": "Skicka ({count})",
@@ -1577,7 +1577,7 @@
       "disabled": "E-postutskick är avstängda.",
       "newCampaign": "Ny kampanj",
       "empty": "Inga mottagare.",
-      "loading": "Laddar…"
+      "loading": "Laddar..."
     },
     "adminRequired": "Administratörsåtkomst krävs",
     "usersLoadError": "Det gick inte att ladda användare",

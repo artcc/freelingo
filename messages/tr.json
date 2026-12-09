@@ -266,7 +266,7 @@
     "history": "Oturum geçmişi",
     "noHistory": "Henüz oturum yok.",
     "score": "{correct}/{answered} doğru",
-    "generating": "Alıştırmalar hazırlanıyor…",
+    "generating": "Alıştırmalar hazırlanıyor...",
     "ready": "Devam etmeye hazır",
     "completed": "Pratik tamamlandı",
     "failed": "Oluşturma başarısız",
@@ -1562,7 +1562,7 @@
       "translate": "Çevirileri hazırla",
       "translations": "Çeviriler",
       "preview": "Önizleme",
-      "openSend": "Gönder…",
+      "openSend": "Gönder...",
       "modalTitle": "Dile göre gönder",
       "selectAll": "Tüm dilleri seç",
       "confirmSend": "Gönder ({count})",
@@ -1577,7 +1577,7 @@
       "disabled": "E-posta gönderimi devre dışı.",
       "newCampaign": "Yeni kampanya",
       "empty": "Alıcı yok.",
-      "loading": "Yükleniyor…"
+      "loading": "Yükleniyor..."
     },
     "adminRequired": "Yönetici erişimi gerekli",
     "usersLoadError": "Kullanıcılar yüklenemedi",

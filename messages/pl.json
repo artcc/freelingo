@@ -266,7 +266,7 @@
     "history": "Historia sesji",
     "noHistory": "Nie ma jeszcze sesji.",
     "score": "{correct}/{answered} poprawnych",
-    "generating": "Przygotowywanie ćwiczeń…",
+    "generating": "Przygotowywanie ćwiczeń...",
     "ready": "Gotowa do kontynuacji",
     "completed": "Praktyka ukończona",
     "failed": "Generowanie nie powiodło się",
@@ -1562,7 +1562,7 @@
       "translate": "Przygotuj tłumaczenia",
       "translations": "Tłumaczenia",
       "preview": "Podgląd",
-      "openSend": "Wyślij…",
+      "openSend": "Wyślij...",
       "modalTitle": "Wysyłka według języka",
       "selectAll": "Wybierz wszystkie języki",
       "confirmSend": "Wyślij ({count})",
@@ -1577,7 +1577,7 @@
       "disabled": "Wysyłanie e-maili jest wyłączone.",
       "newCampaign": "Nowa kampania",
       "empty": "Brak odbiorców.",
-      "loading": "Ładowanie…"
+      "loading": "Ładowanie..."
     },
     "adminRequired": "Wymagany dostęp administratora",
     "usersLoadError": "Nie udało się wczytać użytkowników",

@@ -266,7 +266,7 @@
     "history": "Session history",
     "noHistory": "No sessions yet.",
     "score": "{correct}/{answered} correct",
-    "generating": "Preparing exercises…",
+    "generating": "Preparing exercises...",
     "ready": "Ready to continue",
     "completed": "Practice completed",
     "failed": "Generation failed",
@@ -1565,7 +1565,7 @@
       "translate": "Prepare translations",
       "translations": "Translations",
       "preview": "Preview",
-      "openSend": "Send…",
+      "openSend": "Send...",
       "modalTitle": "Send by language",
       "selectAll": "Select all languages",
       "confirmSend": "Send ({count})",
@@ -1580,7 +1580,7 @@
       "disabled": "Email sending is disabled.",
       "newCampaign": "New campaign",
       "empty": "No recipients.",
-      "loading": "Loading…"
+      "loading": "Loading..."
     },
     "adminRequired": "Admin access required",
     "usersLoadError": "Failed to load users",

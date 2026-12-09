@@ -266,7 +266,7 @@
     "history": "Povijest sesija",
     "noHistory": "Još nema sesija.",
     "score": "{correct}/{answered} točnih",
-    "generating": "Priprema vježbi…",
+    "generating": "Priprema vježbi...",
     "ready": "Spremna za nastavak",
     "completed": "Vježba završena",
     "failed": "Stvaranje nije uspjelo",
@@ -1516,7 +1516,7 @@
       "translate": "Pripremi prijevode",
       "translations": "Prijevodi",
       "preview": "Pretpregled",
-      "openSend": "Pošalji…",
+      "openSend": "Pošalji...",
       "modalTitle": "Slanje po jezicima",
       "selectAll": "Odaberi sve jezike",
       "confirmSend": "Pošalji ({count})",
@@ -1531,7 +1531,7 @@
       "disabled": "Slanje e-pošte je isključeno.",
       "newCampaign": "Nova kampanja",
       "empty": "Nema primatelja.",
-      "loading": "Učitavanje…"
+      "loading": "Učitavanje..."
     },
     "adminRequired": "Potreban je administratorski pristup",
     "usersLoadError": "Korisnike nije bilo moguće učitati",

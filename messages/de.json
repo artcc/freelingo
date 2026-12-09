@@ -266,7 +266,7 @@
     "history": "Sitzungsverlauf",
     "noHistory": "Noch keine Sitzungen.",
     "score": "{correct}/{answered} richtig",
-    "generating": "Übungen werden vorbereitet…",
+    "generating": "Übungen werden vorbereitet...",
     "ready": "Bereit zum Fortsetzen",
     "completed": "Übung abgeschlossen",
     "failed": "Erstellung fehlgeschlagen",
@@ -1562,7 +1562,7 @@
       "translate": "Übersetzungen vorbereiten",
       "translations": "Übersetzungen",
       "preview": "Vorschau",
-      "openSend": "Senden…",
+      "openSend": "Senden...",
       "modalTitle": "Nach Sprache versenden",
       "selectAll": "Alle Sprachen auswählen",
       "confirmSend": "Senden ({count})",
@@ -1577,7 +1577,7 @@
       "disabled": "Der E-Mail-Versand ist deaktiviert.",
       "newCampaign": "Neue Kampagne",
       "empty": "Keine Empfänger.",
-      "loading": "Wird geladen…"
+      "loading": "Wird geladen..."
     },
     "adminRequired": "Admin-Zugriff erforderlich",
     "usersLoadError": "Benutzer konnten nicht geladen werden",

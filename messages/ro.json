@@ -266,7 +266,7 @@
     "history": "Istoricul sesiunilor",
     "noHistory": "Nu există încă sesiuni.",
     "score": "{correct}/{answered} corecte",
-    "generating": "Se pregătesc exercițiile…",
+    "generating": "Se pregătesc exercițiile...",
     "ready": "Gata de continuare",
     "completed": "Practică finalizată",
     "failed": "Generarea a eșuat",
@@ -1516,7 +1516,7 @@
       "translate": "Pregătește traducerile",
       "translations": "Traduceri",
       "preview": "Previzualizare",
-      "openSend": "Trimite…",
+      "openSend": "Trimite...",
       "modalTitle": "Trimite în funcție de limbă",
       "selectAll": "Selectează toate limbile",
       "confirmSend": "Trimite ({count})",
@@ -1531,7 +1531,7 @@
       "disabled": "Trimiterea de e-mailuri este dezactivată.",
       "newCampaign": "Campanie nouă",
       "empty": "Nu există destinatari.",
-      "loading": "Se încarcă…"
+      "loading": "Se încarcă..."
     },
     "adminRequired": "Este necesar acces de administrator",
     "usersLoadError": "Nu s-au putut încărca utilizatorii",

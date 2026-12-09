@@ -266,7 +266,7 @@
     "history": "Sessionshistorik",
     "noHistory": "Ingen sessioner endnu.",
     "score": "{correct}/{answered} korrekte",
-    "generating": "Forbereder øvelser…",
+    "generating": "Forbereder øvelser...",
     "ready": "Klar til at fortsætte",
     "completed": "Øvelsen er gennemført",
     "failed": "Oprettelsen mislykkedes",
@@ -1562,7 +1562,7 @@
       "translate": "Forbered oversættelser",
       "translations": "Oversættelser",
       "preview": "Forhåndsvisning",
-      "openSend": "Send…",
+      "openSend": "Send...",
       "modalTitle": "Send efter sprog",
       "selectAll": "Vælg alle sprog",
       "confirmSend": "Send ({count})",
@@ -1577,7 +1577,7 @@
       "disabled": "Afsendelse af mails er deaktiveret.",
       "newCampaign": "Ny kampagne",
       "empty": "Ingen modtagere.",
-      "loading": "Indlæser…"
+      "loading": "Indlæser..."
     },
     "adminRequired": "Administratoradgang påkrævet",
     "usersLoadError": "Brugerne kunne ikke indlæses",

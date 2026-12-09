@@ -266,7 +266,7 @@
     "history": "Cronologia delle sessioni",
     "noHistory": "Ancora nessuna sessione.",
     "score": "{correct}/{answered} corrette",
-    "generating": "Preparazione degli esercizi…",
+    "generating": "Preparazione degli esercizi...",
     "ready": "Pronta per continuare",
     "completed": "Pratica completata",
     "failed": "Generazione non riuscita",
@@ -1516,7 +1516,7 @@
       "translate": "Prepara le traduzioni",
       "translations": "Traduzioni",
       "preview": "Anteprima",
-      "openSend": "Invia…",
+      "openSend": "Invia...",
       "modalTitle": "Invia per lingua",
       "selectAll": "Seleziona tutte le lingue",
       "confirmSend": "Invia ({count})",
@@ -1531,7 +1531,7 @@
       "disabled": "L’invio di email è disattivato.",
       "newCampaign": "Nuova campagna",
       "empty": "Nessun destinatario.",
-      "loading": "Caricamento…"
+      "loading": "Caricamento..."
     },
     "adminRequired": "Accesso amministratore richiesto",
     "usersLoadError": "Impossibile caricare gli utenti",

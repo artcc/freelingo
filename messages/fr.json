@@ -266,7 +266,7 @@
     "history": "Historique des sessions",
     "noHistory": "Aucune session pour le moment.",
     "score": "{correct}/{answered} réponses correctes",
-    "generating": "Préparation des exercices…",
+    "generating": "Préparation des exercices...",
     "ready": "Prête à continuer",
     "completed": "Pratique terminée",
     "failed": "Échec de la génération",
@@ -1516,7 +1516,7 @@
       "translate": "Préparer les traductions",
       "translations": "Traductions",
       "preview": "Aperçu",
-      "openSend": "Envoyer…",
+      "openSend": "Envoyer...",
       "modalTitle": "Envoyer par langue",
       "selectAll": "Sélectionner toutes les langues",
       "confirmSend": "Envoyer ({count})",
@@ -1531,7 +1531,7 @@
       "disabled": "L’envoi d’e-mails est désactivé.",
       "newCampaign": "Nouvelle campagne",
       "empty": "Aucun destinataire.",
-      "loading": "Chargement…"
+      "loading": "Chargement..."
     },
     "adminRequired": "Accès administrateur requis",
     "usersLoadError": "Impossible de charger les utilisateurs",

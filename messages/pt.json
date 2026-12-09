@@ -266,7 +266,7 @@
     "history": "Histórico de sessões",
     "noHistory": "Ainda não há sessões.",
     "score": "{correct}/{answered} corretas",
-    "generating": "A preparar exercícios…",
+    "generating": "A preparar exercícios...",
     "ready": "Pronta para continuar",
     "completed": "Prática concluída",
     "failed": "A geração falhou",
@@ -1516,7 +1516,7 @@
       "translate": "Preparar traduções",
       "translations": "Traduções",
       "preview": "Pré-visualização",
-      "openSend": "Enviar…",
+      "openSend": "Enviar...",
       "modalTitle": "Enviar por idioma",
       "selectAll": "Selecionar todos os idiomas",
       "confirmSend": "Enviar ({count})",
@@ -1531,7 +1531,7 @@
       "disabled": "O envio de e-mails está desativado.",
       "newCampaign": "Nova campanha",
       "empty": "Sem destinatários.",
-      "loading": "A carregar…"
+      "loading": "A carregar..."
     },
     "adminRequired": "Acesso de administrador necessário",
     "usersLoadError": "Falha ao carregar utilizadores",
