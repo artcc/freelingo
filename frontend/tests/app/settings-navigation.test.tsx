@@ -53,32 +53,31 @@ it.each([
   { locale: 'es', messages: es, stripeEnabled: false },
   { locale: 'en', messages: en, stripeEnabled: true },
 ])('sorts settings in $locale', ({ locale, messages, stripeEnabled }) => {
+  navigation.pathname = '/settings/preferences'
   useConfigStore.setState({ stripeEnabled, loaded: true })
   render(
     <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
       <SettingsLayout>
-        <SettingsPage />
+        <PreferencesPage />
       </SettingsLayout>
     </NextIntlClientProvider>
   )
 
   const { settings } = messages
   const titles = [
-    settings.sectionSummary,
-    ...[
-      settings.accountPrivacy,
-      settings.preferences,
-      settings.studies,
-      ...(stripeEnabled ? [messages.premiumOffer.planSection] : []),
-    ].sort(new Intl.Collator(locale).compare),
-  ]
+    settings.accountPrivacy,
+    settings.preferences,
+    settings.studies,
+    ...(stripeEnabled ? [messages.premiumOffer.planSection] : []),
+  ].sort(new Intl.Collator(locale).compare)
   const nav = screen.getByRole('navigation', { name: settings.title })
   const links = within(nav).getAllByRole('link')
   expect(links.map((link) => link.textContent)).toEqual(titles)
-  expect(links[0]).toHaveAttribute('href', '/settings')
-  expect(links[0]).toHaveAttribute('aria-current', 'page')
+  expect(within(nav).getByRole('link', { current: 'page' })).toHaveAttribute(
+    'href',
+    navigation.pathname
+  )
   expect(links.map((link) => link.getAttribute('href')).sort()).toEqual([
-    '/settings',
     '/settings/account',
     ...(stripeEnabled ? ['/settings/plan'] : []),
     '/settings/preferences',
@@ -230,6 +229,7 @@ it('ignores a memory list from a previous account when its response arrives late
 })
 
 it.each([
+  ['/settings', '/settings/account'],
   ['/settings?plan=yearly#plan', '/settings/plan?plan=yearly'],
   ['/settings#legal', '/settings/account#privacy'],
   ['/settings#preferences', '/settings/preferences#theme'],

@@ -158,8 +158,8 @@ describe('Language settings loading', () => {
     )
     expect(screen.getByRole('heading', { name: 'studies' })).toBeVisible()
     expect(
-      screen.getByRole('link', { name: 'sectionSummary' })
-    ).toHaveAttribute('href', '/settings')
+      screen.getByRole('link', { name: 'accountPrivacy' })
+    ).toHaveAttribute('href', '/settings/account')
     expect(screen.getByRole('status')).toBeInTheDocument()
     expect(container.querySelector('.h-dvh')).toBeNull()
     await screen.findByRole('alert')

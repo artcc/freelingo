@@ -214,14 +214,13 @@ export default function AdminAnalyticsPage() {
     <div className="mx-auto max-w-6xl space-y-4 p-6">
       <AdminPageHeader eyebrow={admin('title')} title={admin('analytics')} />
       <AdminNav />
-      {report && <DailyActivityPanel days={report.days} />}
 
       {report && (
         <dl className="grid gap-3 md:grid-cols-3">
           {[
             { label: t('weekly'), counts: report.weekly },
-            { label: t('monthly'), counts: report.monthly },
             { label: t('repeatWeekly'), counts: report.repeat_weekly },
+            { label: t('monthly'), counts: report.monthly },
           ].map(({ label, counts }) => (
             <div
               key={label}
@@ -240,11 +239,15 @@ export default function AdminAnalyticsPage() {
       )}
 
       {report && (
-        <ActivityBreakdownPanels
-          population={report.population}
-          frequency={report.frequency}
-          movement={report.movement}
-        />
+        <>
+          <DailyActivityPanel days={report.days} />
+          <Cohorts report={report} />
+          <ActivityBreakdownPanels
+            population={report.population}
+            frequency={report.frequency}
+            movement={report.movement}
+          />
+        </>
       )}
 
       <AdminPanel title={t('features')}>
@@ -281,8 +284,6 @@ export default function AdminAnalyticsPage() {
           )}
         </div>
       </AdminPanel>
-
-      {report && <Cohorts report={report} />}
     </div>
   )
 }

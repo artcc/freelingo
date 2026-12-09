@@ -121,6 +121,27 @@ describe('AdminAnalyticsPage', () => {
     }
   )
 
+  it('shows headline metrics first and feature usage after the activity and cohort breakdowns', async () => {
+    fetchReport.mockResolvedValueOnce(Response.json(report))
+    render(<AdminAnalyticsPage />)
+
+    const sections = [
+      await screen.findByText('weekly'),
+      screen.getByText('repeatWeekly'),
+      screen.getByText('monthly'),
+      screen.getByText('dailyValues'),
+      screen.getByRole('table', { name: 'activation' }),
+      screen.getByRole('table', { name: 'retention' }),
+      screen.getByRole('table', { name: 'movement' }),
+      screen.getByLabelText('population'),
+      screen.getByLabelText('frequency'),
+      screen.getByRole('table', { name: 'features' }),
+    ]
+    for (const [index, section] of sections.slice(1).entries()) {
+      expect(sections[index]).toAppearBefore(section)
+    }
+  })
+
   it('shows period comparisons and distinguishes zero, empty and immature cohorts', async () => {
     fetchReport.mockResolvedValueOnce(Response.json(report))
 

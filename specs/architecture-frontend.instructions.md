@@ -570,18 +570,16 @@ backend authorization.
 
 ## Admin analytics
 
-The shared admin navigation keeps Overview first and sorts the other sections alphabetically
-by their translated labels using the active interface locale.
+Admin opens Users (`/admin/users`), and `/admin` redirects there. The shared admin navigation
+sorts all sections by their translated labels using the active interface locale.
 
-The admin overview loads the daily practice chart independently of operational stats.
-`/admin/analytics` owns detailed usage and cohort requests. Neither the admin navigation
+`/admin/analytics` loads the daily practice chart, usage metrics, and cohort reports. Neither the admin navigation
 nor the shared app layout loads these aggregates. See [Admin analytics](admin-analytics.instructions.md).
 
 ## Settings
 
-`/settings` opens Overview, which shows the account display name (or username), the current interface
-language, and the selected theme. Its two shortcuts open `/settings/studies#languages` and
-`/settings/account#memories`. The other Settings pages are:
+Settings opens Account and privacy (`/settings/account`). Direct visits to `/settings` redirect
+there unless a legacy section anchor identifies another destination.
 
 - `/settings/account` (Account and privacy): access and profile, followed immediately by
   account-wide memories at `#memories`, then email preferences and legal documents at `#privacy`,
@@ -596,8 +594,8 @@ language, and the selected theme. Its two shortcuts open `/settings/studies#lang
   If the configuration cannot be loaded, Settings offers a retry without interpreting the failure
   as disabled billing or discarding a selected checkout interval.
 
-All pages share a navigation bar that marks the current page with `aria-current="page"`. Overview
-comes first; the other links sort by their translated labels using the interface locale's collation
+All pages share a navigation bar that marks the current page with `aria-current="page"`.
+The links sort by their translated labels using the interface locale's collation
 rules. Sections within Preferences and Studies use the same ordering for their translated headings.
 Conversation timing saves are scoped to the account session: leaving and reopening Studies neither
 duplicates a pending save nor allows an older profile read to overwrite the confirmed settings.

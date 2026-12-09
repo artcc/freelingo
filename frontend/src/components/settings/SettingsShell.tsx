@@ -72,38 +72,3 @@ export function SettingsNav({
     </nav>
   )
 }
-
-export function SettingsActionCard({
-  href,
-  label,
-  description,
-  icon: Icon,
-}: {
-  href: string
-  label: string
-  description: string
-  icon: LucideIcon
-}) {
-  return (
-    <Link
-      href={href}
-      className="border-fl-border bg-fl-surface hover:border-fl-border-2 group block border p-5 transition-colors"
-    >
-      <div className="mb-5 flex items-center justify-between gap-3">
-        <Icon
-          className="text-fl-muted-2 group-hover:text-fl-fg size-5 transition-colors"
-          aria-hidden="true"
-        />
-        <span className="text-fl-muted-4 group-hover:text-fl-muted-2 font-mono text-lg transition-colors">
-          ›
-        </span>
-      </div>
-      <p className="text-fl-fg font-mono text-sm tracking-widest uppercase">
-        {label}
-      </p>
-      <p className="text-fl-muted-2 mt-2 font-mono text-sm leading-relaxed">
-        {description}
-      </p>
-    </Link>
-  )
-}

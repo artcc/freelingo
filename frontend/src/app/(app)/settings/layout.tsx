@@ -3,13 +3,7 @@
 import { type ReactNode, useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import {
-  CreditCard,
-  GraduationCap,
-  LayoutDashboard,
-  SlidersHorizontal,
-  User,
-} from 'lucide-react'
+import { CreditCard, GraduationCap, SlidersHorizontal, User } from 'lucide-react'
 import { useConfigStore } from '@/store/config'
 import { PageLoading } from '@/components/ui/page-loading'
 import {
@@ -46,13 +40,7 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
     })
   }
   sections.sort((a, b) => collator.compare(a.label, b.label))
-  const overview = {
-    href: '/settings',
-    label: t('sectionSummary'),
-    icon: LayoutDashboard,
-  }
-  const items = [overview, ...sections]
-  const current = items.find((item) => item.href === pathname)
+  const current = sections.find((item) => item.href === pathname)
 
   useEffect(() => {
     if (loaded || failed) return
@@ -78,7 +66,7 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
         eyebrow={t('title')}
         title={current?.label ?? t('title')}
       />
-      <SettingsNav label={t('title')} items={items} pathname={pathname} />
+      <SettingsNav label={t('title')} items={sections} pathname={pathname} />
       {!loaded && failed ? (
         <div className="border-fl-border bg-fl-surface space-y-3 border p-6">
           <p role="alert" className="text-fl-error-fg text-sm">

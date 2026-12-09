@@ -5,7 +5,6 @@ import { usePathname } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import {
   ChartNoAxesColumn,
-  LayoutDashboard,
   Mail,
   MessageSquareText,
   Settings,
@@ -13,11 +12,6 @@ import {
   Users,
 } from 'lucide-react'
 
-const overview = {
-  href: '/admin',
-  key: 'overview',
-  icon: LayoutDashboard,
-} as const
 const sections = [
   { href: '/admin/analytics', key: 'analytics', icon: ChartNoAxesColumn },
   { href: '/admin/users', key: 'users', icon: Users },
@@ -35,15 +29,13 @@ export function AdminNav() {
   const sortedSections = sections
     .map((item) => ({ ...item, label: t(item.key) }))
     .sort((a, b) => collator.compare(a.label, b.label))
-  const items = [{ ...overview, label: t(overview.key) }, ...sortedSections]
 
   return (
     <div className="border-fl-border bg-fl-surface flex flex-wrap items-center gap-1 border p-1">
-      {items.map((item) => {
+      {sortedSections.map((item) => {
         const Icon = item.icon
         const active =
-          pathname === item.href ||
-          (item.href !== '/admin' && pathname.startsWith(`${item.href}/`))
+          pathname === item.href || pathname.startsWith(`${item.href}/`)
         return (
           <Link
             key={item.href}

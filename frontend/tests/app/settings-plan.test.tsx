@@ -2,8 +2,9 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { NextIntlClientProvider } from 'next-intl'
 import { afterEach, expect, it, vi } from 'vitest'
 import SettingsLayout from '@/app/(app)/settings/layout'
-import SettingsOverviewPage from '@/app/(app)/settings/page'
+import PreferencesPage from '@/app/(app)/settings/preferences/page'
 import PlanSettingsPage from '@/app/(app)/settings/plan/page'
+import { useAuthStore } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
 import en from '../../../messages/en.json'
 
@@ -19,8 +20,8 @@ function openSettings(url: string) {
   render(
     <NextIntlClientProvider locale="en" messages={en} timeZone="UTC">
       <SettingsLayout>
-        {window.location.pathname === '/settings' ? (
-          <SettingsOverviewPage />
+        {window.location.pathname === '/settings/preferences' ? (
+          <PreferencesPage />
         ) : (
           <PlanSettingsPage />
         )}
@@ -34,6 +35,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
   router.replace.mockReset()
   window.history.replaceState(null, '', '/')
+  useAuthStore.setState(useAuthStore.getInitialState(), true)
   useConfigStore.setState(useConfigStore.getInitialState(), true)
 })
 
@@ -86,13 +88,21 @@ it('replaces the direct plan URL with the usage anchor once Stripe is known to b
   expect(screen.queryByRole('heading', { name: en.billing.section })).toBeNull()
 })
 
-it('keeps Overview usable after a config failure and restores the Plan link on retry', async () => {
+it('keeps Preferences usable after a config failure and restores the Plan link on retry', async () => {
+  useAuthStore.getState().setUser({
+    id: 1,
+    username: 'learner',
+    displayName: 'Learner',
+    role: 'user',
+    conversation_max_duration: 900,
+    conversation_inactivity_timeout: 60,
+  })
   const fetchConfig = vi
     .fn()
     .mockResolvedValueOnce(new Response(null, { status: 503 }))
     .mockResolvedValueOnce(Response.json({ stripe_enabled: true }))
   vi.stubGlobal('fetch', fetchConfig)
-  openSettings('/settings')
+  openSettings('/settings/preferences')
 
   expect(await screen.findByRole('alert')).toHaveTextContent(
     en.common.errorMessage
@@ -102,8 +112,8 @@ it('keeps Overview usable after a config failure and restores the Plan link on r
     screen.queryByRole('link', { name: en.premiumOffer.planSection })
   ).not.toBeInTheDocument()
   expect(
-    screen.getByText(en.settings.languagesManage).closest('a')
-  ).toHaveAttribute('href', '/settings/studies#languages')
+    screen.getByRole('button', { name: en.settings.themeDark })
+  ).toBeVisible()
   expect(fetchConfig).toHaveBeenCalledTimes(1)
 
   fireEvent.click(screen.getByRole('button', { name: en.common.retry }))
