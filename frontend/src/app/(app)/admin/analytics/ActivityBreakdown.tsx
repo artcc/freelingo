@@ -197,11 +197,11 @@ export function ActivityBreakdownPanels({
 }: ActivityBreakdown) {
   return (
     <>
+      <MovementPanel movement={movement} />
       <div className="grid items-start gap-4 xl:grid-cols-2">
         <PopulationPanel population={population} />
         <FrequencyPanel frequency={frequency} />
       </div>
-      <MovementPanel movement={movement} />
     </>
   )
 }

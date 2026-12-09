@@ -1,6 +1,5 @@
 'use client'
 
-import { SummarySection } from '@/components/settings/SummarySection'
 import { useLegacySettingsLink } from '@/hooks/useLegacySettingsLink'
 
 const legacyDestinations = new Map([
@@ -12,7 +11,7 @@ const legacyDestinations = new Map([
   ['#legal', '/settings/account#privacy'],
 ])
 
-export default function SettingsOverviewPage() {
-  useLegacySettingsLink(legacyDestinations)
-  return <SummarySection />
+export default function SettingsPage() {
+  useLegacySettingsLink(legacyDestinations, '/settings/account')
+  return null
 }

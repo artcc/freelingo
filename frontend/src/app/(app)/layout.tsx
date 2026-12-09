@@ -258,10 +258,10 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
   }
 
   function renderNavLink(
-    item: { href: string; label: string },
+    item: { href: string; label: string; sectionHref?: string },
     mobile: boolean
   ) {
-    const active = isActiveNavHref(item.href)
+    const active = isActiveNavHref(item.sectionHref ?? item.href)
     return (
       <Link
         key={item.href}
@@ -288,9 +288,19 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
   }
 
   function renderNavigation(mobile: boolean) {
-    const utilityItems = [{ href: '/settings', label: tNav('settings') }]
+    const utilityItems = [
+      {
+        href: '/settings/account',
+        sectionHref: '/settings',
+        label: tNav('settings'),
+      },
+    ]
     if (user?.role === 'admin') {
-      utilityItems.push({ href: '/admin', label: tNav('admin') })
+      utilityItems.push({
+        href: '/admin/users',
+        sectionHref: '/admin',
+        label: tNav('admin'),
+      })
     }
     utilityItems.sort((a, b) => collator.compare(a.label, b.label))
 
