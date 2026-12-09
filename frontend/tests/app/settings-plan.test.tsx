@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import SettingsLayout from '@/app/(app)/settings/layout'
 import PreferencesPage from '@/app/(app)/settings/preferences/page'
 import PlanSettingsPage from '@/app/(app)/settings/plan/page'
+import { useAuthStore } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
 import en from '../../../messages/en.json'
 
@@ -34,6 +35,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
   router.replace.mockReset()
   window.history.replaceState(null, '', '/')
+  useAuthStore.setState(useAuthStore.getInitialState(), true)
   useConfigStore.setState(useConfigStore.getInitialState(), true)
 })
 
@@ -87,6 +89,14 @@ it('replaces the direct plan URL with the usage anchor once Stripe is known to b
 })
 
 it('keeps Preferences usable after a config failure and restores the Plan link on retry', async () => {
+  useAuthStore.getState().setUser({
+    id: 1,
+    username: 'learner',
+    displayName: 'Learner',
+    role: 'user',
+    conversation_max_duration: 900,
+    conversation_inactivity_timeout: 60,
+  })
   const fetchConfig = vi
     .fn()
     .mockResolvedValueOnce(new Response(null, { status: 503 }))
