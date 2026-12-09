@@ -93,6 +93,8 @@ The frontend never calls AI or speech providers directly.
 
 Administrators can inspect [learning activity, feature usage, activation, and retention](specs/admin-analytics.instructions.md)
 from the admin panel using their installation's retained study records.
+In [Admin → Marketing](specs/marketing.instructions.md), they can preview localized emails and send
+them to opted-in accounts by native language.
 
 See [the architecture specification](specs/architecture.instructions.md) for system structure and
 [the Docker specification](specs/docker.instructions.md) for runtime and image details.

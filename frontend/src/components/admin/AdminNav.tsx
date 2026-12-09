@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl'
 import {
   ChartNoAxesColumn,
   LayoutDashboard,
+  Mail,
   MessageSquareText,
   Settings,
   Star,
@@ -18,6 +19,7 @@ const items = [
   { href: '/admin/users', key: 'users', icon: Users },
   { href: '/admin/feedback', key: 'feedback', icon: MessageSquareText },
   { href: '/admin/reviews', key: 'reviews', icon: Star },
+  { href: '/admin/marketing', key: 'marketing', icon: Mail },
   { href: '/admin/system', key: 'system', icon: Settings },
 ] as const
 

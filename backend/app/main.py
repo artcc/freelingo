@@ -27,6 +27,8 @@ from app.routers import (
     admin,
     admin_analytics,
     admin_dashboard_banner,
+    admin_marketing,
+    admin_marketing_content,
     analytics,
     assessment,
     auth,
@@ -159,6 +161,8 @@ app.include_router(analytics.router)
 app.include_router(admin.router)
 app.include_router(admin_analytics.router)
 app.include_router(admin_dashboard_banner.router)
+app.include_router(admin_marketing.router)
+app.include_router(admin_marketing_content.router)
 app.include_router(assessment.router)
 app.include_router(study_plan.router)
 app.include_router(lessons.router)

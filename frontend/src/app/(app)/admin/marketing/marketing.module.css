@@ -1,0 +1,51 @@
+.button {
+  min-height: 2.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--fl-border);
+  color: var(--fl-fg);
+  font-size: 0.875rem;
+}
+
+.button:hover:enabled {
+  border-color: var(--fl-fg);
+}
+
+.button:disabled {
+  opacity: 0.45;
+}
+
+.primary {
+  background: var(--fl-fg);
+  color: var(--fl-bg);
+}
+
+.field {
+  display: grid;
+  gap: 0.375rem;
+  color: var(--fl-muted-1);
+  font-size: 0.875rem;
+}
+
+.field :is(input, select, textarea) {
+  width: 100%;
+  min-height: 2.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--fl-border);
+  background: var(--fl-bg);
+  color: var(--fl-fg);
+}
+
+.dialog {
+  width: min(37rem, calc(100% - 2rem));
+  max-height: 85dvh;
+  margin: auto;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--fl-border);
+  background: var(--fl-surface);
+  color: var(--fl-fg);
+}
+
+.dialog::backdrop {
+  background: rgb(0 0 0 / 70%);
+}

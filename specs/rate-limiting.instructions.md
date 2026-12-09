@@ -143,6 +143,10 @@ Measurement semantics and delivery rules belong to `umami.instructions.md`.
 - `PATCH /api/reviews/me`: `10/hour`.
 - `DELETE /api/reviews/me`: `10/hour`.
 - `POST /api/admin/dashboard-banner/translate`: `10/minute`.
+- `POST /api/admin/marketing/translate`: `3/minute`; `POST /api/admin/marketing/preview`: `60/minute`.
+- Preparing or discarding a marketing campaign and starting a batch selection: `10/minute` per route. Reading
+  the audience or campaign status: `60/minute` per route. These HTTP limits are independent of
+  the shared [SMTP sending pace](marketing.instructions.md).
 - `POST /api/billing/webhook`: `200/minute`.
 - `POST /api/billing/revenuecat/webhook`: `200/minute`.
 - `POST /api/billing/sync` and `POST /api/billing/revenuecat/sync/{user_id}`: `10/minute` each.

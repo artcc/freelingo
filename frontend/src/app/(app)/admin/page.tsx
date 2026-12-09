@@ -8,6 +8,7 @@ import {
   Bug,
   ChartNoAxesColumn,
   Crown,
+  Mail,
   MessageSquareText,
   Settings,
   ShieldAlert,
@@ -69,6 +70,12 @@ const actions = [
     key: 'reviewReviews',
     descriptionKey: 'reviewReviewsDesc',
     icon: Star,
+  },
+  {
+    href: '/admin/marketing',
+    key: 'marketing',
+    descriptionKey: 'marketingDesc',
+    icon: Mail,
   },
   {
     href: '/admin/system',

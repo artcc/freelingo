@@ -217,6 +217,16 @@ Requires `role="admin"`. All endpoints return 403 for non-admin users.
 
 ---
 
+## Admin Marketing — `/api/admin/marketing`
+
+Requires an active administrator. `GET /audience` returns account counts and email availability.
+`POST /translate` prepares editable localized subjects and bodies. `POST /preview` returns the
+rendered HTML and subject without sending. `POST /campaigns` freezes content and recipients;
+it does not send anything. `DELETE /campaigns/{id}` discards an unsent preparation (204),
+returning 409 if delivery already started. `POST /campaigns/{id}/send` starts the selected language batches;
+`GET /campaigns/{id}` reports aggregate progress. Campaign access is scoped to the creating admin.
+See [Marketing](marketing.instructions.md) for snapshot, selection, and transport semantics.
+
 ## Admin Dashboard Banner — `/api/admin/dashboard-banner`
 
 Requires `role="admin"`. Translation previews and saves must contain exactly the twenty UI locale keys, each with nonblank plain-text `title` (max 160), `subtitle` (max 240), and `description` (max 2000). The Chinese JSON keys are exactly `zh-Hans` and `zh-Hant`. Japanese, Korean, and Czech use `ja`, `ko`, and `cs`. Historical banners missing any of these translations remain readable, but new saves require the complete map.

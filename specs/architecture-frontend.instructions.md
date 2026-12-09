@@ -574,6 +574,13 @@ The admin overview loads the daily practice chart independently of operational s
 `/admin/analytics` owns detailed usage and cohort requests. Neither the admin navigation
 nor the shared app layout loads these aggregates. See [Admin analytics](admin-analytics.instructions.md).
 
+## Admin marketing
+
+`/admin/marketing` owns the editor, HTML preview, and language batch selection dialog. The browser
+requests translations and deliveries through the backend. The translation POST has a dedicated
+proxy so the ordinary rewrite's 30-second timeout does not interrupt generation of the nineteen
+target versions. See [Marketing](marketing.instructions.md).
+
 ## Internationalization
 
 `next-intl` resolves request locale from middleware-provided state. Supported UI locales are declared

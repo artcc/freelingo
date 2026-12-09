@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 - Add an optional, unchecked box at registration for emails about FreeLingo offers and important project updates, separate from acceptance of the terms. The account records when the preference was enabled and keeps it when the email address changes.
 - Show the current email preference in Settings → Legal. Turning it on or off saves immediately and does not affect account-related emails.
+- Add Admin → Marketing to draft, translate, and preview campaigns, then send individual emails to opted-in accounts in selected native-language batches.
 
 ### Changed
 
