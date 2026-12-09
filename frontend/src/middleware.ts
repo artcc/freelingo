@@ -17,6 +17,7 @@ const PROTECTED_ROUTES = [
   '/games',
   '/grammar',
   '/grammar-practice',
+  '/help/review',
   '/situations',
   '/lesson',
   '/listening',

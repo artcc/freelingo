@@ -117,7 +117,7 @@ function LoginForm() {
             ? checkoutNavigationHref(
                 mappedUser.learning_goals === null
                   ? '/onboarding'
-                  : '/settings',
+                  : '/settings/plan',
                 selectedPlan
               )
             : '/dashboard'

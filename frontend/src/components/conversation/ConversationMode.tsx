@@ -755,7 +755,7 @@ export default function ConversationMode({
     profileRequestRef.current?.abort()
     const controller = new AbortController()
     profileRequestRef.current = controller
-    const { sessionVersion, marketingEmailRevision } = useAuthStore.getState()
+    const { sessionVersion, preferenceRevisions } = useAuthStore.getState()
     try {
       const res = await apiFetch('/api/auth/me', { signal: controller.signal })
       if (!res.ok) return
@@ -766,7 +766,7 @@ export default function ConversationMode({
         useAuthStore.getState().sessionVersion !== sessionVersion
       )
         return
-      setUser(mapUser(data, useAuthStore.getState().user), marketingEmailRevision)
+      setUser(mapUser(data, useAuthStore.getState().user), preferenceRevisions)
     } catch {
       // Non-fatal: the backend remains authoritative and the next /me refresh will sync state.
     }

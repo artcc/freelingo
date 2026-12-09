@@ -99,17 +99,33 @@ describe('Authenticated FAQ', () => {
     ).toBeVisible()
 
     for (const [question, href] of [
-      [messages.faq.q_multiLanguage, '/settings/languages'],
+      [messages.faq.q_language, '/settings/studies#languages'],
+      [messages.faq.q_multiLanguage, '/settings/studies#languages'],
       [messages.faq.q_grammarPractice, '/grammar'],
       [messages.faq.q_games, '/games'],
-      [messages.faq.q_memories, '/settings/memories'],
-      [messages.faq.q_cancelSubscription, '/settings#plan'],
+      [messages.faq.q_memories, '/settings/account#memories'],
+      [messages.faq.q_voice, '/settings/studies#conversation'],
+      [messages.faq.q_uiLanguage, '/settings/preferences#interface'],
+      [messages.faq.q_quotas, '/settings/studies#usage'],
+      [messages.faq.q_plans, '/settings/plan'],
+      [messages.faq.q_cancelSubscription, '/settings/plan'],
     ]) {
       fireEvent.click(screen.getByRole('button', { name: question }))
       expect(
         within(screen.getByRole('region', { name: question })).getByRole('link')
       ).toHaveAttribute('href', href)
     }
+    fireEvent.click(
+      screen.getByRole('button', { name: messages.faq.q_password })
+    )
+    const accountAnswer = within(
+      screen.getByRole('region', { name: messages.faq.q_password })
+    )
+    expect(
+      accountAnswer
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href'))
+    ).toEqual(['/settings/account', '/settings/preferences#native-language'])
   })
 
   it('waits for enabled billing configuration without moving the open answer', () => {

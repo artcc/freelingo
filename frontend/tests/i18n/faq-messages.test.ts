@@ -10,11 +10,14 @@ const richValues = {
   code: passthrough,
   adminLink: passthrough,
   settingsLink: passthrough,
+  nativeLanguageLink: passthrough,
+  conversationLink: passthrough,
   feedbackLink: passthrough,
   languagesLink: passthrough,
   grammarLink: passthrough,
   gamesLink: passthrough,
   memoriesLink: passthrough,
+  usageLink: passthrough,
   billingLink: passthrough,
 }
 

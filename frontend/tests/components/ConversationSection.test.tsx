@@ -15,13 +15,6 @@ vi.mock('@/lib/api', () => ({
   apiFetch: mockApiFetch,
 }))
 
-vi.mock('@/lib/mappers', () => ({
-  mapUser: (data: Record<string, any>, current: any) => ({
-    ...current,
-    ...data,
-  }),
-}))
-
 import { ConversationSection } from '@/components/settings/ConversationSection'
 import { useAuthStore } from '@/store/auth'
 

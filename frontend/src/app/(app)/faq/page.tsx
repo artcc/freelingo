@@ -42,13 +42,17 @@ export default function FAQPage() {
       )
     }
   const adminLink = link('/admin/users')
-  const settingsLink = link('/settings')
+  const accountLink = link('/settings/account')
+  const interfaceLink = link('/settings/preferences#interface')
+  const nativeLanguageLink = link('/settings/preferences#native-language')
+  const conversationLink = link('/settings/studies#conversation')
   const feedbackLink = link('/feedback')
-  const languagesLink = link('/settings/languages')
+  const languagesLink = link('/settings/studies#languages')
   const grammarLink = link('/grammar')
   const gamesLink = link('/games')
-  const memoriesLink = link('/settings/memories')
-  const billingLink = link('/settings#plan')
+  const memoriesLink = link('/settings/account#memories')
+  const usageLink = link('/settings/studies#usage')
+  const billingLink = link('/settings/plan')
 
   const workflowSteps = [
     t('workflowStep1'),
@@ -91,7 +95,7 @@ export default function FAQPage() {
         {
           id: 'language',
           q: t('q_language'),
-          a: t('a_language', { languages }),
+          a: t.rich('a_language', { languages, languagesLink }),
         },
         {
           id: 'multiLanguage',
@@ -155,7 +159,7 @@ export default function FAQPage() {
         {
           id: 'voice',
           q: t('q_voice'),
-          a: t.rich('a_voice', { strong, settingsLink }),
+          a: t.rich('a_voice', { strong, conversationLink }),
         },
         {
           id: 'memories',
@@ -175,7 +179,7 @@ export default function FAQPage() {
         {
           id: 'quotas',
           q: t('q_quotas'),
-          a: t.rich('a_quotas', { billingLink }),
+          a: t.rich('a_quotas', { usageLink }),
         },
         {
           id: 'cancelSubscription',
@@ -193,12 +197,15 @@ export default function FAQPage() {
       {
         id: 'password',
         q: t('q_password'),
-        a: t.rich('a_password', { settingsLink }),
+        a: t.rich('a_password', {
+          settingsLink: accountLink,
+          nativeLanguageLink,
+        }),
       },
       {
         id: 'uiLanguage',
         q: t('q_uiLanguage'),
-        a: t.rich('a_uiLanguage', { settingsLink, strong }),
+        a: t.rich('a_uiLanguage', { settingsLink: interfaceLink, strong }),
       },
       {
         id: 'feedback',

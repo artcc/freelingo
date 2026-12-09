@@ -1,6 +1,6 @@
 ---
-description: "Current-state specification for user product reviews: ownership, snapshots, moderation, public publication, review prompts, Settings management, landing carousel, and notifications."
-applyTo: "backend/app/models/review.py, backend/app/schemas/review.py, backend/app/services/{review_service,email_service}.py, backend/app/routers/reviews.py, frontend/src/lib/{reviews,review-prompt-triggers}.ts, frontend/src/components/reviews/**, frontend/src/components/settings/ReviewSection.tsx, frontend/src/app/(app)/admin/reviews/**, frontend/src/app/page.tsx, messages/*.json"
+description: "Current-state specification for user product reviews: ownership, snapshots, moderation, public publication, review prompts, authenticated review page, landing carousel, and notifications."
+applyTo: "backend/app/models/review.py, backend/app/schemas/review.py, backend/app/services/{review_service,email_service}.py, backend/app/routers/reviews.py, frontend/src/lib/{reviews,review-prompt-triggers}.ts, frontend/src/components/reviews/**, frontend/src/components/settings/ReviewSection.tsx, frontend/src/app/(app)/{help/review,admin/reviews}/**, frontend/src/app/page.tsx, messages/*.json"
 ---
 
 # User Reviews
@@ -123,7 +123,7 @@ are normalized to null when created or edited.
 
 ## Review prompt
 
-`ReviewForm` is shared by automatic prompts and Settings. It provides an accessible 1-5-star radio
+`ReviewForm` is shared by automatic prompts and the authenticated review page. It provides an accessible 1-5-star radio
 group with locale-specific "out of five" labels, optional comment, submit state, and generic localized
 errors. Rating is required; comment is not.
 
@@ -164,9 +164,10 @@ Reading and Listening replay never trigger the prompt. No score threshold applie
 uses the shared cooldown and maximum-dismissal rules; the backend uniqueness constraint remains the
 final duplicate guard.
 
-## Settings
+## Authenticated review page
 
-The Community section in Settings loads `/api/reviews/me`.
+Help → Write a review (`/help/review`) loads `/api/reviews/me`. It is separate from the Feedback
+board (`/feedback`), where learners report bugs and request features.
 
 - No review: empty form creates with POST.
 - Existing review: prefilled form updates with PATCH.

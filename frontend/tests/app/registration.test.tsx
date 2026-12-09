@@ -398,7 +398,8 @@ describe('registration availability', () => {
   })
 
   it.each([
-    ['monthly', [], '/settings?plan=monthly#plan'],
+    ['monthly', [], '/settings/plan?plan=monthly'],
+    ['yearly', [], '/settings/plan?plan=yearly'],
     ['yearly', null, '/onboarding?plan=yearly'],
     ['https://example.com', [], '/dashboard'],
   ])(
@@ -459,7 +460,7 @@ describe('registration availability', () => {
   )
 
   it.each([
-    [[], '/settings?plan=monthly#plan'],
+    [[], '/settings/plan?plan=monthly'],
     [null, '/onboarding?plan=monthly'],
   ])(
     'waits for a successful profile retry before routing with goals=%s',
@@ -605,7 +606,12 @@ describe.each([
     render(<Page />)
     expect(
       screen.getByRole('link', { name: `legal.${page}.linkBackSettings` })
-    ).toHaveAttribute('href', '/settings')
+    ).toHaveAttribute('href', '/settings/account#privacy')
+    expect(
+      screen.getByRole('link', {
+        name: `legal.${page}.link${other === 'terms' ? 'Terms' : 'Privacy'}`,
+      })
+    ).toHaveAttribute('href', `/${other}?from=settings`)
     expect(fetch).not.toHaveBeenCalled()
   })
 

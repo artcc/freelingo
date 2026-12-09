@@ -58,7 +58,11 @@ export function MarketingEmailSection() {
         },
         marketingEmailSave:
           profile.marketing_email_opt_in === optIn ? null : 'failed',
-        marketingEmailRevision: current.marketingEmailRevision + 1,
+        preferenceRevisions: {
+          ...current.preferenceRevisions,
+          marketing_email_opt_in:
+            current.preferenceRevisions.marketing_email_opt_in + 1,
+        },
       })
     } catch {
       const current = useAuthStore.getState()

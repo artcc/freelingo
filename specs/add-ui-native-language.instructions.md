@@ -85,7 +85,8 @@ do not infer region from an unrelated target-language mapping or reporting count
 - `frontend/src/instrumentation-client.ts`: initial browser detection using the shared inventory.
 - `frontend/src/middleware.ts` and `src/i18n/request.ts`: negotiation, request forwarding, and catalog
   resolution. A new short code normally reuses these algorithms; variants require explicit review.
-- `frontend/src/components/settings/ProfileSection.tsx`: interface options and save behavior.
+- `frontend/src/components/settings/LanguagePreference.tsx`: interface options and save behavior
+  at `/settings/preferences#interface`.
 - `backend/app/schemas/auth.py`: `SUPPORTED_UI_LOCALES`.
 - `frontend/src/lib/seo.ts`: `OPEN_GRAPH_LOCALES`.
 - Announcement registrations described below.
@@ -94,8 +95,8 @@ do not infer region from an unrelated target-language mapping or reporting count
 
 - `backend/app/schemas/auth.py`: `SUPPORTED_LANGUAGES`, used by registration and profile validation.
 - `backend/app/schemas/admin.py`: administrative creation imports the native inventory from `schemas/auth.py`.
-- Public registration, Settings, and administrative user creation share the frontend native-language
-  options. Update that inventory and keep each selector bound to it.
+- Public registration, `LanguagePreference` at `/settings/preferences#native-language`, and administrative
+  user creation share the frontend native-language options. Keep each selector bound to that inventory.
 - `backend/app/services/language_helpers.py`: `_NATIVE_LANGUAGE_NAMES`.
 
 Keep backend and frontend inventories aligned for each role. Public registration, profile updates,

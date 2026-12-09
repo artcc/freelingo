@@ -1,6 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import React from 'react'
+import en from '../../../messages/en.json'
+import es from '../../../messages/es.json'
+
+const catalogs = { en, es }
+let locale: keyof typeof catalogs = 'en'
 
 const { apiFetch } = vi.hoisted(() => ({ apiFetch: vi.fn() }))
 vi.mock('@/lib/api', () => ({
@@ -8,9 +13,13 @@ vi.mock('@/lib/api', () => ({
   requestAccessToken: vi.fn(),
 }))
 vi.mock('next-intl', () => ({
-  useLocale: () => 'en',
-  useTranslations: () => (key: string, values?: { days?: number }) =>
-    values?.days === undefined ? key : `${key}:${values.days}`,
+  useLocale: () => locale,
+  useTranslations:
+    (namespace: string) => (key: string, values?: { days?: number }) => {
+      if (namespace === 'nav')
+        return catalogs[locale].nav[key as keyof typeof en.nav]
+      return values?.days === undefined ? key : `${key}:${values.days}`
+    },
 }))
 vi.mock('next/link', () => ({
   default: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) =>
@@ -31,6 +40,7 @@ import { useAuthStore } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
 
 beforeEach(() => {
+  locale = 'en'
   vi.useFakeTimers()
   vi.setSystemTime('2026-11-15T12:00:00Z')
   useAuthStore.getState().startSession('token')
@@ -63,6 +73,39 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
+describe('Help navigation', () => {
+  it.each(['en', 'es'] as const)(
+    'sorts review and feedback separately in %s on desktop and mobile',
+    async (language) => {
+      locale = language
+      await act(async () => {
+        render(<AppLayout><div>content</div></AppLayout>)
+      })
+      fireEvent.click(screen.getByRole('button', { name: 'openMenu' }))
+
+      const { nav } = catalogs[locale]
+      const expected = [nav.contact, nav.faq, nav.feedback, nav.writeReview].sort(
+        new Intl.Collator(locale).compare
+      )
+      const groups = screen.getAllByRole('button', { name: nav.help })
+      expect(groups).toHaveLength(2)
+      for (const group of groups) {
+        const panel = document.getElementById(group.getAttribute('aria-controls')!)
+        expect(panel).not.toBeNull()
+        expect(Array.from(panel!.children, (item) => item.textContent)).toEqual(
+          expected
+        )
+        expect(panel!.querySelector('a[href="/help/review"]')).toHaveTextContent(
+          nav.writeReview
+        )
+        expect(panel!.querySelector('a[href="/feedback"]')).toHaveTextContent(
+          nav.feedback
+        )
+      }
+    }
+  )
+})
+
 describe('layout trial presentation', () => {
   it('exposes plans in desktop and mobile navigation and makes trial days clickable', async () => {
     await act(async () => {
@@ -70,10 +113,10 @@ describe('layout trial presentation', () => {
     })
     expect(screen.getAllByRole('link', { name: 'viewPremium' })).toHaveLength(2)
     for (const link of screen.getAllByRole('link', { name: 'viewPremium' })) {
-      expect(link).toHaveAttribute('href', '/settings#plan')
+      expect(link).toHaveAttribute('href', '/settings/plan')
     }
     expect(screen.getByRole('link', { name: '★ trialDays:1' })).toHaveAttribute(
-      'href', '/settings#plan'
+      'href', '/settings/plan'
     )
     act(() => useConfigStore.setState({ stripeEnabled: false }))
     expect(screen.queryByRole('link', { name: 'viewPremium' })).not.toBeInTheDocument()

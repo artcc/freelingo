@@ -9,6 +9,7 @@ import { useAuthStore } from '@/store/auth'
 import { getLogger } from '@/lib/logger'
 import {
   TTS_VOICES,
+  hasSelectableVoice,
   resolveTtsVoice,
   ttsVoiceStorageKey,
 } from '@/lib/tts-voice'
@@ -150,8 +151,7 @@ export function VoiceSection({ title }: { title?: string } = {}) {
     }
   }
 
-  if (!configLoaded || (ttsProvider !== 'openai' && ttsProvider !== 'gemini'))
-    return null
+  if (!configLoaded || !hasSelectableVoice(ttsProvider)) return null
 
   return (
     <div className="border-fl-border bg-fl-surface border p-6">

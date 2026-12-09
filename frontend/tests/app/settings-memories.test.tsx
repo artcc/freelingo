@@ -25,7 +25,7 @@ vi.mock('@/lib/memories', async () => {
   return { ...actual, ...mocks }
 })
 
-import SettingsMemoriesPage from '@/app/(app)/settings/memories/page'
+import { MemoriesSection as SettingsMemoriesPage } from '@/components/settings/MemoriesSection'
 
 const memory = {
   id: 1,

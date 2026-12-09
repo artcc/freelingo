@@ -147,7 +147,7 @@ describe('LanguageSwitcher', () => {
       )
       expect(screen.getByRole('link')).toHaveAttribute(
         'href',
-        '/settings/languages'
+        '/settings/studies#languages'
       )
       expect(screen.queryByRole('status')).toBeNull()
       expect(screen.queryByRole('alert')).toBeNull()

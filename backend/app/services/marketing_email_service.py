@@ -98,7 +98,7 @@ def _template() -> str:
 
 
 def _settings_url() -> str:
-    return str(HttpUrl(settings.APP_BASE_URL.rstrip("/") + "/settings#legal"))
+    return str(HttpUrl(settings.APP_BASE_URL.rstrip("/") + "/settings/account#privacy"))
 
 
 def render_marketing_email(locale: str, subject: str, body: str) -> str:

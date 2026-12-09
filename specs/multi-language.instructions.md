@@ -1,6 +1,6 @@
 ---
 description: "Current-state specification for learning multiple target languages: language membership, active-language selection, plan isolation, shared data, lifecycle operations, API behavior, and frontend integration."
-applyTo: "backend/app/models/user_language.py, backend/app/models/study_plan.py, backend/app/models/{progress,flashcard,competency,conversation,chat_history,memory,llm_usage,listening,reading}.py, backend/app/services/user_language_service.py, backend/app/core/deps.py, backend/app/routers/{languages,assessment,study_plan,lessons,flashcards,progress,chat,conversation,stt,listening,reading,auth}.py, backend/app/schemas/{auth,language,study_plan}.py, backend/app/data/**, frontend/src/store/language.ts, frontend/src/lib/target-languages.ts, frontend/src/components/{LanguageSwitcher,TargetLanguageSelector,TargetLanguageText}.tsx, frontend/src/app/(app)/settings/languages/**, frontend/src/app/(auth)/onboarding/**, frontend/src/app/(app)/{dashboard,plan,lesson,flashcards,chat,conversation,listening,reading,progress,grammar,vocabulary,phrasebook}/**, messages/*.json"
+applyTo: "backend/app/models/user_language.py, backend/app/models/study_plan.py, backend/app/models/{progress,flashcard,competency,conversation,chat_history,memory,llm_usage,listening,reading}.py, backend/app/services/user_language_service.py, backend/app/core/deps.py, backend/app/routers/{languages,assessment,study_plan,lessons,flashcards,progress,chat,conversation,stt,listening,reading,auth}.py, backend/app/schemas/{auth,language,study_plan}.py, backend/app/data/**, frontend/src/store/language.ts, frontend/src/lib/target-languages.ts, frontend/src/components/{LanguageSwitcher,TargetLanguageSelector,TargetLanguageText}.tsx, frontend/src/components/settings/StudyLanguagesSection.tsx, frontend/src/app/(app)/settings/studies/**, frontend/src/app/(auth)/onboarding/**, frontend/src/app/(app)/{dashboard,plan,lesson,flashcards,chat,conversation,listening,reading,progress,grammar,vocabulary,phrasebook}/**, messages/*.json"
 ---
 
 # Multi-Language Learning
@@ -170,7 +170,7 @@ and operator-enabled even when it comes from a session or profile. Invalid or di
 - creates the new `UserLanguage` as active;
 - does not create a study plan.
 
-The Settings > My Languages flow redirects to `/assessment` after a successful addition.
+Adding a study language from Studies → My languages redirects to `/assessment` on success.
 
 ### Switching language
 
@@ -328,7 +328,8 @@ shows the active language as a disabled indicator. With multiple languages it op
 shows each available plan's CEFR level, switches through the API, refreshes dependent state, and
 displays confirmation feedback.
 
-Settings > My Languages:
+`StudyLanguagesSection` at `/settings/studies#languages` manages study languages independently
+of the account's native language:
 
 - lists each language's active plan level and completion percentage when available;
 - summarizes XP, the date-aware current streak, and lessons completed;

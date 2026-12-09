@@ -62,10 +62,6 @@ function inputAfterLabelText(text: string) {
     HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
 }
 
-function selectAfterLabelText(text: string) {
-  return inputAfterLabelText(text) as HTMLSelectElement
-}
-
 describe('ProfileSection', () => {
   beforeEach(() => {
     vi.clearAllMocks()
@@ -102,16 +98,9 @@ describe('ProfileSection', () => {
     expect(textarea.value).toBe('Hello world')
   })
 
-  it('renders native language select with user value', () => {
+  it('leaves language selection to the preference editors', () => {
     render(<ProfileSection />)
-    const select = selectAfterLabelText('nativeLanguage')
-    expect(select.value).toBe('es')
-  })
-
-  it('renders ui locale select with user value', () => {
-    render(<ProfileSection />)
-    const select = selectAfterLabelText('uiLocale')
-    expect(select.value).toBe('en')
+    expect(screen.queryByRole('combobox')).toBeNull()
   })
 
   it('renders empty fields when user has no optional values', () => {
@@ -202,11 +191,6 @@ describe('ProfileSection', () => {
     expect(screen.getByText('bioHint')).toBeDefined()
   })
 
-  it('renders ui locale hint', () => {
-    render(<ProfileSection />)
-    expect(screen.getByText('uiLocaleHint')).toBeDefined()
-  })
-
   it('renders password fields', () => {
     render(<ProfileSection />)
     expect(screen.getByPlaceholderText('newPasswordPlaceholder')).toBeDefined()
@@ -254,20 +238,6 @@ describe('ProfileSection', () => {
     const textarea = inputAfterLabelText('bio')
     fireEvent.change(textarea, { target: { value: 'New bio' } })
     expect((textarea as HTMLTextAreaElement).value).toBe('New bio')
-  })
-
-  it('updates native language on select change', () => {
-    render(<ProfileSection />)
-    const select = selectAfterLabelText('nativeLanguage')
-    fireEvent.change(select, { target: { value: 'fr' } })
-    expect(select.value).toBe('fr')
-  })
-
-  it('updates ui locale on select change', () => {
-    render(<ProfileSection />)
-    const select = selectAfterLabelText('uiLocale')
-    fireEvent.change(select, { target: { value: 'es' } })
-    expect(select.value).toBe('es')
   })
 
   // ── Save ────────────────────────────────────────────────────
@@ -393,121 +363,6 @@ describe('ProfileSection', () => {
     })
   })
 
-  it.each(['zh-Hant', 'ja', 'ko', 'cs'])(
-    'reloads after saving %s as UI locale',
-    async (locale) => {
-      const reloadSpy = vi.fn()
-      vi.stubGlobal('location', {
-        ...window.location,
-        reload: reloadSpy,
-        protocol: 'http:',
-      })
-      mockApiFetch.mockResolvedValue({
-        ok: true,
-        json: () => Promise.resolve({ id: 1, ui_locale: locale }),
-      })
-      render(<ProfileSection />)
-      fireEvent.change(screen.getByRole('combobox', { name: 'uiLocale' }), {
-        target: { value: locale },
-      })
-      fireEvent.click(screen.getByText('saveChanges'))
-      await waitFor(() => expect(reloadSpy).toHaveBeenCalledOnce())
-      expect(document.cookie.split('; ')).toContain(`NEXT_LOCALE=${locale}`)
-      expect(document.cookie).toContain('LOCALE_DETECTED=1')
-      const body = JSON.parse(mockApiFetch.mock.calls[0][1].body)
-      expect(body).toMatchObject({ native_language: 'es', ui_locale: locale })
-      expect(body).not.toHaveProperty('target_language')
-    }
-  )
-
-  it('does not reload page when ui locale stays the same', async () => {
-    const reloadSpy = vi.fn()
-    vi.stubGlobal('location', {
-      ...window.location,
-      reload: reloadSpy,
-      protocol: 'http:',
-    })
-    mockApiFetch.mockResolvedValue({
-      ok: true,
-      json: () => Promise.resolve({ id: 1, ui_locale: 'en' }),
-    })
-    render(<ProfileSection />)
-    fireEvent.click(screen.getByText('saveChanges'))
-    await waitFor(() => {
-      expect(screen.getByText(/saved/)).toBeDefined()
-    })
-    expect(reloadSpy).not.toHaveBeenCalled()
-  })
-
-  it('applies a saved locale when the interface is displaying another language', async () => {
-    const reloadSpy = vi.fn()
-    vi.stubGlobal('location', {
-      ...window.location,
-      reload: reloadSpy,
-      protocol: 'http:',
-    })
-    useAuthStore.setState({ user: { ...defaultUser, ui_locale: 'fi' } })
-    document.cookie = 'NEXT_LOCALE=en; path=/'
-    mockApiFetch.mockResolvedValue({
-      ok: true,
-      json: () => Promise.resolve({ id: 1, ui_locale: 'fi' }),
-    })
-
-    render(<ProfileSection />)
-    expect(selectAfterLabelText('uiLocale')).toHaveValue('fi')
-    fireEvent.click(screen.getByText('saveChanges'))
-
-    await waitFor(() => expect(reloadSpy).toHaveBeenCalledTimes(1))
-    expect(document.cookie).toContain('NEXT_LOCALE=fi')
-    expect(document.cookie).toContain('LOCALE_DETECTED=1')
-  })
-
-  it('synchronizes cookies without reloading when choosing the displayed locale', async () => {
-    const reloadSpy = vi.fn()
-    vi.stubGlobal('location', {
-      ...window.location,
-      reload: reloadSpy,
-      protocol: 'http:',
-    })
-    useAuthStore.setState({ user: { ...defaultUser, ui_locale: 'fi' } })
-    document.cookie = 'NEXT_LOCALE=fi; path=/'
-    mockApiFetch.mockResolvedValue({
-      ok: true,
-      json: () => Promise.resolve({ id: 1, ui_locale: 'en' }),
-    })
-
-    render(<ProfileSection />)
-    fireEvent.change(selectAfterLabelText('uiLocale'), {
-      target: { value: 'en' },
-    })
-    fireEvent.click(screen.getByText('saveChanges'))
-
-    await waitFor(() => expect(screen.getByText(/saved/)).toBeDefined())
-    expect(document.cookie).toContain('NEXT_LOCALE=en')
-    expect(reloadSpy).not.toHaveBeenCalled()
-  })
-
-  it('keeps the current locale when saving the profile fails', async () => {
-    const reloadSpy = vi.fn()
-    vi.stubGlobal('location', {
-      ...window.location,
-      reload: reloadSpy,
-      protocol: 'http:',
-    })
-    document.cookie = 'NEXT_LOCALE=en; path=/'
-    mockApiFetch.mockResolvedValue({ ok: false })
-
-    render(<ProfileSection />)
-    fireEvent.change(selectAfterLabelText('uiLocale'), {
-      target: { value: 'ja' },
-    })
-    fireEvent.click(screen.getByText('saveChanges'))
-
-    await waitFor(() => expect(screen.getByText(/saveFailed/)).toBeDefined())
-    expect(document.cookie).toContain('NEXT_LOCALE=en')
-    expect(reloadSpy).not.toHaveBeenCalled()
-  })
-
   // ── API errors ──────────────────────────────────────────────
 
   it('shows error message on API failure', async () => {
@@ -630,14 +485,14 @@ describe('ProfileSection', () => {
             expect.objectContaining({ method })
           )
         )
-        const native = screen.getByRole('combobox', { name: 'nativeLanguage' })
-        fireEvent.change(native, { target: { value: 'ja' } })
+        const name = screen.getByLabelText('displayName')
+        fireEvent.change(name, { target: { value: 'Updated name' } })
         fireEvent.click(screen.getByText('saveChanges'))
         expect(mockApiFetch).toHaveBeenCalledWith(
           '/api/auth/me',
           expect.objectContaining({
             method: 'PATCH',
-            body: expect.stringContaining('"native_language":"ja"'),
+            body: expect.stringContaining('"display_name":"Updated name"'),
           })
         )
 
@@ -646,26 +501,26 @@ describe('ProfileSection', () => {
           : new Response(null, { status: 204 })
         const profileResponse = Response.json({
           id: defaultUser.id,
-          native_language: 'ja',
+          display_name: 'Updated name',
           avatar: oldAvatar,
           conversation_inactivity_timeout: 3,
         })
         if (first === 'avatar') {
           await act(async () => avatar.resolve(avatarResponse))
           expect(useAuthStore.getState().user?.avatar).toBe(nextAvatar)
-          expect(native).toHaveValue('ja')
+          expect(name).toHaveValue('Updated name')
           await act(async () => profile.resolve(profileResponse))
         } else {
           await act(async () => profile.resolve(profileResponse))
-          expect(useAuthStore.getState().user?.native_language).toBe('ja')
+          expect(useAuthStore.getState().user?.displayName).toBe('Updated name')
           await act(async () => avatar.resolve(avatarResponse))
         }
         expect(useAuthStore.getState().user).toMatchObject({
-          native_language: 'ja',
+          displayName: 'Updated name',
           avatar: nextAvatar,
           conversation_inactivity_timeout: 3,
         })
-        expect(native).toHaveValue('ja')
+        expect(name).toHaveValue('Updated name')
         expect(mockApiFetch).toHaveBeenCalledTimes(2)
       }
     )
@@ -920,8 +775,8 @@ describe('ProfileSection', () => {
     document.cookie = 'NEXT_LOCALE=en; path=/'
     render(<ProfileSection />)
     fireEvent.click(screen.getByText('avatarRemove'))
-    fireEvent.change(screen.getByRole('combobox', { name: 'uiLocale' }), {
-      target: { value: 'ja' },
+    fireEvent.change(screen.getByLabelText('displayName'), {
+      target: { value: 'Old name' },
     })
     fireEvent.click(screen.getByText('saveChanges'))
     expect(mockApiFetch).toHaveBeenCalledTimes(2)
@@ -933,7 +788,9 @@ describe('ProfileSection', () => {
     await act(async () => avatar.resolve(new Response(null, { status: 204 })))
     expect(useAuthStore.getState().user).toBe(newUser)
     await act(async () =>
-      profile.resolve(Response.json({ id: oldUser.id, ui_locale: 'ja' }))
+      profile.resolve(
+        Response.json({ id: oldUser.id, display_name: 'Old name' })
+      )
     )
     expect(useAuthStore.getState().user).toBe(newUser)
     expect(document.cookie.split('; ')).toContain('NEXT_LOCALE=en')
@@ -987,6 +844,44 @@ describe('ProfileSection', () => {
   )
 
   // ── Save button disabled ────────────────────────────────────
+
+  it('locks profile saves across remounts while keeping the next draft', async () => {
+    const first = Promise.withResolvers<Response>()
+    const second = Promise.withResolvers<Response>()
+    mockApiFetch
+      .mockReturnValueOnce(first.promise)
+      .mockReturnValueOnce(second.promise)
+    const editor = render(<ProfileSection />)
+    fireEvent.change(screen.getByLabelText('displayName'), {
+      target: { value: 'First name' },
+    })
+    fireEvent.click(screen.getByText('saveChanges'))
+    editor.unmount()
+
+    render(<ProfileSection />)
+    const name = screen.getByLabelText('displayName')
+    fireEvent.change(name, { target: { value: 'Second name' } })
+    const save = screen.getByRole('button', { name: 'saving' })
+    expect(save).toBeDisabled()
+    expect(screen.getByText('avatarChange')).toBeEnabled()
+    fireEvent.click(save)
+    expect(mockApiFetch).toHaveBeenCalledTimes(1)
+
+    await act(async () =>
+      first.resolve(Response.json({ id: 1, display_name: 'First name' }))
+    )
+    expect(useAuthStore.getState().user?.displayName).toBe('First name')
+    expect(name).toHaveValue('Second name')
+    expect(save).toBeEnabled()
+    fireEvent.click(save)
+    expect(JSON.parse(mockApiFetch.mock.calls[1][1].body).display_name).toBe(
+      'Second name'
+    )
+    await act(async () =>
+      second.resolve(Response.json({ id: 1, display_name: 'Second name' }))
+    )
+    expect(useAuthStore.getState().user?.displayName).toBe('Second name')
+  })
 
   it('save button is disabled while saving', async () => {
     let resolvePromise: (value: any) => void
@@ -1078,89 +973,6 @@ describe('ProfileSection', () => {
       )
     })
   })
-
-  // ── Native language and locale select options ───────────────
-
-  it('renders all native language options', () => {
-    render(<ProfileSection />)
-    const select = selectAfterLabelText('nativeLanguage')
-    const options = Array.from(select.options).map((o) => o.value)
-    expect(options).toHaveLength(20)
-    expect(options).toContain('en')
-    expect(options).toContain('es')
-    expect(options).toContain('fr')
-    expect(options).toContain('pt')
-    expect(options).toContain('de')
-    expect(options).toContain('it')
-    expect(options).toContain('pl')
-    expect(options).toContain('nl')
-    expect(options).toContain('ro')
-    expect(options).toContain('ru')
-    expect(options).toContain('tr')
-    expect(options).toContain('sv')
-    expect(options).toContain('da')
-    expect(options).toContain('fi')
-    expect(options).toContain('hr')
-    expect(options).toContain('zh-Hans')
-    expect(options).toContain('zh-Hant')
-    expect(options).toContain('ja')
-    expect(options).not.toContain('ja-JP')
-    expect(options).toContain('ko')
-    expect(options).not.toContain('ko-KR')
-    expect(options).toContain('cs')
-    expect(options).not.toContain('cs-CZ')
-  })
-
-  it('renders all ui locale options', () => {
-    render(<ProfileSection />)
-    const select = selectAfterLabelText('uiLocale')
-    const options = Array.from(select.options).map((o) => o.value)
-    expect(options).toHaveLength(20)
-    expect(options).toContain('en')
-    expect(options).toContain('es')
-    expect(options).toContain('fr')
-    expect(options).toContain('pt')
-    expect(options).toContain('de')
-    expect(options).toContain('it')
-    expect(options).toContain('pl')
-    expect(options).toContain('nl')
-    expect(options).toContain('ro')
-    expect(options).toContain('ru')
-    expect(options).toContain('tr')
-    expect(options).toContain('sv')
-    expect(options).toContain('da')
-    expect(options).toContain('fi')
-    expect(options).toContain('hr')
-    expect(options).toContain('zh-Hans')
-    expect(options).toContain('zh-Hant')
-    expect(options).toContain('ja')
-    expect(options).not.toContain('ja-JP')
-    expect(options).toContain('ko')
-    expect(options).not.toContain('ko-KR')
-    expect(options).toContain('cs')
-    expect(options).not.toContain('cs-CZ')
-  })
-
-  it.each(['zh-Hans', 'zh-Hant', 'ja', 'ko', 'cs'])(
-    'saves %s as native without changing UI or study language',
-    async (locale) => {
-      mockApiFetch.mockResolvedValue({
-        ok: true,
-        json: async () => ({ id: 1, native_language: locale, ui_locale: 'en' }),
-      })
-      render(<ProfileSection />)
-      fireEvent.change(
-        screen.getByRole('combobox', { name: 'nativeLanguage' }),
-        { target: { value: locale } }
-      )
-      fireEvent.click(screen.getByText('saveChanges'))
-      await screen.findByText(/saved/)
-      const body = JSON.parse(mockApiFetch.mock.calls[0][1].body)
-      expect(body).toMatchObject({ native_language: locale, ui_locale: 'en' })
-      expect(body).not.toHaveProperty('target_language')
-      expect(document.cookie).toContain('NEXT_LOCALE=en')
-    }
-  )
 
   // ── Avatar upload buttons ───────────────────────────────────
 

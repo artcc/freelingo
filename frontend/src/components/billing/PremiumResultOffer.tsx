@@ -165,7 +165,7 @@ function ResultOffer({
         </p>
       )}
       <Link
-        href="/settings#plan"
+        href="/settings/plan"
         className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 focus-visible:outline-fl-accent mt-3 inline-flex px-4 py-2 font-sans text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2"
       >
         {t(exhausted ? 'continuePremium' : 'viewPremium')}

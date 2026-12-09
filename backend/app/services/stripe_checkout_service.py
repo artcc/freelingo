@@ -25,7 +25,7 @@ async def _subscription_destination(subscription: stripe.Subscription, user: Use
     if subscription.status in ("past_due", "unpaid", "paused"):
         portal = await stripe.billing_portal.Session.create_async(
             customer=user.stripe_customer_id,
-            return_url=f"{settings.STRIPE_BASE_URL}/settings",
+            return_url=f"{settings.STRIPE_BASE_URL}/settings/plan",
         )
         return portal.url
     if subscription.status == "incomplete":

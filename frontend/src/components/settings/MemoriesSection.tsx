@@ -1,7 +1,6 @@
 'use client'
 
 import { FormEvent, useCallback, useEffect, useState } from 'react'
-import Link from 'next/link'
 import { Loader2, Trash2 } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
@@ -15,7 +14,7 @@ import {
 } from '@/lib/memories'
 import type { Memory } from '@/types/api'
 
-export default function SettingsMemoriesPage() {
+export function MemoriesSection() {
   const t = useTranslations('settings')
   const tCommon = useTranslations('common')
   const [memories, setMemories] = useState<Memory[]>([])
@@ -117,23 +116,7 @@ export default function SettingsMemoriesPage() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl p-6">
-      <nav
-        aria-label={t('memoryBreadcrumb')}
-        className="text-fl-label text-fl-muted-3 mb-8 flex items-center gap-2 font-mono"
-      >
-        <Link
-          href="/settings"
-          className="hover:text-fl-fg tracking-widest uppercase transition-colors"
-        >
-          {t('title')}
-        </Link>
-        <span aria-hidden="true">›</span>
-        <h1 className="text-fl-fg tracking-widest uppercase">
-          {t('sectionMemory')}
-        </h1>
-      </nav>
-
+    <>
       <div className="border-fl-border bg-fl-surface border p-6">
         <div className="border-fl-border mb-4 flex items-center gap-2 border-b pb-4">
           <span aria-hidden="true" className="text-fl-label text-fl-muted-2">
@@ -283,6 +266,6 @@ export default function SettingsMemoriesPage() {
         onConfirm={() => void handleClearAll()}
         onCancel={() => setClearConfirm(false)}
       />
-    </div>
+    </>
   )
 }

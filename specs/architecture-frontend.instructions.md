@@ -69,7 +69,7 @@ to check application and test code together.
 - `(legal)`: terms and privacy pages with a minimal public layout.
 - `api/`: Next.js handlers that proxy chat SSE, TTS, STT, and conversation warmup to the backend.
 
-Nested pages such as level test, vocabulary management, language settings, and memory settings belong
+Nested pages such as level test and vocabulary management belong
 to their parent domains. Their detailed behavior lives in the corresponding domain specs rather than
 an exhaustive route inventory here.
 
@@ -390,7 +390,7 @@ restoring a stale blocked state. Catalog loads and creation responses reject obs
 
 `SubscriptionPlanButtons` shares explicit monthly/yearly Checkout actions, optional preferred-plan
 ordering, and trial/payment terms. `lib/billing-copy.ts` owns the price comparison behind the
-conditional annual savings label. Low-quota notices link to `/settings#plan`.
+conditional annual savings label. Low-quota notices link to `/settings/plan`.
 
 Public configuration includes the selected TTS provider and logical `openai_tts_voice` and
 `gemini_tts_voice` defaults. Shared
@@ -526,7 +526,7 @@ Desktop and mobile share the same navigation order:
 - My learning: My Plan, Progress, Level assessment.
 - Practice: Chat with Lingu, Flashcards, Games, Listening, Reading, Situations, Voice conversation.
 - Resources: Grammar, Phrasebook, Vocabulary.
-- Help: Contact (opens the contact modal), Feedback, Frequently asked questions.
+- Help: Contact (opens the contact modal), Feedback, Frequently asked questions, Write a review.
 - A separate block after Help: Settings for everyone and Admin only for administrators.
 - Account area: profile, version, and logout.
 
@@ -576,6 +576,34 @@ by their translated labels using the active interface locale.
 The admin overview loads the daily practice chart independently of operational stats.
 `/admin/analytics` owns detailed usage and cohort requests. Neither the admin navigation
 nor the shared app layout loads these aggregates. See [Admin analytics](admin-analytics.instructions.md).
+
+## Settings
+
+`/settings` opens Overview, which shows the account display name (or username), the current interface
+language, and the selected theme. Its two shortcuts open `/settings/studies#languages` and
+`/settings/account#memories`. The other Settings pages are:
+
+- `/settings/account` (Account and privacy): access and profile, followed immediately by
+  account-wide memories at `#memories`, then email preferences and legal documents at `#privacy`,
+  session controls, and a separate account deletion section.
+- `/settings/preferences` (Preferences): interface language at `#interface`, native language at
+  `#native-language`, and theme at `#theme`.
+- `/settings/studies` (Studies): My languages at `#languages`, conversation timing at `#conversation`,
+  Lingu's voice at `#voice` when the configured provider offers voice selection, and account-wide
+  current usage at `#usage`.
+- `/settings/plan` (Plan and subscription): subscription and billing controls. This page appears
+  only when Stripe is enabled; otherwise the route redirects to `/settings/studies#usage`.
+  If the configuration cannot be loaded, Settings offers a retry without interpreting the failure
+  as disabled billing or discarding a selected checkout interval.
+
+All pages share a navigation bar that marks the current page with `aria-current="page"`. Overview
+comes first; the other links sort by their translated labels using the interface locale's collation
+rules. Sections within Preferences and Studies use the same ordering for their translated headings.
+Bookmarks to former Settings pages and section anchors still open the corresponding controls:
+`/settings/memories` opens `/settings/account#memories`, and `/settings/legal` opens `/settings/account#privacy`.
+`/settings/review` redirects to `/help/review`, the authenticated Help page for product reviews.
+Former `/settings` fragments also resolve to their destinations, preserving the query string (for
+example, with Stripe enabled, `/settings?plan=yearly#plan` opens `/settings/plan?plan=yearly`).
 
 ## Admin marketing
 

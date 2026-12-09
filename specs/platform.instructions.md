@@ -1,6 +1,6 @@
 ---
 description: "Current-state specification for the FreeLingo platform core: account entry, authentication, onboarding, placement boundary, dashboard, text tutoring, baseline progress, authenticated shell, i18n, and runtime configuration."
-applyTo: "backend/app/core/**, backend/app/routers/{auth,assessment,chat,config,progress,flashcards}.py, backend/app/services/{assessment,progress_service,flashcard_sm2,llm_adapter}.py, frontend/src/app/(auth)/**, frontend/src/app/(app)/layout.tsx, frontend/src/app/(app)/{dashboard,chat,flashcards}/**, frontend/src/app/api/chat/**, frontend/src/{store,lib,i18n}/**, messages/*.json"
+applyTo: "backend/app/core/**, backend/app/routers/{auth,assessment,chat,config,progress,flashcards}.py, backend/app/services/{assessment,progress_service,flashcard_sm2,llm_adapter}.py, frontend/src/app/(auth)/**, frontend/src/app/(app)/layout.tsx, frontend/src/app/(app)/{dashboard,chat,flashcards,settings}/**, frontend/src/components/settings/**, frontend/src/app/api/chat/**, frontend/src/{store,lib,i18n}/**, messages/*.json"
 ---
 
 # Platform Core
@@ -52,8 +52,8 @@ form does not select target language; it relies initially on backend default `en
 onboarding.
 
 Registration offers a separate, optional, unchecked box for FreeLingo offers and important project
-updates by email. In Settings → Legal, the signed-in user can see and change the account-wide
-preference. Toggling it saves immediately; a failed save restores the last confirmed state and
+updates by email. Under Account and privacy (`/settings/account#privacy`), the signed-in user can
+see and change the account-wide preference. Toggling it saves immediately; a failed save restores the last confirmed state and
 displays an error. This choice does not affect operational account emails. Activation dates and
 legacy account semantics are defined in [Database models](database-models.instructions.md#user-users).
 
@@ -182,8 +182,8 @@ Unmounted or replaced-session operations cannot publish readiness, profile chang
 If checkout restoration requires returning to Login, the chosen monthly/yearly interval is preserved.
 
 The authenticated shell redirects users with null learning goals back to onboarding.
-After Login, a selected plan leads to onboarding for an unfinished account or the subscription section
-of Settings for an onboarded account. The destination is chosen only after a successful, valid profile
+After Login, a selected plan leads to onboarding for an unfinished account or `/settings/plan`
+for an onboarded account. The destination is chosen only after a successful, valid profile
 read; a failed profile lookup shows a localized retryable error without inferring unfinished onboarding.
 
 ## Placement and plan boundary
@@ -238,9 +238,9 @@ access or determines whether a page's data is ready.
 
 The language selector distinguishes an initial lookup, a failed lookup with Retry, and a successful
 lookup without an active language. Language-management loading stays within its content section.
-The current-usage panel in Settings also distinguishes pending, failed, and successful quota reads;
-a failure exits the placeholder and offers Retry. Obsolete responses cannot publish data or finish
-a newer load.
+The account-wide current-usage panel at `/settings/studies#usage` also distinguishes pending,
+failed, and successful quota reads; a failure exits the placeholder and offers Retry. Obsolete
+responses cannot publish data or finish a newer load.
 
 The shared config store caches a successful `/api/config` response. Network, HTTP, and JSON parsing
 failures preserve the current values without marking the configuration as loaded, allowing the next
@@ -495,10 +495,11 @@ Both Chinese scripts are supported. Other current locales match by base language
 The initial browser check uses `navigator.languages` in order, falling back to
 `navigator.language` if the list is empty, and preserves a supported `NEXT_LOCALE` value even when
 `LOCALE_DETECTED` is absent. Middleware passes the selected
-locale to server rendering; missing catalogs fall back to English. After a successful profile save,
-Settings synchronizes `NEXT_LOCALE` and `LOCALE_DETECTED` with the selected interface locale. It reloads
-when that selection differs from the currently rendered locale, even if the profile already stores
-the selected value. A failed save leaves locale cookies and the displayed language unchanged.
+locale to server rendering; missing catalogs fall back to English. At `/settings/preferences#interface`,
+saving the interface language updates only `ui_locale` in the profile. After confirmation in the same
+account session, Settings synchronizes `NEXT_LOCALE` and `LOCALE_DETECTED` and reloads if the selection
+differs from the currently rendered locale, even if the profile already stored the selected value.
+A failed save leaves locale cookies and the displayed language unchanged.
 
 The frontend registration form initially selects native `es`, independently of the rendered UI, and
 does not send a UI preference. Login and session restoration load the stored `ui_locale` without automatically
@@ -506,9 +507,10 @@ applying it to cookies or the rendered interface; logout retains locale cookies.
 show a saved preference different from the currently rendered locale. The interface selector has no
 option to reset the preference to automatic browser detection.
 
-Changing native language does not globally retranslate saved content. Language-aware help caches and
-question translations follow their domain matching rules; existing learning content and historical
-records can retain their original language.
+Saving the native language at `/settings/preferences#native-language` updates only `native_language`.
+It does not change the interface or globally retranslate saved content. Language-aware help caches
+and question translations follow their domain matching rules; existing learning content and
+historical records can retain their original language.
 
 Target-language metadata and typography are specified separately from UI localization.
 The canonical implementation and completion checklist for adding interface/native languages is

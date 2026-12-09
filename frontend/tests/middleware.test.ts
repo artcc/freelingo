@@ -32,7 +32,16 @@ describe('middleware', () => {
   })
 
   describe('route protection', () => {
-    it.each(['/dashboard', '/games', '/reading', '/situations'])(
+    const protectedPaths = [
+      '/dashboard',
+      '/games',
+      '/help/review',
+      '/reading',
+      '/settings/review',
+      '/situations',
+    ]
+
+    it.each(protectedPaths)(
       'redirects %s to /login without refresh_token',
       (path) => {
         const req = createRequest(path)
@@ -43,7 +52,7 @@ describe('middleware', () => {
       }
     )
 
-    it.each(['/dashboard', '/games', '/reading', '/situations'])(
+    it.each(protectedPaths)(
       'allows %s with refresh_token',
       (path) => {
         const req = createRequest(path, {

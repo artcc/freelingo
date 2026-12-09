@@ -164,7 +164,7 @@ async def test_preview_and_single_recipient_smtp_share_safe_localized_html(
     assert '<p class="text">&lt;script&gt;alert(1)&lt;/script&gt;<br />Line two<br /><br />' in html
     assert "{{footer}}</p>" in html
     assert 'href="https://example.com/a(b)?x=1&amp;y=2"' in html
-    assert 'href="https://app.example.com/settings#legal"' in html
+    assert 'href="https://app.example.com/settings/account#privacy"' in html
     assert 'href="https://app.example.com/"' in html
     assert html.count("href=") == 3
     await mail.send_marketing_email(_ADDRESS, **payload)
@@ -178,7 +178,8 @@ async def test_preview_and_single_recipient_smtp_share_safe_localized_html(
     assert str(message["Message-ID"]).startswith("<")
     assert str(message["Message-ID"]).endswith(f"@{message['From'].addresses[0].domain}>")
     assert message.get_body(("html",)).get_content().rstrip("\n") == html.rstrip("\n")
-    assert "https://app.example.com/settings#legal" in message.get_body(("plain",)).get_content()
+    plain_text = message.get_body(("plain",)).get_content()
+    assert "https://app.example.com/settings/account#privacy" in plain_text
 
 
 @pytest.mark.parametrize("quotes", ["「」", "『』", "〈〉", "《》", "【】", "（）", "〔〕", "｢｣"])

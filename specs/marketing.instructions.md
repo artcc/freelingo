@@ -1,6 +1,6 @@
 ---
 description: "Admin campaign authoring, translation, native-language batch selection, and individual SMTP delivery."
-applyTo: "backend/app/routers/admin_marketing*.py, backend/app/services/marketing*.py, backend/app/schemas/marketing.py, frontend/src/app/(app)/admin/marketing/**"
+applyTo: "backend/app/routers/admin_marketing*.py, backend/app/services/marketing*.py, backend/app/schemas/marketing.py, frontend/src/app/(app)/admin/marketing/**, frontend/src/app/(app)/settings/account/**, frontend/src/components/settings/MarketingEmailSection.tsx"
 ---
 
 # Admin marketing
@@ -14,7 +14,8 @@ Translation preserves the validated source and prepares the other nineteen versi
 Changing the original invalidates its translations. All twenty versions must be present before
 preparing a campaign. The preview renders the selected language with the same HTML template as
 the individual email. Editorial text is escaped; only HTTPS links are made clickable. The localized
-footer links to Settings → Legal. Previewing or translating never sends mail.
+footer links directly to the email preference in Account and privacy (`/settings/account#privacy`).
+Previewing or translating never sends mail.
 
 ## Audience and selection
 
@@ -28,7 +29,7 @@ Opening the dialog does not start delivery. Each nonempty native-language batch 
 recipient count. The admin confirms one, several, or all pending languages; unselected languages
 wait for a separate confirmation. The same snapshot applies to later batches of that campaign,
 including after a user changes their email, native language, or preference. Changes made through
-Settings → Legal affect future campaigns. Missing or invalid addresses still count towards audience
+Account and privacy affect future campaigns. Missing or invalid addresses still count towards audience
 and batch totals, but do not generate SMTP messages.
 
 Closing the dialog keeps the snapshot. Before starting any delivery, the admin may explicitly discard

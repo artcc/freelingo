@@ -629,7 +629,7 @@ describe('ConversationMode freemium reconciliation', () => {
       )
       expect(
         screen.getByRole('link', { name: 'continuePremium' })
-      ).toHaveAttribute('href', '/settings#plan')
+      ).toHaveAttribute('href', '/settings/plan')
       expect(screen.queryByTestId('voice-paywall')).toBeNull()
       expect(screen.queryByRole('button', { name: 'startNew' })).toBeNull()
 

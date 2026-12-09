@@ -117,7 +117,7 @@ export default function LanguageSwitcher() {
     if (loadState === 'loading') return skeleton
     return (
       <Link
-        href="/settings/languages"
+        href="/settings/studies#languages"
         className="text-fl-muted-2 hover:text-fl-fg block px-5 py-2.5 text-xs"
       >
         {tLang(userLanguages.length === 0 ? 'noLanguages' : 'selectLanguage')}

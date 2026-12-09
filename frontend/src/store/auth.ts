@@ -74,17 +74,28 @@ export function isFreemiumTrialActive(
   return new Date(user.freemium_trial_ends_at) > new Date()
 }
 
+export type LanguagePreferenceField = 'ui_locale' | 'native_language'
+type PreferenceRevisions = Record<
+  LanguagePreferenceField | 'marketing_email_opt_in',
+  number
+>
+
 interface AuthStore {
   sessionVersion: number
   accessToken: string | null
   user: User | null
   /** A boolean is the requested value while the authenticated PATCH is pending. */
   marketingEmailSave: boolean | 'failed' | null
-  /** Advances on a confirmed save, even when two toggles return to the original value. */
-  marketingEmailRevision: number
+  profileSaving: boolean
+  /** Per-field counters protect confirmed saves from older full-profile responses. */
+  preferenceRevisions: PreferenceRevisions
+  languagePreferenceSave: {
+    field: LanguagePreferenceField
+    value: string
+  } | null
   startSession: (access: string) => void
   setTokens: (access: string) => void
-  setUser: (user: User, marketingEmailRevisionAtRequest?: number) => void
+  setUser: (user: User, revisionsAtRequest?: PreferenceRevisions) => void
   setDismissedDashboardBannerRevision: (revision: number) => void
   logout: () => void
 }
@@ -94,27 +105,48 @@ export const useAuthStore = create<AuthStore>((set) => ({
   accessToken: null,
   user: null,
   marketingEmailSave: null,
-  marketingEmailRevision: 0,
+  profileSaving: false,
+  preferenceRevisions: {
+    marketing_email_opt_in: 0,
+    ui_locale: 0,
+    native_language: 0,
+  },
+  languagePreferenceSave: null,
   startSession: (access: string) =>
     set((state) => ({
       sessionVersion: state.sessionVersion + 1,
       accessToken: access,
       user: null,
       marketingEmailSave: null,
+      profileSaving: false,
+      languagePreferenceSave: null,
     })),
   // Token rotation preserves the session identity used by in-flight requests.
   setTokens: (access: string) => set({ accessToken: access }),
-  setUser: (user, marketingEmailRevisionAtRequest) =>
-    set((state) => ({
-      user:
-        marketingEmailRevisionAtRequest !== undefined &&
-        state.marketingEmailRevision !== marketingEmailRevisionAtRequest &&
-        state.user?.id === user.id
-          ? { ...user, marketing_email_opt_in: state.user.marketing_email_opt_in }
-          : user,
-      marketingEmailSave:
-        user.id === state.user?.id ? state.marketingEmailSave : null,
-    })),
+  setUser: (user, revisionsAtRequest) =>
+    set((state) => {
+      const current = state.user
+      const sameAccount = current?.id === user.id
+      if (sameAccount && revisionsAtRequest !== undefined) {
+        for (const field of [
+          'marketing_email_opt_in',
+          'native_language',
+          'ui_locale',
+        ] as const) {
+          if (state.preferenceRevisions[field] !== revisionsAtRequest[field]) {
+            user = { ...user, [field]: current[field] }
+          }
+        }
+      }
+      return {
+        user,
+        marketingEmailSave: sameAccount ? state.marketingEmailSave : null,
+        profileSaving: sameAccount && state.profileSaving,
+        languagePreferenceSave: sameAccount
+          ? state.languagePreferenceSave
+          : null,
+      }
+    }),
   setDismissedDashboardBannerRevision: (revision: number) =>
     set((state) => ({
       user: state.user
@@ -130,6 +162,8 @@ export const useAuthStore = create<AuthStore>((set) => ({
       accessToken: null,
       user: null,
       marketingEmailSave: null,
+      profileSaving: false,
+      languagePreferenceSave: null,
     }))
   },
 }))

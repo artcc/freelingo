@@ -561,7 +561,7 @@ completion; voice refreshes after session end. Quota GETs reject superseded requ
 responses, including delayed body decoding; reads overlapping confirmed consumption reconcile again.
 
 `FreemiumQuotaBanner` shows active-trial time, remaining/limit values, Premium-only state for zero
-limits, and low-balance emphasis. Trial and Premium-only labels link to `/settings#plan`.
+limits, and low-balance emphasis. Trial and Premium-only labels link to `/settings/plan`.
 The upgrade action appears with at most one remaining use or at most 25% of the balance; low-balance
 copy identifies daily or Monday weekly replenishment at 00:00 UTC. Zero-limit features never promise
 replenishment. `PaywallBanner` renders inline upgrade or payment-recovery actions.
@@ -614,14 +614,15 @@ no-card trial. Navigation details belong to `platform.instructions.md`.
 ### Upgrade invitations
 
 With loaded billing configuration and a known unsubscribed account, desktop navigation and the closed
-mobile header expose a permanent Premium link to `/settings#plan`. Navigation trial countdowns also
-link there. The Settings section is named Plan and subscription while billing is enabled; deployments
-without billing retain the usage-limits label. Before its quick actions, the signed-in dashboard
+mobile header expose a permanent Premium link to `/settings/plan`. Navigation trial countdowns also
+link there. Plan and subscription is visible only when Stripe is enabled. Otherwise `/settings/plan`
+redirects to `/settings/studies#usage`, where account-wide usage is available regardless of billing
+configuration. Before its quick actions, the signed-in dashboard
 renders the same subscription card as Settings when Stripe is enabled and the account is not
 subscribed. Active and trialing subscribers can manage billing in Settings.
 
-Settings explains Premium's voice, chat, comprehension, lesson, game, and multi-language benefits
-alongside the general account limits. An active no-card trial shows its localized expiration date and
+Plan and subscription explains Premium's voice, chat, comprehension, lesson, game, and multi-language
+benefits. An active no-card trial shows its localized expiration date and
 explains the absence of automatic charging. Settings prioritizes monthly billing when no valid plan
 was selected; explicit monthly/yearly purchase intent takes precedence. Other shared button consumers
 retain their existing default order. Detailed plan terms distinguish monthly and annual commitment,
@@ -658,7 +659,7 @@ presenting flashcards as a paid feature. No invitation adds analytics events or 
 Billing success restores authentication if needed and polls the persisted profile up to five times,
 1.5 seconds apart. Only `active` or `trialing` confirms Premium and starts the five-second dashboard
 redirect. Pending/error states do not confirm a purchase or payment; changing authentication session
-invalidates confirmation and its redirect. Cancellation offers dashboard and `/settings#plan`
+invalidates confirmation and its redirect. Cancellation offers dashboard and `/settings/plan`
 navigation without asserting either that payment occurred or that no charge occurred.
 
 The frontend is advisory: stale config or freemium state may temporarily present an action the

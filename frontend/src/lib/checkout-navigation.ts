@@ -9,7 +9,7 @@ export function checkoutNavigationHref(
     | '/register'
     | '/login'
     | '/onboarding'
-    | '/settings'
+    | '/settings/plan'
     | '/terms'
     | '/privacy',
   plan: string | null,
@@ -19,9 +19,9 @@ export function checkoutNavigationHref(
   if (path === '/terms' || path === '/privacy') query.set('from', 'register')
   const selectedPlan = getSelectedPlan(plan)
   if (selectedPlan) query.set('plan', selectedPlan)
-  if (invite && path !== '/onboarding' && path !== '/settings') {
+  if (invite && path !== '/onboarding' && path !== '/settings/plan') {
     query.set('invite', invite)
   }
   const search = query.toString()
-  return `${path}${search ? `?${search}` : ''}${path === '/settings' ? '#plan' : ''}`
+  return search ? `${path}?${search}` : path
 }

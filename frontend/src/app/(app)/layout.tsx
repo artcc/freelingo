@@ -79,6 +79,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
       items: [
         { href: '/faq', label: tNav('faq') },
         { href: '/feedback', label: tNav('feedback') },
+        { href: '/help/review', label: tNav('writeReview') },
         { href: null, label: tNav('contact') },
       ].sort((a, b) => collator.compare(a.label, b.label)),
     },
@@ -142,7 +143,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
           setTokens(access_token)
         }
         // Fetch user info if not already loaded
-        const { marketingEmailRevision } = useAuthStore.getState()
+        const { preferenceRevisions } = useAuthStore.getState()
         const meRes = await apiFetch('/api/auth/me', {
           signal: controller.signal,
         })
@@ -154,7 +155,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
         }
         const me = await meRes.json()
         if (obsolete()) return
-        setUser(mapUser(me), marketingEmailRevision)
+        setUser(mapUser(me), preferenceRevisions)
 
         if (me.learning_goals === null) {
           router.replace('/onboarding')
@@ -356,7 +357,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
 
         {showPremiumAction && (
           <Link
-            href="/settings#plan"
+            href="/settings/plan"
             className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 focus-visible:outline-fl-accent mx-4 mt-4 shrink-0 px-3 py-2 text-center font-sans text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             {tPremium('viewPremium')}
@@ -408,7 +409,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
               </p>
               {trialDaysLeft > 0 && (
                 <Link
-                  href="/settings#plan"
+                  href="/settings/plan"
                   className="text-fl-label text-fl-accent focus-visible:outline-fl-accent block truncate font-mono text-xs underline-offset-4 hover:underline focus-visible:outline-2"
                 >
                   ★ {tBilling('trialDays', { days: trialDaysLeft })}
@@ -443,7 +444,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
           </span>
           {showPremiumAction && (
             <Link
-              href="/settings#plan"
+              href="/settings/plan"
               onClick={() => setMobileMenuOpen(false)}
               aria-label={tPremium('viewPremium')}
               className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 focus-visible:outline-fl-accent ml-auto px-3 py-1 font-sans text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -517,7 +518,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
               </div>
               {trialDaysLeft > 0 && (
                 <Link
-                  href="/settings#plan"
+                  href="/settings/plan"
                   onClick={() => setMobileMenuOpen(false)}
                   className="text-fl-label text-fl-accent focus-visible:outline-fl-accent mb-2 block font-mono text-xs underline-offset-4 hover:underline focus-visible:outline-2"
                 >

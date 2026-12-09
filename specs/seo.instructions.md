@@ -50,7 +50,8 @@ Authenticated route families and their descendants also inherit `noindex`:
 - `/chat`, `/conversation`, `/listening`, and `/reading`.
 - `/games`, the Error Detective, Sentence Order, and Vocabulary Pairs catalogs, and their `[id]` pages.
 - `/grammar` and `/grammar/[slug]`, `/vocabulary` and `/vocabulary/[setId]`, and `/phrasebook`.
-- `/settings`, `/settings/languages`, `/settings/memories`, `/faq`, and `/feedback`.
+- `/settings`, `/settings/account`, `/settings/preferences`, `/settings/studies`, and `/settings/plan`.
+- `/help/review`, `/faq`, and `/feedback`.
 - `/billing/success` and `/billing/canceled`.
 - `/admin`, `/admin/analytics`, `/admin/users` and user detail, `/admin/reviews`, `/admin/feedback`, and `/admin/system`.
 

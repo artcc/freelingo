@@ -3,7 +3,6 @@
 import { useState, useEffect } from 'react'
 import { useTranslations } from 'next-intl'
 import { apiFetch } from '@/lib/api'
-import { mapUser } from '@/lib/mappers'
 import { useAuthStore } from '@/store/auth'
 import { SPEECH_PAUSE_OPTIONS, type SpeechPause } from '@/lib/conversation-vad'
 
@@ -35,7 +34,6 @@ export function ConversationSection({ title }: { title?: string } = {}) {
 
   async function handleSaveConversation() {
     if (!user) return
-    const { marketingEmailRevision } = useAuthStore.getState()
     setSavingConv(true)
     setConvMessage(null)
     try {
@@ -58,7 +56,13 @@ export function ConversationSection({ title }: { title?: string } = {}) {
       ) {
         return
       }
-      current.setUser(mapUser(updated, current.user), marketingEmailRevision)
+      current.setUser({
+        ...current.user,
+        conversation_max_duration: updated.conversation_max_duration,
+        conversation_inactivity_timeout:
+          updated.conversation_inactivity_timeout,
+        conversation_speech_pause: updated.conversation_speech_pause,
+      })
       setConvMessage({ type: 'ok', text: t('conversationSaved') })
     } catch {
       setConvMessage({

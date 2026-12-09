@@ -271,7 +271,7 @@ and phrasebook.
 - **Spanish:** Spain (`es-ES`).
 - **Swedish:** Sweden (`sv-SE`).
 
-Choose your first language during onboarding, then add more from **Settings → My Languages**.
+Choose your first language during onboarding, then add more from **Settings → Studies → My Languages**.
 Your plans, progress and flashcards stay separate for each language, including regional variants.
 On self-hosted installations, `AVAILABLE_TARGET_LANGUAGES` controls which options are available.
 

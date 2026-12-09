@@ -175,7 +175,7 @@ describe('BillingSuccessPage', () => {
     render(<BillingCanceledPage />)
     expect(
       screen.getByRole('link', { name: 'canceledCtaSettings' })
-    ).toHaveAttribute('href', '/settings#plan')
+    ).toHaveAttribute('href', '/settings/plan')
     expect(mockApiFetch).not.toHaveBeenCalled()
     expect(mockPush).not.toHaveBeenCalled()
   })

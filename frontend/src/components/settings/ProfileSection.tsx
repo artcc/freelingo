@@ -1,12 +1,11 @@
 'use client'
 
-import { useState, useRef } from 'react'
-import { useTranslations, useLocale } from 'next-intl'
+import { useEffect, useRef, useState } from 'react'
+import { useTranslations } from 'next-intl'
 import { apiFetch } from '@/lib/api'
 import { clearAvatarCache } from '@/lib/avatar-cache'
 import { mapUser } from '@/lib/mappers'
 import { useAuthStore, type User } from '@/store/auth'
-import { NATIVE_LANGUAGES, SUPPORTED_LOCALES } from '@/lib/locales'
 import { AuthAvatarImage } from '@/components/AuthAvatarImage'
 
 function resizeImage(file: File, maxPx: number): Promise<Blob> {
@@ -41,13 +40,7 @@ function resizeImage(file: File, maxPx: number): Promise<Blob> {
 }
 
 type DraftField =
-  | 'displayName'
-  | 'email'
-  | 'nativeLanguage'
-  | 'uiLocale'
-  | 'bio'
-  | 'password'
-  | 'confirmPassword'
+  'displayName' | 'email' | 'bio' | 'password' | 'confirmPassword'
 
 type Draft = Partial<Record<DraftField, string>>
 
@@ -73,15 +66,18 @@ export function ProfileSection({ title }: { title?: string } = {}) {
 
 function ProfileEditor({ title, user }: { title?: string; user: User | null }) {
   const t = useTranslations('settings')
-  const tLang = useTranslations('languages')
   const tErrors = useTranslations('errors')
-  const currentLocale = useLocale()
   const [draft, setDraft] = useState<Draft>({})
+  const mounted = useRef(false)
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
   const editsDuringSave = useRef<Draft | null>(null)
   const displayName = draft.displayName ?? user?.displayName ?? ''
   const email = draft.email ?? user?.email ?? ''
-  const nativeLanguage = draft.nativeLanguage ?? (user?.native_language || 'es')
-  const uiLocale = draft.uiLocale ?? (user?.ui_locale || currentLocale)
   const bio = draft.bio ?? user?.bio ?? ''
   const password = draft.password ?? ''
   const confirmPassword = draft.confirmPassword ?? ''
@@ -89,7 +85,8 @@ function ProfileEditor({ title, user }: { title?: string; user: User | null }) {
     type: 'ok' | 'err'
     text: string
   } | null>(null)
-  const [saving, setSaving] = useState(false)
+  const saving = useAuthStore((s) => s.profileSaving)
+  const editorSession = useAuthStore((s) => s.sessionVersion)
 
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [avatarUploading, setAvatarUploading] = useState(false)
@@ -201,17 +198,27 @@ function ProfileEditor({ title, user }: { title?: string; user: User | null }) {
   }
 
   async function handleSave() {
-    const { sessionVersion, user: userAtSubmit, marketingEmailRevision } =
-      useAuthStore.getState()
-    if (!userAtSubmit) return
-    setSaving(true)
+    const {
+      sessionVersion,
+      user: userAtSubmit,
+      preferenceRevisions,
+      profileSaving,
+    } = useAuthStore.getState()
+    if (
+      profileSaving ||
+      sessionVersion !== editorSession ||
+      !userAtSubmit ||
+      userAtSubmit.id !== user?.id
+    ) {
+      return
+    }
     setMessage(null)
     if (password && password !== confirmPassword) {
       setMessage({ type: 'err', text: t('passwordMismatch') })
-      setSaving(false)
       return
     }
     editsDuringSave.current = {}
+    useAuthStore.setState({ profileSaving: true })
     try {
       const res = await apiFetch('/api/auth/me', {
         method: 'PATCH',
@@ -219,8 +226,6 @@ function ProfileEditor({ title, user }: { title?: string; user: User | null }) {
         body: JSON.stringify({
           display_name: displayName,
           email: email || null,
-          native_language: nativeLanguage,
-          ui_locale: uiLocale,
           bio: bio || null,
           ...(password ? { password } : {}),
         }),
@@ -236,22 +241,34 @@ function ProfileEditor({ title, user }: { title?: string; user: User | null }) {
       ) {
         return
       }
-      const profile = mapUser(updated, state.user)
+      const profile = mapUser(
+        { ...state.user, display_name: state.user.displayName, ...updated },
+        state.user
+      )
       const initial = userAtSubmit.avatar ?? null
       const local = state.user.avatar ?? null
       const returned = profile.avatar ?? null
-      if (local !== initial) profile.avatar = local
-      state.setUser(profile, marketingEmailRevision)
+      // After leaving Account, publish only the fields saved by this editor.
+      let merged = mounted.current
+        ? profile
+        : {
+            ...state.user,
+            displayName: profile.displayName,
+            email: profile.email,
+            bio: profile.bio,
+            is_verified: profile.is_verified,
+          }
+      if (state.user !== userAtSubmit) {
+        for (const key of Object.keys(profile) as (keyof User)[]) {
+          if (state.user[key] !== userAtSubmit[key]) {
+            merged = { ...merged, [key]: state.user[key] }
+          }
+        }
+      }
+      state.setUser(merged, preferenceRevisions)
       setDraft(editsDuringSave.current)
       if (conflictingAvatars(initial, local, returned)) void refreshAvatar()
       setMessage({ type: 'ok', text: t('saved') })
-
-      const opts = `path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax${window.location.protocol === 'https:' ? '; Secure' : ''}`
-      document.cookie = `NEXT_LOCALE=${uiLocale}; ${opts}`
-      document.cookie = `LOCALE_DETECTED=1; ${opts}`
-      if (uiLocale !== currentLocale) {
-        window.location.reload()
-      }
     } catch {
       setMessage({
         type: 'err',
@@ -259,7 +276,13 @@ function ProfileEditor({ title, user }: { title?: string; user: User | null }) {
       })
     } finally {
       editsDuringSave.current = null
-      setSaving(false)
+      const current = useAuthStore.getState()
+      if (
+        current.sessionVersion === sessionVersion &&
+        current.user?.id === userAtSubmit.id
+      ) {
+        useAuthStore.setState({ profileSaving: false })
+      }
     }
   }
 
@@ -391,55 +414,6 @@ function ProfileEditor({ title, user }: { title?: string; user: User | null }) {
         />
         <p className="text-fl-hint text-fl-muted-4 mt-1 font-mono">
           {t('bioHint')}
-        </p>
-      </div>
-
-      <div>
-        <label
-          htmlFor="profile-native-language"
-          className="text-fl-muted-2 mb-2 block font-mono text-xs tracking-widest uppercase"
-        >
-          {t('nativeLanguage')}
-        </label>
-        <select
-          id="profile-native-language"
-          value={nativeLanguage}
-          onChange={(e) => edit('nativeLanguage', e.target.value)}
-          className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 w-full appearance-none border px-4 py-3 font-mono text-sm transition-colors focus:outline-none"
-        >
-          {[...NATIVE_LANGUAGES]
-            .sort((a, b) => tLang(a).localeCompare(tLang(b), currentLocale))
-            .map((code) => (
-              <option key={code} value={code}>
-                {tLang(code)}
-              </option>
-            ))}
-        </select>
-      </div>
-
-      <div>
-        <label
-          htmlFor="profile-ui-locale"
-          className="text-fl-muted-2 mb-2 block font-mono text-xs tracking-widest uppercase"
-        >
-          {t('uiLocale')}
-        </label>
-        <select
-          id="profile-ui-locale"
-          value={uiLocale}
-          onChange={(e) => edit('uiLocale', e.target.value)}
-          className="bg-fl-bg border-fl-border text-fl-fg focus:border-fl-border-2 w-full appearance-none border px-4 py-3 font-mono text-sm transition-colors focus:outline-none"
-        >
-          {[...SUPPORTED_LOCALES]
-            .sort((a, b) => tLang(a).localeCompare(tLang(b), currentLocale))
-            .map((code) => (
-              <option key={code} value={code}>
-                {tLang(code)}
-              </option>
-            ))}
-        </select>
-        <p className="text-fl-hint text-fl-muted-4 mt-1 font-mono">
-          {t('uiLocaleHint')}
         </p>
       </div>
 

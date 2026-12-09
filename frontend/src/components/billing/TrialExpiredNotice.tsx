@@ -96,7 +96,7 @@ function ExpiredNotice({
       onCancel={() => setOpen(false)}
       onConfirm={() => {
         setOpen(false)
-        router.push('/settings#plan')
+        router.push('/settings/plan')
       }}
     />
   )

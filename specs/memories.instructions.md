@@ -1,6 +1,6 @@
 ---
 description: "Current-state specification for global LLM memory: storage, user management, native tool execution, prompt injection, text and voice integration, fallback behavior, and notifications."
-applyTo: "backend/app/models/memory.py, backend/app/schemas/memory.py, backend/app/services/{memory_service,llm_adapter}.py, backend/app/services/prompts/**, backend/app/routers/{memories,chat}.py, backend/app/services/conversation_pipeline.py, frontend/src/app/(app)/settings/memories/**, frontend/src/app/(app)/chat/**, frontend/src/components/{memory,conversation}/**, frontend/src/lib/memories.ts, messages/*.json"
+applyTo: "backend/app/models/memory.py, backend/app/schemas/memory.py, backend/app/services/{memory_service,llm_adapter}.py, backend/app/services/prompts/**, backend/app/routers/{memories,chat}.py, backend/app/services/conversation_pipeline.py, frontend/src/app/(app)/settings/account/**, frontend/src/app/(app)/chat/**, frontend/src/components/settings/MemoriesSection.tsx, frontend/src/components/{memory,conversation}/**, frontend/src/lib/memories.ts, messages/*.json"
 ---
 
 # LLM Memories
@@ -141,7 +141,8 @@ Further lifecycle details are specified in `voice-conversation.instructions.md`.
 
 ## Frontend
 
-Settings > Memories explains global cross-language scope and supports:
+In Account and privacy, `MemoriesSection` (`/settings/account#memories`) explains that
+memories are shared across study languages. The section supports:
 
 - complete list and empty states;
 - manual creation with a 200-character control;

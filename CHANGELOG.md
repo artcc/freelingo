@@ -9,13 +9,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Added
 
 - Add an optional, unchecked box at registration for emails about FreeLingo offers and important project updates, separate from acceptance of the terms. The account records when the preference was enabled and keeps it when the email address changes.
-- Show the current email preference in Settings → Legal. Turning it on or off saves immediately and does not affect account-related emails.
+- Show the current email preference alongside the legal documents in Settings → Account and privacy. Turning it on or off saves immediately and does not affect account-related emails.
 - Add Admin → Marketing to draft, translate, and preview campaigns, then send individual emails to opted-in accounts in selected native-language batches.
+- Add an Overview at the top of Settings with the account name, interface language, theme, and shortcuts to manage languages and Lingu's memories.
 
 ### Changed
 
 - Migration `0066_marketing_email_consent` enables the email preference for existing accounts and records the migration time as their activation date.
 - Update the Terms of Service and Privacy Policy in all 20 interface languages to distinguish optional emails from account emails and describe withdrawal through account settings.
+- Group Settings into Account and privacy (including Lingu's memories), Preferences (interface language, native language, and theme), and Studies (study languages, conversation timing, Lingu's voice, and account-wide usage). Plan and subscription appears only when Stripe is enabled; otherwise its link opens current usage in Studies. Existing Settings bookmarks still reach the corresponding controls.
+- Move product reviews to a dedicated page under Help, separate from Feedback.
 
 ## [1.14.30] - 2026-12-08
 

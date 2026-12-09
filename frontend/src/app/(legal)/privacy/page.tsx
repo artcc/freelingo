@@ -26,7 +26,7 @@ export default function PrivacyPage() {
     if (isFromRegister) void loadConfig()
   }, [isFromRegister, loadConfig])
   const backHref = isFromSettings
-    ? '/settings'
+    ? '/settings/account#privacy'
     : isFromRegister
       ? checkoutNavigationHref(
           allowRegistration || invite ? '/register' : '/login',

@@ -1,12 +1,18 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { UsageLimitsSection } from '@/components/settings/UsageLimitsSection'
-import MyLanguagesPage from '@/app/(app)/settings/languages/page'
+import { StudyLanguagesSection as MyLanguagesPage } from '@/components/settings/StudyLanguagesSection'
+import SettingsLayout from '@/app/(app)/settings/layout'
 import PricingSection from '@/components/billing/PricingSection'
 import { useAuthStore } from '@/store/auth'
+import { useConfigStore } from '@/store/config'
 import { useLanguageStore } from '@/store/language'
 
 const mocks = vi.hoisted(() => ({ apiFetch: vi.fn(), subscription: vi.fn() }))
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({}),
+  usePathname: () => '/settings/studies',
+}))
 vi.mock('@/lib/api', () => ({
   apiFetch: mocks.apiFetch,
   restoreAccessToken: vi.fn(),
@@ -144,12 +150,16 @@ describe('Language settings loading', () => {
       .mockResolvedValueOnce(false)
       .mockResolvedValueOnce(true)
     useLanguageStore.setState({ fetchLanguages })
-    const { container } = render(<MyLanguagesPage />)
-    expect(screen.getByRole('heading', { name: 'myLanguages' })).toBeVisible()
-    expect(screen.getByRole('link', { name: 'title' })).toHaveAttribute(
-      'href',
-      '/settings'
+    useConfigStore.setState({ loaded: true })
+    const { container } = render(
+      <SettingsLayout>
+        <MyLanguagesPage />
+      </SettingsLayout>
     )
+    expect(screen.getByRole('heading', { name: 'studies' })).toBeVisible()
+    expect(
+      screen.getByRole('link', { name: 'sectionSummary' })
+    ).toHaveAttribute('href', '/settings')
     expect(screen.getByRole('status')).toBeInTheDocument()
     expect(container.querySelector('.h-dvh')).toBeNull()
     await screen.findByRole('alert')
