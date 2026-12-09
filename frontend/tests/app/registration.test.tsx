@@ -59,13 +59,14 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  window.history.replaceState(null, '', '/')
   vi.unstubAllGlobals()
 })
 
 async function fillAndSubmit(container: HTMLElement) {
   const form = container.querySelector('form')!
   const inputs = form.querySelectorAll('input')
-  // Existing form order: username, display name, email, passwords, legal acceptance.
+  // Existing text field order: username, display name, email, passwords.
   const values = [
     'learner',
     'Learner',
@@ -76,11 +77,33 @@ async function fillAndSubmit(container: HTMLElement) {
   values.forEach((value, index) =>
     fireEvent.change(inputs[index], { target: { value } })
   )
-  fireEvent.click(screen.getByRole('checkbox'))
+  fireEvent.click(screen.getByRole('checkbox', { name: /termsAccept/ }))
   await act(async () => fireEvent.submit(form))
 }
 
 describe('registration availability', () => {
+  it.each([false, true])(
+    'submits the chosen marketing email preference (opt-in=%s)',
+    async (optIn) => {
+      vi.mocked(fetch).mockResolvedValueOnce(configResponse(true))
+      apiFetch.mockResolvedValueOnce(
+        Response.json({ access_token: 'new-token' })
+      )
+      const { container } = render(<RegisterPage />)
+      const marketing = await screen.findByRole('checkbox', {
+        name: 'auth.register.marketingEmailOptIn',
+      })
+      expect(marketing).not.toBeChecked()
+      if (optIn) fireEvent.click(marketing)
+      expect(
+        screen.getByRole('checkbox', { name: /termsAccept/ })
+      ).not.toBeChecked()
+      await fillAndSubmit(container)
+      const body = JSON.parse(apiFetch.mock.calls[0][1].body)
+      expect(body.marketing_email_opt_in).toBe(optIn)
+    }
+  )
+
   it.each(['replace-session', 'unmount'])(
     'ignores a late login profile after %s',
     async (action) => {
@@ -376,13 +399,27 @@ describe('registration availability', () => {
   })
 
   it.each([
-    ['monthly', [], '/settings?plan=monthly#plan'],
-    ['yearly', null, '/onboarding?plan=yearly'],
-    ['https://example.com', [], '/dashboard'],
-  ])(
-    'continues login plan=%s without starting checkout',
-    async (plan, goals, destination) => {
-      searchParams.set('plan', String(plan))
+    ['?plan=monthly&from=account#privacy', [], '/settings/plan?plan=monthly'],
+    ['?plan=yearly', [], '/settings/plan?plan=yearly'],
+    ['?plan=yearly&from=account#privacy', null, '/onboarding?plan=yearly'],
+    ['?plan=https://example.com', [], '/dashboard'],
+    ['?from=account#privacy', [], '/settings/account#privacy'],
+    ['?from=account#memories', [], '/settings/account#memories'],
+    ['?from=account', [], '/settings/account'],
+    ['?from=account#unknown', [], '/settings/account'],
+    ['?from=account#privacy', null, '/settings/account#privacy'],
+    ['?from=account#memories', null, '/onboarding'],
+    ['?from=account', null, '/onboarding'],
+    ['#privacy', null, '/onboarding'],
+    ['?from=https://example.com#privacy', [], '/dashboard'],
+    ['#privacy', [], '/dashboard'],
+  ] as const)(
+    'routes login %s with goals %j to %s',
+    async (suffix, goals, destination) => {
+      window.history.replaceState(null, '', `/login${suffix}`)
+      new URLSearchParams(window.location.search).forEach((value, key) =>
+        searchParams.set(key, value)
+      )
       apiFetch
         .mockResolvedValueOnce(
           new Response(JSON.stringify({ access_token: 'login-token' }))
@@ -437,7 +474,7 @@ describe('registration availability', () => {
   )
 
   it.each([
-    [[], '/settings?plan=monthly#plan'],
+    [[], '/settings/plan?plan=monthly'],
     [null, '/onboarding?plan=monthly'],
   ])(
     'waits for a successful profile retry before routing with goals=%s',
@@ -583,7 +620,12 @@ describe.each([
     render(<Page />)
     expect(
       screen.getByRole('link', { name: `legal.${page}.linkBackSettings` })
-    ).toHaveAttribute('href', '/settings')
+    ).toHaveAttribute('href', '/settings/account#privacy')
+    expect(
+      screen.getByRole('link', {
+        name: `legal.${page}.link${other === 'terms' ? 'Terms' : 'Privacy'}`,
+      })
+    ).toHaveAttribute('href', `/${other}?from=settings`)
     expect(fetch).not.toHaveBeenCalled()
   })
 

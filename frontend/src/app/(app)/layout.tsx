@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
@@ -8,6 +8,7 @@ import { ChevronDown } from 'lucide-react'
 import { useAuthStore, isSubscribed } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
 import { apiFetch, requestAccessToken } from '@/lib/api'
+import { accountPrivacyHref, loginHrefForPage } from '@/lib/login-navigation'
 import { mapUser } from '@/lib/mappers'
 import { useLogout } from '@/hooks/useLogout'
 import { useTrialStatus } from '@/hooks/useTrialStatus'
@@ -22,12 +23,43 @@ import {
 } from '@/components/ui/page-loading-boundary'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
 import { AuthAvatarImage } from '@/components/AuthAvatarImage'
+import { MarketingEmailSection } from '@/components/settings/MarketingEmailSection'
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <PageLoadingProvider>
       <AppLayoutContent>{children}</AppLayoutContent>
     </PageLoadingProvider>
+  )
+}
+
+function subscribeToHashChange(notify: () => void) {
+  window.addEventListener('hashchange', notify)
+  return () => window.removeEventListener('hashchange', notify)
+}
+
+function PendingOnboarding() {
+  const pathname = usePathname()
+  const router = useRouter()
+  const t = useTranslations('onboarding')
+  const hash = useSyncExternalStore(
+    subscribeToHashChange,
+    () => window.location.hash
+  )
+  const showPreference = pathname + hash === accountPrivacyHref
+
+  useEffect(() => {
+    if (!showPreference) router.replace('/onboarding')
+  }, [router, showPreference])
+
+  if (!showPreference) return null
+  return (
+    <main id="privacy" className="mx-auto max-w-lg space-y-4 p-6">
+      <MarketingEmailSection />
+      <Link href="/onboarding" className="text-fl-accent underline">
+        {t('title')}
+      </Link>
+    </main>
   )
 }
 
@@ -79,6 +111,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
       items: [
         { href: '/faq', label: tNav('faq') },
         { href: '/feedback', label: tNav('feedback') },
+        { href: '/help/review', label: tNav('writeReview') },
         { href: null, label: tNav('contact') },
       ].sort((a, b) => collator.compare(a.label, b.label)),
     },
@@ -115,7 +148,8 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
   const showPremiumBadge = stripeEnabled && !isSubscribed(user, stripeEnabled)
   const showPremiumAction = configLoaded && !!user && showPremiumBadge
   const { trialDaysLeft } = useTrialStatus()
-  useFreemiumStatusRefresh(!initializing)
+  const shellReady = !initializing && !!user && user.learning_goals !== null
+  useFreemiumStatusRefresh(shellReady)
 
   async function handleResendVerification() {
     const res = await apiFetch('/api/auth/resend-verification', {
@@ -142,27 +176,21 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
           setTokens(access_token)
         }
         // Fetch user info if not already loaded
+        const { preferenceRevisions } = useAuthStore.getState()
         const meRes = await apiFetch('/api/auth/me', {
           signal: controller.signal,
         })
         if (obsolete()) return
-        if (!meRes.ok) {
-          logout()
-          router.push('/login')
-          return
-        }
+        if (!meRes.ok) throw new Error('Profile lookup failed')
         const me = await meRes.json()
         if (obsolete()) return
-        setUser(mapUser(me))
-
-        if (me.learning_goals === null) {
-          router.replace('/onboarding')
-          return
-        }
+        setUser(mapUser(me), preferenceRevisions)
       } catch {
         if (obsolete()) return
         logout()
-        router.push('/login')
+        router.push(
+          loginHrefForPage(window.location.pathname, window.location.hash)
+        )
       } finally {
         if (!canceled) setInitializing(false)
       }
@@ -176,7 +204,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
   }, [])
 
   useEffect(() => {
-    if (initializing) return
+    if (!shellReady) return
 
     async function loadFeedbackUnreadCount() {
       try {
@@ -197,7 +225,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
         loadFeedbackUnreadCount
       )
     }
-  }, [initializing])
+  }, [shellReady])
 
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 48rem)')
@@ -208,13 +236,15 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
     return () => desktop.removeEventListener('change', closeMenuOnDesktop)
   }, [])
 
-  if (initializing) {
+  if (initializing || !user) {
     return (
       <PageLoadingViewport className="h-dvh">
         <PageLoading label={tCommon('initializing')} className="bg-fl-bg" />
       </PageLoadingViewport>
     )
   }
+
+  if (user.learning_goals === null) return <PendingOnboarding />
 
   const feedbackBadgeText =
     feedbackUnreadCount > 99
@@ -228,10 +258,10 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
   }
 
   function renderNavLink(
-    item: { href: string; label: string },
+    item: { href: string; label: string; sectionHref?: string },
     mobile: boolean
   ) {
-    const active = isActiveNavHref(item.href)
+    const active = isActiveNavHref(item.sectionHref ?? item.href)
     return (
       <Link
         key={item.href}
@@ -258,9 +288,19 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
   }
 
   function renderNavigation(mobile: boolean) {
-    const utilityItems = [{ href: '/settings', label: tNav('settings') }]
+    const utilityItems = [
+      {
+        href: '/settings/account',
+        sectionHref: '/settings',
+        label: tNav('settings'),
+      },
+    ]
     if (user?.role === 'admin') {
-      utilityItems.push({ href: '/admin', label: tNav('admin') })
+      utilityItems.push({
+        href: '/admin/users',
+        sectionHref: '/admin',
+        label: tNav('admin'),
+      })
     }
     utilityItems.sort((a, b) => collator.compare(a.label, b.label))
 
@@ -355,7 +395,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
 
         {showPremiumAction && (
           <Link
-            href="/settings#plan"
+            href="/settings/plan"
             className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 focus-visible:outline-fl-accent mx-4 mt-4 shrink-0 px-3 py-2 text-center font-sans text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2"
           >
             {tPremium('viewPremium')}
@@ -407,7 +447,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
               </p>
               {trialDaysLeft > 0 && (
                 <Link
-                  href="/settings#plan"
+                  href="/settings/plan"
                   className="text-fl-label text-fl-accent focus-visible:outline-fl-accent block truncate font-mono text-xs underline-offset-4 hover:underline focus-visible:outline-2"
                 >
                   ★ {tBilling('trialDays', { days: trialDaysLeft })}
@@ -416,7 +456,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <p className="text-fl-label text-fl-muted-4 font-code mb-2 tracking-wider">
-            v1.14.30
+            v1.14.35
           </p>
           <button
             onClick={() => setLogoutConfirm(true)}
@@ -442,7 +482,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
           </span>
           {showPremiumAction && (
             <Link
-              href="/settings#plan"
+              href="/settings/plan"
               onClick={() => setMobileMenuOpen(false)}
               aria-label={tPremium('viewPremium')}
               className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 focus-visible:outline-fl-accent ml-auto px-3 py-1 font-sans text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2"
@@ -516,7 +556,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
               </div>
               {trialDaysLeft > 0 && (
                 <Link
-                  href="/settings#plan"
+                  href="/settings/plan"
                   onClick={() => setMobileMenuOpen(false)}
                   className="text-fl-label text-fl-accent focus-visible:outline-fl-accent mb-2 block font-mono text-xs underline-offset-4 hover:underline focus-visible:outline-2"
                 >
@@ -524,7 +564,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
                 </Link>
               )}
               <p className="text-fl-label text-fl-muted-4 font-code mb-2 tracking-wider">
-                v1.14.30
+                v1.14.35
               </p>
               <button
                 onClick={() => {

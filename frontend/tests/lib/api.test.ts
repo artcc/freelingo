@@ -105,20 +105,27 @@ describe('apiFetch', () => {
     expect(useAuthStore.getState().accessToken).toBe('new-token')
   })
 
-  it('calls logout and redirects on refresh failure', async () => {
-    useAuthStore.setState({ accessToken: 'old-token' })
-    window.history.pushState({}, '', '/login')
+  it.each([
+    ['/settings/account', '#privacy', '/login?from=account#privacy'],
+    ['/dashboard', '#privacy', '/login'],
+  ])(
+    'logs out and redirects from %s%s after refresh failure',
+    async (pathname, hash, target) => {
+      useAuthStore.setState({ accessToken: 'old-token' })
+      const assign = vi.fn()
+      vi.stubGlobal('window', { location: { pathname, hash, assign } })
+      vi.mocked(fetch)
+        .mockResolvedValueOnce(new Response('unauthorized', { status: 401 }))
+        .mockResolvedValueOnce(new Response('refresh failed', { status: 401 }))
 
-    vi.mocked(fetch)
-      .mockResolvedValueOnce(new Response('unauthorized', { status: 401 }))
-      .mockResolvedValueOnce(new Response('refresh failed', { status: 401 }))
+      const res = await apiFetch('/api/test')
 
-    const res = await apiFetch('/api/test')
-
-    expect(useAuthStore.getState().accessToken).toBeNull()
-    expect(useAuthStore.getState().user).toBeNull()
-    expect(res.status).toBe(401)
-  })
+      expect(assign).toHaveBeenCalledExactlyOnceWith(target)
+      expect(useAuthStore.getState().accessToken).toBeNull()
+      expect(useAuthStore.getState().user).toBeNull()
+      expect(res.status).toBe(401)
+    }
+  )
 
   it('deduplicates concurrent refresh calls', async () => {
     useAuthStore.setState({ accessToken: 'old-token' })

@@ -377,6 +377,9 @@ subjects and bodies and the corresponding `zh-Hans`, `zh-Hant`, `ja`, `ko`, or `
 or unsupported locales use English for both the content and the language attribute. Template values,
 including the locale attribute, retain the renderer's default HTML escaping.
 
+[Marketing campaigns](marketing.instructions.md) use the configured SMTP service for individual
+messages, with a separate delivery path that reports outcomes to the admin panel.
+
 ## Voice conversation pipeline
 
 `conversation_pipeline.py` orchestrates explicit-language STT, memory-aware LLM streaming, sentence

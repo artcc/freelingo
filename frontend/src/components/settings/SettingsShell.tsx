@@ -1,6 +1,5 @@
 'use client'
 
-import { type ReactNode } from 'react'
 import Link from 'next/link'
 import { type LucideIcon } from 'lucide-react'
 
@@ -38,84 +37,38 @@ export function SettingsPageHeader({
 }
 
 export function SettingsNav({
+  label,
   items,
+  pathname,
 }: {
+  label: string
   items: { href: string; label: string; icon: LucideIcon }[]
+  pathname: string
 }) {
   return (
-    <div className="border-fl-border bg-fl-surface flex flex-wrap items-center gap-1 border p-1">
+    <nav
+      aria-label={label}
+      className="border-fl-border bg-fl-surface flex flex-wrap items-center gap-1 border p-1"
+    >
       {items.map((item) => {
         const Icon = item.icon
+        const active = pathname === item.href
         return (
-          <a
+          <Link
             key={item.href}
             href={item.href}
-            className="text-fl-muted-2 hover:bg-fl-bg hover:text-fl-fg focus:bg-fl-bg focus:text-fl-fg flex min-h-9 items-center gap-2 border-l-2 border-transparent px-3 py-2 font-mono text-xs tracking-widest uppercase transition-colors focus:outline-none"
+            aria-current={active ? 'page' : undefined}
+            className={`flex min-h-9 items-center gap-2 border-l-2 px-3 py-2 font-mono text-xs tracking-widest uppercase transition-colors ${
+              active
+                ? 'bg-fl-bg text-fl-fg border-fl-accent'
+                : 'text-fl-muted-2 hover:bg-fl-bg hover:text-fl-fg border-transparent'
+            }`}
           >
             <Icon className="size-3.5" aria-hidden="true" />
             {item.label}
-          </a>
+          </Link>
         )
       })}
-    </div>
-  )
-}
-
-export function SettingsPanel({
-  id,
-  title,
-  children,
-}: {
-  id?: string
-  title?: string
-  children: ReactNode
-}) {
-  return (
-    <section id={id} className="scroll-mt-24 space-y-3">
-      {title && (
-        <div className="flex items-center gap-2 px-1">
-          <span className="text-fl-label text-fl-muted-2">●</span>
-          <h2 className="text-fl-muted-1 font-mono text-xs tracking-widest uppercase">
-            {title}
-          </h2>
-        </div>
-      )}
-      {children}
-    </section>
-  )
-}
-
-export function SettingsActionCard({
-  href,
-  label,
-  description,
-  icon: Icon,
-}: {
-  href: string
-  label: string
-  description: string
-  icon: LucideIcon
-}) {
-  return (
-    <Link
-      href={href}
-      className="border-fl-border bg-fl-surface hover:border-fl-border-2 group block border p-5 transition-colors"
-    >
-      <div className="mb-5 flex items-center justify-between gap-3">
-        <Icon
-          className="text-fl-muted-2 group-hover:text-fl-fg size-5 transition-colors"
-          aria-hidden="true"
-        />
-        <span className="text-fl-muted-4 group-hover:text-fl-muted-2 font-mono text-lg transition-colors">
-          ›
-        </span>
-      </div>
-      <p className="text-fl-fg font-mono text-sm tracking-widest uppercase">
-        {label}
-      </p>
-      <p className="text-fl-muted-2 mt-2 font-mono text-sm leading-relaxed">
-        {description}
-      </p>
-    </Link>
+    </nav>
   )
 }

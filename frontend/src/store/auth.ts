@@ -19,6 +19,7 @@ export interface User {
   username: string
   displayName: string
   email?: string
+  marketing_email_opt_in?: boolean
   native_language?: string
   target_language?: string
   ui_locale?: string | null
@@ -73,13 +74,34 @@ export function isFreemiumTrialActive(
   return new Date(user.freemium_trial_ends_at) > new Date()
 }
 
+export type LanguagePreferenceField = 'ui_locale' | 'native_language'
+type PreferenceRevisions = Record<
+  LanguagePreferenceField | 'marketing_email_opt_in' | 'conversationTiming',
+  number
+>
+
+export interface MarketingEmailRequest {
+  phase: 'saving' | 'checking' | 'unknown'
+  requested: boolean
+}
+
 interface AuthStore {
   sessionVersion: number
   accessToken: string | null
   user: User | null
+  marketingEmailSave: MarketingEmailRequest | 'failed' | null
+  profileSaving: boolean
+  /** Only the request holding this session's lock may publish timings or release it. */
+  conversationTimingSave: symbol | null
+  /** Counters protect confirmed preferences from older full-profile responses. */
+  preferenceRevisions: PreferenceRevisions
+  languagePreferenceSave: {
+    field: LanguagePreferenceField
+    value: string
+  } | null
   startSession: (access: string) => void
   setTokens: (access: string) => void
-  setUser: (user: User) => void
+  setUser: (user: User, revisionsAtRequest?: PreferenceRevisions) => void
   setDismissedDashboardBannerRevision: (revision: number) => void
   logout: () => void
 }
@@ -88,15 +110,67 @@ export const useAuthStore = create<AuthStore>((set) => ({
   sessionVersion: 0,
   accessToken: null,
   user: null,
+  marketingEmailSave: null,
+  profileSaving: false,
+  conversationTimingSave: null,
+  preferenceRevisions: {
+    conversationTiming: 0,
+    marketing_email_opt_in: 0,
+    ui_locale: 0,
+    native_language: 0,
+  },
+  languagePreferenceSave: null,
   startSession: (access: string) =>
     set((state) => ({
       sessionVersion: state.sessionVersion + 1,
       accessToken: access,
       user: null,
+      marketingEmailSave: null,
+      profileSaving: false,
+      conversationTimingSave: null,
+      languagePreferenceSave: null,
     })),
   // Token rotation preserves the session identity used by in-flight requests.
   setTokens: (access: string) => set({ accessToken: access }),
-  setUser: (user: User) => set({ user }),
+  setUser: (user, revisionsAtRequest) =>
+    set((state) => {
+      const current = state.user
+      const sameAccount = current?.id === user.id
+      if (sameAccount && revisionsAtRequest !== undefined) {
+        if (
+          state.preferenceRevisions.conversationTiming !==
+          revisionsAtRequest.conversationTiming
+        ) {
+          user = {
+            ...user,
+            conversation_max_duration: current.conversation_max_duration,
+            conversation_inactivity_timeout:
+              current.conversation_inactivity_timeout,
+            conversation_speech_pause: current.conversation_speech_pause,
+          }
+        }
+        for (const field of [
+          'marketing_email_opt_in',
+          'native_language',
+          'ui_locale',
+        ] as const) {
+          if (state.preferenceRevisions[field] !== revisionsAtRequest[field]) {
+            user = { ...user, [field]: current[field] }
+          }
+        }
+      }
+      return {
+        user,
+        marketingEmailSave: sameAccount ? state.marketingEmailSave : null,
+        profileSaving: sameAccount && state.profileSaving,
+        conversationTimingSave: sameAccount
+          ? state.conversationTimingSave
+          : null,
+        languagePreferenceSave: sameAccount
+          ? state.languagePreferenceSave
+          : null,
+      }
+    }),
   setDismissedDashboardBannerRevision: (revision: number) =>
     set((state) => ({
       user: state.user
@@ -111,6 +185,10 @@ export const useAuthStore = create<AuthStore>((set) => ({
       sessionVersion: state.sessionVersion + 1,
       accessToken: null,
       user: null,
+      marketingEmailSave: null,
+      profileSaving: false,
+      conversationTimingSave: null,
+      languagePreferenceSave: null,
     }))
   },
 }))

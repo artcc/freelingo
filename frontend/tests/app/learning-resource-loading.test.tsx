@@ -297,6 +297,13 @@ it.each(['target language', 'native language', 'session', 'invalidation'])(
     const body = catalogs[2].body
     useAuthStore.setState({ user: { id: 1, native_language: 'es' } as User })
     api.mockImplementation((url: string, options: RequestInit) => {
+      if (url === '/api/languages')
+        return Promise.resolve(
+          Response.json({
+            languages: [{ target_language: 'en-GB', is_active: true }],
+            all_supported_languages: ['en-GB'],
+          })
+        )
       if (url.includes('/native-help')) return pendingHelp(url, options)
       return Promise.resolve(Response.json(body('Greetings')))
     })
@@ -324,6 +331,8 @@ it.each(['target language', 'native language', 'session', 'invalidation'])(
       await screen.findByRole('button', { name: 'common.nativeHelpShow' })
     )
     expect(signal.aborted).toBe(true)
+    if (context === 'session')
+      expect(api).toHaveBeenCalledWith('/api/languages', expect.anything())
     await act(async () => old.reject(new Error('Old help failed')))
     expect(screen.getByText('common.nativeHelpLoading')).toBeInTheDocument()
     await act(async () =>

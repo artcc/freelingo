@@ -82,6 +82,8 @@ Registration, authentication, and user preferences.
 - `id` — integer primary key.
 - `username` — unique public account identifier; login uses email and password.
 - `email` — unique string; nullable at DB level for legacy rows, but required by public registration and admin user creation.
+- `marketing_email_opt_in` — account-wide email preference, non-null and `false` by default for new accounts. Changing the email address does not change it.
+- `marketing_email_enabled_at` — nullable UTC timestamp of the last activation. Disabling the preference or saving the same value preserves the timestamp; enabling it again replaces it. For accounts already present at migration `0066`, the initial preference is `true` and the initial timestamp records the migration, **not an explicit act of consent**. The timestamp alone does not establish how the preference was enabled.
 - `display_name` — string shown in the UI.
 - `hashed_password` — bcrypt hash.
 - `role` — string: `"admin"` or `"user"`.

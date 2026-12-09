@@ -11,6 +11,7 @@ import {
   checkoutNavigationHref,
   getSelectedPlan,
 } from '@/lib/checkout-navigation'
+import { loginReturnHref } from '@/lib/login-navigation'
 import { mapUser } from '@/lib/mappers'
 import { useAuthStore } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
@@ -22,6 +23,7 @@ function LoginForm() {
   const searchParams = useSearchParams()
   const registered = searchParams.get('registered') === 'true'
   const selectedPlan = getSelectedPlan(searchParams.get('plan'))
+  const from = searchParams.get('from')
   const invite = searchParams.get('invite')
   const allowRegistration = useConfigStore((s) => s.allowRegistration)
   const loadConfig = useConfigStore((s) => s.load)
@@ -112,15 +114,14 @@ function LoginForm() {
         const mappedUser = mapUser(data)
         setUser(mappedUser)
         if (obsolete()) return
+        const needsOnboarding = mappedUser.learning_goals === null
         router.push(
           selectedPlan
             ? checkoutNavigationHref(
-                mappedUser.learning_goals === null
-                  ? '/onboarding'
-                  : '/settings',
+                needsOnboarding ? '/onboarding' : '/settings/plan',
                 selectedPlan
               )
-            : '/dashboard'
+            : loginReturnHref(from, window.location.hash, needsOnboarding)
         )
       } catch {
         if (obsolete()) return
@@ -129,7 +130,7 @@ function LoginForm() {
         if (!obsolete()) setLoading(false)
       }
     },
-    [email, password, router, selectedPlan, startSession, setUser, t]
+    [email, password, router, selectedPlan, from, startSession, setUser, t]
   )
 
   return (

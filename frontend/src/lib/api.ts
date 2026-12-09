@@ -1,3 +1,4 @@
+import { loginHrefForPage } from '@/lib/login-navigation'
 import { useAuthStore } from '@/store/auth'
 import { useLoadingStore } from '@/store/loading'
 
@@ -109,8 +110,9 @@ async function refreshToken(sessionVersion: number): Promise<string | null> {
       if (state.accessToken !== accessToken) return state.accessToken
       state.logout()
       if (typeof window !== 'undefined') {
-        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- Full reload discards stale session state.
-        window.location.assign('/login')
+        window.location.assign(
+          loginHrefForPage(window.location.pathname, window.location.hash)
+        )
       }
       return null
     }

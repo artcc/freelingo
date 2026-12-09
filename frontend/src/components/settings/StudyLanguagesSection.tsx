@@ -1,7 +1,6 @@
 'use client'
 
-import { useEffect, useState, useCallback } from 'react'
-import Link from 'next/link'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
@@ -16,11 +15,10 @@ import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { PageLoading } from '@/components/ui/page-loading'
 import type { UserLanguageInfo } from '@/store/language'
 
-export default function MyLanguagesPage() {
+export function StudyLanguagesSection() {
   const locale = useLocale()
   const t = useTranslations('languages')
   const tTarget = useTranslations('targetLanguages')
-  const tSettings = useTranslations('settings')
   const tCommon = useTranslations('common')
   const router = useRouter()
   const userLanguages = useLanguageStore((s) => s.userLanguages)
@@ -31,6 +29,7 @@ export default function MyLanguagesPage() {
   const addLanguage = useLanguageStore((s) => s.addLanguage)
   const removeLanguage = useLanguageStore((s) => s.removeLanguage)
   const sessionVersion = useAuthStore((s) => s.sessionVersion)
+  const mounted = useRef(false)
 
   const [addModalOpen, setAddModalOpen] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState<UserLanguageInfo | null>(
@@ -44,6 +43,20 @@ export default function MyLanguagesPage() {
   const [attempt, setAttempt] = useState(0)
 
   const load = useCallback(() => setAttempt((value) => value + 1), [])
+
+  useEffect(() => {
+    mounted.current = true
+    return () => {
+      mounted.current = false
+    }
+  }, [])
+
+  function isCurrent() {
+    return (
+      mounted.current &&
+      useAuthStore.getState().sessionVersion === sessionVersion
+    )
+  }
 
   useEffect(() => {
     const controller = new AbortController()
@@ -66,6 +79,7 @@ export default function MyLanguagesPage() {
     setSwitchingCode(info.target_language)
     setToast('')
     const ok = await switchLanguage(info.target_language)
+    if (!isCurrent()) return
     setSwitchingCode(null)
     if (ok) {
       const level = info.plan?.cefr_level ?? ''
@@ -82,6 +96,7 @@ export default function MyLanguagesPage() {
   async function handleDelete() {
     if (!deleteTarget) return
     const ok = await removeLanguage(deleteTarget.target_language)
+    if (!isCurrent()) return
     if (!ok) {
       setToast(
         t('deleteError', {
@@ -97,7 +112,7 @@ export default function MyLanguagesPage() {
   async function handleAdd() {
     if (!addingCode) return
     const ok = await addLanguage(addingCode)
-    if (!ok) return
+    if (!ok || !isCurrent()) return
     setAddModalOpen(false)
     setAddingCode('')
     router.push(`/assessment`)
@@ -115,7 +130,7 @@ export default function MyLanguagesPage() {
   const hasMultiple = userLanguages.length > 1
 
   return (
-    <div className="mx-auto max-w-4xl p-6">
+    <>
       {needsRefresh && !switchingCode && !failed && (
         <button
           onClick={load}
@@ -134,34 +149,16 @@ export default function MyLanguagesPage() {
         </div>
       )}
 
-      {/* Breadcrumb */}
-      <nav className="text-fl-label text-fl-muted-3 mb-8 flex items-center gap-2 font-mono">
-        <Link
-          href="/settings"
-          className="hover:text-fl-fg tracking-widest uppercase transition-colors"
-        >
-          {tSettings('title')}
-        </Link>
-        <span>›</span>
-        <span className="text-fl-fg tracking-widest uppercase">
-          {t('myLanguages')}
-        </span>
-      </nav>
-
-      {/* Header + Add button */}
-      <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-fl-fg font-mono text-xl font-bold tracking-widest uppercase">
-          {t('myLanguages')}
-        </h1>
-        {!loading && !failed && unusedCodes.length > 0 && (
+      {!loading && !failed && unusedCodes.length > 0 && (
+        <div className="flex justify-end">
           <button
             onClick={() => setAddModalOpen(true)}
             className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 px-4 py-2 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
           >
             + {t('addLanguage')}
           </button>
-        )}
-      </div>
+        </div>
+      )}
 
       {/* Language cards */}
       {loading ? (
@@ -336,6 +333,6 @@ export default function MyLanguagesPage() {
         onConfirm={handleDelete}
         onCancel={() => setDeleteTarget(null)}
       />
-    </div>
+    </>
   )
 }

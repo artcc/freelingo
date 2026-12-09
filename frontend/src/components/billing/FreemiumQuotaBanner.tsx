@@ -44,7 +44,7 @@ export function FreemiumQuotaBanner({
           ★ {t('trialDaysLeft', { days: trialDaysLeft })}
         </span>
         <Link
-          href="/settings#plan"
+          href="/settings/plan"
           className="text-fl-accent focus-visible:outline-fl-accent tracking-widest uppercase underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           {t('trialUnlimited')}
@@ -124,7 +124,7 @@ export function FreemiumQuotaBanner({
       >
         <span className="text-fl-muted-2">{info.label}</span>
         <Link
-          href="/settings#plan"
+          href="/settings/plan"
           className="text-fl-accent focus-visible:outline-fl-accent tracking-widest uppercase underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           {t('requiresSubscription')}
@@ -148,7 +148,7 @@ export function FreemiumQuotaBanner({
       </span>
       {low && (
         <Link
-          href="/settings#plan"
+          href="/settings/plan"
           className="text-fl-accent focus-visible:outline-fl-accent tracking-widest uppercase underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
         >
           {t('freeLimit')}

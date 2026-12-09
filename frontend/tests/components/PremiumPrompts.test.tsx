@@ -96,7 +96,7 @@ describe('trial expiry invitation', () => {
     const first = render(<TrialExpiredNotice />)
     expect(screen.getByRole('alertdialog')).toHaveTextContent('expiredTitle')
     fireEvent.click(screen.getByRole('button', { name: 'viewPlans' }))
-    expect(push).toHaveBeenCalledWith('/settings#plan')
+    expect(push).toHaveBeenCalledWith('/settings/plan')
     first.unmount()
     useAuthStore.getState().startSession('new-session')
     useAuthStore.getState().setUser(learner)
@@ -297,7 +297,7 @@ describe('post-success Premium invitations', () => {
   it('shares a three-day cooldown across activities but isolates accounts', () => {
     const first = render(<PremiumResultOffer feature="lessons" />)
     expect(screen.getByRole('link', { name: 'viewPremium' })).toHaveAttribute(
-      'href', '/settings#plan'
+      'href', '/settings/plan'
     )
     fireEvent.click(screen.getByRole('button', { name: 'close' }))
     first.unmount()

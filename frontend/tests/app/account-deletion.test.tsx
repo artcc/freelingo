@@ -33,6 +33,9 @@ vi.mock('@/hooks/useLogout', () => ({ useLogout: () => vi.fn() }))
 vi.mock('@/components/settings/ProfileSection', () => ({
   ProfileSection: () => null,
 }))
+vi.mock('@/components/settings/MemoriesSection', () => ({
+  MemoriesSection: () => null,
+}))
 vi.mock('@/components/settings/ConversationSection', () => ({
   ConversationSection: () => null,
 }))
@@ -53,7 +56,8 @@ vi.mock('@/components/ui/page-loading', () => ({
   PageLoading: () => <div>loading</div>,
 }))
 
-import SettingsPage from '@/app/(app)/settings/page'
+import SettingsPage from '@/app/(app)/settings/account/page'
+import PlanSettingsPage from '@/app/(app)/settings/plan/page'
 import AdminUsersPage from '@/app/(app)/admin/users/page'
 import { useAuthStore, type User } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
@@ -178,11 +182,13 @@ describe('settings account deletion', () => {
             JSON.stringify({ url: 'https://billing.stripe.com/session/manage' })
           )
         )
-      render(<SettingsPage />)
+      const planPage = render(<PlanSettingsPage />)
       expect(screen.getByRole('button', { name: 'planMonthly' })).toBeEnabled()
       expect(
         screen.queryByRole('button', { name: 'manage' })
       ).not.toBeInTheDocument()
+      planPage.unmount()
+      render(<SettingsPage />)
       const dialog = openSettingsDeletion()
       fireEvent.click(
         dialog.getByRole('button', { name: 'deleteAccountConfirm' })

@@ -15,6 +15,9 @@ One current exception is dashboard-banner translation: `_TRANSLATION_PROMPT` rem
 administrator content directly and does not use the shared delimiter pattern. This exception must be
 considered when changing prompt-safety assumptions.
 
+[Marketing translation](marketing.instructions.md) takes the campaign's source locale, subject,
+and text. It never needs recipient data. The original is retained independently of the LLM output.
+
 ## Package responsibilities
 
 - `common.py`: plain-text output policy, JSON-only/retry fragments, Anthropic system-only trigger,

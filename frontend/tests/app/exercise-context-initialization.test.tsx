@@ -989,6 +989,7 @@ describe.each([
       let historyReads = 0
       let quotaReads = 0
       vi.mocked(fetch).mockImplementation(async (url) => {
+        if (url === '/api/languages') return json(languages())
         if (url === '/api/freemium/status') {
           quotaReads += 1
           return json({}, 503)

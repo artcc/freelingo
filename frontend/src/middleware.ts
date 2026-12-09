@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
+import { loginHrefForPage } from '@/lib/login-navigation'
 import { isSupportedLocale, preferredLocale, type Locale } from '@/lib/locales'
 
 // Routes that require authentication — anything else passes through so unknown
@@ -17,6 +18,7 @@ const PROTECTED_ROUTES = [
   '/games',
   '/grammar',
   '/grammar-practice',
+  '/help/review',
   '/situations',
   '/lesson',
   '/listening',
@@ -57,12 +59,16 @@ export function middleware(req: NextRequest) {
   const locale = detectLocale(req)
 
   const hasRefreshToken = req.cookies.has('refresh_token')
-  const isProtected = PROTECTED_ROUTES.some((r) =>
-    req.nextUrl.pathname.startsWith(r)
+  const isProtected = PROTECTED_ROUTES.some(
+    (route) =>
+      req.nextUrl.pathname === route ||
+      req.nextUrl.pathname.startsWith(`${route}/`)
   )
 
   if (!hasRefreshToken && isProtected) {
-    const response = NextResponse.redirect(new URL('/login', req.url))
+    const response = NextResponse.redirect(
+      new URL(loginHrefForPage(req.nextUrl.pathname), req.url)
+    )
     if (!req.cookies.has('NEXT_LOCALE')) {
       response.cookies.set('NEXT_LOCALE', locale, {
         path: '/',

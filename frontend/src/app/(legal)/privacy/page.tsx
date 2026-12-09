@@ -26,7 +26,7 @@ export default function PrivacyPage() {
     if (isFromRegister) void loadConfig()
   }, [isFromRegister, loadConfig])
   const backHref = isFromSettings
-    ? '/settings'
+    ? '/settings/account#privacy'
     : isFromRegister
       ? checkoutNavigationHref(
           allowRegistration || invite ? '/register' : '/login',
@@ -69,6 +69,7 @@ export default function PrivacyPage() {
     t('s3i4'),
     t('s3i5'),
     t('s3i6'),
+    t('s3i7'),
   ]
 
   return (

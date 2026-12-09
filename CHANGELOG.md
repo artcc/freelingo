@@ -4,6 +4,26 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.35] - 2026-12-09
+
+### Added
+
+- Add an optional, unchecked box at registration for emails about FreeLingo offers and important project updates, separate from acceptance of the terms. The account records when the preference was enabled and keeps it when the email address changes.
+- Show the current email preference alongside the legal documents in Settings → Account and privacy. Turning it on or off saves immediately and does not affect account-related emails.
+- Add Admin → Marketing to draft, translate, and preview campaigns, then send individual emails to opted-in accounts in selected native-language batches.
+
+### Changed
+
+- Migration `0066_marketing_email_consent` enables the email preference for existing accounts and records the migration time as their activation date.
+- Update the Terms of Service and Privacy Policy in all 20 interface languages to distinguish optional emails from account emails and describe withdrawal through account settings.
+- Group Settings into Account and privacy (including Lingu's memories), Preferences (interface language, native language, and theme), and Studies (study languages, conversation timing, Lingu's voice, and account-wide usage). Plan and subscription appears only when Stripe is enabled; otherwise its link opens current usage in Studies. Existing Settings bookmarks still reach the corresponding controls.
+- Move product reviews to a dedicated page under Help, separate from Feedback.
+- Reorder Admin → Analytics to show activity counts before the daily chart, keep activation and retention together, and place usage by feature last.
+
+### Removed
+
+- Remove the Overview pages from Admin and Settings. Admin now opens Users, and Settings opens Account and privacy.
+
 ## [1.14.30] - 2026-12-08
 
 ### Added

@@ -150,7 +150,7 @@ async def create_portal_session(
     try:
         session = await stripe.billing_portal.Session.create_async(
             customer=current_user.stripe_customer_id,
-            return_url=f"{settings.STRIPE_BASE_URL}/settings",
+            return_url=f"{settings.STRIPE_BASE_URL}/settings/plan",
         )
     except stripe.StripeError:
         raise HTTPException(status_code=503, detail="Stripe billing unavailable") from None

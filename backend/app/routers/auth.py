@@ -18,7 +18,7 @@ from fastapi import (
 )
 from fastapi.responses import FileResponse
 from redis.asyncio import Redis
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.app_logger import get_logger
@@ -99,6 +99,10 @@ async def register(
     user = User(
         username=data.username,
         email=data.email,
+        marketing_email_opt_in=data.marketing_email_opt_in,
+        marketing_email_enabled_at=(
+            datetime.now(UTC).replace(tzinfo=None) if data.marketing_email_opt_in else None
+        ),
         display_name=data.display_name or data.username,
         hashed_password=hash_password(data.password),
         native_language=data.native_language,
@@ -372,6 +376,20 @@ async def update_me(
         current_user.bio = data.bio if data.bio.strip() else None
     if data.learning_goals is not None:
         current_user.learning_goals = json.dumps(data.learning_goals)
+
+    if data.marketing_email_opt_in is not None:
+        # Compare in the database so concurrent enables and retries keep the activation date.
+        opted_in = data.marketing_email_opt_in
+        preference_update = (
+            update(User)
+            .where(User.id == current_user.id, User.marketing_email_opt_in != opted_in)
+            .values(marketing_email_opt_in=opted_in)
+        )
+        if opted_in:
+            preference_update = preference_update.values(
+                marketing_email_enabled_at=datetime.now(UTC).replace(tzinfo=None)
+            )
+        await db.execute(preference_update)
 
     await db.commit()
     await db.refresh(current_user)

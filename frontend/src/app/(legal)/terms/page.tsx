@@ -26,7 +26,7 @@ export default function TermsPage() {
     if (isFromRegister) void loadConfig()
   }, [isFromRegister, loadConfig])
   const backHref = isFromSettings
-    ? '/settings'
+    ? '/settings/account#privacy'
     : isFromRegister
       ? checkoutNavigationHref(
           allowRegistration || invite ? '/register' : '/login',
@@ -113,8 +113,19 @@ export default function TermsPage() {
           </ul>
         </section>
 
+        <section className="space-y-3">
+          <h2 className="text-fl-fg font-mono text-sm font-bold tracking-widest uppercase">
+            {t('s3Title')}
+          </h2>
+          <p className="text-fl-fg-2 font-mono text-sm leading-relaxed">
+            {t('s3Body')}
+          </p>
+          <p className="text-fl-fg-2 font-mono text-sm leading-relaxed">
+            {t('marketingEmails')}
+          </p>
+        </section>
+
         {[
-          { title: t('s3Title'), body: t('s3Body') },
           { title: t('s4Title'), body: t('s4Body') },
           { title: t('s5Title'), body: t('s5Body') },
           { title: t('s6Title'), body: t('s6Body') },

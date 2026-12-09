@@ -1,9 +1,10 @@
 # AGENTS.md — FreeLingo
 
-**Current version: 1.14.30**
+**Current version: 1.14.35**
 
 ## Project
 
+- Keep project-authored agent instructions in this root `AGENTS.md`. The Next.js CLI maintains `frontend/AGENTS.md` for its installed version; do not add project rules there.
 - Monorepo: `backend/` (Python 3.14, FastAPI) and `frontend/` (Next.js 16 App Router), with PostgreSQL 16 and Redis 7.
 - Before changing Next.js code in `frontend/`, read the relevant guide in `frontend/node_modules/next/dist/docs/` for the installed version and follow its deprecation notices.
 - The backend owns business logic and proxies every external service; the frontend must not call LLM, TTS, or STT providers directly.
@@ -66,6 +67,7 @@ Use the narrowest relevant spec first:
 - Speech and AI: `speech-services.instructions.md`, `voice-conversation.instructions.md`, `memories.instructions.md`, `prompts.instructions.md`, `llm-error-handling.instructions.md`.
 - Access and community: `subscriptions-freemium.instructions.md`, `feedback.instructions.md`, `reviews.instructions.md`, `whats-new.instructions.md`.
 - Internal admin usage metrics: `admin-analytics.instructions.md`.
+- Admin marketing campaigns, audience snapshots, language batches, and delivery: `marketing.instructions.md`.
 - Contracts and operations: `database-models.instructions.md`, `services.instructions.md`, `api-endpoints.instructions.md`, `rate-limiting.instructions.md`, `docker.instructions.md`, `umami.instructions.md`.
 - Project maintenance: `dependency-updates.instructions.md`, `testing.instructions.md`, `readme.instructions.md`, `changelog.instructions.md`, `version.md`.
 

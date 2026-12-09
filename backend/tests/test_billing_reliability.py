@@ -298,6 +298,9 @@ async def test_recoverable_subscription_routes_to_portal_without_duplicate_purch
     response = await checkout(client, headers)
     assert response.status_code == 200
     assert response.json()["url"] == "https://billing.stripe.com/recover"
+    stripe_provider.create_portal.assert_awaited_once_with(
+        customer="cus_existing", return_url=f"{settings.STRIPE_BASE_URL}/settings/plan"
+    )
     assert user.subscription_status == "canceled"
     stripe_provider.create_session.assert_not_called()
 
@@ -618,7 +621,7 @@ async def test_portal_failure_is_async_sanitized_and_preserves_access(
     assert response.json() == {"detail": "Stripe billing unavailable"}
     synchronous_portal.assert_not_called()
     stripe_provider.create_portal.assert_awaited_once_with(
-        customer="cus_existing", return_url=f"{settings.STRIPE_BASE_URL}/settings"
+        customer="cus_existing", return_url=f"{settings.STRIPE_BASE_URL}/settings/plan"
     )
     await db_session.refresh(user)
     assert user.subscription_status == "active"

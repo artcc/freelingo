@@ -6,6 +6,35 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts')
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   output: 'standalone',
+  async redirects() {
+    return [
+      {
+        source: '/settings/appearance',
+        destination: '/settings/preferences#theme',
+        permanent: false,
+      },
+      {
+        source: '/settings/conversation',
+        destination: '/settings/studies#conversation',
+        permanent: false,
+      },
+      {
+        source: '/settings/languages',
+        destination: '/settings/studies#languages',
+        permanent: false,
+      },
+      {
+        source: '/settings/memories',
+        destination: '/settings/account#memories',
+        permanent: false,
+      },
+      {
+        source: '/settings/legal',
+        destination: '/settings/account#privacy',
+        permanent: false,
+      },
+    ]
+  },
   typescript: {
     tsconfigPath: 'tsconfig.build.json',
   },

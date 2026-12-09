@@ -1,5 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { act, cleanup, render, renderHook, screen } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  render,
+  renderHook,
+  screen,
+} from '@testing-library/react'
 import React from 'react'
 
 vi.mock('next-intl', () => ({
@@ -8,8 +14,15 @@ vi.mock('next-intl', () => ({
 }))
 
 vi.mock('next/link', () => ({
-  default: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) =>
-    <a href={href} {...props}>{children}</a>,
+  default: ({
+    href,
+    children,
+    ...props
+  }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  ),
 }))
 
 const { mockApiFetch } = vi.hoisted(() => ({ mockApiFetch: vi.fn() }))
@@ -70,11 +83,14 @@ afterEach(() => {
 })
 
 describe('billing trial lifecycle', () => {
-  it('links the low-quota upgrade action directly to the settings plan', () => {
+  it('links the low-quota upgrade action to the plan only while Stripe is enabled', () => {
     render(<FreemiumQuotaBanner feature="chat" />)
     expect(screen.getByRole('link', { name: 'freeLimit' })).toHaveAttribute(
-      'href', '/settings#plan'
+      'href',
+      '/settings/plan'
     )
+    act(() => useConfigStore.setState({ stripeEnabled: false }))
+    expect(screen.queryByRole('link')).toBeNull()
   })
 
   it('warns on the last of three free uses, before exhaustion', () => {
@@ -83,13 +99,18 @@ describe('billing trial lifecycle', () => {
     })
     render(<FreemiumQuotaBanner feature="lessons" />)
     expect(screen.getByRole('link', { name: 'freeLimit' })).toHaveAttribute(
-      'href', '/settings#plan'
+      'href',
+      '/settings/plan'
     )
     expect(screen.getByText('dailyReset')).toBeInTheDocument()
-    act(() => useFreemiumStore.setState({
-      status: { ...status, lessons_remaining: 2, lessons_limit: 3 },
-    }))
-    expect(screen.queryByRole('link', { name: 'freeLimit' })).not.toBeInTheDocument()
+    act(() =>
+      useFreemiumStore.setState({
+        status: { ...status, lessons_remaining: 2, lessons_limit: 3 },
+      })
+    )
+    expect(
+      screen.queryByRole('link', { name: 'freeLimit' })
+    ).not.toBeInTheDocument()
   })
 
   it('makes trial and Premium-only labels actionable without inventing a reset', () => {
@@ -97,22 +118,27 @@ describe('billing trial lifecycle', () => {
       status: { ...status, lessons_limit: 0 },
     })
     render(<FreemiumQuotaBanner feature="lessons" />)
-    expect(screen.getByRole('link', { name: 'requiresSubscription' })).toHaveAttribute(
-      'href', '/settings#plan'
-    )
+    expect(
+      screen.getByRole('link', { name: 'requiresSubscription' })
+    ).toHaveAttribute('href', '/settings/plan')
     expect(screen.queryByText('dailyReset')).not.toBeInTheDocument()
-    act(() => useAuthStore.getState().setUser({
-      ...user, freemium_trial_ends_at: '2026-11-20T12:00:00Z',
-    }))
-    expect(screen.getByRole('link', { name: 'trialUnlimited' })).toHaveAttribute(
-      'href', '/settings#plan'
+    act(() =>
+      useAuthStore.getState().setUser({
+        ...user,
+        freemium_trial_ends_at: '2026-11-20T12:00:00Z',
+      })
     )
+    expect(
+      screen.getByRole('link', { name: 'trialUnlimited' })
+    ).toHaveAttribute('href', '/settings/plan')
   })
 
   it('updates remaining days and removes trial access exactly at expiry', () => {
     useAuthStore.getState().setUser({
       ...user,
-      freemium_trial_ends_at: new Date(Date.now() + DAY_MS + 1_000).toISOString(),
+      freemium_trial_ends_at: new Date(
+        Date.now() + DAY_MS + 1_000
+      ).toISOString(),
     })
     render(<FreemiumQuotaBanner feature="chat" />)
     expect(screen.getByText('★ trialDaysLeft:2')).toBeInTheDocument()
@@ -130,11 +156,13 @@ describe('billing trial lifecycle', () => {
     })
     const { result } = renderHook(() => useTrialStatus())
     expect(result.current).toMatchObject({
-      freemiumTrialActive: true, trialDaysLeft: 1,
+      freemiumTrialActive: true,
+      trialDaysLeft: 1,
     })
     act(() => useConfigStore.setState({ freemiumTrialEnabled: false }))
     expect(result.current).toMatchObject({
-      freemiumTrialActive: false, trialDaysLeft: 0,
+      freemiumTrialActive: false,
+      trialDaysLeft: 0,
     })
     act(() => useConfigStore.setState({ freemiumTrialEnabled: true }))
     expect(result.current.freemiumTrialActive).toBe(true)
@@ -154,7 +182,8 @@ describe('billing trial lifecycle', () => {
   })
 
   it.each(['invalid', '2026-11-14T00:00:00Z'])(
-    'hides an invalid or expired countdown (%s)', (end) => {
+    'hides an invalid or expired countdown (%s)',
+    (end) => {
       useAuthStore.getState().setUser({
         ...user,
         freemium_trial_ends_at: end,
@@ -163,13 +192,15 @@ describe('billing trial lifecycle', () => {
       })
       const { result } = renderHook(() => useTrialStatus())
       expect(result.current).toMatchObject({
-        freemiumTrialActive: false, trialDaysLeft: 0,
+        freemiumTrialActive: false,
+        trialDaysLeft: 0,
       })
     }
   )
 
   it.each(['2026-11-15T23:59:59.500Z', '2026-11-17T23:59:59.500Z'])(
-    'refreshes at UTC replenishment without minute polling (%s)', async (time) => {
+    'refreshes at UTC replenishment without minute polling (%s)',
+    async (time) => {
       vi.setSystemTime(time)
       useFreemiumStore.setState({ lastFetch: Date.now() })
       renderHook(() => useFreemiumStatusRefresh(true))

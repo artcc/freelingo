@@ -49,6 +49,7 @@ export default function BillingSuccessPage() {
 
         for (let attempt = 0; attempt < CONFIRMATION_ATTEMPTS; attempt += 1) {
           if (obsolete()) return
+          const { preferenceRevisions } = useAuthStore.getState()
           const res = await apiFetch('/api/auth/me', {
             signal: controller.signal,
           })
@@ -56,7 +57,7 @@ export default function BillingSuccessPage() {
           const me = await res.json()
           if (obsolete()) return
           const mappedUser = mapUser(me)
-          if (!cancelled) setUser(mappedUser)
+          if (!cancelled) setUser(mappedUser, preferenceRevisions)
 
           if (isPremiumStatus(mappedUser.subscription_status)) {
             if (!cancelled) setStatus('confirmed')

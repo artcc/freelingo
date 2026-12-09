@@ -70,6 +70,7 @@ async function startReview() {
 
 beforeEach(() => {
   mockApiFetch.mockReset()
+  useAuthStore.setState({ sessionVersion: 0 })
   useLanguageStore.setState({
     activeLanguage: getLanguageByCode('en-GB')!,
     userLanguages: [],
@@ -77,8 +78,12 @@ beforeEach(() => {
     isSwitching: false,
     invalidationVersion: 0,
   })
-  useAuthStore.setState({ sessionVersion: 0 })
   mockApiFetch.mockImplementation(async (url: string) => {
+    if (url === '/api/languages')
+      return json({
+        languages: [{ target_language: 'en-GB', is_active: true }],
+        all_supported_languages: ['en-GB'],
+      })
     if (url.startsWith('/api/flashcards/library?')) return library()
     if (url === '/api/flashcards/due')
       return json({ due: [card], total: 1, cefr_level: 'A1' })
@@ -814,6 +819,10 @@ describe.each(['review', 'library'] as const)(
           await screen.findByRole('button', { name: 'Start review' })
         )
       await screen.findByText('book')
+      expect(mockApiFetch).toHaveBeenCalledWith(
+        '/api/languages',
+        expect.anything()
+      )
       await act(async () => save.resolve(json({ ...card, word: 'obsolete' })))
       expect(screen.queryByText('obsolete')).not.toBeInTheDocument()
     })

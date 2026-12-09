@@ -22,6 +22,13 @@ export function useExerciseAnalytics(feature: 'listening' | 'reading') {
   useEffect(() => reset, [reset])
   useEffect(
     () =>
+      useAuthStore.subscribe((state, previous) => {
+        if (state.sessionVersion !== previous.sessionVersion) reset()
+      }),
+    [reset]
+  )
+  useEffect(
+    () =>
       useConfigStore.subscribe((state) => {
         // Observe disabling even if React batches a subsequent reactivation.
         if (!state.analyticsEnabled) reset()

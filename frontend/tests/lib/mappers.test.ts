@@ -8,6 +8,7 @@ describe('mapUser', () => {
     username: 'john',
     display_name: 'John Doe',
     email: 'john@example.com',
+    marketing_email_opt_in: true,
     native_language: 'es',
     target_language: 'en',
     role: 'user' as const,
@@ -35,6 +36,7 @@ describe('mapUser', () => {
       username: 'john',
       displayName: 'John Doe',
       email: 'john@example.com',
+      marketing_email_opt_in: true,
       native_language: 'es',
       target_language: 'en',
       role: 'user',
@@ -110,6 +112,7 @@ describe('mapUser', () => {
 
     const user = mapUser(minimal)
 
+    expect(user.marketing_email_opt_in).toBeUndefined()
     expect(user.avatar).toBeNull()
     expect(user.is_verified).toBe(true)
     expect(user.bio).toBeNull()
@@ -121,6 +124,20 @@ describe('mapUser', () => {
     expect(user.freemium_trial_ends_at).toBeNull()
     expect(user.freemium_trial_used).toBe(false)
     expect(user.dismissed_dashboard_banner_revision).toBeNull()
+  })
+
+  it('only carries confirmed marketing preferences across responses for the same account', () => {
+    const current = mapUser(rawFull)
+    expect(mapUser({ id: 1 }, current).marketing_email_opt_in).toBe(true)
+    expect(mapUser({ id: 2 }, current).marketing_email_opt_in).toBeUndefined()
+    expect(
+      mapUser({ ...rawFull, marketing_email_opt_in: false }, current)
+        .marketing_email_opt_in
+    ).toBe(false)
+    expect(
+      mapUser({ ...rawFull, marketing_email_opt_in: 'false' })
+        .marketing_email_opt_in
+    ).toBeUndefined()
   })
 
   it.each(

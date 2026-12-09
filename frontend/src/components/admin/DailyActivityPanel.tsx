@@ -1,10 +1,8 @@
 'use client'
 
-import { useEffect, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { AdminPanel } from '@/components/admin/AdminShell'
 import { AnalyticsTable } from '@/components/admin/AnalyticsTable'
-import { apiFetch } from '@/lib/api'
 
 export interface ActivityDay {
   date: string
@@ -68,54 +66,13 @@ function DailyActivityChart({ days }: { days: ActivityDay[] }) {
   )
 }
 
-export function OverviewActivityPanel() {
-  const [days, setDays] = useState<ActivityDay[] | null>(null)
-  const [error, setError] = useState(false)
-
-  useEffect(() => {
-    const controller = new AbortController()
-    async function load() {
-      try {
-        const response = await apiFetch('/api/admin/analytics/activity', {
-          signal: controller.signal,
-          cache: 'no-store',
-        })
-        if (!response.ok) throw new Error()
-        const data: { days: ActivityDay[] } = await response.json()
-        if (!controller.signal.aborted) setDays(data.days)
-      } catch {
-        if (!controller.signal.aborted) setError(true)
-      }
-    }
-    void load()
-    return () => controller.abort()
-  }, [])
-
-  return <DailyActivityPanel days={days} error={error} />
-}
-
-export function DailyActivityPanel({
-  days,
-  error = false,
-}: {
-  days: ActivityDay[] | null
-  error?: boolean
-}) {
+export function DailyActivityPanel({ days }: { days: ActivityDay[] }) {
   const t = useTranslations('adminAnalytics')
-  const common = useTranslations('common')
   return (
     <AdminPanel title={t('daily')}>
       <div className="space-y-3 p-5">
         <p className="text-fl-muted-2 text-sm">{t('dailyDesc')}</p>
-        {error ? (
-          <p role="alert" className="text-fl-error-fg">
-            {common('errorMessage')}
-          </p>
-        ) : days ? (
-          <DailyActivityChart days={days} />
-        ) : (
-          <p role="status">{common('loading')}</p>
-        )}
+        <DailyActivityChart days={days} />
       </div>
     </AdminPanel>
   )

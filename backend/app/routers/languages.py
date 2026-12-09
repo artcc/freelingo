@@ -187,12 +187,15 @@ async def delete_language(
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ):
-    # ── Find the UserLanguage row ────────────────────────────────────────
+    # Keep add/switch from changing the target between validation and deletion.
     ul_result = await db.execute(
-        select(UserLanguage).where(
+        select(UserLanguage)
+        .where(
             UserLanguage.user_id == current_user.id,
             UserLanguage.target_language == target_language,
         )
+        .with_for_update()
+        .execution_options(populate_existing=True)
     )
     ul = ul_result.scalar_one_or_none()
     if not ul:

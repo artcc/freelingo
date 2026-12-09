@@ -51,6 +51,10 @@ let languageRequest: {
   promise: Promise<boolean>
 } | null = null
 
+function isCurrentSession(sessionVersion: number): boolean {
+  return sessionVersion === useAuthStore.getState().sessionVersion
+}
+
 // A page owns its wait, not the shared recovery of the global language snapshot.
 function waitForLanguages(
   promise: Promise<boolean>,
@@ -104,7 +108,7 @@ export const useLanguageStore = create<LanguageStore>((set, get) => ({
         requestSignal.throwIfAborted()
         if (
           requestId !== languageRequestId ||
-          sessionVersion !== useAuthStore.getState().sessionVersion
+          !isCurrentSession(sessionVersion)
         )
           return false
 
@@ -137,6 +141,7 @@ export const useLanguageStore = create<LanguageStore>((set, get) => ({
 
   switchLanguage: async (code: string): Promise<boolean> => {
     if (get().isSwitching) return false
+    const { sessionVersion } = useAuthStore.getState()
     set({ isSwitching: true })
     try {
       const signal = AbortSignal.timeout(20_000)
@@ -146,6 +151,7 @@ export const useLanguageStore = create<LanguageStore>((set, get) => ({
         body: JSON.stringify({ target_language: code }),
         signal,
       })
+      if (!isCurrentSession(sessionVersion)) return false
       signal.throwIfAborted()
       if (!res.ok) {
         // Server/proxy failures may hide a committed mutation; reconcile with GET.
@@ -153,46 +159,65 @@ export const useLanguageStore = create<LanguageStore>((set, get) => ({
         return false
       }
       get().invalidateLanguages()
-      return await get().fetchLanguages()
+      const refreshed = await get().fetchLanguages()
+      return refreshed && isCurrentSession(sessionVersion)
     } catch {
       // A lost response does not tell us whether the server applied the switch.
-      get().invalidateLanguages()
+      if (isCurrentSession(sessionVersion)) get().invalidateLanguages()
       return false
     } finally {
-      set({ isSwitching: false })
+      if (isCurrentSession(sessionVersion)) set({ isSwitching: false })
     }
   },
 
   addLanguage: async (code: string): Promise<boolean> => {
+    const { sessionVersion } = useAuthStore.getState()
     try {
       const res = await apiFetch('/api/languages', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ target_language: code }),
       })
-      if (!res.ok) return false
+      if (!res.ok || !isCurrentSession(sessionVersion)) return false
       get().invalidateLanguages()
       await get().fetchLanguages()
-      return true
+      return isCurrentSession(sessionVersion)
     } catch {
       return false
     }
   },
 
   removeLanguage: async (code: string): Promise<boolean> => {
+    const { sessionVersion } = useAuthStore.getState()
     try {
       const res = await apiFetch(`/api/languages/${encodeURIComponent(code)}`, {
         method: 'DELETE',
       })
-      if (!res.ok) return false
+      if (!res.ok || !isCurrentSession(sessionVersion)) return false
       get().invalidateLanguages()
       await get().fetchLanguages()
-      return true
+      return isCurrentSession(sessionVersion)
     } catch {
       return false
     }
   },
 }))
+
+if (typeof window !== 'undefined') {
+  useAuthStore.subscribe((state, previous) => {
+    if (state.sessionVersion === previous.sessionVersion) return
+    ++languageRequestId
+    languageRequest = null
+    useLanguageStore.setState((languages) => ({
+      activeLanguage: null,
+      userLanguages: [],
+      availableLanguageCodes: [],
+      needsRefresh: false,
+      isSwitching: false,
+      invalidationVersion: languages.invalidationVersion + 1,
+    }))
+  })
+}
 
 // A provisional switch may be rejected. Keep an operation's response until the
 // switch settles; its owner then decides whether the original context survived.

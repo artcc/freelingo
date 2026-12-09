@@ -5,11 +5,23 @@ applyTo: "backend/app/{routers,services,schemas}/admin_analytics.py, frontend/sr
 
 # Admin analytics
 
+## Page order
+
+Admin → Analytics presents the report in this order:
+
+1. Headline counts: learners who practised in the last 7 days, those who practised on at least
+   two of those days, then learners who practised in the last 30 days.
+2. Daily practice chart for the last 30 complete days.
+3. Activation by registration week, followed by retention by week of first practice.
+4. Weekly movement: new, continuing, and returning learners, alongside those who did not return.
+5. Distribution by date of last practice, followed by practice frequency.
+6. Usage by feature, with its own period selector.
+
 ## Population and time
 
 Reports cover accounts whose current role is `user`, including disabled learner accounts with
-historical activity. The enabled-account count in the operational overview is a separate account
-state. Reports describe study activity, not visits, sign-ins, time spent, or people online.
+historical activity. An enabled account does not by itself count as a practising learner.
+Reports describe study activity, not visits, sign-ins, time spent, or people online.
 
 All windows use complete UTC calendar days and exclude today. A practice day is any retained
 `progress` row, including zero-XP activity. Count the learner once per day across plans and
@@ -19,9 +31,9 @@ evidence and do not maintain a separate event history.
 
 ## Activity and cohorts
 
-- The overview shows one chart: learners who practised on each of the last 30 complete days.
+- Admin → Analytics charts the number of learners who practised on each of the last 30 complete days.
   An observed day without activity has value zero. A failed request is not an empty period.
-- The detail page shows distinct learners over 7 and 30 days and learners active on at least two
+- The page also shows distinct learners over 7 and 30 days and learners active on at least two
   different days in the last 7. Each is compared with the immediately preceding window of equal length.
 - The account distribution includes all learner accounts created before today's UTC cutoff.
   Classify each by its latest retained practice before the cutoff: 1–7 days ago, 8–30 days ago,
@@ -68,9 +80,9 @@ below apply to both counts; completing two actions on the same day does not qual
 
 ## Query lifecycle
 
-The overview requests only its operational stats and the daily series. The detail response includes
-that same cached series with the same UTC cutoff as the rest of the report, including when a range
-change crosses midnight. No shared navigation, learner request, polling loop, or
+The Analytics page gets the daily series from the report response. The series uses the same UTC
+cutoff as the rest of the report, including when a range change crosses midnight.
+No shared navigation, learner request, polling loop, or
 scheduled job computes these reports. The backend requires an authenticated administrator before
 reading any cached data; responses contain only aggregate dates and counts, never identities,
 answers, or conversation text.

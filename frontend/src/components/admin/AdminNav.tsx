@@ -2,36 +2,40 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import {
   ChartNoAxesColumn,
-  LayoutDashboard,
+  Mail,
   MessageSquareText,
   Settings,
   Star,
   Users,
 } from 'lucide-react'
 
-const items = [
-  { href: '/admin', key: 'overview', icon: LayoutDashboard },
+const sections = [
   { href: '/admin/analytics', key: 'analytics', icon: ChartNoAxesColumn },
   { href: '/admin/users', key: 'users', icon: Users },
   { href: '/admin/feedback', key: 'feedback', icon: MessageSquareText },
   { href: '/admin/reviews', key: 'reviews', icon: Star },
+  { href: '/admin/marketing', key: 'marketing', icon: Mail },
   { href: '/admin/system', key: 'system', icon: Settings },
 ] as const
 
 export function AdminNav() {
   const pathname = usePathname()
+  const locale = useLocale()
   const t = useTranslations('admin')
+  const collator = new Intl.Collator(locale)
+  const sortedSections = sections
+    .map((item) => ({ ...item, label: t(item.key) }))
+    .sort((a, b) => collator.compare(a.label, b.label))
 
   return (
     <div className="border-fl-border bg-fl-surface flex flex-wrap items-center gap-1 border p-1">
-      {items.map((item) => {
+      {sortedSections.map((item) => {
         const Icon = item.icon
         const active =
-          pathname === item.href ||
-          (item.href !== '/admin' && pathname.startsWith(`${item.href}/`))
+          pathname === item.href || pathname.startsWith(`${item.href}/`)
         return (
           <Link
             key={item.href}
@@ -45,7 +49,7 @@ export function AdminNav() {
             }`}
           >
             <Icon className="size-3.5" aria-hidden="true" />
-            {t(item.key)}
+            {item.label}
           </Link>
         )
       })}

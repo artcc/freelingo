@@ -83,7 +83,10 @@ describe('Landing FAQ', () => {
         })
       )
       expect(app).toHaveTextContent(
-        catalog.faq.a_language.replace('{languages}', list).replace(/\s+/g, ' ')
+        catalog.faq.a_language
+          .replace('{languages}', list)
+          .replace(/<\/?languagesLink>/g, '')
+          .replace(/\s+/g, ' ')
       )
       expect(landing.textContent).not.toContain('{languages}')
       expect(app.textContent).not.toContain('{languages}')

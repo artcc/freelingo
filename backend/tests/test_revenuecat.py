@@ -711,7 +711,7 @@ async def test_portal_provider_failure_uses_only_linked_stripe_customer(
         assert response.json() == {"url": "https://billing.stripe.com/session/test"}
         portal.assert_awaited_once_with(
             customer=stripe_customer_id,
-            return_url=f"{settings.STRIPE_BASE_URL}/settings",
+            return_url=f"{settings.STRIPE_BASE_URL}/settings/plan",
         )
     else:
         assert response.status_code == 503

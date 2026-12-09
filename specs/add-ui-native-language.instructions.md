@@ -85,7 +85,8 @@ do not infer region from an unrelated target-language mapping or reporting count
 - `frontend/src/instrumentation-client.ts`: initial browser detection using the shared inventory.
 - `frontend/src/middleware.ts` and `src/i18n/request.ts`: negotiation, request forwarding, and catalog
   resolution. A new short code normally reuses these algorithms; variants require explicit review.
-- `frontend/src/components/settings/ProfileSection.tsx`: interface options and save behavior.
+- `frontend/src/components/settings/LanguagePreference.tsx`: interface options and save behavior
+  at `/settings/preferences#interface`.
 - `backend/app/schemas/auth.py`: `SUPPORTED_UI_LOCALES`.
 - `frontend/src/lib/seo.ts`: `OPEN_GRAPH_LOCALES`.
 - Announcement registrations described below.
@@ -94,8 +95,8 @@ do not infer region from an unrelated target-language mapping or reporting count
 
 - `backend/app/schemas/auth.py`: `SUPPORTED_LANGUAGES`, used by registration and profile validation.
 - `backend/app/schemas/admin.py`: administrative creation imports the native inventory from `schemas/auth.py`.
-- Public registration, Settings, and administrative user creation share the frontend native-language
-  options. Update that inventory and keep each selector bound to it.
+- Public registration, `LanguagePreference` at `/settings/preferences#native-language`, and administrative
+  user creation share the frontend native-language options. Keep each selector bound to that inventory.
 - `backend/app/services/language_helpers.py`: `_NATIVE_LANGUAGE_NAMES`.
 
 Keep backend and frontend inventories aligned for each role. Public registration, profile updates,
@@ -150,7 +151,7 @@ not permission to ship incomplete catalogs; distinguish fallback verification fr
 ## 5. Preserve account and locale behavior
 
 Follow the platform contract for cookie/header negotiation, initial server rendering, and Settings
-save/reload behavior. Verify the new language across first visit, registration, login, session
+save and locale refresh behavior. Verify the new language across first visit, registration, login, session
 restoration, profile edits, and administrative user creation as applicable.
 
 Current boundaries that an addition must account for:
@@ -161,7 +162,7 @@ Current boundaries that an addition must account for:
 - Login and session restoration load the stored `ui_locale` but do not automatically apply it to
   the rendered locale or cookies. Logout retains locale cookies.
 - Settings updates `NEXT_LOCALE` and `LOCALE_DETECTED` only after a successful save in the current
-  account session, and reloads when the selected UI differs from the rendered locale.
+  account session. Refreshing the interface locale must preserve unsaved edits in other controls.
 - The current UI has no automatic/reset-to-browser locale option.
 
 Do not silently change account-versus-device precedence, defaults, or synchronization as part of a
