@@ -1,5 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import React from 'react'
 
 vi.mock('next-intl', () => ({
@@ -76,7 +83,7 @@ const stats = {
   per_language: [],
 }
 
-describe('AdminUserStatsPage subscription visibility', () => {
+describe('AdminUserStatsPage', () => {
   beforeEach(() => {
     mockApiFetch.mockReset()
     mockApiFetch.mockImplementation(async (url: string) => {
@@ -111,4 +118,34 @@ describe('AdminUserStatsPage subscription visibility', () => {
     expect(screen.getByText('subscriptionOverride')).toBeDefined()
     expect(screen.getByText('cus_test')).toBeDefined()
   })
+
+  it.each(['unverifyEmail', 'subscriptionConfirm'])(
+    'locks the %s confirmation while the change is pending',
+    async (action) => {
+      useConfigStore.setState({ stripeEnabled: true })
+      render(<AdminUserStatsPage />)
+      if (action === 'unverifyEmail') {
+        fireEvent.click(await screen.findByRole('button', { name: action }))
+      } else {
+        fireEvent.click(
+          await screen.findByRole('button', { name: 'tabSubscription' })
+        )
+        fireEvent.change(screen.getByLabelText('subscriptionOverride'), {
+          target: { value: 'none' },
+        })
+      }
+
+      const request = Promise.withResolvers<Response>()
+      mockApiFetch.mockReturnValueOnce(request.promise)
+      const dialog = within(screen.getByRole('alertdialog'))
+      const confirm = dialog.getByRole('button', { name: action })
+      fireEvent.click(confirm)
+      expect(confirm).toBeDisabled()
+      expect(dialog.getByRole('button', { name: 'cancel' })).toBeDisabled()
+      fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' })
+      expect(confirm).toBeInTheDocument()
+      await act(async () => request.resolve(jsonResponse(user)))
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    }
+  )
 })

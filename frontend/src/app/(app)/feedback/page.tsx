@@ -1,10 +1,11 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { apiFetch } from '@/lib/api'
 import { useAuthStore } from '@/store/auth'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { Modal, ModalClose, ModalTitle } from '@/components/ui/modal'
 import { PageLoading } from '@/components/ui/page-loading'
 import { Pagination } from '@/components/ui/pagination'
 import { AdminAuthorBadge } from '@/components/feedback/AdminAuthorBadge'
@@ -94,10 +95,16 @@ interface CreateModalProps {
 
 function CreateModal({ type, onClose, onCreated }: CreateModalProps) {
   const t = useTranslations('feedback')
+  const tCommon = useTranslations('common')
+  const formId = useId()
+  const titleInput = useRef<HTMLInputElement>(null)
+  const request = useRef<AbortController | null>(null)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
-  const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState('')
+  const [status, setStatus] = useState<
+    'idle' | 'submitting' | 'rejected' | 'unknown'
+  >('idle')
+  const submitting = status === 'submitting'
 
   const inputCls =
     'w-full bg-fl-bg border border-fl-border px-4 py-3 font-mono text-xs text-fl-fg placeholder:text-fl-muted-4 focus:outline-none focus:border-fl-border-2 transition-colors resize-none'
@@ -106,11 +113,18 @@ function CreateModal({ type, onClose, onCreated }: CreateModalProps) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    setError('')
-    setSubmitting(true)
+    if (request.current || status === 'unknown') return
+    const controller = new AbortController()
+    request.current = controller
+    setStatus('submitting')
     try {
+      const signal = AbortSignal.any([
+        controller.signal,
+        AbortSignal.timeout(20_000),
+      ])
       const res = await apiFetch('/api/feedback', {
         method: 'POST',
+        signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           type,
@@ -118,68 +132,78 @@ function CreateModal({ type, onClose, onCreated }: CreateModalProps) {
           description: description.trim(),
         }),
       })
-      if (!res.ok) throw new Error()
-      onCreated()
+      signal.throwIfAborted()
+      if (!res.ok) {
+        setStatus(
+          res.status === 408 || res.status >= 500 ? 'unknown' : 'rejected'
+        )
+        return
+      }
     } catch {
-      setError(t('errorSubmit'))
+      if (!controller.signal.aborted) setStatus('unknown')
+      return
     } finally {
-      setSubmitting(false)
+      request.current = null
     }
+    setStatus('idle')
+    onCreated()
   }
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  useEffect(() => () => request.current?.abort(), [])
 
   return (
-    <div
-      className="fixed inset-0 z-[200] flex items-center justify-center p-4"
-      style={{
-        backgroundColor: 'rgba(0,0,0,0.7)',
-        backdropFilter: 'blur(2px)',
-      }}
-      onClick={onClose}
+    <Modal
+      open
+      onClose={onClose}
+      busy={submitting}
+      size="form"
+      initialFocus={titleInput}
     >
-      <div
-        className="border-fl-border bg-fl-surface w-full max-w-md border shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="border-fl-border flex items-center justify-between border-b px-6 py-4">
-          <div className="flex items-center gap-2">
-            <span className="text-fl-label text-fl-muted-2">●</span>
-            <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
-              {type === 'feature'
-                ? t('modalCreateTitleFeature')
-                : t('modalCreateTitleBug')}
-            </span>
-          </div>
-          <button
-            onClick={onClose}
-            className="text-fl-label text-fl-muted-2 hover:text-fl-fg font-mono transition-colors"
-          >
-            ✕
-          </button>
+      <div className="border-fl-border flex shrink-0 items-center justify-between border-b px-6 py-4">
+        <div className="flex items-center gap-2">
+          <span aria-hidden="true" className="text-fl-label text-fl-muted-2">
+            ●
+          </span>
+          <ModalTitle className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+            {type === 'feature'
+              ? t('modalCreateTitleFeature')
+              : t('modalCreateTitleBug')}
+          </ModalTitle>
         </div>
-
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-3 p-6">
-          {error && (
-            <div className="border-fl-error/40 text-fl-error border px-4 py-3 font-mono text-xs">
-              ✕ {error}
+        <ModalClose
+          disabled={submitting}
+          aria-label={tCommon('close')}
+          className="fl-btn-icon"
+        >
+          ✕
+        </ModalClose>
+      </div>
+      <form onSubmit={handleSubmit} className="flex min-h-0 flex-col">
+        <div className="fl-modal-body space-y-3 p-6">
+          {(status === 'rejected' || status === 'unknown') && (
+            <div
+              role="alert"
+              className="border-fl-error/40 text-fl-error border px-4 py-3 font-mono text-xs"
+            >
+              {status === 'unknown'
+                ? tCommon('submissionUnknown')
+                : t('errorSubmit')}
             </div>
           )}
           <div>
-            <label className="text-fl-muted-2 mb-1 block font-mono text-xs tracking-widest uppercase">
+            <label
+              htmlFor={`${formId}-title`}
+              className="text-fl-muted-2 mb-1 block font-mono text-xs tracking-widest uppercase"
+            >
               {t('labelTitle')}
             </label>
             <input
+              id={`${formId}-title`}
+              ref={titleInput}
               type="text"
               required
+              disabled={submitting}
+              readOnly={status === 'unknown'}
               maxLength={200}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -189,15 +213,20 @@ function CreateModal({ type, onClose, onCreated }: CreateModalProps) {
                   : t('placeholderTitleBug')
               }
               className={inputCls}
-              autoFocus
             />
           </div>
           <div>
-            <label className="text-fl-muted-2 mb-1 block font-mono text-xs tracking-widest uppercase">
+            <label
+              htmlFor={`${formId}-description`}
+              className="text-fl-muted-2 mb-1 block font-mono text-xs tracking-widest uppercase"
+            >
               {t('labelDescription')}
             </label>
             <textarea
+              id={`${formId}-description`}
               required
+              disabled={submitting}
+              readOnly={status === 'unknown'}
               maxLength={5000}
               rows={5}
               value={description}
@@ -210,25 +239,24 @@ function CreateModal({ type, onClose, onCreated }: CreateModalProps) {
               className={textareaCls}
             />
           </div>
-          <div className="flex gap-2 pt-1">
-            <button
-              type="button"
-              onClick={onClose}
-              className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 flex-1 border px-4 py-3 font-mono text-xs tracking-widest uppercase transition-colors"
-            >
-              {t('cancel')}
-            </button>
+        </div>
+        <div className="flex shrink-0 gap-2 px-6 pb-6">
+          <ModalClose disabled={submitting} className="fl-btn-secondary flex-1">
+            {status === 'unknown' ? tCommon('close') : t('cancel')}
+          </ModalClose>
+          {status !== 'unknown' && (
             <button
               type="submit"
               disabled={submitting}
-              className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 flex-1 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-50"
+              aria-busy={submitting}
+              className="fl-btn-primary flex-1"
             >
               {submitting ? t('submitting') : t('submit')}
             </button>
-          </div>
-        </form>
-      </div>
-    </div>
+          )}
+        </div>
+      </form>
+    </Modal>
   )
 }
 
@@ -266,6 +294,8 @@ function DetailView({
   const [deletePendingComment, setDeletePendingComment] =
     useState<FeedbackComment | null>(null)
   const [deleteEntryPending, setDeleteEntryPending] = useState(false)
+  const [deleting, setDeleting] = useState(false)
+  const [deleteError, setDeleteError] = useState('')
   const [voting, setVoting] = useState(false)
   const [error, setError] = useState('')
 
@@ -330,20 +360,59 @@ function DetailView({
     }
   }
 
-  async function handleDeleteComment(comment: FeedbackComment) {
-    await apiFetch(`/api/feedback/${entry.id}/comments/${comment.id}`, {
-      method: 'DELETE',
-    })
-    setComments((prev) => prev.filter((c) => c.id !== comment.id))
-    setEntry((e) => ({ ...e, comment_count: Math.max(0, e.comment_count - 1) }))
-    setDeletePendingComment(null)
-  }
-
-  async function handleDeleteEntry() {
-    await apiFetch(`/api/feedback/${entry.id}`, { method: 'DELETE' })
-    setDeleteEntryPending(false)
-    onEntryDeleted(entry.id)
-    onBack()
+  async function confirmDelete() {
+    if (deleting || (!deletePendingComment && !deleteEntryPending)) return
+    const commentId = deletePendingComment?.id
+    const url = `/api/feedback/${entry.id}`
+    setDeleting(true)
+    setDeleteError('')
+    try {
+      const res = await apiFetch(
+        commentId !== undefined ? `${url}/comments/${commentId}` : url,
+        { method: 'DELETE' }
+      )
+      if (res.status === 404) {
+        const current = await apiFetch(url)
+        if (current.status === 404) {
+          setDeleteEntryPending(false)
+          setDeletePendingComment(null)
+          onEntryDeleted(entry.id)
+          onBack()
+          return
+        }
+        if (!current.ok) throw new Error()
+        const latest = (await current.json()) as FeedbackEntry & {
+          comments: FeedbackComment[]
+        }
+        if (
+          commentId !== undefined &&
+          !latest.comments.some((comment) => comment.id === commentId)
+        ) {
+          setEntry(latest)
+          setComments(latest.comments)
+          setDeletePendingComment(null)
+          return
+        }
+        throw new Error()
+      }
+      if (!res.ok) throw new Error()
+      if (commentId !== undefined) {
+        setComments((prev) => prev.filter((c) => c.id !== commentId))
+        setEntry((e) => ({
+          ...e,
+          comment_count: Math.max(0, e.comment_count - 1),
+        }))
+        setDeletePendingComment(null)
+      } else {
+        setDeleteEntryPending(false)
+        onEntryDeleted(entry.id)
+        onBack()
+      }
+    } catch {
+      setDeleteError(t('errorSubmit'))
+    } finally {
+      setDeleting(false)
+    }
   }
 
   const statusLabel = getStatusLabel(entry.status)
@@ -351,10 +420,7 @@ function DetailView({
   return (
     <div className="space-y-4">
       {/* Back */}
-      <button
-        onClick={onBack}
-        className="text-fl-label text-fl-muted-1 hover:text-fl-fg font-mono tracking-widest uppercase transition-colors"
-      >
+      <button onClick={onBack} className="fl-btn-text">
         {t('backToList')}
       </button>
 
@@ -383,20 +449,31 @@ function DetailView({
               <button
                 onClick={handleVote}
                 disabled={voting}
-                className={`border px-3 py-1 font-mono text-xs tracking-widest uppercase transition-colors disabled:opacity-50 ${
-                  entry.voted_by_me
-                    ? 'border-fl-accent/60 text-fl-accent bg-fl-accent/10'
-                    : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'
-                }`}
+                aria-pressed={entry.voted_by_me}
+                aria-busy={voting}
+                aria-label={t(
+                  entry.voted_by_me ? 'removeVoteAction' : 'voteAction'
+                )}
+                aria-describedby="feedback-detail-votes"
+                className="fl-btn-secondary fl-btn-compact"
               >
-                ▲ {entry.vote_count}
+                <span aria-hidden="true">{entry.voted_by_me ? '✓' : '▲'}</span>
+                <span id="feedback-detail-votes">
+                  {entry.vote_count === 1
+                    ? t('vote')
+                    : t('votes', { count: entry.vote_count })}
+                </span>
               </button>
             )}
             {/* Delete — author or admin */}
             {(currentUserId === entry.author.id || isAdmin) && (
               <button
-                onClick={() => setDeleteEntryPending(true)}
-                className="border-fl-error/30 text-fl-error-fg hover:border-fl-error ml-auto border px-3 py-1 font-mono text-xs tracking-widest uppercase transition-colors"
+                onClick={() => {
+                  setDeleteError('')
+                  setDeleteEntryPending(true)
+                }}
+                aria-label={`${t('deleteEntryConfirmTitle')}: ${entry.title}`}
+                className="fl-btn-danger-outline fl-btn-compact ml-auto"
               >
                 {t('deleteEntry')}
               </button>
@@ -421,14 +498,22 @@ function DetailView({
                   </span>
                   {currentUserId === c.author.id && (
                     <button
-                      onClick={() => setDeletePendingComment(c)}
-                      className="text-fl-muted-4 hover:text-fl-error-fg font-mono text-xs tracking-widest uppercase transition-colors"
+                      onClick={() => {
+                        setDeleteError('')
+                        setDeletePendingComment(c)
+                      }}
+                      aria-label={`${t('deleteCommentConfirmTitle')}: ${c.author.display_name}`}
+                      aria-describedby={`feedback-comment-${c.id}`}
+                      className="fl-btn-danger-outline fl-btn-compact"
                     >
                       {t('deleteComment')}
                     </button>
                   )}
                 </div>
-                <p className="text-fl-muted-1 font-mono text-xs leading-relaxed whitespace-pre-wrap">
+                <p
+                  id={`feedback-comment-${c.id}`}
+                  className="text-fl-muted-1 font-mono text-xs leading-relaxed whitespace-pre-wrap"
+                >
                   {c.body}
                 </p>
               </div>
@@ -457,35 +542,38 @@ function DetailView({
           <button
             type="submit"
             disabled={postingComment || !commentBody.trim()}
-            className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 border px-4 py-2 font-mono text-sm tracking-widest uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-30"
+            aria-busy={postingComment}
+            className="fl-btn-primary"
           >
             {postingComment ? t('postingComment') : t('postComment')}
           </button>
         </form>
       </div>
 
-      {/* Confirm delete entry */}
+      {/* Confirm deletion */}
       <ConfirmDialog
-        open={deleteEntryPending}
-        title={t('deleteEntryConfirmTitle')}
-        message={t('deleteEntryConfirmMessage')}
-        confirmLabel={t('deleteEntryConfirm')}
+        open={deleteEntryPending || deletePendingComment !== null}
+        title={t(
+          deletePendingComment
+            ? 'deleteCommentConfirmTitle'
+            : 'deleteEntryConfirmTitle'
+        )}
+        message={t(
+          deletePendingComment
+            ? 'deleteCommentConfirmMessage'
+            : 'deleteEntryConfirmMessage'
+        )}
+        confirmLabel={t(
+          deletePendingComment ? 'deleteCommentConfirm' : 'deleteEntryConfirm'
+        )}
         danger
-        onConfirm={handleDeleteEntry}
-        onCancel={() => setDeleteEntryPending(false)}
-      />
-
-      {/* Confirm delete comment */}
-      <ConfirmDialog
-        open={deletePendingComment !== null}
-        title={t('deleteCommentConfirmTitle')}
-        message={t('deleteCommentConfirmMessage')}
-        confirmLabel={t('deleteCommentConfirm')}
-        danger
-        onConfirm={() =>
-          deletePendingComment && handleDeleteComment(deletePendingComment)
-        }
-        onCancel={() => setDeletePendingComment(null)}
+        confirming={deleting}
+        error={deleteError}
+        onConfirm={confirmDelete}
+        onCancel={() => {
+          setDeleteEntryPending(false)
+          setDeletePendingComment(null)
+        }}
       />
     </div>
   )
@@ -503,6 +591,7 @@ export default function FeedbackPage() {
 function FeedbackContent() {
   const t = useTranslations('feedback')
   const tCommon = useTranslations('common')
+  const tAdmin = useTranslations('admin')
   const locale = useLocale()
   const currentUserId = useAuthStore((s) => s.user?.id)
   const isAdmin = useAuthStore((s) => s.user?.role === 'admin')
@@ -527,6 +616,7 @@ function FeedbackContent() {
 
   // Delete confirm (from list)
   const [deletePending, setDeletePending] = useState<FeedbackEntry | null>(null)
+  const [deleteError, setDeleteError] = useState('')
 
   const loadEntries = useCallback(
     async (
@@ -631,6 +721,7 @@ function FeedbackContent() {
     if (deletingId !== null || loading) return
     const owner = loadController.current
     setDeletingId(entry.id)
+    setDeleteError('')
     try {
       const res = await apiFetch(`/api/feedback/${entry.id}`, {
         method: 'DELETE',
@@ -641,7 +732,7 @@ function FeedbackContent() {
       if (loadController.current === owner) handleEntryDeleted(entry.id)
       else setReload((value) => value + 1)
     } catch {
-      if (loadController.current === owner) setError(t('errorSubmit'))
+      if (loadController.current) setDeleteError(tAdmin('feedbackDeleteError'))
     } finally {
       if (loadController.current) setDeletingId(null)
     }
@@ -696,15 +787,16 @@ function FeedbackContent() {
       </div>
 
       {/* Tabs */}
-      <div className="border-fl-border flex border-b">
+      <div className="border-fl-border flex flex-wrap items-center border-b">
         {(['feature', 'bug'] as Tab[]).map((tabOption) => (
           <button
             key={tabOption}
+            aria-pressed={tab === tabOption}
             onClick={() => {
               setPage(0)
               setTab(tabOption)
             }}
-            className={`-mb-px border-b-2 px-5 py-2 font-mono text-xs tracking-widest uppercase transition-colors ${
+            className={`-mb-px min-h-11 border-b-2 px-4 py-2 text-sm font-semibold transition-colors ${
               tab === tabOption
                 ? 'border-fl-fg text-fl-fg'
                 : 'text-fl-muted-2 hover:text-fl-fg border-transparent'
@@ -716,7 +808,7 @@ function FeedbackContent() {
         <div className="flex-1" />
         <button
           onClick={() => setShowCreate(true)}
-          className="text-fl-muted-1 hover:text-fl-fg px-4 py-2 font-mono text-sm tracking-widest uppercase transition-colors"
+          className="fl-btn-secondary fl-btn-compact"
         >
           {tab === 'feature' ? t('newFeature') : t('newBug')}
         </button>
@@ -730,16 +822,14 @@ function FeedbackContent() {
         {(['votes', 'date'] as SortOption[]).map((s) => (
           <button
             key={s}
+            aria-pressed={sort === s}
             onClick={() => {
               setPage(0)
               setSort(s)
             }}
-            className={`border px-3 py-1 font-mono text-xs tracking-widest uppercase transition-colors ${
-              sort === s
-                ? 'border-fl-fg/40 text-fl-fg'
-                : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'
-            }`}
+            className="fl-btn-secondary fl-btn-compact"
           >
+            {sort === s && <span aria-hidden="true">✓</span>}
             {s === 'votes' ? t('sortVotes') : t('sortDate')}
           </button>
         ))}
@@ -748,6 +838,7 @@ function FeedbackContent() {
           {t('filterStatus')}
         </span>
         <select
+          aria-label={t('filterStatus')}
           value={statusFilter}
           onChange={(e) => {
             setPage(0)
@@ -770,7 +861,7 @@ function FeedbackContent() {
           <button
             onClick={() => loadEntries(page, tab, sort, statusFilter)}
             disabled={loading}
-            className="ml-3 underline disabled:opacity-50"
+            className="fl-btn-text fl-btn-compact ml-3"
           >
             {tCommon('retry')}
           </button>
@@ -802,21 +893,16 @@ function FeedbackContent() {
               return (
                 <div
                   key={entry.id}
-                  className={`hover:bg-fl-surface-2 flex cursor-pointer gap-4 px-5 py-4 transition-colors ${
+                  className={`flex gap-4 px-5 py-4 ${
                     i < entries.length - 1 ? 'border-fl-border border-b' : ''
                   }`}
-                  onClick={() => setSelectedEntry(entry)}
                 >
                   {/* Vote column — only for features */}
                   {entry.type === 'feature' && (
-                    <div
-                      className="flex shrink-0 flex-col items-center gap-0.5 pt-0.5"
-                      onClick={(e) => e.stopPropagation()}
-                    >
+                    <div className="flex shrink-0 flex-col items-center gap-0.5 pt-0.5">
                       <button
                         disabled={loading || votingId !== null}
-                        onClick={async (e) => {
-                          e.stopPropagation()
+                        onClick={async () => {
                           if (loading || votingId !== null) return
                           const owner = loadController.current
                           const sessionVersion =
@@ -854,15 +940,14 @@ function FeedbackContent() {
                             if (loadController.current) setVotingId(null)
                           }
                         }}
-                        className={`border px-2 py-1 font-mono text-sm leading-none transition-colors ${
-                          entry.voted_by_me
-                            ? 'border-fl-accent/60 text-fl-accent bg-fl-accent/10'
-                            : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'
-                        }`}
+                        className="fl-btn-secondary fl-btn-compact"
                         title={voteLabel}
                         aria-label={voteLabel}
+                        aria-describedby={`feedback-title-${entry.id}`}
+                        aria-pressed={entry.voted_by_me}
+                        aria-busy={votingId === entry.id}
                       >
-                        ▲
+                        {entry.voted_by_me ? '✓' : '▲'}
                       </button>
                       <span className="text-fl-label text-fl-muted-2 font-mono tabular-nums">
                         {entry.vote_count}
@@ -875,9 +960,14 @@ function FeedbackContent() {
                   {/* Content */}
                   <div className="min-w-0 flex-1 space-y-1.5">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-fl-fg truncate font-mono text-sm font-semibold">
+                      <button
+                        id={`feedback-title-${entry.id}`}
+                        type="button"
+                        onClick={() => setSelectedEntry(entry)}
+                        className="text-fl-fg min-h-11 max-w-full grow text-left text-sm font-semibold wrap-anywhere underline underline-offset-4"
+                      >
                         {entry.title}
-                      </span>
+                      </button>
                       <StatusBadge
                         status={entry.status}
                         label={getStatusLabel(entry.status)}
@@ -910,11 +1000,12 @@ function FeedbackContent() {
                       {canDelete && (
                         <button
                           disabled={loading || deletingId !== null}
-                          onClick={(e) => {
-                            e.stopPropagation()
+                          onClick={() => {
+                            setDeleteError('')
                             setDeletePending(entry)
                           }}
-                          className="text-fl-muted-4 hover:text-fl-error-fg ml-auto font-mono text-xs tracking-widest uppercase transition-colors"
+                          aria-label={`${t('deleteEntryConfirmTitle')}: ${entry.title}`}
+                          className="fl-btn-danger-outline fl-btn-compact ml-auto"
                         >
                           {t('deleteEntry')}
                         </button>
@@ -959,8 +1050,12 @@ function FeedbackContent() {
         confirmLabel={t('deleteEntryConfirm')}
         danger
         confirming={deletingId !== null}
+        error={deleteError}
         onConfirm={() => deletePending && handleDeleteFromList(deletePending)}
-        onCancel={() => setDeletePending(null)}
+        onCancel={() => {
+          setDeleteError('')
+          setDeletePending(null)
+        }}
       />
     </div>
   )

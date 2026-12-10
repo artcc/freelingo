@@ -219,10 +219,7 @@ function ProgressLoadError({ onRetry }: { onRetry: () => void }) {
       <p role="alert" className="text-fl-muted-1">
         {t('errorMessage')}
       </p>
-      <button
-        className="border-fl-border text-fl-fg hover:bg-fl-surface-2 border px-4 py-2 text-sm"
-        onClick={onRetry}
-      >
+      <button className="fl-btn-secondary" onClick={onRetry}>
         {t('retry')}
       </button>
     </div>
@@ -458,10 +455,7 @@ function ProgressContent({
               <p className="text-fl-muted-2 text-sm leading-relaxed">
                 {t('noCompetencies')}
               </p>
-              <Link
-                href="/plan"
-                className="text-fl-accent mt-4 inline-block text-sm font-medium hover:underline"
-              >
+              <Link href="/plan" className="fl-btn-text mt-4">
                 {t('goToMyPlan')}
               </Link>
             </div>
@@ -497,6 +491,7 @@ function ProgressContent({
                   : 'border-fl-border text-fl-muted-3 hover:border-fl-border-2 hover:text-fl-fg'
               }`}
             >
+              {!showAllLevels && <span aria-hidden="true">✓ </span>}
               {t('currentLevelOnly')}
             </button>
             <button
@@ -508,6 +503,7 @@ function ProgressContent({
                   : 'border-fl-border text-fl-muted-3 hover:border-fl-border-2 hover:text-fl-fg'
               }`}
             >
+              {showAllLevels && <span aria-hidden="true">✓ </span>}
               {t('allLevels')}
             </button>
           </div>

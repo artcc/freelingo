@@ -538,8 +538,10 @@ describe('grammar library and captured resource context', () => {
     expect(
       await screen.findByRole('heading', { name: 'noPlanTitle' })
     ).toBeVisible()
-    fireEvent.click(screen.getByRole('button', { name: 'startAssessment' }))
-    expect(push).toHaveBeenCalledWith('/assessment')
+    expect(screen.getByRole('link', { name: 'startAssessment' })).toHaveAttribute(
+      'href',
+      '/assessment'
+    )
     expect(screen.queryByText('empty')).not.toBeInTheDocument()
   })
 
@@ -892,11 +894,13 @@ describe('grammar creation recovery', () => {
         study_plan_id: 99,
       })
     render(<PracticeCatalog topicId="7" />)
-    expect(
-      await screen.findByRole('link', { name: 'continue' })
-    ).toHaveAttribute('href', `/grammar-practice/sessions/${id}`)
-    expect(screen.getByRole('button', { name: 'generate' })).toBeEnabled()
-    fireEvent.click(screen.getByRole('button', { name: 'generate' }))
+    const resume = await screen.findByRole('link', { name: 'continue' })
+    expect(resume).toHaveAttribute('href', `/grammar-practice/sessions/${id}`)
+    expect(resume).toHaveClass('fl-btn-primary')
+    const generate = screen.getByRole('button', { name: 'generate' })
+    expect(generate).toHaveClass('fl-btn-secondary')
+    expect(generate).toBeEnabled()
+    fireEvent.click(generate)
     await waitFor(() =>
       expect(push).toHaveBeenCalledWith(
         '/grammar-practice/sessions/new-plan-session'

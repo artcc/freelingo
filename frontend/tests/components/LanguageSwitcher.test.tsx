@@ -114,6 +114,49 @@ describe('LanguageSwitcher', () => {
     expect(screen.getByRole('status')).toHaveClass('motion-reduce:animate-none')
   })
 
+  it('reconciles a stale snapshot without reporting an error', async () => {
+    const fetchLanguages = vi.fn().mockResolvedValue(true)
+    seedStore({ needsRefresh: true, fetchLanguages })
+    render(<LanguageSwitcher />)
+    await waitFor(() => expect(fetchLanguages).toHaveBeenCalledTimes(2))
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'retry' })).toBeNull()
+    expect(useLanguageStore.getState().switchLanguage).not.toHaveBeenCalled()
+  })
+
+  it('reports a failed reconciliation and retries the lookup', async () => {
+    const fetchLanguages = vi
+      .fn()
+      .mockResolvedValueOnce(true)
+      .mockResolvedValueOnce(false)
+      .mockResolvedValueOnce(true)
+    seedStore({ needsRefresh: true, fetchLanguages })
+    render(<LanguageSwitcher />)
+    fireEvent.click(await screen.findByRole('button', { name: 'retry' }))
+    await waitFor(() => expect(fetchLanguages).toHaveBeenCalledTimes(3))
+    expect(useLanguageStore.getState().switchLanguage).not.toHaveBeenCalled()
+  })
+
+  it('uses a fresh summary loaded by another consumer after its own lookup failed', async () => {
+    const fetchLanguages = vi.fn().mockResolvedValue(false)
+    seedStore({
+      availableLanguageCodes: [],
+      fetchLanguages,
+    })
+    render(<LanguageSwitcher />)
+    await waitFor(() => expect(fetchLanguages).toHaveBeenCalledOnce())
+    expect(screen.getByRole('button')).toBeDisabled()
+
+    act(() => {
+      useLanguageStore.setState({
+        availableLanguageCodes: ['en-US', 'es-ES'],
+      })
+    })
+    expect(screen.getByRole('button')).toBeEnabled()
+    fireEvent.click(screen.getByRole('button'))
+    expect(screen.getByRole('link', { name: 'addLanguage' })).toBeVisible()
+  })
+
   it('shows an initial lookup failure and retries without treating it as an empty account', async () => {
     const fetchLanguages = vi
       .fn()
@@ -222,15 +265,48 @@ describe('LanguageSwitcher', () => {
     expect(screen.queryByText('B1')).toBeNull()
   })
 
-  it('does not open dropdown when only one language', () => {
+  it('offers the add form below the only study language when another is enabled', async () => {
     render(<LanguageSwitcher />)
     const button = screen.getByRole('button')
+    await waitFor(() => expect(button).toBeEnabled())
     fireEvent.click(button)
-    // Dropdown shouldn't appear — only 1 language
-    expect(screen.queryByText('en-GB')).toBeNull()
+    expect(screen.getByRole('button', { pressed: true })).toBeVisible()
+    expect(screen.getByRole('link', { name: 'addLanguage' })).toHaveAttribute(
+      'href',
+      '/settings/studies?addLanguage=1#languages'
+    )
+    expect(useLanguageStore.getState().addLanguage).not.toHaveBeenCalled()
   })
 
-  it('opens dropdown when multiple languages exist', () => {
+  it('keeps a single language as an indicator if no other supported language is enabled', async () => {
+    seedStore({ availableLanguageCodes: ['en-US', 'unknown'] })
+    await act(async () => {
+      render(<LanguageSwitcher />)
+    })
+    expect(screen.getByRole('button')).toBeDisabled()
+    expect(screen.queryByRole('link')).toBeNull()
+  })
+
+  it('keeps switching available but hides the add link when all enabled languages are owned', async () => {
+    const codes = ['en-US', 'es-ES']
+    seedStore({
+      availableLanguageCodes: codes,
+      userLanguages: codes.map((target_language, index) => ({
+        target_language,
+        is_active: index === 0,
+        plan: null,
+        progress: null,
+      })),
+    })
+    await act(async () => {
+      render(<LanguageSwitcher />)
+    })
+    fireEvent.click(screen.getByRole('button'))
+    expect(screen.getByRole('button', { name: 'es-ES' })).toBeVisible()
+    expect(screen.queryByRole('link', { name: 'addLanguage' })).toBeNull()
+  })
+
+  it('opens dropdown when multiple languages exist', async () => {
     useLanguageStore.setState({
       userLanguages: [
         {
@@ -268,7 +344,17 @@ describe('LanguageSwitcher', () => {
     const button = screen.getByRole('button')
     fireEvent.click(button)
 
-    expect(screen.getByText('es-ES')).toBeDefined()
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    expect(
+      await screen.findByRole('link', { name: 'addLanguage' })
+    ).toBeVisible()
+    expect(
+      screen.getByRole('button', { name: /es-ES/, pressed: false })
+    ).toBeVisible()
+    const active = screen.getByRole('button', { pressed: true })
+    fireEvent.keyDown(active, { key: 'Escape' })
+    expect(button).toHaveFocus()
+    expect(button).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('shows CEFR level in dropdown items', () => {
@@ -450,7 +536,7 @@ describe('LanguageSwitcher', () => {
     })
   })
 
-  it('shows ellipsis while switching', () => {
+  it('announces loading while switching', () => {
     useLanguageStore.setState({
       isSwitching: true,
       userLanguages: [
@@ -486,7 +572,9 @@ describe('LanguageSwitcher', () => {
     })
 
     render(<LanguageSwitcher />)
-    expect(screen.getByText('...')).toBeDefined()
+    expect(
+      screen.getByRole('button', { name: 'loading', busy: true })
+    ).toBeDisabled()
   })
 
   it('calls fetchLanguages on mount', () => {

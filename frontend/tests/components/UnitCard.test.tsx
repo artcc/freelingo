@@ -518,7 +518,7 @@ describe('UnitDrawer', () => {
     const onClose = vi.fn()
     renderUnitDrawer({ onClose })
     const backdrop = document.querySelector(
-      '[data-slot="unit-dialog-backdrop"]'
+      '[data-slot="modal-backdrop"]'
     )!
     fireEvent.mouseDown(backdrop)
     fireEvent.mouseUp(backdrop)

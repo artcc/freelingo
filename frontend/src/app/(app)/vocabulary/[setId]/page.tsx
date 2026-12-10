@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useRef, use, useCallback } from 'react'
-import { notFound, useRouter } from 'next/navigation'
+import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { PageLoading } from '@/components/ui/page-loading'
@@ -33,7 +33,6 @@ export default function VocabularySetPage({
   params: Promise<{ setId: string }>
 }) {
   const { setId } = use(params)
-  const router = useRouter()
   const t = useTranslations('vocabulary')
   const tCommon = useTranslations('common')
   const tLang = useTranslations('languages')
@@ -270,7 +269,7 @@ export default function VocabularySetPage({
         </p>
         <button
           onClick={() => void refreshContext()}
-          className="border-fl-border border px-4 py-2"
+          className="fl-btn-secondary"
         >
           {tCommon('retry')}
         </button>
@@ -396,12 +395,9 @@ export default function VocabularySetPage({
             <div className="border border-green-500 px-4 py-2">
               <p className="font-mono text-xs text-green-600 dark:text-green-400">
                 ✓ {t('cardsAdded', { count: addedCount })}{' '}
-                <button
-                  onClick={() => router.push('/flashcards')}
-                  className="underline hover:no-underline"
-                >
+                <Link href="/flashcards" className="underline">
                   {t('goToFlashcards')}
-                </button>
+                </Link>
               </p>
             </div>
           ) : (
@@ -409,9 +405,11 @@ export default function VocabularySetPage({
               <button
                 onClick={handleAddAll}
                 disabled={adding}
-                className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 px-5 py-2.5 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-40"
+                className="fl-btn-primary"
               >
-                {adding ? '...' : t('addAll', { count: vocabSet.words.length })}
+                {adding
+                  ? t('adding')
+                  : t('addAll', { count: vocabSet.words.length })}
               </button>
             </div>
           )}
@@ -580,7 +578,7 @@ export default function VocabularySetPage({
                         ? () => window.location.reload()
                         : generateNativeHelp
                     }
-                    className="text-fl-muted-3 hover:text-fl-fg font-mono text-sm transition-colors"
+                    className="fl-btn-text"
                   >
                     {nativeHelpError
                       ? tCommon(
@@ -642,10 +640,7 @@ export default function VocabularySetPage({
         ))}
       </div>
 
-      <Link
-        href="/vocabulary"
-        className="text-fl-label text-fl-muted-2 hover:text-fl-fg inline-block font-mono tracking-widest uppercase transition-colors"
-      >
+      <Link href="/vocabulary" className="fl-btn-text">
         ← {t('backToVocabulary')}
       </Link>
     </div>

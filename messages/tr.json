@@ -407,6 +407,7 @@
     }
   },
   "common": {
+    "submissionUnknown": "Sonucu doğrulayamadık. İşlem tamamlanmış olabilir; lütfen aynı işlemi tekrarlamayın.",
     "yes": "Evet",
     "no": "Hayır",
     "loading": "Yükleniyor...",
@@ -2309,7 +2310,7 @@
   },
   "whatsNew": {
     "title": "Yenilikler",
-    "version": "v1.14.40",
+    "version": "v1.14.45",
     "cta": "Anladım",
     "entry1": {
       "label": "FreeLingo için daha fazla dil seçeneği",

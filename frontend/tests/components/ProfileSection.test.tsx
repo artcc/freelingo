@@ -145,6 +145,8 @@ describe('ProfileSection', () => {
     const img = container.querySelector('img')
     expect(img).toBeDefined()
     expect(img!.getAttribute('src')).toBe('blob:avatar')
+    expect(img!.closest('button')).toBeNull()
+    expect(screen.getByRole('button', { name: 'avatarChange' })).toBeEnabled()
     expect(fetchMock).toHaveBeenCalledWith('/api/auth/me/avatar-file', {
       headers: { Authorization: 'Bearer test-token' },
       credentials: 'include',
@@ -160,10 +162,7 @@ describe('ProfileSection', () => {
 
   it('renders initial letter when user has no avatar', () => {
     render(<ProfileSection />)
-    // The initial letter is rendered inside a span in the avatar button area.
-    // It should be "T" (first letter of "Test User"). Use the container to scope.
     const letterSpans = screen.getAllByText('T')
-    // There may be more than one — filter to the one inside the avatar button.
     const avatarLetter = Array.from(letterSpans).find(
       (el) => el.tagName === 'SPAN' && el.className.includes('select-none')
     )

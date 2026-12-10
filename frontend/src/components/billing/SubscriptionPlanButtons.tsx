@@ -2,6 +2,7 @@
 
 import { useEffect, useId, useRef, useState } from 'react'
 import Link from 'next/link'
+import { Loader2 } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { createCheckout } from '@/lib/billing'
 import { getYearlyPlanCta, type BillingInterval } from '@/lib/billing-copy'
@@ -115,15 +116,7 @@ export function SubscriptionPlanOptions({
             'aria-describedby': showPlanDetails
               ? `${descriptionId}-${plan} ${descriptionId}-terms`
               : undefined,
-            className: `focus-visible:outline-fl-accent flex w-full flex-1 items-center justify-center px-4 py-2.5 text-center text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50 ${
-              showPlanDetails
-                ? 'font-sans'
-                : 'font-mono tracking-widest uppercase'
-            } ${
-              index === 0
-                ? 'bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90'
-                : 'border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 border'
-            }`,
+            className: `${index === 0 ? 'fl-btn-brand' : 'fl-btn-secondary'} w-full flex-1`,
           }
           const label =
             plan === 'monthly' ? (
@@ -150,11 +143,21 @@ export function SubscriptionPlanOptions({
               ) : (
                 <button
                   type="button"
-                  onClick={() => action.onCheckout(plan)}
-                  disabled={action.loading !== null}
+                  onClick={() => {
+                    if (!action.loading) action.onCheckout(plan)
+                  }}
+                  disabled={action.loading !== null && action.loading !== plan}
+                  aria-disabled={action.loading !== null}
+                  aria-busy={action.loading === plan}
                   {...optionProps}
                 >
-                  {action.loading === plan ? '...' : label}
+                  {action.loading === plan && (
+                    <Loader2
+                      aria-hidden="true"
+                      className="size-4 shrink-0 animate-spin motion-reduce:animate-none"
+                    />
+                  )}
+                  {label}
                 </button>
               )}
               {showPlanDetails && (

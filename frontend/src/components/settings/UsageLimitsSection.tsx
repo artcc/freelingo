@@ -59,7 +59,7 @@ export function UsageLimitsSection({ title }: { title?: string } = {}) {
           </p>
           <button
             type="button"
-            className="text-fl-accent text-sm underline"
+            className="fl-btn-text"
             onClick={() => setAttempt((value) => value + 1)}
           >
             {tCommon('retry')}

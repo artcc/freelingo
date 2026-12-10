@@ -20,16 +20,10 @@ export default function BillingCanceledPage() {
           {t('canceledDesc')}
         </p>
         <div className="flex flex-col gap-2">
-          <Link
-            href="/dashboard"
-            className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 block py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
-          >
+          <Link href="/dashboard" className="fl-btn-primary w-full">
             {t('canceledCtaDashboard')}
           </Link>
-          <Link
-            href="/settings/plan"
-            className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 block border py-3 font-mono text-xs tracking-widest uppercase transition-colors"
-          >
+          <Link href="/settings/plan" className="fl-btn-secondary w-full">
             {t('canceledCtaSettings')}
           </Link>
         </div>

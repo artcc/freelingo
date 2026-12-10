@@ -14,7 +14,9 @@ export default function MicButton({ status, onStart, onStop }: Props) {
   if (status === 'loading') {
     return (
       <button
+        type="button"
         disabled
+        aria-busy="true"
         className="border-fl-border bg-fl-surface flex h-16 w-16 items-center justify-center rounded-full border-2 opacity-40"
         aria-label={t('statusLoading')}
       >
@@ -28,7 +30,9 @@ export default function MicButton({ status, onStart, onStop }: Props) {
   if (status === 'connecting') {
     return (
       <button
+        type="button"
         disabled
+        aria-busy="true"
         className="border-fl-border bg-fl-surface flex h-16 w-16 items-center justify-center rounded-full border-2 opacity-60"
         aria-label={t('statusConnecting')}
       >
@@ -42,8 +46,9 @@ export default function MicButton({ status, onStart, onStop }: Props) {
   if (status === 'ready') {
     return (
       <button
+        type="button"
         onClick={() => onStart()}
-        className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 px-8 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
+        className="fl-btn-primary"
       >
         {t('start')}
       </button>
@@ -53,6 +58,7 @@ export default function MicButton({ status, onStart, onStop }: Props) {
   if (status === 'live' || status === 'warming') {
     return (
       <button
+        type="button"
         onClick={onStop}
         className="border-fl-error/60 bg-fl-surface hover:bg-fl-error/10 group flex h-16 w-16 items-center justify-center rounded-full border-2 transition-colors"
         aria-label={t('stop')}
@@ -68,8 +74,9 @@ export default function MicButton({ status, onStart, onStop }: Props) {
   // ended or error → offer restart
   return (
     <button
+      type="button"
       onClick={() => onStart()}
-      className="border-fl-border text-fl-muted-2 hover:text-fl-fg hover:border-fl-border-2 border px-8 py-3 font-mono text-sm tracking-widest uppercase transition-colors"
+      className="fl-btn-secondary"
     >
       {t('startNew')}
     </button>

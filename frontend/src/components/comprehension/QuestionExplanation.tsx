@@ -207,7 +207,7 @@ function ExplanationContent({
           setOpen(!open)
           if (!open && !data) void explain()
         }}
-        className="text-fl-muted-1 hover:text-fl-fg focus-visible:outline-fl-fg text-sm underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="fl-btn-text"
       >
         {open ? t('hide') : t('show')}
       </button>
@@ -225,7 +225,7 @@ function ExplanationContent({
             <button
               type="button"
               onClick={() => void explain()}
-              className="text-fl-muted-1 hover:text-fl-fg focus-visible:outline-fl-fg text-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="fl-btn-text"
             >
               {tCommon('retry')}
             </button>

@@ -267,7 +267,9 @@ describe('Lesson page word tooltip', () => {
         : mockApiFetchImplementation(url)
     )
     await renderLesson()
-    fireEvent.click(screen.getByRole('button', { name: 'Option B' }))
+    const option = screen.getByRole('radio', { name: 'Option B' })
+    expect(screen.getByRole('radiogroup', { name: exercises[0].question })).toContainElement(option)
+    fireEvent.click(option)
     fireEvent.click(
       screen.getByRole('button', { name: 'showQuestionTranslation' })
     )
@@ -275,6 +277,8 @@ describe('Lesson page word tooltip', () => {
     fireEvent.click(
       screen.getByRole('button', { name: 'hideQuestionTranslation' })
     )
+    expect(option).toBeChecked()
+    expect(mockApiFetch.mock.calls.some(([url]) => url.endsWith('/answer'))).toBe(false)
     fireEvent.click(screen.getByRole('button', { name: 'submitAnswer' }))
 
     await screen.findByText('Great job')

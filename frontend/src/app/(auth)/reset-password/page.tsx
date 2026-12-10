@@ -131,7 +131,7 @@ function ResetPasswordContent() {
               <button
                 type="submit"
                 disabled={loading || !token}
-                className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-50"
+                className="fl-btn-primary w-full"
               >
                 {loading ? (
                   <>

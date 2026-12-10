@@ -120,8 +120,6 @@ export default async function Home() {
       ? t('startFree')
       : t('signIn')
   const showFreeNote = !hasSession && allowRegistration && stripeEnabled
-  const startClassName =
-    'bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 focus-visible:outline-fl-accent inline-flex items-center justify-center gap-3 px-6 py-3 text-center font-sans text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 motion-reduce:transition-none'
 
   return (
     <div className="bg-fl-bg text-fl-fg flex min-h-screen flex-col">
@@ -188,14 +186,11 @@ export default async function Home() {
                 {t('heroSub')}
               </p>
               <div className="flex flex-col items-center gap-3 sm:flex-row">
-                <Link href={startHref} className={startClassName}>
+                <Link href={startHref} className="fl-btn-brand">
                   {startLabel}
                   <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
                 </Link>
-                <a
-                  href="#features"
-                  className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 focus-visible:outline-fl-accent inline-flex items-center justify-center gap-2 border px-6 py-3 font-sans text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 motion-reduce:transition-none"
-                >
+                <a href="#features" className="fl-btn-secondary">
                   {t('howItWorks')}
                   <ArrowDown className="size-4 shrink-0" aria-hidden="true" />
                 </a>
@@ -383,7 +378,7 @@ export default async function Home() {
             </section>
           </div>
           <div className="mt-8 flex flex-col items-center gap-3 text-center">
-            <Link href={startHref} className={startClassName}>
+            <Link href={startHref} className="fl-btn-brand">
               {startLabel}
               <ArrowRight className="size-4 shrink-0" aria-hidden="true" />
             </Link>

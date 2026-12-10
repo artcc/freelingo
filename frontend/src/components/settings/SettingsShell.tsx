@@ -58,7 +58,7 @@ export function SettingsNav({
             key={item.href}
             href={item.href}
             aria-current={active ? 'page' : undefined}
-            className={`flex min-h-9 items-center gap-2 border-l-2 px-3 py-2 font-mono text-xs tracking-widest uppercase transition-colors ${
+            className={`flex min-h-11 items-center gap-2 border-l-2 px-3 py-2 text-sm font-semibold transition-colors ${
               active
                 ? 'bg-fl-bg text-fl-fg border-fl-accent'
                 : 'text-fl-muted-2 hover:bg-fl-bg hover:text-fl-fg border-transparent'

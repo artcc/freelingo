@@ -179,7 +179,11 @@ export const useAuthStore = create<AuthStore>((set) => ({
     })),
   logout: () => {
     if (typeof window !== 'undefined') {
-      localStorage.removeItem(TOUR_STORAGE_KEY)
+      try {
+        localStorage.removeItem(TOUR_STORAGE_KEY)
+      } catch {
+        // Clearing the in-memory session must not depend on browser storage.
+      }
     }
     set((state) => ({
       sessionVersion: state.sessionVersion + 1,

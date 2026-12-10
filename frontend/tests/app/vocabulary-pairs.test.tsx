@@ -68,6 +68,10 @@ describe('Vocabulary Pairs', () => {
     expect(screen.getByText('cat')).toHaveAttribute('lang', 'en-GB')
     expect(screen.getByText('gato')).toHaveAttribute('lang', 'es')
     await selectPair('cat', 'perro')
+    for (const name of ['cat', 'perro']) {
+      const selected = screen.getByRole('button', { name, pressed: true })
+      expect(selected).toHaveTextContent('✓')
+    }
     fireEvent.click(screen.getByRole('button', { name: 'check' }))
     expect(await screen.findByText(/matchIncorrect/)).toBeInTheDocument()
     await selectPair('cat', 'perro')

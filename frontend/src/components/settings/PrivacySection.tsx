@@ -14,17 +14,11 @@ export function PrivacySection() {
             {t('cardLegalDocuments')}
           </span>
         </div>
-        <div className="flex flex-col gap-2">
-          <Link
-            href="/terms?from=settings"
-            className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
-          >
+        <div className="flex flex-col items-start gap-2">
+          <Link href="/terms?from=settings" className="fl-btn-text">
             {t('termsOfService')}
           </Link>
-          <Link
-            href="/privacy?from=settings"
-            className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
-          >
+          <Link href="/privacy?from=settings" className="fl-btn-text">
             {t('privacyPolicy')}
           </Link>
         </div>

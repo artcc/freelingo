@@ -140,7 +140,7 @@ describe('onboarding goals subtitle', () => {
       renderOnboarding(locale)
 
       fireEvent.click(
-        await screen.findByRole('button', {
+        await screen.findByRole('radio', {
           name: new RegExp(messages.targetLanguages['es-ES']),
         })
       )
@@ -178,7 +178,7 @@ describe('onboarding goals subtitle', () => {
     async (code, name) => {
       if (code) searchParams.set('language', code)
       renderOnboarding()
-      await screen.findByRole('button', { name: /Spanish/ })
+      await screen.findByRole('radio', { name: /Spanish/ })
       fireEvent.click(screen.getByRole('button', { name: 'Next' }))
 
       expect(
@@ -211,7 +211,7 @@ describe('onboarding goals subtitle', () => {
 
       await act(async () => resolveLanguages(languageResponse(['fr-FR'])))
 
-      expect(screen.getByRole('button', { name: /French/ })).toBeInTheDocument()
+      expect(screen.getByRole('radio', { name: /French/ })).toBeInTheDocument()
       expect(next).toBeEnabled()
       fireEvent.click(next)
       expect(
@@ -246,7 +246,7 @@ describe('onboarding goals subtitle', () => {
       await act(async () =>
         fireEvent.click(screen.getByRole('button', { name: en.common.retry }))
       )
-      expect(screen.getByRole('button', { name: /French/ })).toBeInTheDocument()
+      expect(screen.getByRole('radio', { name: /French/ })).toBeInTheDocument()
       expect(next).toBeEnabled()
       fireEvent.click(next)
       expect(

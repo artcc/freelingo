@@ -9,6 +9,7 @@ interface Props {
   question: AssessmentQuestion
   questionNumber: number
   totalQuestions: number
+  disabled?: boolean
   onAnswer: (answer: string) => void
   languageCode?: string | null
 }
@@ -17,6 +18,7 @@ export default function AdaptiveQuizCard({
   question,
   questionNumber,
   totalQuestions,
+  disabled = false,
   onAnswer,
   languageCode,
 }: Props) {
@@ -75,8 +77,9 @@ export default function AdaptiveQuizCard({
               return (
                 <button
                   key={option}
+                  disabled={disabled}
                   onClick={() => onAnswer(option)}
-                  className="border-fl-border text-fl-muted-1 hover:border-fl-border-2 hover:text-fl-fg hover:bg-fl-surface-2 flex w-full items-start gap-3 border px-4 py-3 text-left transition-colors"
+                  className="border-fl-border text-fl-muted-1 enabled:hover:border-fl-border-2 enabled:hover:text-fl-fg enabled:hover:bg-fl-surface-2 flex w-full items-start gap-3 border px-4 py-3 text-left transition-colors disabled:opacity-60"
                 >
                   <span className="text-fl-label text-fl-muted-3 shrink-0 font-mono">
                     {labels[i]}.
@@ -91,8 +94,9 @@ export default function AdaptiveQuizCard({
 
           {/* Declared gap — kept apart from A-D so it does not read as a fifth option */}
           <button
+            disabled={disabled}
             onClick={() => onAnswer(DONT_KNOW_ANSWER)}
-            className="text-fl-caption text-fl-muted-1 hover:text-fl-fg w-full py-3 font-mono tracking-widest uppercase transition-colors"
+            className="fl-btn-text w-full"
           >
             {t('dontKnow')}
           </button>

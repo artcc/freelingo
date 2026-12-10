@@ -47,18 +47,22 @@ export function WordTooltip({
     >
       <div className="border-fl-border bg-fl-surface flex items-center gap-3 border px-3 py-2 font-mono text-xs shadow-lg">
         <span className="text-fl-fg font-bold">{word}</span>
-        {saveState === 'idle' && (
+        {(saveState === 'idle' ||
+          saveState === 'saving' ||
+          saveState === 'error') && (
           <button
+            type="button"
             onClick={onSave}
-            className="text-fl-muted-2 hover:text-fl-fg border-fl-border border px-2 py-0.5 tracking-widest uppercase transition-colors"
+            disabled={saveState === 'saving'}
+            aria-busy={saveState === 'saving'}
+            className="fl-btn-secondary fl-btn-compact"
           >
-            {labels.saveWord}
+            {saveState === 'saving'
+              ? tCommon('saving')
+              : saveState === 'error'
+                ? tCommon('retry')
+                : labels.saveWord}
           </button>
-        )}
-        {saveState === 'saving' && (
-          <span className="text-fl-muted-3 animate-pulse tracking-widest uppercase">
-            ...
-          </span>
         )}
         {saveState === 'saved' && (
           <span className="tracking-widest text-green-400 uppercase">
@@ -71,13 +75,17 @@ export function WordTooltip({
           </span>
         )}
         {saveState === 'error' && (
-          <span className="tracking-widest text-red-400 uppercase">
+          <span
+            role="alert"
+            className="text-fl-error-fg tracking-widest uppercase"
+          >
             {labels.wordSaveError}
           </span>
         )}
         <button
+          type="button"
           onClick={onDismiss}
-          className="text-fl-muted-3 hover:text-fl-fg ml-1 transition-colors"
+          className="fl-btn-icon fl-btn-compact"
           aria-label={tCommon('close')}
         >
           ✕

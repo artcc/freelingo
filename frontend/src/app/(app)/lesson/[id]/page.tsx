@@ -586,14 +586,11 @@ function LessonContent() {
             setLoadError(false)
             loadLesson()
           }}
-          className="text-fl-accent font-mono text-xs tracking-widest uppercase underline"
+          className="fl-btn-secondary"
         >
           {tError('retry')}
         </button>
-        <Link
-          href="/dashboard"
-          className="text-fl-muted-3 font-mono text-xs tracking-widest uppercase underline"
-        >
+        <Link href="/plan" className="fl-btn-text">
           {t('backToPlan')}
         </Link>
       </div>
@@ -646,16 +643,10 @@ function LessonContent() {
                   targetLanguage={lessonTargetLanguage}
                 />
               )}
-              <Link
-                href="/plan"
-                className="bg-fl-fg text-fl-bg hover:bg-fl-fg/90 focus-visible:outline-fl-fg px-8 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
-              >
+              <Link href="/plan" className="fl-btn-primary">
                 {t('backToPlan')}
               </Link>
-              <Link
-                href="/dashboard"
-                className="text-fl-muted-1 hover:text-fl-fg focus-visible:outline-fl-fg font-mono text-xs underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
-              >
+              <Link href="/dashboard" className="fl-btn-secondary">
                 {tCommon('backToDashboard')}
               </Link>
             </div>
@@ -756,7 +747,7 @@ function LessonContent() {
                 onClick={() =>
                   isReview ? router.push('/plan') : setShowExitConfirm(true)
                 }
-                className="text-fl-muted-3 hover:text-fl-fg ml-1 font-mono text-lg leading-none transition-colors"
+                className="fl-btn-icon ml-1"
                 aria-label={t('exit')}
               >
                 ✕
@@ -981,10 +972,10 @@ function LessonContent() {
                       <button
                         onClick={generateNativeExplanation}
                         disabled={loadingNativeExplanation}
-                        className="text-fl-hint text-fl-muted-3 hover:text-fl-fg font-mono text-sm transition-colors"
+                        className="fl-btn-text"
                       >
                         {loadingNativeExplanation
-                          ? '...'
+                          ? tCommon('loading')
                           : nativeExplanationError
                             ? tCommon('retry')
                             : `${t('showNativeExplanation')} ${nativeLanguageName}`}
@@ -1023,7 +1014,7 @@ function LessonContent() {
                     type="button"
                     onClick={regenerateCurrentExercise}
                     disabled={operationPending || voiceRecorderBusy}
-                    className="text-fl-caption text-fl-muted-1 hover:text-fl-fg border-fl-border hover:border-fl-border-2 border px-2 py-1 font-mono tracking-widest uppercase transition-colors disabled:opacity-50"
+                    className="fl-btn-secondary"
                   >
                     {regeneratingExercise
                       ? t('regeneratingExercise')
@@ -1046,6 +1037,7 @@ function LessonContent() {
             <div className="space-y-5 px-6 py-6">
               <TargetLanguageText
                 as="p"
+                id="lesson-exercise-question"
                 languageCode={targetLanguageCode}
                 className="text-fl-fg word-selectable cursor-text select-text"
                 onPointerUp={() =>
@@ -1138,10 +1130,10 @@ function LessonContent() {
                         type="button"
                         onClick={() => showExerciseNativeHint(exercise.id)}
                         disabled={loadingExerciseNativeHintId === exercise.id}
-                        className="text-fl-hint text-fl-muted-3 hover:text-fl-fg font-mono text-sm transition-colors disabled:opacity-50"
+                        className="fl-btn-text"
                       >
                         {loadingExerciseNativeHintId === exercise.id
-                          ? '...'
+                          ? tCommon('loading')
                           : exerciseNativeHintErrorId === exercise.id
                             ? tCommon('retry')
                             : exercise.native_hint
@@ -1153,7 +1145,11 @@ function LessonContent() {
                 )}
 
               {hasMultipleChoiceOptions ? (
-                <div className="space-y-2">
+                <div
+                  role="radiogroup"
+                  aria-labelledby="lesson-exercise-question"
+                  className="space-y-2"
+                >
                   {exercise.options!.map((opt) => {
                     const isSelected = answer === opt
                     const isCorrect =
@@ -1161,26 +1157,32 @@ function LessonContent() {
                     const isWrongSelection =
                       isEvaluated && isSelected && !isCorrect
                     return (
-                      <button
+                      <label
                         key={opt}
-                        aria-pressed={isSelected}
-                        disabled={
-                          isEvaluated ||
-                          isReview ||
-                          operationPending ||
-                          (isListening && !listeningReady)
-                        }
-                        onClick={() => setAnswer(opt)}
-                        className={`flex w-full items-center justify-between gap-3 border px-4 py-3 text-left transition-colors disabled:opacity-100 ${
+                        className={`flex w-full items-center gap-3 border px-4 py-3 text-left transition-colors ${
                           isCorrect
                             ? 'text-fl-fg border-fl-success/50 bg-fl-success/5'
                             : isWrongSelection
                               ? 'text-fl-fg border-fl-error-fg/50 bg-fl-error-fg/5'
                               : isSelected
-                                ? 'border-fl-accent bg-fl-accent text-fl-accent-fg'
-                                : 'border-fl-border text-fl-muted-1 hover:border-fl-border-2 hover:text-fl-fg'
+                                ? 'border-fl-accent bg-fl-surface-2 text-fl-fg'
+                                : 'border-fl-border text-fl-muted-1 has-enabled:hover:border-fl-border-2 has-enabled:hover:text-fl-fg'
                         }`}
                       >
+                        <input
+                          type="radio"
+                          name="lesson-exercise-answer"
+                          value={opt}
+                          checked={isSelected}
+                          disabled={
+                            isEvaluated ||
+                            isReview ||
+                            operationPending ||
+                            (isListening && !listeningReady)
+                          }
+                          onChange={() => setAnswer(opt)}
+                          className="accent-fl-fg shrink-0"
+                        />
                         <TargetLanguageText
                           languageCode={targetLanguageCode}
                           className="min-w-0 flex-1"
@@ -1205,7 +1207,7 @@ function LessonContent() {
                             <X className="size-4" aria-hidden="true" />
                           </span>
                         )}
-                      </button>
+                      </label>
                     )
                   })}
                 </div>
@@ -1349,7 +1351,7 @@ function LessonContent() {
                           (!listeningReady ||
                             !exercise.options?.includes(answer)))
                       }
-                      className="bg-fl-fg text-fl-bg hover:bg-fl-fg/90 focus-visible:outline-fl-fg w-full py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
+                      className="fl-btn-primary w-full"
                     >
                       {evaluating ? tCommon('checking') : t('submitAnswer')}
                     </button>
@@ -1456,10 +1458,10 @@ function LessonContent() {
                             disabled={
                               loadingExerciseNativeExplanationId === exercise.id
                             }
-                            className="text-fl-hint text-fl-muted-3 hover:text-fl-fg font-mono text-sm transition-colors disabled:opacity-50"
+                            className="fl-btn-text"
                           >
                             {loadingExerciseNativeExplanationId === exercise.id
-                              ? '...'
+                              ? tCommon('loading')
                               : exerciseNativeExplanationErrorId === exercise.id
                                 ? tCommon('retry')
                                 : `${t('showNativeExplanation')} ${nativeLanguageName}`}
@@ -1496,26 +1498,20 @@ function LessonContent() {
                       </span>
                     </div>
                     {currentExercise < exercises.length - 1 ? (
-                      <button
-                        onClick={nextExercise}
-                        className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 border px-6 py-2 font-mono text-xs tracking-widest uppercase transition-colors"
-                      >
+                      <button onClick={nextExercise} className="fl-btn-primary">
                         {tCommon('next')} →
                       </button>
                     ) : isReview ? (
-                      <button
-                        onClick={() => router.push('/plan')}
-                        className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 px-6 py-2 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
-                      >
+                      <Link href="/plan" className="fl-btn-primary">
                         {t('backToPlan')}
-                      </button>
+                      </Link>
                     ) : freemiumExhausted ? (
                       <PaywallBanner feature="lessons" compact />
                     ) : (
                       <button
                         onClick={completeLessonHandler}
                         disabled={completingLesson}
-                        className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 px-6 py-2 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+                        className="fl-btn-primary"
                       >
                         {t('completeLesson')}
                       </button>
@@ -1620,7 +1616,7 @@ function LessonContent() {
                     <Link
                       key={slug}
                       href={`/grammar/${slug}`}
-                      className="border-fl-border text-fl-label text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg border px-3 py-1.5 font-mono tracking-widest uppercase transition-colors"
+                      className="fl-btn-secondary fl-btn-compact"
                     >
                       ● {topic.title}
                     </Link>

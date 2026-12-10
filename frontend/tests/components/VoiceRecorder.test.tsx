@@ -177,7 +177,7 @@ describe('VoiceRecorder', () => {
     render(<VoiceRecorder onTranscription={vi.fn()} disabled />)
     const button = screen.getByRole('button')
     expect(button).toBeDisabled()
-    expect(button.className).toContain('cursor-not-allowed')
+    expect(button).toHaveAccessibleName('ariaRecord')
   })
 
   it('does not respond to clicks when disabled', () => {
@@ -194,7 +194,7 @@ describe('VoiceRecorder', () => {
 
     fireEvent.click(button)
 
-    // setState('recording') runs synchronously before the await
+    await waitForRecordingReady()
     expect(button.textContent).toContain('stop')
     expect(button.getAttribute('aria-label')).toBe('ariaStop')
     expect(mockGetUserMedia).toHaveBeenCalledWith({
@@ -309,7 +309,9 @@ describe('VoiceRecorder', () => {
     fireEvent.click(button)
 
     await waitFor(() => expect(onTranscription).toHaveBeenCalled())
-    expect(button.textContent).toContain('processing')
+    expect(button).toHaveAccessibleName('processing')
+    expect(button).toHaveAttribute('aria-busy', 'true')
+    expect(button).toBeDisabled()
     await act(async () => resolveHandler!())
     await waitFor(() => expect(button.textContent).toContain('record'))
   })
@@ -440,6 +442,8 @@ describe('VoiceRecorder', () => {
     await waitFor(() => {
       expect(button.textContent).toContain('error')
     })
+    expect(button).toHaveAccessibleName('error')
+    expect(button).toBeDisabled()
   })
 
   it('recovers from getUserMedia error after timeout', async () => {
@@ -631,12 +635,18 @@ describe('VoiceRecorder', () => {
         resolveStream = resolve
       })
     )
-    render(<VoiceRecorder onTranscription={vi.fn()} />)
+    const handler = vi.fn()
+    const { rerender } = render(<VoiceRecorder onTranscription={handler} />)
     const button = screen.getByRole('button')
 
     fireEvent.click(button)
+    expect(button).toHaveAccessibleName('loading cancel')
+    expect(button).toHaveAttribute('aria-busy', 'true')
+    rerender(<VoiceRecorder onTranscription={handler} disabled />)
+    expect(button).toBeEnabled()
     fireEvent.click(button)
     expect(button.textContent).toContain('record')
+    expect(button).toBeDisabled()
     await act(async () => {
       resolveStream!({
         getTracks: () => [{ stop: lateTrackStop }],

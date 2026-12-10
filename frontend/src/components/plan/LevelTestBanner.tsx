@@ -1,6 +1,6 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 
 interface Props {
@@ -10,7 +10,6 @@ interface Props {
 
 export default function LevelTestBanner({ planId, level }: Props) {
   const t = useTranslations('plan')
-  const router = useRouter()
 
   return (
     <div className="border-fl-fg bg-fl-surface mt-2 border">
@@ -27,12 +26,12 @@ export default function LevelTestBanner({ planId, level }: Props) {
         <p className="text-fl-hint text-fl-muted-3 font-mono">
           {t('levelCompleteHint')}
         </p>
-        <button
-          onClick={() => router.push(`/assessment/level-test?plan=${planId}`)}
-          className="bg-fl-fg text-fl-bg hover:bg-fl-fg-bright px-6 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
+        <Link
+          href={`/assessment/level-test?plan=${planId}`}
+          className="fl-btn-primary"
         >
           {t('beginLevelTest')} →
-        </button>
+        </Link>
       </div>
     </div>
   )

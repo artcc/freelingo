@@ -407,6 +407,7 @@
     }
   },
   "common": {
+    "submissionUnknown": "Vi kunne ikke bekræfte resultatet. Handlingen kan allerede være gennemført, så gentag den ikke.",
     "yes": "Ja",
     "no": "Nej",
     "loading": "Indlæser...",
@@ -2309,7 +2310,7 @@
   },
   "whatsNew": {
     "title": "Nyheder",
-    "version": "v1.14.40",
+    "version": "v1.14.45",
     "cta": "Forstået",
     "entry1": {
       "label": "Flere sprog i FreeLingo",

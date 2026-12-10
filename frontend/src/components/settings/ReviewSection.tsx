@@ -106,7 +106,7 @@ export function ReviewSection({ title }: { title?: string } = {}) {
                   type="button"
                   onClick={() => setDeleteConfirm(true)}
                   disabled={deleting}
-                  className="border-fl-error/30 text-fl-error-fg text-fl-label hover:bg-fl-error/10 flex w-full items-center justify-center gap-2 border py-3 font-mono font-bold tracking-widest uppercase transition-colors disabled:opacity-60"
+                  className="fl-btn-danger-outline w-full"
                 >
                   {deleting ? (
                     <Loader2 className="size-3.5 animate-spin" />
@@ -137,6 +137,7 @@ export function ReviewSection({ title }: { title?: string } = {}) {
         message={t('reviewDeleteMessage')}
         confirmLabel={t('reviewDeleteConfirm')}
         danger
+        confirming={deleting}
         onCancel={() => setDeleteConfirm(false)}
         onConfirm={handleDelete}
       />

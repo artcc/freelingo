@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useEffectEvent, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { useTranslations } from 'next-intl'
+import { Trash2 } from 'lucide-react'
 import { apiFetch } from '@/lib/api'
 import {
   getFreemiumAccessFailure,
@@ -98,6 +99,7 @@ function ChatContent() {
   const selectedId = useRef<number | null>(null)
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const [deletePending, setDeletePending] = useState<number | null>(null)
+  const [deleteError, setDeleteError] = useState('')
   const {
     visible: memoryToast,
     announcementId: memoryToastId,
@@ -281,6 +283,7 @@ function ChatContent() {
     const controller = new AbortController()
     deleteController.current = controller
     setDeletingId(id)
+    setDeleteError('')
     setError('')
     // Invalidate list snapshots that may still include the deleted conversation.
     listController.current?.abort()
@@ -318,12 +321,14 @@ function ChatContent() {
         void selectConversation(updated[0].id)
       }
     } catch {
-      if (
-        deleteController.current === controller &&
-        selectionVersion.current === selection
-      ) {
-        setError(tCommon('error'))
-        if (selectedId.current === id) setMsgLoadError(true)
+      if (deleteController.current === controller) {
+        setDeleteError(tCommon('errorMessage'))
+        if (
+          selectionVersion.current === selection &&
+          selectedId.current === id
+        ) {
+          setMsgLoadError(true)
+        }
       }
     } finally {
       if (deleteController.current === controller) {
@@ -475,7 +480,10 @@ function ChatContent() {
 
         {/* Sidebar */}
         {sidebarOpen && (
-          <aside className="border-fl-border bg-fl-bg fixed top-14 bottom-0 left-0 z-20 flex w-56 shrink-0 flex-col overflow-hidden border-r md:relative md:top-auto md:bottom-auto md:left-auto md:z-auto">
+          <aside
+            id="chat-conversations"
+            className="border-fl-border bg-fl-bg fixed top-14 bottom-0 left-0 z-20 flex w-56 shrink-0 flex-col overflow-hidden border-r md:relative md:top-auto md:bottom-auto md:left-auto md:z-auto"
+          >
             <div className="border-fl-border flex items-center justify-between border-b px-4 py-3">
               <span className="text-fl-hint text-fl-muted-2 font-mono tracking-widest uppercase">
                 {t('conversations')}
@@ -483,7 +491,7 @@ function ChatContent() {
               <button
                 onClick={newChat}
                 disabled={sending}
-                className="text-fl-label text-fl-muted-1 hover:text-fl-fg font-mono tracking-widest uppercase transition-colors"
+                className="fl-btn-secondary fl-btn-compact"
                 title={t('newConversation')}
               >
                 + {t('newConversation')}
@@ -501,7 +509,7 @@ function ChatContent() {
                   <button
                     onClick={() => loadConversations(awaitingInitialSelection)}
                     disabled={loadingConvs}
-                    className="border-fl-border text-fl-label text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 border px-4 py-2 font-mono tracking-widest uppercase transition-colors"
+                    className="fl-btn-secondary fl-btn-compact"
                   >
                     {tCommon('retry')}
                   </button>
@@ -517,37 +525,43 @@ function ChatContent() {
                 : conversations.map((c) => (
                     <div
                       key={c.id}
-                      onClick={() => selectConversation(c.id)}
-                      className={`group border-fl-surface-2 flex cursor-pointer items-center justify-between border-b px-4 py-3 transition-colors ${
+                      className={`border-fl-surface-2 flex items-center gap-1 border-b pr-2 ${
                         activeId === c.id
                           ? 'bg-fl-surface-2 border-l-fl-fg border-l-2'
                           : 'hover:bg-fl-surface border-l-2 border-l-transparent'
                       }`}
                     >
-                      <span
-                        className={`text-fl-label truncate pr-1 font-mono leading-tight ${activeId === c.id ? 'text-fl-fg' : 'text-fl-muted-1'}`}
+                      <button
+                        type="button"
+                        onClick={() => selectConversation(c.id)}
+                        disabled={sending || deletingId === c.id}
+                        aria-current={activeId === c.id || undefined}
+                        className="text-fl-fg min-h-11 min-w-0 flex-1 px-3 py-1 text-left text-sm leading-tight wrap-anywhere focus-visible:-outline-offset-2 disabled:opacity-50"
                       >
                         {c.source === 'voice' && (
                           <span
                             className="text-fl-muted-3 mr-1.5"
+                            role="img"
+                            aria-label={t('voiceSession')}
                             title={t('voiceSession')}
                           >
                             🎤
                           </span>
                         )}
                         {c.title}
-                      </span>
+                      </button>
                       <button
+                        type="button"
                         disabled={sending || deletingId !== null}
-                        onClick={(e) => {
-                          e.stopPropagation()
+                        onClick={() => {
+                          setDeleteError('')
                           setDeletePending(c.id)
                         }}
-                        className="text-fl-label text-fl-error-fg hover:text-fl-error shrink-0 font-mono opacity-0 transition-all group-hover:opacity-100"
-                        title={t('deleteConfirm')}
-                        aria-label={t('deleteConfirm')}
+                        className="fl-btn-icon fl-btn-danger-outline fl-btn-compact"
+                        title={`${t('deleteTitle')}: ${c.title}`}
+                        aria-label={`${t('deleteTitle')}: ${c.title}`}
                       >
-                        ✕
+                        <Trash2 className="size-4" aria-hidden="true" />
                       </button>
                     </div>
                   ))}
@@ -561,7 +575,12 @@ function ChatContent() {
           <div className="border-fl-border bg-fl-bg flex shrink-0 items-center gap-2 border-b px-5 py-4">
             <button
               onClick={() => setSidebarOpen(!sidebarOpen)}
-              className="text-fl-label text-fl-muted-2 hover:text-fl-fg mr-1 text-lg transition-colors"
+              className="fl-btn-icon mr-1"
+              aria-expanded={sidebarOpen}
+              aria-controls={sidebarOpen ? 'chat-conversations' : undefined}
+              aria-label={
+                sidebarOpen ? t('toggleSidebarHide') : t('toggleSidebarShow')
+              }
               title={
                 sidebarOpen ? t('toggleSidebarHide') : t('toggleSidebarShow')
               }
@@ -592,7 +611,7 @@ function ChatContent() {
             ) : messages.length > 0 && !historyUnavailable ? (
               <button
                 onClick={continueInVoice}
-                className="text-fl-hint text-fl-muted-2 hover:text-fl-fg ml-auto font-mono tracking-widest uppercase transition-colors"
+                className="fl-btn-text fl-btn-compact ml-auto"
               >
                 {t('continueInVoice')}
               </button>
@@ -621,7 +640,7 @@ function ChatContent() {
                       ? selectConversation(activeId)
                       : loadConversations(true)
                   }
-                  className="border-fl-border text-fl-muted-1 hover:text-fl-fg border px-4 py-2 font-mono text-xs"
+                  className="fl-btn-secondary"
                 >
                   {tCommon('retry')}
                 </button>
@@ -760,9 +779,10 @@ function ChatContent() {
                   <button
                     onClick={sendMessage}
                     disabled={sending || !input.trim() || historyUnavailable}
-                    className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 px-5 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-30"
+                    aria-busy={sending}
+                    className="fl-btn-primary"
                   >
-                    {sending ? '...' : t('send')}
+                    {sending ? t('sending') : t('send')}
                   </button>
                 </div>
                 <p className="text-fl-hint text-fl-border-2 mt-2 font-mono tracking-wide">
@@ -780,10 +800,14 @@ function ChatContent() {
           confirmLabel={t('deleteConfirm')}
           danger
           confirming={deletingId !== null}
+          error={deleteError}
           onConfirm={() =>
             deletePending !== null && deleteConversation(deletePending)
           }
-          onCancel={() => setDeletePending(null)}
+          onCancel={() => {
+            setDeleteError('')
+            setDeletePending(null)
+          }}
         />
 
         {/* Word-save tooltip */}

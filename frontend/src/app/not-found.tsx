@@ -31,16 +31,10 @@ export default async function NotFound() {
           </p>
 
           <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-            <Link
-              href="/dashboard"
-              className="bg-fl-fg text-fl-bg hover:bg-fl-fg-bright flex-1 px-6 py-3 text-center font-mono text-sm tracking-widest uppercase transition-colors"
-            >
+            <Link href="/dashboard" className="fl-btn-primary flex-1">
               {t('dashboard')}
             </Link>
-            <Link
-              href="/"
-              className="border-fl-border text-fl-fg-2 hover:bg-fl-surface-2 flex-1 border px-6 py-3 text-center font-mono text-xs tracking-widest uppercase transition-colors"
-            >
+            <Link href="/" className="fl-btn-secondary flex-1">
               {t('home')}
             </Link>
           </div>

@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState, useEffect, useRef } from 'react'
 import { useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
@@ -55,6 +56,8 @@ interface AssessmentFlow {
   controller: AbortController
   analyticsAttemptId?: string
   analyticsController?: AbortController
+  answeredQuestionId?: string
+  completionPending?: boolean
   evaluation?: {
     body: string
     pending: boolean
@@ -310,6 +313,7 @@ export default function AssessmentPage() {
     if (q) {
       usedSet.add(q.id)
       setCurrentQuestion(q)
+      setQuestionNumber((n) => n + 1)
     } else {
       void evaluateQuiz(answersToSend)
     }
@@ -364,7 +368,13 @@ export default function AssessmentPage() {
 
   function handleAnswer(chosen: string) {
     const flow = flowRef.current
-    if (!currentQuestion || !isCurrentFlow(flow)) return
+    if (
+      !currentQuestion ||
+      !isCurrentFlow(flow) ||
+      flow.answeredQuestionId === currentQuestion.id
+    )
+      return
+    flow.answeredQuestionId = currentQuestion.id
 
     const record = buildAnswerRecord(currentQuestion, chosen)
     // A declared gap steers the quiz like a wrong answer — it removes the guess,
@@ -402,7 +412,6 @@ export default function AssessmentPage() {
     }
 
     setCurrentLevel(newLevel)
-    setQuestionNumber((n) => n + 1)
     setTimeout(() => {
       void waitForLanguageSwitch(flow.controller.signal).then(() => {
         if (isCurrentFlow(flow)) loadNextQuestion(newLevel, usedIds, newAnswers)
@@ -460,7 +469,8 @@ export default function AssessmentPage() {
 
   async function handleComplete() {
     const flow = flowRef.current
-    if (!result || submitting || !isCurrentFlow(flow)) return
+    if (!result || !isCurrentFlow(flow) || flow.completionPending) return
+    flow.completionPending = true
     setSubmitting(true)
     setError('')
     const ownsCompletion = () =>
@@ -535,6 +545,7 @@ export default function AssessmentPage() {
         return
       }
       if (isCurrentFlow(flow)) {
+        flow.completionPending = false
         setError(tCommon('errorMessage'))
         setSubmitting(false)
       }
@@ -621,7 +632,7 @@ export default function AssessmentPage() {
           {tCommon('errorMessage')}
         </p>
         <button
-          className="border-fl-border text-fl-fg hover:bg-fl-surface-2 border px-4 py-2 text-sm"
+          className="fl-btn-secondary"
           disabled={submitting}
           onClick={async () => {
             const flow = completedFlow.current
@@ -665,7 +676,7 @@ export default function AssessmentPage() {
           {error}
         </p>
         <button
-          className="border-fl-border text-fl-fg hover:bg-fl-surface-2 border px-4 py-2 text-sm"
+          className="fl-btn-secondary"
           onClick={() => void evaluateQuiz()}
         >
           {tCommon('retry')}
@@ -724,9 +735,9 @@ export default function AssessmentPage() {
                 <button
                   onClick={requestVoiceTrial}
                   disabled={trialLoading}
-                  className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-50"
+                  className="fl-btn-primary w-full"
                 >
-                  {trialLoading ? '...' : `${t('voiceOpen')} →`}
+                  {trialLoading ? tCommon('loading') : `${t('voiceOpen')} →`}
                 </button>
               </div>
             )}
@@ -736,15 +747,15 @@ export default function AssessmentPage() {
               </div>
             )}
             <div className="flex gap-2">
-              <button
-                onClick={() => router.push('/dashboard')}
-                className="border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg flex-1 border px-3 py-3 font-mono text-xs tracking-widest uppercase transition-colors"
-              >
+              <Link href="/dashboard" className="fl-btn-secondary flex-1">
                 ← {tCommon('backToDashboard')}
-              </button>
+              </Link>
               <button
-                onClick={() => setStep('beginner-gate')}
-                className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 flex-[1.75] px-3 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
+                onClick={() => {
+                  setError('')
+                  setStep('beginner-gate')
+                }}
+                className="fl-btn-primary flex-[1.75]"
               >
                 {t('retake')}
               </button>
@@ -798,6 +809,7 @@ export default function AssessmentPage() {
         question={currentQuestion}
         questionNumber={questionNumber}
         totalQuestions={MAX_QUESTIONS}
+        disabled={answers.at(-1)?.question_id === currentQuestion.id}
         onAnswer={handleAnswer}
         languageCode={activeLanguage?.code}
       />
@@ -833,23 +845,30 @@ export default function AssessmentPage() {
               </p>
               <p className="text-fl-fg-2 mt-1 font-mono text-2xl">{score}%</p>
             </div>
-            <div>
-              <p className="text-fl-hint text-fl-muted-3 mb-2 font-mono tracking-widest uppercase">
+            <fieldset>
+              <legend className="text-fl-hint text-fl-muted-3 mx-auto mb-2 font-mono tracking-widest uppercase">
                 {t('overrideLevel')}
-              </p>
+              </legend>
               <div className="flex flex-wrap justify-center gap-1">
                 {CEFR_LEVELS.map((lvl) => (
-                  <button
+                  <label
                     key={lvl}
-                    onClick={() => setSelectedLevel(lvl)}
-                    className={`border px-3 py-1.5 font-mono text-xs font-bold tracking-widest transition-colors ${
+                    className={`font-code flex cursor-pointer items-center gap-2 border px-3 py-2 text-xs font-bold transition-colors ${
                       selectedLevel === lvl
-                        ? 'bg-fl-accent text-fl-accent-fg border-fl-accent'
+                        ? 'border-fl-accent bg-fl-surface-2 text-fl-fg'
                         : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'
                     }`}
                   >
+                    <input
+                      type="radio"
+                      name="assessment-level"
+                      value={lvl}
+                      checked={selectedLevel === lvl}
+                      onChange={() => setSelectedLevel(lvl)}
+                      className="accent-fl-fg"
+                    />
                     {lvl}
-                  </button>
+                  </label>
                 ))}
               </div>
               {levelChanged && (
@@ -857,7 +876,7 @@ export default function AssessmentPage() {
                   {t('suggestedLevel', { aiLevel, selectedLevel })}
                 </p>
               )}
-            </div>
+            </fieldset>
             {result.strengths.length > 0 && (
               <div>
                 <p className="text-fl-hint text-fl-muted-3 mb-2 font-mono tracking-widest uppercase">
@@ -899,7 +918,7 @@ export default function AssessmentPage() {
             )}
             <button
               onClick={() => setStep('duration')}
-              className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
+              className="fl-btn-primary w-full"
             >
               {t('createPlan')} →
             </button>
@@ -925,6 +944,7 @@ export default function AssessmentPage() {
         }
         onConfirm={handleComplete}
         onBack={() => {
+          setError('')
           const isBeginner =
             result?.score === 0 &&
             result?.cefr_level === 'A1' &&
@@ -933,6 +953,7 @@ export default function AssessmentPage() {
         }}
         cefr_level={selectedLevel}
         loading={submitting}
+        error={error}
       />
     )
   }
@@ -962,12 +983,9 @@ export default function AssessmentPage() {
               demoSeconds={voiceTrial?.duration_seconds}
               onOpen={openVoiceConversation}
             />
-            <button
-              onClick={() => router.push('/plan')}
-              className="text-fl-hint text-fl-muted-4 hover:text-fl-muted-2 w-full font-mono tracking-widest uppercase transition-colors"
-            >
+            <Link href="/plan" className="fl-btn-text w-full">
               {t('voiceTrialSkip')}
-            </button>
+            </Link>
           </div>
         </div>
       </div>

@@ -90,6 +90,9 @@ an earlier session raises an abort error rather than renewing, retrying under, o
 session. These checks protect client state; backend authentication and refresh-cookie rotation remain
 authoritative.
 
+Logout's removal of the browser-local onboarding-tour flag is best-effort. A storage exception must
+not prevent clearing the in-memory session or advancing its session version.
+
 Voice startup also uses the shared renewal request if the access token is about to expire.
 The client uses `exp` only to schedule that renewal; the WebSocket still verifies the token.
 A transient proactive renewal failure or a 30-second wait ends the voice attempt without logging
@@ -203,7 +206,8 @@ instead of enabling another completion POST.
 
 - A complete beginner can choose A1 without the adaptive quiz.
 - The current adaptive frontend uses at most 15 static-bank questions, begins at A2, and moves after
-  two consecutive correct or incorrect answers.
+  two consecutive correct or incorrect answers. Answering or selecting “I don't know” consumes
+  the displayed question once; further input during the transition cannot advance the streak.
 - Evaluation starts at the answer limit or when no unused question remains at the selected level.
   Both paths include the last answer, including its `dont_know` flag. HTTP, transport, and response-body
   decoding failures show a localized error and a manual retry instead of leaving the quiz loading.
@@ -220,7 +224,8 @@ instead of enabling another completion POST.
   schemas accept any positive integer; plan creation also enforces the curriculum-capacity rules
   in `study-plan.instructions.md`.
 - Assessment completion creates the plan directly; the normal frontend does not require a separate
-  plan-generation request.
+  plan-generation request. While that submission is pending the choices and Back action are
+  unavailable. A rejected request shows an error with the learner's choices still available.
 
 The free-write assessment endpoint remains available but is not part of the current assessment page.
 Plan structure and completion rules are specified in `study-plan.instructions.md`.
@@ -294,7 +299,7 @@ the growing catalog, not an exhaustive list. Games have no blanket Premium marke
 - Audio starts only from the button beside the current paragraph. It never autoplays the next screen.
   Navigation, dismissal, and unmount stop playback and cancel pending browser requests. Failure leaves
   the text and navigation available and permits retry.
-- The native modal dialog traps focus, closes on Escape, restores focus, and locks background scroll.
+- The tour uses the [shared modal](modals.instructions.md) and focuses the new step's title when navigating.
   The character is decorative. A spinner covers 3D loading; reduced motion or renderer/model-loading
   failure uses static artwork.
 - Completion and skipping write the browser-local `fl_tour_done_v2` flag, centralized as

@@ -1,12 +1,11 @@
 'use client'
 
-import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { BookOpen } from 'lucide-react'
 
 export default function NoPlanBanner() {
   const t = useTranslations('plan')
-  const router = useRouter()
 
   return (
     <div className="flex min-h-[60vh] flex-col items-center justify-center px-6 py-16 text-center">
@@ -26,12 +25,9 @@ export default function NoPlanBanner() {
           {t('noPlanDesc')}
         </p>
 
-        <button
-          onClick={() => router.push('/assessment')}
-          className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full px-4 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
-        >
+        <Link href="/assessment" className="fl-btn-primary w-full">
           {t('startAssessment')}
-        </button>
+        </Link>
 
         <p className="text-fl-hint text-fl-muted-3 mt-6 font-mono tracking-widest uppercase">
           {t('noPlanHint')}

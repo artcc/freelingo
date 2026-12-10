@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -245,12 +246,9 @@ export default function LevelTestPage() {
             <p className="font-mono text-xs leading-relaxed text-red-500">
               {error}
             </p>
-            <button
-              onClick={() => router.push('/plan')}
-              className="border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg w-full border py-3 font-mono text-xs tracking-widest uppercase transition-colors"
-            >
+            <Link href="/plan" className="fl-btn-secondary w-full">
               ← {t('levelTest.result.back')}
-            </button>
+            </Link>
           </div>
         </div>
       </div>
@@ -385,18 +383,14 @@ export default function LevelTestPage() {
 
             {/* Actions */}
             <div className="flex flex-col gap-2">
-              <button
-                onClick={() => router.push(rec.nextAction)}
-                className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full py-3.5 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
-              >
+              <Link href={rec.nextAction} className="fl-btn-primary w-full">
                 {rec.nextLabel}
-              </button>
-              <button
-                onClick={() => router.push('/plan')}
-                className="border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg w-full border py-3 font-mono text-xs tracking-widest uppercase transition-colors"
-              >
-                ← {t('levelTest.result.back')}
-              </button>
+              </Link>
+              {rec.nextAction !== '/plan' && (
+                <Link href="/plan" className="fl-btn-secondary w-full">
+                  ← {t('levelTest.result.back')}
+                </Link>
+              )}
             </div>
           </div>
         </div>
@@ -450,6 +444,7 @@ export default function LevelTestPage() {
         <div className="space-y-6 p-8">
           <TargetLanguageText
             as="p"
+            id="level-test-question"
             languageCode={targetLanguage}
             className="text-fl-fg"
           >
@@ -457,10 +452,14 @@ export default function LevelTestPage() {
           </TargetLanguageText>
 
           {/* Options */}
-          <div className="space-y-2">
+          <div
+            role="radiogroup"
+            aria-labelledby="level-test-question"
+            className="space-y-2"
+          >
             {q.options.map((option, i) => {
               let style =
-                'w-full text-left border font-mono text-xs tracking-wide py-3.5 px-4 transition-colors cursor-pointer'
+                'flex w-full items-baseline gap-2 border px-4 py-3.5 text-left transition-colors'
 
               if (!answerConfirmed) {
                 style +=
@@ -481,17 +480,21 @@ export default function LevelTestPage() {
               const prefix = ['A', 'B', 'C', 'D'][i] ?? String(i + 1)
 
               return (
-                <button
-                  key={i}
-                  onClick={() => handleSelectOption(option)}
-                  disabled={answerConfirmed}
-                  className={style}
-                >
-                  <span className="text-fl-muted-3 mr-3">{prefix}.</span>
+                <label key={i} className={style}>
+                  <input
+                    type="radio"
+                    name="level-test-answer"
+                    value={option}
+                    checked={selectedOption === option}
+                    onChange={() => handleSelectOption(option)}
+                    disabled={answerConfirmed}
+                    className="accent-fl-fg shrink-0"
+                  />
+                  <span className="text-fl-muted-3">{prefix}.</span>
                   <TargetLanguageText languageCode={targetLanguage}>
                     {option}
                   </TargetLanguageText>
-                </button>
+                </label>
               )
             })}
           </div>
@@ -501,7 +504,7 @@ export default function LevelTestPage() {
             <button
               onClick={handleConfirmAnswer}
               disabled={!selectedOption}
-              className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full py-3.5 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+              className="fl-btn-primary w-full"
             >
               {t('levelTest.confirm')}
             </button>
@@ -525,10 +528,7 @@ export default function LevelTestPage() {
                       ),
                     })}
               </div>
-              <button
-                onClick={handleNext}
-                className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full py-3.5 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
-              >
+              <button onClick={handleNext} className="fl-btn-primary w-full">
                 {currentIndex + 1 >= questions.length
                   ? `${t('levelTest.submit')} →`
                   : `${t('levelTest.nextQuestion')} →`}

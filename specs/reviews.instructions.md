@@ -142,9 +142,15 @@ Closing or cancelling never creates a review. It records client-only dismissal s
 - global to the browser origin, not user, language, or trigger;
 - malformed or absent data falls back to no dismissals.
 
-Closing the error state also counts. Read access to local storage is guarded; a storage write failure
-can currently prevent the close callback. The prompt does not provide explicit dialog semantics,
-Escape handling, or backdrop-close behavior.
+Closing the error state also counts. A storage write failure does not prevent dismissal.
+The prompt uses the [shared form modal](modals.instructions.md). Escape or Cancel dismisses an idle
+prompt; a backdrop press does not. Submitting locks dismissal until the request settles.
+
+If review creation has an unknown outcome or returns `409 review_already_exists`, the prompt reads
+`GET /api/reviews/me` before offering another POST. If that read finds a review, the prompt closes
+without reporting the result as a submission made by this attempt. If the read fails, Retry repeats
+the read only; a mutating retry is available only after a successful read confirms that no review
+exists.
 
 ## Prompt triggers
 

@@ -95,7 +95,7 @@ export function DashboardAnnouncement() {
         onClick={dismiss}
         disabled={status === 'pending'}
         aria-label={t('announcementDismiss')}
-        className="text-fl-muted-2 hover:text-fl-fg absolute top-3 right-3 inline-flex size-9 items-center justify-center transition-colors disabled:cursor-wait disabled:opacity-40"
+        className="fl-btn-icon absolute top-3 right-3"
       >
         <X className="size-5" aria-hidden="true" />
       </button>

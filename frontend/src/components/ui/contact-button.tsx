@@ -12,7 +12,7 @@ export function ContactButton() {
     <>
       <button
         onClick={() => setOpen(true)}
-        className="text-fl-hint text-fl-muted-3 hover:text-fl-muted-1 w-full text-left font-mono tracking-widest uppercase transition-colors"
+        className="fl-btn-text fl-btn-compact"
       >
         {t('contact')}
       </button>

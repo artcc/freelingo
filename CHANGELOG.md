@@ -4,6 +4,24 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.45] - 2026-12-10
+
+### Added
+
+- Open the add-language picker directly from the desktop or mobile study-language selector when another enabled language is available.
+
+### Changed
+
+- Use a consistent hierarchy for in-app actions, commercial calls to action and destructive confirmations, with clearer labels and larger touch targets.
+- Size dialogs by task and keep their actions reachable on short screens. Contact, feedback, and review forms retain the draft and show submission errors inside the dialog.
+
+### Fixed
+
+- Make chat history and feedback entries keyboard-operable independently of their delete and vote actions.
+- Distinguish deleting a study language and its progress from signing out, and improve destructive button contrast in both themes.
+- Count each adaptive assessment question only once after a double press, and keep plan choices available when creation fails.
+- Check the language list after an uncertain add or delete instead of repeating the request.
+
 ## [1.14.40] - 2026-12-10
 
 ### Added

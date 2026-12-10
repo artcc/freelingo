@@ -150,7 +150,7 @@ export default function GrammarIndexPage() {
             setLoading(true)
             setAttempt((value) => value + 1)
           }}
-          className="text-fl-accent font-mono text-xs tracking-widest uppercase underline"
+          className="fl-btn-secondary"
         >
           {tCommon('retry')}
         </button>
@@ -181,12 +181,14 @@ export default function GrammarIndexPage() {
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => setActiveCategory('All')}
+              aria-pressed={activeCategory === 'All'}
               className={`text-fl-label border px-3 py-1.5 font-mono tracking-widest uppercase transition-colors ${
                 activeCategory === 'All'
                   ? 'border-fl-fg text-fl-fg bg-fl-surface-2'
                   : 'border-fl-border text-fl-muted-3 hover:border-fl-border-2 hover:text-fl-fg'
               }`}
             >
+              {activeCategory === 'All' && <span aria-hidden="true">✓ </span>}
               {t('allCategories')}
             </button>
             {usedCategories.map((cat) => (
@@ -195,12 +197,14 @@ export default function GrammarIndexPage() {
                 onClick={() =>
                   setActiveCategory(activeCategory === cat ? 'All' : cat)
                 }
+                aria-pressed={activeCategory === cat}
                 className={`text-fl-label border px-3 py-1.5 font-mono tracking-widest uppercase transition-colors ${
                   activeCategory === cat
                     ? 'border-fl-fg text-fl-fg bg-fl-surface-2'
                     : 'border-fl-border text-fl-muted-3 hover:border-fl-border-2 hover:text-fl-fg'
                 }`}
               >
+                {activeCategory === cat && <span aria-hidden="true">✓ </span>}
                 {cat}
               </button>
             ))}
@@ -248,7 +252,7 @@ export default function GrammarIndexPage() {
                 setSearch('')
                 setActiveCategory('All')
               }}
-              className="text-fl-label border-fl-border text-fl-muted-3 hover:border-fl-border-2 hover:text-fl-fg border px-4 py-2 font-mono tracking-widest uppercase transition-colors"
+              className="fl-btn-secondary"
             >
               {tCommon('clearFilters')}
             </button>

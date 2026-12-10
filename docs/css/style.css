@@ -92,8 +92,8 @@ svg {
   display: none;
   align-items: center;
   justify-content: center;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
   border: 1px solid var(--fl-border);
   background: var(--fl-surface);
   color: var(--fl-muted-2);
@@ -177,7 +177,6 @@ svg {
 
 .nav-links a,
 .eyebrow,
-.btn,
 .footer-label,
 .footer-grid a {
   font-size: 0.75rem;
@@ -445,6 +444,8 @@ h1 {
 
 .btn {
   font-size: 0.875rem;
+  font-weight: 600;
+  text-align: center;
   display: inline-flex;
   align-items: center;
   justify-content: center;

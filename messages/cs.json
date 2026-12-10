@@ -407,6 +407,7 @@
     }
   },
   "common": {
+    "submissionUnknown": "Výsledek se nepodařilo potvrdit. Akce už mohla být dokončena, proto ji neopakujte.",
     "yes": "Ano",
     "no": "Ne",
     "loading": "Načítání...",
@@ -2309,7 +2310,7 @@
   },
   "whatsNew": {
     "title": "Co je nového",
-    "version": "v1.14.40",
+    "version": "v1.14.45",
     "cta": "Rozumím",
     "entry1": {
       "label": "FreeLingo v dalších jazycích",

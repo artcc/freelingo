@@ -192,7 +192,7 @@ export default function UnitCard({
         <div className="border-fl-border flex justify-end border-t px-4 py-4 sm:px-5">
           <button
             onClick={onStartLesson}
-            className="bg-fl-fg text-fl-bg hover:bg-fl-fg/90 focus-visible:outline-fl-fg w-full px-5 py-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:w-auto"
+            className="fl-btn-primary w-full sm:w-auto"
           >
             {tCommon('start')} →
           </button>

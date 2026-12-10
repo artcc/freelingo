@@ -458,6 +458,14 @@ it('removes both the landing offer and its navigation link when Checkout confirm
     'href',
     '#pricing'
   )
+  const menu = screen.getByRole('button', { name: 'openMenu', expanded: false })
+  fireEvent.click(menu)
+  expect(menu).toHaveAttribute('aria-expanded', 'true')
+  const navigation = document.getElementById(menu.getAttribute('aria-controls')!)
+  const prices = navigation?.querySelector<HTMLAnchorElement>('a[href="#pricing"]')
+  expect(prices).toBeTruthy()
+  fireEvent.click(prices!)
+  expect(menu).toHaveAttribute('aria-expanded', 'false')
   apiFetch
     .mockResolvedValueOnce(json({ detail: 'subscription_already_active' }, 409))
     .mockResolvedValueOnce(json(savedProfile('active')))

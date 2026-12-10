@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
-import { Circle, CircleDot, Diamond, Check, Minus } from 'lucide-react'
+import { Circle, CircleDot, Diamond, Check, Loader2, Minus } from 'lucide-react'
 import { PageLoading } from '@/components/ui/page-loading'
 import { useBillingPortal } from '@/hooks/useBillingPortal'
 import { useLandingSubscription } from '@/hooks/useLandingSubscription'
@@ -83,10 +83,17 @@ export default function PricingSection({
           <button
             type="button"
             onClick={portal.openPortal}
-            disabled={portal.loading}
-            className="text-fl-accent focus-visible:outline-fl-accent inline-block text-sm font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+            aria-disabled={portal.loading}
+            aria-busy={portal.loading}
+            className="fl-btn-secondary"
           >
-            {portal.loading ? '...' : tBilling('updatePayment')}
+            {portal.loading && (
+              <Loader2
+                aria-hidden="true"
+                className="size-4 shrink-0 animate-spin motion-reduce:animate-none"
+              />
+            )}
+            {tBilling('updatePayment')}
           </button>
           {portal.error && (
             <p className="text-fl-error text-sm" role="alert">
@@ -181,8 +188,7 @@ export default function PricingSection({
     !hasSession && !allowRegistration
       ? tLanding('signIn')
       : tBilling(canStartTrial ? 'ctaRegister' : 'ctaRegisterTrialUsed')
-  const yearlyCta = hasSession && checkoutLoading === 'yearly' ? '...' : paidCta
-  const yearlyCtaName = `${yearlyCta} ${tBilling('planYearlyName')}`
+  const yearlyCtaName = `${paidCta} ${tBilling('planYearlyName')}`
   const plans = [
     {
       name: tBilling('planFreeBadge'),
@@ -251,11 +257,9 @@ export default function PricingSection({
       <div className="mb-12 grid grid-cols-1 gap-4 md:grid-cols-3">
         {plans.map((plan) => {
           const Icon = plan.icon
-          const cta =
-            hasSession && !plan.isFree && checkoutLoading === plan.interval
-              ? '...'
-              : plan.cta
-          const ctaName = plan.isFree ? undefined : `${cta} ${plan.name}`
+          const ctaName = plan.isFree ? undefined : `${plan.cta} ${plan.name}`
+          const ctaClass =
+            plan.interval === 'yearly' ? 'fl-btn-brand' : 'fl-btn-secondary'
           return (
             <div
               key={plan.name}
@@ -330,12 +334,23 @@ export default function PricingSection({
               {hasSession && !plan.isFree ? (
                 <button
                   type="button"
-                  disabled={checkoutLoading !== null}
+                  disabled={
+                    checkoutLoading !== null &&
+                    checkoutLoading !== plan.interval
+                  }
+                  aria-disabled={checkoutLoading !== null}
+                  aria-busy={checkoutLoading === plan.interval}
                   aria-label={ctaName}
                   onClick={() => startCheckout(plan.interval)}
-                  className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 inline-block px-6 py-2.5 text-center font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-50"
+                  className={ctaClass}
                 >
-                  {cta}
+                  {checkoutLoading === plan.interval && (
+                    <Loader2
+                      aria-hidden="true"
+                      className="size-4 shrink-0 animate-spin motion-reduce:animate-none"
+                    />
+                  )}
+                  {plan.cta}
                 </button>
               ) : (
                 <Link
@@ -348,13 +363,9 @@ export default function PricingSection({
                         )
                       : plan.href
                   }
-                  className={`inline-block px-6 py-2.5 text-center font-mono text-sm font-bold tracking-widest uppercase transition-colors ${
-                    plan.isFree
-                      ? 'border-fl-border-2 text-fl-muted-1 hover:text-fl-fg hover:border-fl-border border'
-                      : 'bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90'
-                  }`}
+                  className={ctaClass}
                 >
-                  {cta}
+                  {plan.cta}
                 </Link>
               )}
               {!plan.isFree && (
@@ -443,12 +454,20 @@ export default function PricingSection({
         {hasSession ? (
           <button
             type="button"
-            disabled={checkoutLoading !== null}
+            disabled={checkoutLoading === 'monthly'}
+            aria-disabled={checkoutLoading !== null}
+            aria-busy={checkoutLoading === 'yearly'}
             aria-label={yearlyCtaName}
             onClick={() => startCheckout('yearly')}
-            className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 inline-block px-10 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-50"
+            className="fl-btn-brand"
           >
-            {yearlyCta}
+            {checkoutLoading === 'yearly' && (
+              <Loader2
+                aria-hidden="true"
+                className="size-4 shrink-0 animate-spin motion-reduce:animate-none"
+              />
+            )}
+            {paidCta}
           </button>
         ) : (
           <Link
@@ -457,9 +476,9 @@ export default function PricingSection({
               allowRegistration ? '/register' : '/login',
               'yearly'
             )}
-            className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 inline-block px-10 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
+            className="fl-btn-brand"
           >
-            {yearlyCta}
+            {paidCta}
           </Link>
         )}
         {checkoutError && (

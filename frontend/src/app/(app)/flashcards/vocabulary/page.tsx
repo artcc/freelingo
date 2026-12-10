@@ -157,10 +157,7 @@ function VocabularyContent({
             </span>
           )}
         </div>
-        <Link
-          href="/flashcards"
-          className="text-fl-fg border-fl-border hover:bg-fl-surface-2 focus-visible:outline-fl-accent inline-flex min-h-11 items-center gap-2 border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
+        <Link href="/flashcards" className="fl-btn-secondary">
           <ArrowLeft className="size-4 shrink-0" aria-hidden="true" />
           {t('backToFlashcards')}
         </Link>

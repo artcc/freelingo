@@ -199,7 +199,7 @@ export function MarketingEditor({
             />
             {!frozen && (
               <button
-                className={`${styles.button} ${styles.translate}`}
+                className="fl-btn-secondary"
                 disabled={!validMessage(source)}
                 onClick={() => perform(translate)}
               >
@@ -241,7 +241,7 @@ export function MarketingEditor({
       </div>
       <div className="flex flex-wrap items-center gap-3">
         <button
-          className={styles.button}
+          className="fl-btn-secondary"
           disabled={!validMessage(review)}
           onClick={() => perform(showPreview)}
         >
@@ -249,7 +249,7 @@ export function MarketingEditor({
         </button>
         {!frozen && (
           <button
-            className={`${styles.button} ${styles.primary}`}
+            className="fl-btn-secondary"
             disabled={!canPrepare || !complete(translations)}
             onClick={() => perform(prepare)}
           >

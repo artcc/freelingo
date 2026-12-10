@@ -407,6 +407,7 @@
     }
   },
   "common": {
+    "submissionUnknown": "Não foi possível confirmar o resultado. A ação pode já ter sido concluída, por isso não a repita.",
     "yes": "Sim",
     "no": "Não",
     "loading": "Carregando...",
@@ -2309,7 +2310,7 @@
   },
   "whatsNew": {
     "title": "Novidades",
-    "version": "v1.14.40",
+    "version": "v1.14.45",
     "cta": "Entendido",
     "entry1": {
       "label": "Mais idiomas para usar o FreeLingo",

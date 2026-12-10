@@ -48,6 +48,8 @@ describe('Sentence Order interaction', () => {
     vi.mocked(gameRequest).mockResolvedValueOnce(initial).mockResolvedValueOnce(answered)
     render(<SessionPage />)
     expect(await screen.findByRole('button', { name: 'check' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'check' })).toHaveClass('fl-btn-primary')
+    expect(screen.getByRole('button', { name: 'abandon' })).toHaveClass('fl-btn-secondary')
     expect(screen.queryByRole('button', { name: /audio:/ })).not.toBeInTheDocument()
     expect(screen.getByText('Ella va a casa.')).toHaveAttribute('lang', 'es')
     const available = within(screen.getByRole('group', { name: 'availableFragments' }))
