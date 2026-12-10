@@ -336,10 +336,12 @@ wait for the switch to settle before local presentation; if it is rejected with 
 original result is shown before another submission can be enabled. Global quota accounting does not
 wait for that language decision. The same rule applies to replay.
 
-The sidebar `LanguageSwitcher` is present in desktop and mobile navigation. With one language it
-shows the active language as a disabled indicator. With multiple languages it opens a selector,
-shows each available plan's CEFR level, switches through the API, refreshes dependent state, and
-displays confirmation feedback.
+The desktop and mobile `LanguageSwitcher` lists owned languages with their available plan levels.
+When an enabled, supported language is still unowned, the selector opens even for a single study
+language and ends with an “Add language” link. It opens the existing language picker in Study
+Settings without selecting or adding a language. Once all enabled languages are owned, the link is
+hidden; a single language then becomes a disabled indicator. Switching between owned languages
+refreshes dependent state and displays confirmation feedback.
 
 `StudyLanguagesSection` at `/settings/studies#languages` manages study languages independently
 of the account's native language:

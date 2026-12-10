@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [1.14.45] - Unreleased
 
+### Added
+
+- Open the add-language picker directly from the desktop or mobile study-language selector when another enabled language is available.
+
 ### Changed
 
 - Use a consistent hierarchy for in-app actions, commercial calls to action and destructive confirmations, with clearer labels and larger touch targets.

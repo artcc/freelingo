@@ -20,6 +20,7 @@ const mocks = vi.hoisted(() => ({ apiFetch: vi.fn(), subscription: vi.fn(), push
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: mocks.push }),
   usePathname: () => '/settings/studies',
+  useSearchParams: () => new URLSearchParams(window.location.search),
 }))
 vi.mock('@/lib/api', () => ({
   apiFetch: mocks.apiFetch,
@@ -161,6 +162,32 @@ describe('Language settings loading', () => {
       availableLanguageCodes: ['en-GB', 'es-ES', 'fr-FR'],
     })
   }
+
+  it.each([true, false])('opens the linked add form only if a language is available (%s)', async (available) => {
+    seedLanguages()
+    if (!available) useLanguageStore.setState({ availableLanguageCodes: ['es-ES'] })
+    const lookup = deferred<boolean>()
+    const addLanguage = vi.fn()
+    useLanguageStore.setState({ fetchLanguages: () => lookup.promise, addLanguage })
+    const previousUrl = window.location.href
+    try {
+      window.history.replaceState(null, '', '/settings/studies?addLanguage=1#languages')
+      render(<MyLanguagesPage />)
+      expect(screen.queryByRole('dialog')).toBeNull()
+      await act(async () => lookup.resolve(true))
+      if (available) {
+        const dialog = within(screen.getByRole('dialog'))
+        expect(dialog.getByRole('radio', { name: 'fr-FR' })).not.toBeChecked()
+        fireEvent.click(dialog.getByRole('button', { name: 'cancel' }))
+      }
+      expect(screen.queryByRole('dialog')).toBeNull()
+      expect(window.location.search).toBe('')
+      expect(window.location.hash).toBe('#languages')
+      expect(addLanguage).not.toHaveBeenCalled()
+    } finally {
+      window.history.replaceState(null, '', previousUrl)
+    }
+  })
 
   it('locks all mutations for stale snapshots but still allows refreshing', async () => {
     seedLanguages()

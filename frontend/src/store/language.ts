@@ -1,6 +1,7 @@
 import { create } from 'zustand'
 import {
   SUPPORTED_TARGET_LANGUAGES,
+  TARGET_LANGUAGE_CATALOG,
   getLanguageByCode,
 } from '@/lib/target-languages'
 import type { TargetLanguage } from '@/lib/target-languages'
@@ -27,6 +28,18 @@ export interface UserLanguageInfo {
   is_active: boolean
   plan: UserLanguagePlan | null
   progress: UserLanguageProgress | null
+}
+
+export function getAddableLanguageCodes(
+  availableCodes: string[],
+  userLanguages: UserLanguageInfo[]
+) {
+  const owned = new Set(
+    userLanguages.map((language) => language.target_language)
+  )
+  return TARGET_LANGUAGE_CATALOG.filter(
+    ({ code }) => availableCodes.includes(code) && !owned.has(code)
+  ).map(({ code }) => code)
 }
 
 interface LanguageStore {

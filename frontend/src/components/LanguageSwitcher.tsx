@@ -5,18 +5,23 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
-import { useLanguageStore } from '@/store/language'
+import { getAddableLanguageCodes, useLanguageStore } from '@/store/language'
 import { useAuthStore } from '@/store/auth'
 import { getLanguageByCode } from '@/lib/target-languages'
 import { trackBrowserEvent } from '@/lib/analytics'
 
-export default function LanguageSwitcher() {
+export default function LanguageSwitcher({
+  onNavigate,
+}: {
+  onNavigate?: () => void
+}) {
   const tLang = useTranslations('languages')
   const tTarget = useTranslations('targetLanguages')
   const tCommon = useTranslations('common')
   const router = useRouter()
   const activeLanguage = useLanguageStore((s) => s.activeLanguage)
   const userLanguages = useLanguageStore((s) => s.userLanguages)
+  const availableCodes = useLanguageStore((s) => s.availableLanguageCodes)
   const isSwitching = useLanguageStore((s) => s.isSwitching)
   const needsRefresh = useLanguageStore((s) => s.needsRefresh)
   const fetchLanguages = useLanguageStore((s) => s.fetchLanguages)
@@ -119,6 +124,7 @@ export default function LanguageSwitcher() {
     return (
       <Link
         href="/settings/studies#languages"
+        onNavigate={onNavigate}
         className="text-fl-muted-2 hover:text-fl-fg block px-5 py-2.5 text-xs"
       >
         {tLang(userLanguages.length === 0 ? 'noLanguages' : 'selectLanguage')}
@@ -126,7 +132,12 @@ export default function LanguageSwitcher() {
     )
   }
 
-  const multiple = userLanguages.length > 1
+  const canAdd =
+    loadState === 'ready' &&
+    !isSwitching &&
+    !needsRefresh &&
+    getAddableLanguageCodes(availableCodes, userLanguages).length > 0
+  const hasChoices = userLanguages.length > 1 || canAdd
 
   return (
     <div
@@ -150,16 +161,16 @@ export default function LanguageSwitcher() {
 
       <button
         ref={trigger}
-        aria-expanded={multiple ? open : undefined}
-        aria-controls={open ? optionsId : undefined}
+        aria-expanded={hasChoices ? open : undefined}
+        aria-controls={open && hasChoices ? optionsId : undefined}
         aria-busy={isSwitching}
         onClick={() => {
-          if (!multiple) return
+          if (!hasChoices) return
           if (!open) trackBrowserEvent('language_selector_opened')
           setOpen(!open)
         }}
-        disabled={!multiple || isSwitching || needsRefresh}
-        className="fl-btn-text w-full justify-start px-5"
+        disabled={!hasChoices || isSwitching || needsRefresh}
+        className="fl-btn-text hover:bg-fl-surface w-full justify-start px-5 hover:no-underline"
       >
         <Image
           src={activeLanguage.flagPath}
@@ -171,7 +182,7 @@ export default function LanguageSwitcher() {
         <span className="truncate">
           {isSwitching ? tCommon('loading') : tTarget(activeLanguage.code)}
         </span>
-        {multiple && (
+        {hasChoices && (
           <span
             aria-hidden="true"
             className="text-fl-label text-fl-muted-4 ml-auto"
@@ -181,10 +192,10 @@ export default function LanguageSwitcher() {
         )}
       </button>
 
-      {open && multiple && (
+      {open && hasChoices && (
         <div
           id={optionsId}
-          className="border-fl-border bg-fl-bg absolute top-full right-0 left-0 z-50 border py-1 shadow-lg"
+          className="border-fl-border bg-fl-bg absolute top-full right-0 left-0 z-50 max-h-[50dvh] overflow-y-auto overscroll-contain border py-1 shadow-lg"
         >
           {[...userLanguages]
             .sort((a, b) =>
@@ -231,6 +242,19 @@ export default function LanguageSwitcher() {
                 </button>
               )
             })}
+          {canAdd && (
+            <Link
+              href="/settings/studies?addLanguage=1#languages"
+              onNavigate={() => {
+                setOpen(false)
+                onNavigate?.()
+              }}
+              className="fl-btn-text hover:bg-fl-surface w-full justify-start px-5 hover:no-underline"
+            >
+              <span aria-hidden="true">+</span>
+              {tLang('addLanguage')}
+            </Link>
+          )}
         </div>
       )}
     </div>

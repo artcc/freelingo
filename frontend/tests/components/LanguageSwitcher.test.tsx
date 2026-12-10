@@ -231,15 +231,48 @@ describe('LanguageSwitcher', () => {
     expect(screen.queryByText('B1')).toBeNull()
   })
 
-  it('does not open dropdown when only one language', () => {
+  it('offers the add form below the only study language when another is enabled', async () => {
     render(<LanguageSwitcher />)
     const button = screen.getByRole('button')
+    await waitFor(() => expect(button).toBeEnabled())
     fireEvent.click(button)
-    // Dropdown shouldn't appear — only 1 language
-    expect(screen.queryByText('en-GB')).toBeNull()
+    expect(screen.getByRole('button', { pressed: true })).toBeVisible()
+    expect(screen.getByRole('link', { name: 'addLanguage' })).toHaveAttribute(
+      'href',
+      '/settings/studies?addLanguage=1#languages'
+    )
+    expect(useLanguageStore.getState().addLanguage).not.toHaveBeenCalled()
   })
 
-  it('opens dropdown when multiple languages exist', () => {
+  it('keeps a single language as an indicator if no other supported language is enabled', async () => {
+    seedStore({ availableLanguageCodes: ['en-US', 'unknown'] })
+    await act(async () => {
+      render(<LanguageSwitcher />)
+    })
+    expect(screen.getByRole('button')).toBeDisabled()
+    expect(screen.queryByRole('link')).toBeNull()
+  })
+
+  it('keeps switching available but hides the add link when all enabled languages are owned', async () => {
+    const codes = ['en-US', 'es-ES']
+    seedStore({
+      availableLanguageCodes: codes,
+      userLanguages: codes.map((target_language, index) => ({
+        target_language,
+        is_active: index === 0,
+        plan: null,
+        progress: null,
+      })),
+    })
+    await act(async () => {
+      render(<LanguageSwitcher />)
+    })
+    fireEvent.click(screen.getByRole('button'))
+    expect(screen.getByRole('button', { name: 'es-ES' })).toBeVisible()
+    expect(screen.queryByRole('link', { name: 'addLanguage' })).toBeNull()
+  })
+
+  it('opens dropdown when multiple languages exist', async () => {
     useLanguageStore.setState({
       userLanguages: [
         {
@@ -278,6 +311,7 @@ describe('LanguageSwitcher', () => {
     fireEvent.click(button)
 
     expect(button).toHaveAttribute('aria-expanded', 'true')
+    expect(await screen.findByRole('link', { name: 'addLanguage' })).toBeVisible()
     expect(screen.getByRole('button', { name: /es-ES/, pressed: false })).toBeVisible()
     const active = screen.getByRole('button', { pressed: true })
     fireEvent.keyDown(active, { key: 'Escape' })

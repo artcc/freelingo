@@ -3,14 +3,11 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import { useLanguageStore } from '@/store/language'
+import { getAddableLanguageCodes, useLanguageStore } from '@/store/language'
 import { useAuthStore } from '@/store/auth'
-import {
-  getLanguageByCode,
-  TARGET_LANGUAGE_CATALOG,
-} from '@/lib/target-languages'
+import { getLanguageByCode } from '@/lib/target-languages'
 import TargetLanguageSelector from '@/components/TargetLanguageSelector'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { Modal, ModalClose, ModalTitle } from '@/components/ui/modal'
@@ -28,6 +25,7 @@ function StudyLanguages({ sessionVersion }: { sessionVersion: number }) {
   const tTarget = useTranslations('targetLanguages')
   const tCommon = useTranslations('common')
   const router = useRouter()
+  const addRequested = useSearchParams().get('addLanguage') === '1'
   const userLanguages = useLanguageStore((s) => s.userLanguages)
   const needsRefresh = useLanguageStore((s) => s.needsRefresh)
   const isSwitching = useLanguageStore((s) => s.isSwitching)
@@ -38,6 +36,7 @@ function StudyLanguages({ sessionVersion }: { sessionVersion: number }) {
   const mounted = useRef(false)
   const mutating = useRef(false)
   const addTitleRef = useRef<HTMLHeadingElement>(null)
+  const addTriggerRef = useRef<HTMLButtonElement>(null)
 
   const [addModalOpen, setAddModalOpen] = useState(false)
   const [addError, setAddError] = useState<'rejected' | 'unconfirmed' | null>(
@@ -176,12 +175,22 @@ function StudyLanguages({ sessionVersion }: { sessionVersion: number }) {
   const availableLanguageCodes = useLanguageStore(
     (s) => s.availableLanguageCodes
   )
-  const addedCodes = userLanguages.map((ul) => ul.target_language)
-  // Only show operator-enabled languages that the user hasn't added yet
-  const unusedCodes = TARGET_LANGUAGE_CATALOG.filter(
-    (l) =>
-      availableLanguageCodes.includes(l.code) && !addedCodes.includes(l.code)
-  ).map((l) => l.code)
+  const unusedCodes = getAddableLanguageCodes(
+    availableLanguageCodes,
+    userLanguages
+  )
+  const hasAddableLanguages = unusedCodes.length > 0
+  useEffect(() => {
+    if (!addRequested || blocked) return
+    // Consume this navigation once so closing or refreshing does not reopen the form.
+    const url = new URL(window.location.href)
+    url.searchParams.delete('addLanguage')
+    window.history.replaceState(null, '', url.pathname + url.search + url.hash)
+    if (hasAddableLanguages) {
+      setAddError(null)
+      setAddModalOpen(true)
+    }
+  }, [addRequested, blocked, hasAddableLanguages])
   const hasMultiple = userLanguages.length > 1
   const canRemove =
     hasMultiple &&
@@ -225,6 +234,7 @@ function StudyLanguages({ sessionVersion }: { sessionVersion: number }) {
       {!loading && !failed && unusedCodes.length > 0 && (
         <div className="flex justify-end">
           <button
+            ref={addTriggerRef}
             onClick={() => {
               setAddError(null)
               setAddModalOpen(true)
@@ -370,6 +380,7 @@ function StudyLanguages({ sessionVersion }: { sessionVersion: number }) {
         onClose={() => setAddModalOpen(false)}
         size="list"
         initialFocus={addTitleRef}
+        finalFocus={addTriggerRef}
         busy={adding}
       >
         <header className="border-fl-border shrink-0 border-b p-5 sm:p-6">

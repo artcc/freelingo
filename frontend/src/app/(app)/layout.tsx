@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
@@ -429,7 +430,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
       <aside className="border-fl-border bg-fl-bg hidden w-60 shrink-0 flex-col border-r px-0 py-0 md:flex">
         {/* Logo area */}
         <div className="border-fl-border flex shrink-0 items-center gap-2 border-b px-5 py-5">
-          <span className="text-fl-label text-fl-muted-2">●</span>
+          <Image src="/logo.png" alt="" width={24} height={24} />
           <span className="text-fl-fg font-code text-sm font-bold tracking-widest uppercase">
             FreeLingo
           </span>
@@ -559,7 +560,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
             className="bg-fl-bg min-h-0 overflow-y-auto overscroll-contain pb-2"
           >
             <div className="border-fl-border border-b">
-              <LanguageSwitcher />
+              <LanguageSwitcher onNavigate={() => setMobileMenuOpen(false)} />
             </div>
             <div className="py-3">{renderNavigation(true)}</div>
             <div className="border-fl-border mx-5 mt-2 border-t pt-3">
