@@ -33,6 +33,7 @@ interface Props {
   onBack: () => void
   cefr_level: string
   loading: boolean
+  error: string
 }
 
 export default function DurationSelector({
@@ -44,6 +45,7 @@ export default function DurationSelector({
   onBack,
   cefr_level,
   loading,
+  error,
 }: Props) {
   const t = useTranslations('assessment')
   const tCommon = useTranslations('common')
@@ -70,72 +72,71 @@ export default function DurationSelector({
 
         <div className="space-y-8 p-8">
           {/* Duration */}
-          <div>
-            <p className="text-fl-hint text-fl-muted-3 mb-3 font-mono tracking-widest uppercase">
+          <fieldset disabled={loading} className="disabled:opacity-60">
+            <legend className="text-fl-hint text-fl-muted-3 mb-3 font-mono tracking-widest uppercase">
               {t('howManyWeeks', { cefr_level })}
-            </p>
+            </legend>
             <div className="grid grid-cols-2 gap-2">
               {DURATION_OPTIONS.map((opt) => (
-                <button
+                <label
                   key={opt.weeks}
-                  onClick={() => onSelectDuration(opt)}
-                  className={`border px-4 py-3 text-left transition-colors ${
+                  className={`cursor-pointer border px-4 py-3 text-left transition-colors ${
                     selectedWeeks === opt.weeks
-                      ? 'bg-fl-fg text-fl-bg border-fl-fg'
+                      ? 'border-fl-accent text-fl-fg bg-fl-surface-2'
                       : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'
                   }`}
                 >
-                  <p className="font-mono text-xs font-bold tracking-widest uppercase">
+                  <span className="flex items-center gap-2 text-sm font-semibold">
+                    <input
+                      type="radio"
+                      name="assessment-duration"
+                      value={opt.weeks}
+                      checked={selectedWeeks === opt.weeks}
+                      onChange={() => onSelectDuration(opt)}
+                      className="accent-fl-fg"
+                    />
                     {t('nWeeks', { count: opt.weeks })}
-                  </p>
-                  <p
-                    className={`text-fl-hint mt-0.5 font-mono ${
-                      selectedWeeks === opt.weeks
-                        ? 'opacity-70'
-                        : 'text-fl-muted-3'
-                    }`}
-                  >
+                  </span>
+                  <span className="text-fl-hint text-fl-muted-2 mt-1 block">
                     {intensityMap[opt.intensity]} ·{' '}
                     {t('approxLessons', { count: opt.weeks * opt.daysPerWeek })}
-                  </p>
-                  <p
-                    className={`text-fl-hint mt-0.5 font-mono ${
-                      selectedWeeks === opt.weeks
-                        ? 'opacity-60'
-                        : 'text-fl-muted-3'
-                    }`}
-                  >
+                  </span>
+                  <span className="text-fl-hint text-fl-muted-2 mt-0.5 block">
                     {t('daysPerWeek', { count: opt.daysPerWeek })}
-                  </p>
-                </button>
+                  </span>
+                </label>
               ))}
             </div>
-          </div>
+          </fieldset>
 
           {/* Goals */}
-          <div>
-            <p className="text-fl-hint text-fl-muted-3 mb-3 font-mono tracking-widest uppercase">
+          <fieldset disabled={loading} className="disabled:opacity-60">
+            <legend className="text-fl-hint text-fl-muted-3 mb-3 font-mono tracking-widest uppercase">
               {t('mainGoals')}
-            </p>
+            </legend>
             <div className="flex flex-wrap gap-2">
               {GOAL_OPTIONS.map((g) => (
-                <button
+                <label
                   key={g.id}
-                  onClick={() => onToggleGoal(g.id)}
-                  className={`border px-3 py-1.5 font-mono text-xs tracking-widest uppercase transition-colors ${
+                  className={`flex cursor-pointer items-center gap-2 border px-3 py-2 text-sm transition-colors ${
                     selectedGoals.includes(g.id)
-                      ? 'bg-fl-fg text-fl-bg border-fl-fg'
+                      ? 'border-fl-accent text-fl-fg bg-fl-surface-2'
                       : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'
                   }`}
                 >
-                  {selectedGoals.includes(g.id) ? '✓ ' : ''}
+                  <input
+                    type="checkbox"
+                    checked={selectedGoals.includes(g.id)}
+                    onChange={() => onToggleGoal(g.id)}
+                    className="accent-fl-fg"
+                  />
                   {t(
                     `goals.${g.id as 'grammar' | 'vocabulary' | 'reading' | 'writing' | 'conversation' | 'listening'}`
                   )}
-                </button>
+                </label>
               ))}
             </div>
-          </div>
+          </fieldset>
 
           {/* Summary */}
           <div className="border-fl-border text-fl-label text-fl-muted-1 space-y-1 border px-4 py-3 font-mono tracking-wide">
@@ -169,17 +170,24 @@ export default function DurationSelector({
             </p>
           </div>
 
+          {error && (
+            <p role="alert" className="text-fl-error-fg text-sm">
+              {error}
+            </p>
+          )}
           <div className="flex gap-2">
             <button
               onClick={onBack}
-              className="border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg flex-1 border py-3 font-mono text-xs tracking-widest uppercase transition-colors"
+              disabled={loading}
+              className="fl-btn-secondary flex-1"
             >
               ← {tCommon('back')}
             </button>
             <button
               onClick={onConfirm}
               disabled={loading || selectedGoals.length === 0}
-              className="bg-fl-fg text-fl-bg hover:bg-fl-fg-bright flex-[2] py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-40"
+              aria-busy={loading}
+              className="fl-btn-primary flex-[2]"
             >
               {loading ? t('buildingPlan') : `${t('startMyPlan')} →`}
             </button>

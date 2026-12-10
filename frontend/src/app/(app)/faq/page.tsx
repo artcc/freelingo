@@ -287,7 +287,7 @@ export default function FAQPage() {
                         if (open !== item.id) trackBrowserEvent('faq_viewed')
                         setOpen(open === item.id ? null : item.id)
                       }}
-                      className="hover:bg-fl-surface focus-visible:outline-fl-accent flex w-full items-center justify-between px-5 py-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+                      className="hover:bg-fl-surface focus-visible:outline-fl-accent flex min-h-11 w-full items-center justify-between px-5 py-4 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 motion-reduce:transition-none"
                     >
                       <span className="text-fl-fg pr-4 font-sans text-sm tracking-wide">
                         {item.q}

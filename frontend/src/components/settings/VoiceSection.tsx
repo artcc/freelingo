@@ -18,6 +18,8 @@ const logger = getLogger('voice-preview')
 
 export function VoiceSection({ title }: { title?: string } = {}) {
   const t = useTranslations('settings')
+  const tCommon = useTranslations('common')
+  const tListening = useTranslations('listening')
   const characterId = useId()
   const ttsProvider = useConfigStore((s) => s.ttsProvider)
   const openaiTtsVoice = useConfigStore((s) => s.openaiTtsVoice)
@@ -28,6 +30,7 @@ export function VoiceSection({ title }: { title?: string } = {}) {
   const [selectedVoice, setSelectedVoice] = useState<string>('')
   const [playingVoice, setPlayingVoice] = useState<string | null>(null)
   const [loadingVoice, setLoadingVoice] = useState<string | null>(null)
+  const [failedVoice, setFailedVoice] = useState<string | null>(null)
   const audioRef = useRef<HTMLAudioElement | null>(null)
   const urlRef = useRef<string | null>(null)
   const controllerRef = useRef<AbortController | null>(null)
@@ -55,6 +58,7 @@ export function VoiceSection({ title }: { title?: string } = {}) {
     )
     setPlayingVoice(null)
     setLoadingVoice(null)
+    setFailedVoice(null)
     return cleanupPreview
   }, [
     ttsProvider,
@@ -69,6 +73,7 @@ export function VoiceSection({ title }: { title?: string } = {}) {
       cleanupPreview()
       setPlayingVoice(null)
       setLoadingVoice(null)
+      setFailedVoice(null)
     }
     reset()
     const unsubscribe = useAuthStore.subscribe((auth) => {
@@ -85,6 +90,7 @@ export function VoiceSection({ title }: { title?: string } = {}) {
     setPlayingVoice(null)
     setLoadingVoice(null)
     setSelectedVoice(voice)
+    setFailedVoice(null)
     try {
       localStorage.setItem(ttsVoiceStorageKey(ttsProvider), voice)
     } catch (error) {
@@ -97,6 +103,7 @@ export function VoiceSection({ title }: { title?: string } = {}) {
     cleanupPreview()
     setPlayingVoice(null)
     setLoadingVoice(null)
+    setFailedVoice(null)
     if (playingVoice === voice) {
       return
     }
@@ -129,7 +136,11 @@ export function VoiceSection({ title }: { title?: string } = {}) {
         setLoadingVoice(null)
       }
       audio.onended = finish
-      audio.onerror = finish
+      audio.onerror = () => {
+        if (!current()) return
+        setFailedVoice(voice)
+        finish()
+      }
       await audio.play()
       if (!current()) {
         audio.pause()
@@ -142,6 +153,7 @@ export function VoiceSection({ title }: { title?: string } = {}) {
     } catch (error) {
       if (current()) {
         logger.warn('Voice preview failed', error)
+        setFailedVoice(voice)
         cleanupPreview()
         setPlayingVoice(null)
         setLoadingVoice(null)
@@ -182,15 +194,23 @@ export function VoiceSection({ title }: { title?: string } = {}) {
           type="button"
           onClick={() => void togglePreview(selectedVoice)}
           disabled={loadingVoice === selectedVoice}
-          className="text-fl-muted-3 hover:text-fl-fg border-fl-border hover:border-fl-border-2 border px-4 py-3 font-mono text-xs tracking-widest whitespace-nowrap uppercase transition-colors disabled:opacity-40"
+          aria-busy={loadingVoice === selectedVoice}
+          className="fl-btn-secondary"
         >
           {loadingVoice === selectedVoice
-            ? '...'
+            ? tCommon('loading')
             : playingVoice === selectedVoice
               ? t('voiceStop')
-              : t('voicePlay')}
+              : failedVoice === selectedVoice
+                ? tCommon('retry')
+                : t('voicePlay')}
         </button>
       </div>
+      {failedVoice === selectedVoice && (
+        <p role="alert" className="text-fl-error-fg mt-2 text-sm">
+          {tListening('audioError')}
+        </p>
+      )}
       <p
         id={characterId}
         className="text-fl-hint text-fl-muted-3 mt-2 font-sans"

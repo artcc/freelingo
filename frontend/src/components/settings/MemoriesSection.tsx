@@ -160,7 +160,7 @@ export function MemoriesSection() {
             <button
               type="submit"
               disabled={loading || loadError || mutating || !content.trim()}
-              className="bg-fl-fg text-fl-bg hover:bg-fl-fg-bright flex min-w-28 items-center justify-center gap-2 px-4 py-2 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+              className="fl-btn-primary min-w-28"
             >
               {adding && (
                 <Loader2
@@ -193,7 +193,7 @@ export function MemoriesSection() {
             </p>
             <button
               onClick={() => void loadMemories()}
-              className="border-fl-border text-fl-muted-1 hover:text-fl-fg border px-4 py-2 font-mono text-xs tracking-widest uppercase"
+              className="fl-btn-secondary"
             >
               {tCommon('retry')}
             </button>
@@ -225,7 +225,7 @@ export function MemoriesSection() {
                       content: memory.content,
                     })}
                     aria-busy={deletingId === memory.id}
-                    className="text-fl-muted-2 hover:text-fl-error shrink-0 p-2 transition-colors disabled:opacity-50"
+                    className="fl-btn-icon fl-btn-danger-outline fl-btn-compact"
                   >
                     {deletingId === memory.id ? (
                       <Loader2
@@ -245,7 +245,7 @@ export function MemoriesSection() {
                 setClearConfirm(true)
               }}
               disabled={mutating}
-              className="text-fl-hint text-fl-muted-2 border-fl-border hover:text-fl-error hover:border-fl-error/40 w-full border py-2 font-mono tracking-widest uppercase transition-colors"
+              className="fl-btn-danger-outline w-full"
             >
               {t('memoryClearAll')}
             </button>

@@ -120,22 +120,20 @@ export function ConfirmDialog({
         {/* Actions */}
         <div className="flex gap-2 px-6 pb-6">
           <button
+            type="button"
             ref={cancelRef}
             onClick={onCancel}
             disabled={confirming}
-            className="border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg flex-1 border py-3 font-mono text-xs font-bold tracking-widest uppercase transition-colors"
+            className="fl-btn-secondary flex-1"
           >
             {cancelLabel ?? tCommon('cancel')}
           </button>
           <button
+            type="button"
             onClick={onConfirm}
             disabled={confirming}
             aria-busy={confirming}
-            className={`flex-1 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors ${
-              danger
-                ? 'bg-fl-error text-fl-fg-bright hover:bg-fl-error-hover'
-                : 'bg-fl-fg text-fl-bg hover:bg-fl-fg-bright'
-            }`}
+            className={`flex-1 ${danger ? 'fl-btn-danger' : 'fl-btn-primary'}`}
           >
             {confirmLabel}
           </button>

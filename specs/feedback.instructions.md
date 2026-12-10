@@ -176,9 +176,11 @@ The community page uses local state and provides:
 - status filtering and vote/date sorting;
 - modal creation;
 - deterministic pagination;
-- inline feature voting;
+- independently focusable controls for opening an entry, voting on a feature, and deleting an entry;
 - detail with description and flat comments;
-- confirmed entry and comment deletion where the UI exposes permission;
+- confirmed entry and comment deletion where the UI exposes permission. In the community and
+  moderation lists, a failed entry deletion keeps the confirmation open with an inline error and
+  allows a manual retry. A list refresh failure after a successful deletion is reported separately;
 - red unread labels beside entry status;
 - the shared `AdminAuthorBadge` for live administrator roles.
 

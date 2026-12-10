@@ -554,6 +554,8 @@ backend authorization.
 
 ## Visual system
 
+- [Buttons and actions](buttons.instructions.md) owns action hierarchy, destructive and selection semantics, sizing,
+  focus, busy states and the shared button classes.
 - Preserve solid blue-tinted backgrounds, petroleum-blue identity accents, `fl-*` tokens, functional
   status colors, and monochrome controls.
 - Do not introduce dot grids or hero gradients.

@@ -354,12 +354,18 @@ its persisted exercise audio endpoint, supporting WAV and MP3.
 
 - requires a resource-owning plan ID;
 - obtains mono microphone audio with echo cancellation, noise suppression, and automatic gain;
+- allows cancellation while microphone permission is pending and stops any stream granted afterwards;
 - captures PCM with Web Audio, resamples to 16 kHz, and encodes WAV PCM16;
 - stops manually or at its configured maximum duration;
 - uploads WAV plus the captured plan ID to `/api/stt`;
 - awaits synchronous or asynchronous result handling before returning idle;
 - stops late permission streams and aborts pending STT on unmount;
 - prevents another recording while transcription or result handling is pending.
+
+The recorder's localized name distinguishes requesting permission, recording, and processing.
+The Settings voice preview distinguishes playback failure from normal completion and offers a
+localized retry for the affected voice. A stale playback event cannot report an error on a newer
+preview.
 
 The dedicated Next.js TTS route forwards authentication and trace context but buffers the backend
 audio before responding and preserves its MIME type. It propagates browser cancellation to its backend

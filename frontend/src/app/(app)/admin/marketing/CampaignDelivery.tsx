@@ -198,14 +198,14 @@ export function CampaignDelivery({
       <div className="flex flex-wrap gap-3">
         <button
           ref={openButton}
-          className={`${styles.button} ${styles.primary}`}
+          className="fl-btn-secondary"
           disabled={action === 'discard'}
           onClick={reopen}
         >
           {t('openSend')}
         </button>
         <button
-          className={styles.button}
+          className="fl-btn-secondary"
           disabled={
             action !== null ||
             (sync !== 'expired' && (sync !== 'ready' || campaign?.running))
@@ -238,7 +238,7 @@ export function CampaignDelivery({
               >
                 {t('modalTitle')}
               </h2>
-              <button className={styles.button} onClick={() => setOpen(false)}>
+              <button className="fl-btn-text" onClick={() => setOpen(false)}>
                 {t('close')}
               </button>
             </header>
@@ -325,7 +325,8 @@ export function CampaignDelivery({
               </>
             )}
             <button
-              className={`${styles.button} ${styles.primary}`}
+              className="fl-btn-primary"
+              aria-busy={sending}
               disabled={blocked || !count}
               onClick={send}
             >

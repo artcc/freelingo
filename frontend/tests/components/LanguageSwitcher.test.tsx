@@ -114,6 +114,15 @@ describe('LanguageSwitcher', () => {
     expect(screen.getByRole('status')).toHaveClass('motion-reduce:animate-none')
   })
 
+  it('only retries the lookup when another operation leaves the snapshot stale', async () => {
+    const fetchLanguages = vi.fn().mockResolvedValue(true)
+    seedStore({ needsRefresh: true, fetchLanguages })
+    render(<LanguageSwitcher />)
+    fireEvent.click(await screen.findByRole('button', { name: 'retry' }))
+    await waitFor(() => expect(fetchLanguages).toHaveBeenCalledTimes(2))
+    expect(useLanguageStore.getState().switchLanguage).not.toHaveBeenCalled()
+  })
+
   it('shows an initial lookup failure and retries without treating it as an empty account', async () => {
     const fetchLanguages = vi
       .fn()
@@ -268,7 +277,12 @@ describe('LanguageSwitcher', () => {
     const button = screen.getByRole('button')
     fireEvent.click(button)
 
-    expect(screen.getByText('es-ES')).toBeDefined()
+    expect(button).toHaveAttribute('aria-expanded', 'true')
+    expect(screen.getByRole('button', { name: /es-ES/, pressed: false })).toBeVisible()
+    const active = screen.getByRole('button', { pressed: true })
+    fireEvent.keyDown(active, { key: 'Escape' })
+    expect(button).toHaveFocus()
+    expect(button).toHaveAttribute('aria-expanded', 'false')
   })
 
   it('shows CEFR level in dropdown items', () => {
@@ -450,7 +464,7 @@ describe('LanguageSwitcher', () => {
     })
   })
 
-  it('shows ellipsis while switching', () => {
+  it('announces loading while switching', () => {
     useLanguageStore.setState({
       isSwitching: true,
       userLanguages: [
@@ -486,7 +500,7 @@ describe('LanguageSwitcher', () => {
     })
 
     render(<LanguageSwitcher />)
-    expect(screen.getByText('...')).toBeDefined()
+    expect(screen.getByRole('button', { name: 'loading', busy: true })).toBeDisabled()
   })
 
   it('calls fetchLanguages on mount', () => {

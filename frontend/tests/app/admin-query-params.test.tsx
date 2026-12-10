@@ -1,4 +1,4 @@
-import { describe, expect, it, vi, beforeEach } from 'vitest'
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   act,
   fireEvent,
@@ -52,6 +52,34 @@ function jsonResponse(data: unknown, status = 200) {
 }
 
 describe('admin page query params', () => {
+  const dialogMethods = Object.getOwnPropertyDescriptors(
+    HTMLDialogElement.prototype
+  )
+  beforeAll(() => {
+    Object.defineProperties(HTMLDialogElement.prototype, {
+      showModal: {
+        configurable: true,
+        value(this: HTMLDialogElement) {
+          this.open = true
+        },
+      },
+      close: {
+        configurable: true,
+        value(this: HTMLDialogElement) {
+          this.open = false
+        },
+      },
+    })
+  })
+  afterAll(() => {
+    for (const name of ['showModal', 'close'] as const) {
+      const original = dialogMethods[name]
+      if (original)
+        Object.defineProperty(HTMLDialogElement.prototype, name, original)
+      else Reflect.deleteProperty(HTMLDialogElement.prototype, name)
+    }
+  })
+
   beforeEach(() => {
     mockApiFetch.mockReset()
     for (const key of Array.from(mockSearchParams.keys())) {
@@ -215,6 +243,130 @@ describe('admin page query params', () => {
       expect(target.getByRole('option', { name: code })).toHaveValue(code)
       expect(native.queryByRole('option', { name: code })).toBeNull()
     }
+  })
+
+  it('locks creation during POST, recovers after failure and restores focus on success', async () => {
+    const pending = Promise.withResolvers<Response>()
+    const create = vi
+      .fn()
+      .mockReturnValueOnce(pending.promise)
+      .mockResolvedValueOnce(jsonResponse({}, 201))
+    mockApiFetch.mockImplementation(
+      async (_url: string, options?: RequestInit) =>
+        options?.method === 'POST'
+          ? create()
+          : jsonResponse({ items: [], total: 0 })
+    )
+    render(<AdminUsersPage />)
+    const trigger = await screen.findByRole('button', { name: 'createUserBtn' })
+    fireEvent.click(trigger)
+    const modal = screen.getByRole('dialog', { name: 'createUser' })
+    const dialog = within(modal)
+    const username = dialog.getByLabelText('fieldUsername')
+    expect(username).toHaveFocus()
+    fireEvent.change(username, { target: { value: 'ada' } })
+    fireEvent.change(dialog.getByLabelText('fieldEmail'), {
+      target: { value: 'ada@example.com' },
+    })
+    fireEvent.change(dialog.getByLabelText('fieldPassword'), {
+      target: { value: 'fixture-password' },
+    })
+    fireEvent.change(dialog.getByLabelText('fieldDisplayName'), {
+      target: { value: 'Ada' },
+    })
+    const submit = dialog.getByRole('button', { name: 'submitCreate' })
+    fireEvent.click(submit)
+    expect(dialog.getByRole('heading', { name: 'createUser' })).toHaveFocus()
+    for (const control of modal.querySelectorAll('input, select, button')) {
+      expect(control).toBeDisabled()
+    }
+    fireEvent.click(submit)
+    fireEvent.click(modal)
+    fireEvent(modal, new Event('cancel', { cancelable: true }))
+    expect(modal).toBeVisible()
+    expect(create).toHaveBeenCalledTimes(1)
+
+    await act(async () => pending.resolve(jsonResponse({}, 500)))
+    expect(dialog.getByRole('alert')).toHaveTextContent('createUserError')
+    expect(username).toBeEnabled()
+    expect(username).toHaveValue('ada')
+    fireEvent.click(submit)
+    await waitFor(() => expect(modal).not.toBeInTheDocument())
+    expect(create).toHaveBeenCalledTimes(2)
+    expect(trigger).toHaveFocus()
+  })
+
+  it('recovers after a failed deactivation and closes the retried confirmation before the list refresh settles', async () => {
+    navigationState.pathname = '/admin/users'
+    const pending = Promise.withResolvers<Response>()
+    mockApiFetch.mockImplementation(async (url: string, options?: RequestInit) => {
+      if (options?.method === 'PATCH') return pending.promise
+      if (url === '/api/admin/stats') {
+        return jsonResponse({
+          users_total: 1,
+          users_active: 1,
+          subscriptions_active: 0,
+        })
+      }
+      return jsonResponse({
+        items: [
+          {
+            id: 2,
+            username: 'ada',
+            display_name: 'Ada',
+            email: 'ada@example.com',
+            role: 'user',
+            native_language: 'en',
+            is_active: true,
+            subscription_status: 'none',
+          },
+        ],
+        total: 1,
+      })
+    })
+    render(<AdminUsersPage />)
+    const [trigger] = await screen.findAllByRole('button', {
+      name: 'deactivate',
+    })
+    fireEvent.click(trigger)
+    const dialog = within(screen.getByRole('alertdialog'))
+    const confirm = dialog.getByRole('button', { name: 'deactivate' })
+    fireEvent.click(confirm)
+    expect(confirm).toBeDisabled()
+    expect(trigger).toBeDisabled()
+    expect(dialog.getByRole('button', { name: 'cancel' })).toBeDisabled()
+    fireEvent.click(confirm)
+    const updates = mockApiFetch.mock.calls.filter(
+      ([, options]) => options?.method === 'PATCH'
+    )
+    expect(updates).toHaveLength(1)
+    await act(async () => pending.reject(new Error('offline')))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(screen.getByText('updateUserError')).toBeVisible()
+    expect(trigger).toBeEnabled()
+
+    const refresh = Promise.withResolvers<Response>()
+    mockApiFetch.mockImplementation(async (url: string, options?: RequestInit) => {
+      if (options?.method === 'PATCH') return jsonResponse({})
+      if (url.startsWith('/api/admin/users?')) return refresh.promise
+      return jsonResponse({
+        users_total: 1,
+        users_active: 0,
+        subscriptions_active: 0,
+      })
+    })
+    fireEvent.click(trigger)
+    fireEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', {
+        name: 'deactivate',
+      })
+    )
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+    expect(trigger).toBeDisabled()
+    await act(async () => refresh.reject(new Error('offline')))
+    expect(screen.getByText('usersLoadError')).toBeVisible()
+    expect(trigger).toHaveAccessibleName('activate')
+    expect(trigger).toBeEnabled()
   })
 
   it('ignores stale unfiltered responses when Stripe config enables a URL filter', async () => {

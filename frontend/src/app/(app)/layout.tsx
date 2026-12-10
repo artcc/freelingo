@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
@@ -60,6 +60,61 @@ function PendingOnboarding() {
         {t('title')}
       </Link>
     </main>
+  )
+}
+
+function VerificationBanner() {
+  const t = useTranslations('common')
+  const [status, setStatus] = useState<'ready' | 'pending' | 'sent' | 'error'>(
+    'ready'
+  )
+  const request = useRef<AbortController | null>(null)
+
+  useEffect(() => () => request.current?.abort(), [])
+
+  async function resend() {
+    if (request.current || status === 'sent') return
+    const controller = new AbortController()
+    request.current = controller
+    setStatus('pending')
+    try {
+      const res = await apiFetch('/api/auth/resend-verification', {
+        method: 'POST',
+        signal: controller.signal,
+      })
+      if (!controller.signal.aborted) setStatus(res.ok ? 'sent' : 'error')
+    } catch {
+      if (!controller.signal.aborted) setStatus('error')
+    } finally {
+      request.current = null
+    }
+  }
+
+  return (
+    <div className="border-fl-border bg-fl-surface flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b px-4 py-2">
+      <span className="text-fl-muted-1 font-mono text-xs tracking-wide">
+        ● {t('verifyEmailBanner')}
+      </span>
+      {status === 'sent' ? (
+        <span role="status" className="text-fl-muted-2 font-mono text-xs">
+          {t('verifyEmailSent')}
+        </span>
+      ) : (
+        <button
+          onClick={resend}
+          disabled={status === 'pending'}
+          aria-busy={status === 'pending'}
+          className="fl-btn-text fl-btn-compact"
+        >
+          {t('resendVerification')}
+        </button>
+      )}
+      {status === 'error' && (
+        <span role="alert" className="text-fl-error-fg font-mono text-xs">
+          {t('errorMessage')}
+        </span>
+      )}
+    </div>
   )
 }
 
@@ -123,16 +178,15 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
   const setTokens = useAuthStore((s) => s.setTokens)
   const setUser = useAuthStore((s) => s.setUser)
   const logout = useAuthStore((s) => s.logout)
-  const handleLogout = useLogout()
+  const logoutDialog = useLogout()
+  const sessionVersion = useAuthStore((s) => s.sessionVersion)
   const [initializing, setInitializing] = useState(true)
   const loadConfig = useConfigStore((s) => s.load)
-  const [logoutConfirm, setLogoutConfirm] = useState(false)
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [collapsedGroups, setCollapsedGroups] = useState<
     Record<string, boolean>
   >({})
   const [contactOpen, setContactOpen] = useState(false)
-  const [resendSent, setResendSent] = useState(false)
   const [feedbackUnreadCount, setFeedbackUnreadCount] = useState(0)
 
   const PREMIUM_HREFS = new Set([
@@ -150,13 +204,6 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
   const { trialDaysLeft } = useTrialStatus()
   const shellReady = !initializing && !!user && user.learning_goals !== null
   useFreemiumStatusRefresh(shellReady)
-
-  async function handleResendVerification() {
-    const res = await apiFetch('/api/auth/resend-verification', {
-      method: 'POST',
-    })
-    if (res.ok) setResendSent(true)
-  }
 
   // On every page load, Zustand is empty. Use the httpOnly refresh cookie
   // to silently get a new access token, then fetch /me to populate the user.
@@ -396,7 +443,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
         {showPremiumAction && (
           <Link
             href="/settings/plan"
-            className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 focus-visible:outline-fl-accent mx-4 mt-4 shrink-0 px-3 py-2 text-center font-sans text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2"
+            className="fl-btn-brand mx-4 mt-4 shrink-0"
           >
             {tPremium('viewPremium')}
           </Link>
@@ -456,11 +503,11 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <p className="text-fl-label text-fl-muted-4 font-code mb-2 tracking-wider">
-            v1.14.40
+            v1.14.45
           </p>
           <button
-            onClick={() => setLogoutConfirm(true)}
-            className="text-fl-muted-2 hover:text-fl-fg w-full text-left font-sans text-sm transition-colors"
+            onClick={logoutDialog.show}
+            className="fl-btn-text fl-btn-compact"
           >
             {tCommon('logout')}
           </button>
@@ -475,8 +522,8 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
       )}
 
       {/* Mobile top bar */}
-      <div className="border-fl-border bg-fl-bg fixed top-0 right-0 left-0 z-50 border-b md:hidden">
-        <div className="flex items-center justify-between gap-3 px-4 py-3">
+      <div className="bg-fl-bg fixed top-0 right-0 left-0 z-50 flex max-h-svh flex-col md:hidden">
+        <div className="border-fl-border flex min-h-14 shrink-0 items-center justify-between gap-3 border-b px-4 py-1">
           <span className="text-fl-fg font-code text-xs font-bold tracking-widest uppercase">
             FreeLingo
           </span>
@@ -485,14 +532,14 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
               href="/settings/plan"
               onClick={() => setMobileMenuOpen(false)}
               aria-label={tPremium('viewPremium')}
-              className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 focus-visible:outline-fl-accent ml-auto px-3 py-1 font-sans text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="fl-btn-brand ml-auto px-2 py-0"
             >
               {tPremium('navLabel')}
             </Link>
           )}
           <button
             onClick={() => setMobileMenuOpen((o) => !o)}
-            className="text-fl-muted-2 hover:text-fl-fg p-1 font-mono transition-colors"
+            className="fl-btn-icon"
             aria-label={
               mobileMenuOpen ? tCommon('closeMenu') : tCommon('openMenu')
             }
@@ -509,7 +556,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
         {mobileMenuOpen && (
           <nav
             id="mobile-navigation"
-            className="border-fl-border bg-fl-bg max-h-[calc(100svh-3.5rem)] overflow-y-auto overscroll-contain border-t pb-2"
+            className="bg-fl-bg min-h-0 overflow-y-auto overscroll-contain pb-2"
           >
             <div className="border-fl-border border-b">
               <LanguageSwitcher />
@@ -564,14 +611,14 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
                 </Link>
               )}
               <p className="text-fl-label text-fl-muted-4 font-code mb-2 tracking-wider">
-                v1.14.40
+                v1.14.45
               </p>
               <button
                 onClick={() => {
                   setMobileMenuOpen(false)
-                  setLogoutConfirm(true)
+                  logoutDialog.show()
                 }}
-                className="text-fl-muted-2 hover:text-fl-fg font-sans text-sm transition-colors"
+                className="fl-btn-text"
               >
                 {tCommon('logout')}
               </button>
@@ -586,24 +633,8 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
         className={`flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden pt-14 md:pt-0 ${mobileMenuOpen ? 'isolate' : ''}`}
       >
         {/* Email verification banner */}
-        {user && user.is_verified === false && (
-          <div className="border-fl-border bg-fl-surface flex shrink-0 flex-wrap items-center gap-x-4 gap-y-1 border-b px-4 py-2">
-            <span className="text-fl-muted-1 font-mono text-xs tracking-wide">
-              ● {tCommon('verifyEmailBanner')}
-            </span>
-            {resendSent ? (
-              <span className="text-fl-muted-2 font-mono text-xs">
-                {tCommon('verifyEmailSent')}
-              </span>
-            ) : (
-              <button
-                onClick={handleResendVerification}
-                className="text-fl-accent font-mono text-xs underline transition-all hover:no-underline"
-              >
-                {tCommon('resendVerification')}
-              </button>
-            )}
-          </div>
+        {user.is_verified === false && (
+          <VerificationBanner key={`${sessionVersion}:${user.id}`} />
         )}
         <PageLoadingViewport>{children}</PageLoadingViewport>
       </main>
@@ -616,12 +647,14 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
       />
 
       <ConfirmDialog
-        open={logoutConfirm}
+        open={logoutDialog.open}
         title={tCommon('logoutConfirmTitle')}
         message={tCommon('logoutConfirmMessage')}
         confirmLabel={tCommon('logout')}
-        onConfirm={handleLogout}
-        onCancel={() => setLogoutConfirm(false)}
+        confirming={logoutDialog.confirming}
+        error={logoutDialog.failed && tCommon('errorMessage')}
+        onConfirm={logoutDialog.confirm}
+        onCancel={logoutDialog.cancel}
       />
     </div>
   )

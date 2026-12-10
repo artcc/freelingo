@@ -79,7 +79,7 @@ export default function SettingsLayout({ children }: { children: ReactNode }) {
           </p>
           <button
             type="button"
-            className="text-fl-accent text-sm underline"
+            className="fl-btn-secondary"
             onClick={() => setFailed(false)}
           >
             {tCommon('retry')}

@@ -137,7 +137,7 @@ function ResultOffer({
           type="button"
           onClick={() => setDismissed(true)}
           aria-label={tCommon('close')}
-          className="text-fl-muted-2 hover:text-fl-fg focus-visible:outline-fl-accent absolute top-2 right-2 p-2 focus-visible:outline-2"
+          className="fl-btn-icon absolute top-2 right-2"
         >
           <X className="size-4" aria-hidden="true" />
         </button>
@@ -164,10 +164,7 @@ function ResultOffer({
           )}
         </p>
       )}
-      <Link
-        href="/settings/plan"
-        className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 focus-visible:outline-fl-accent mt-3 inline-flex px-4 py-2 font-sans text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2"
-      >
+      <Link href="/settings/plan" className="fl-btn-brand mt-3">
         {t(exhausted ? 'continuePremium' : 'viewPremium')}
       </Link>
     </aside>

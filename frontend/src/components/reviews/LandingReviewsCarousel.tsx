@@ -65,7 +65,7 @@ function ReviewCard({ review }: { review: ReviewPublic }) {
           aria-expanded={expanded}
           aria-controls={commentId}
           onClick={() => setExpanded((value) => !value)}
-          className="text-fl-accent focus-visible:outline-fl-accent mt-2 min-h-11 self-start font-sans text-sm font-semibold underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+          className="fl-btn-text mt-2 self-start"
         >
           {t(expanded ? 'readLess' : 'readMore')}
         </button>
@@ -245,7 +245,7 @@ export function LandingReviewsCarousel({
                   type="button"
                   aria-controls={carouselId}
                   onClick={() => setIsPlaying((value) => !value)}
-                  className="border-fl-border text-fl-muted-1 hover:bg-fl-surface focus-visible:outline-fl-accent inline-flex min-h-11 items-center gap-2 border px-3 font-sans text-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+                  className="fl-btn-secondary"
                 >
                   {isPlaying ? (
                     <Pause className="size-4" aria-hidden="true" />
@@ -261,7 +261,7 @@ export function LandingReviewsCarousel({
                 aria-controls={carouselId}
                 onFocus={() => setIsPlaying(false)}
                 onClick={() => navigate('previous')}
-                className="border-fl-border text-fl-fg hover:bg-fl-surface focus-visible:outline-fl-accent inline-flex size-11 items-center justify-center border focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="fl-btn-icon fl-btn-secondary"
               >
                 <ArrowLeft className="size-4" aria-hidden="true" />
               </button>
@@ -271,7 +271,7 @@ export function LandingReviewsCarousel({
                 aria-controls={carouselId}
                 onFocus={() => setIsPlaying(false)}
                 onClick={() => navigate('next')}
-                className="border-fl-border text-fl-fg hover:bg-fl-surface focus-visible:outline-fl-accent inline-flex size-11 items-center justify-center border focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="fl-btn-icon fl-btn-secondary"
               >
                 <ArrowRight className="size-4" aria-hidden="true" />
               </button>

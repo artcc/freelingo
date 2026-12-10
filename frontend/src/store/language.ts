@@ -112,9 +112,9 @@ export const useLanguageStore = create<LanguageStore>((set, get) => ({
         )
           return false
 
-        const languages: UserLanguageInfo[] = (data.languages || []).map(
-          mapUserLanguageInfo
-        )
+        if (!Array.isArray(data.languages)) return false
+        const languages: UserLanguageInfo[] =
+          data.languages.map(mapUserLanguageInfo)
 
         const active = languages.find((l) => l.is_active)
         const activeLang = active
@@ -171,35 +171,65 @@ export const useLanguageStore = create<LanguageStore>((set, get) => ({
   },
 
   addLanguage: async (code: string): Promise<boolean> => {
+    if (get().needsRefresh || get().isSwitching) return false
     const { sessionVersion } = useAuthStore.getState()
+    // Adding also makes the language active; serialize it with language switches.
+    set({ isSwitching: true })
     try {
-      const res = await apiFetch('/api/languages', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ target_language: code }),
-      })
-      if (!res.ok || !isCurrentSession(sessionVersion)) return false
+      let confirmed = false
+      try {
+        const signal = AbortSignal.timeout(20_000)
+        const res = await apiFetch('/api/languages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ target_language: code }),
+          signal,
+        })
+        confirmed = res.ok
+        if (!confirmed) {
+          signal.throwIfAborted()
+          if (res.status !== 408 && res.status < 500) return false
+        }
+      } catch {
+        // A lost response can follow a committed addition. Resolve it by reading.
+      }
+      if (!isCurrentSession(sessionVersion)) return false
       get().invalidateLanguages()
-      await get().fetchLanguages()
-      return isCurrentSession(sessionVersion)
-    } catch {
-      return false
+      const refreshed = await get().fetchLanguages()
+      if (!isCurrentSession(sessionVersion)) return false
+      if (confirmed) return true
+      return (
+        refreshed && !get().needsRefresh && get().activeLanguage?.code === code
+      )
+    } finally {
+      if (isCurrentSession(sessionVersion)) set({ isSwitching: false })
     }
   },
 
   removeLanguage: async (code: string): Promise<boolean> => {
+    if (get().needsRefresh) return false
     const { sessionVersion } = useAuthStore.getState()
+    let confirmed = false
     try {
+      const signal = AbortSignal.timeout(20_000)
       const res = await apiFetch(`/api/languages/${encodeURIComponent(code)}`, {
         method: 'DELETE',
+        signal,
       })
-      if (!res.ok || !isCurrentSession(sessionVersion)) return false
-      get().invalidateLanguages()
-      await get().fetchLanguages()
-      return isCurrentSession(sessionVersion)
+      signal.throwIfAborted()
+      if (!res.ok && res.status !== 408 && res.status < 500) return false
+      confirmed = res.ok
     } catch {
-      return false
+      // The server may have committed the deletion before the response was lost.
     }
+    if (!isCurrentSession(sessionVersion)) return false
+    get().invalidateLanguages()
+    const refreshed = await get().fetchLanguages()
+    if (!isCurrentSession(sessionVersion)) return false
+    if (confirmed) return true
+    const { needsRefresh, userLanguages } = get()
+    if (!refreshed || needsRefresh) return false
+    return !userLanguages.some((language) => language.target_language === code)
   },
 }))
 

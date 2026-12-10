@@ -93,7 +93,7 @@ export function QuestionTranslation({
         onClick={toggle}
         aria-expanded={open}
         aria-controls={contentId}
-        className="text-fl-muted-1 hover:text-fl-fg focus-visible:outline-fl-fg text-sm underline underline-offset-4 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
+        className="fl-btn-text"
       >
         {open
           ? t('hideQuestionTranslation')
@@ -113,7 +113,7 @@ export function QuestionTranslation({
             <button
               type="button"
               onClick={() => void translate()}
-              className="text-fl-muted-1 hover:text-fl-fg focus-visible:outline-fl-fg text-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
+              className="fl-btn-text"
             >
               {t('retryQuestionTranslation')}
             </button>

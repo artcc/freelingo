@@ -52,8 +52,6 @@ export function SpeakingCard({
     })
   }
 
-  const buttonClass =
-    'border-fl-border text-fl-fg hover:bg-fl-surface-2 focus-visible:outline-fl-accent inline-flex min-h-11 items-center justify-center gap-2 border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40'
   return (
     <div className="border-fl-accent/35 bg-fl-surface border">
       <div className="border-fl-border flex flex-wrap items-center justify-between gap-2 border-b px-6 py-4">
@@ -139,7 +137,7 @@ export function SpeakingCard({
             <div className="flex flex-col justify-center gap-2 sm:flex-row sm:flex-wrap">
               <button
                 disabled={disabled}
-                className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 focus-visible:outline-fl-accent inline-flex min-h-11 items-center justify-center gap-2 px-4 py-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+                className="fl-btn-primary"
                 onClick={() => void onReview(result.correct ? 5 : 2)}
               >
                 <Check className="size-4 shrink-0" aria-hidden="true" />
@@ -147,7 +145,7 @@ export function SpeakingCard({
               </button>
               <button
                 disabled={disabled}
-                className={buttonClass}
+                className="fl-btn-secondary"
                 onClick={() => setResult(null)}
               >
                 <RotateCcw className="size-4 shrink-0" aria-hidden="true" />
@@ -156,7 +154,7 @@ export function SpeakingCard({
               {!result.correct && (
                 <button
                   disabled={disabled}
-                  className={buttonClass}
+                  className="fl-btn-text"
                   onClick={() => void onReview(5)}
                 >
                   {t('speechOverride')}

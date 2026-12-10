@@ -174,17 +174,11 @@ export default function PrivacyPage() {
           </section>
         ))}
 
-        <div className="border-fl-border flex gap-6 border-t pt-4">
-          <Link
-            href={termsHref}
-            className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
-          >
+        <div className="border-fl-border flex flex-wrap gap-4 border-t pt-4">
+          <Link href={termsHref} className="fl-btn-text">
             {t('linkTerms')}
           </Link>
-          <Link
-            href={backHref}
-            className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
-          >
+          <Link href={backHref} className="fl-btn-secondary">
             {backLabel}
           </Link>
         </div>

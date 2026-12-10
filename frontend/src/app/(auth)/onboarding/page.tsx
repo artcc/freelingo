@@ -201,6 +201,7 @@ export default function OnboardingPage() {
   }
 
   async function handleCheckout(interval: BillingInterval) {
+    if (checkoutLoading) return
     checkoutRequest.current?.abort()
     const controller = new AbortController()
     checkoutRequest.current = controller
@@ -317,8 +318,11 @@ export default function OnboardingPage() {
                   {t('chooseVariant')}
                 </label>
                 {!languagesLoaded ? (
-                  <div className="border-fl-border text-fl-muted-2 border px-4 py-3 font-mono text-xs tracking-widest">
-                    ...
+                  <div
+                    role="status"
+                    className="border-fl-border text-fl-muted-2 border px-4 py-3 text-sm"
+                  >
+                    {tCommon('loading')}
                   </div>
                 ) : !languagesError && availableLanguageCodes.length > 0 ? (
                   <TargetLanguageSelector
@@ -334,7 +338,7 @@ export default function OnboardingPage() {
                     <button
                       type="button"
                       onClick={() => void loadLanguages()}
-                      className="text-fl-label text-fl-accent font-mono text-xs tracking-widest uppercase underline"
+                      className="fl-btn-secondary"
                     >
                       {tCommon('retry')}
                     </button>
@@ -344,7 +348,7 @@ export default function OnboardingPage() {
               <button
                 type="submit"
                 disabled={!languageReady}
-                className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-40"
+                className="fl-btn-primary w-full"
               >
                 {tCommon('next')}
               </button>
@@ -361,18 +365,19 @@ export default function OnboardingPage() {
                 {LEARNING_GOALS.map((goal) => {
                   const active = selectedGoals.includes(goal)
                   return (
-                    <button
+                    <label
                       key={goal}
-                      type="button"
-                      onClick={() => toggleGoal(goal)}
-                      className={`text-fl-label border px-3 py-3 text-left font-mono tracking-widest uppercase transition-colors ${
-                        active
-                          ? 'border-fl-accent bg-fl-accent text-fl-accent-fg'
-                          : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'
-                      }`}
+                      className="fl-btn-secondary justify-start text-left"
                     >
+                      <input
+                        type="checkbox"
+                        checked={active}
+                        disabled={loading}
+                        onChange={() => toggleGoal(goal)}
+                        className="accent-fl-accent shrink-0"
+                      />
                       {t(`goals.${goal}`)}
-                    </button>
+                    </label>
                   )
                 })}
               </div>
@@ -380,7 +385,7 @@ export default function OnboardingPage() {
                 type="button"
                 disabled={loading}
                 onClick={() => handleStep2()}
-                className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-40"
+                className="fl-btn-primary w-full"
               >
                 {loading ? (
                   <>
@@ -397,7 +402,7 @@ export default function OnboardingPage() {
                 type="button"
                 disabled={loading}
                 onClick={() => handleStep2()}
-                className="text-fl-label text-fl-muted-4 hover:text-fl-muted-2 w-full py-1 font-mono tracking-widest uppercase transition-colors disabled:opacity-40"
+                className="fl-btn-text w-full"
               >
                 {t('goals.skip')}
               </button>
@@ -434,7 +439,7 @@ export default function OnboardingPage() {
               <button
                 type="button"
                 onClick={() => router.push('/dashboard')}
-                className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
+                className="fl-btn-primary w-full"
               >
                 {t('goToDashboard')}
               </button>
@@ -461,17 +466,21 @@ export default function OnboardingPage() {
                     <button
                       key={plan}
                       type="button"
-                      disabled={checkoutLoading !== null}
+                      disabled={
+                        checkoutLoading !== null && checkoutLoading !== plan
+                      }
+                      aria-disabled={checkoutLoading !== null}
+                      aria-busy={checkoutLoading === plan}
                       onClick={() => handleCheckout(plan)}
-                      className={`w-full py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-50 ${
-                        isPrimary
-                          ? 'bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90'
-                          : 'border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 border'
-                      }`}
+                      className={`${isPrimary ? 'fl-btn-brand' : 'fl-btn-secondary'} w-full`}
                     >
-                      {checkoutLoading === plan ? (
-                        '...'
-                      ) : plan === 'monthly' ? (
+                      {checkoutLoading === plan && (
+                        <Loader2
+                          aria-hidden="true"
+                          className="size-4 shrink-0 animate-spin motion-reduce:animate-none"
+                        />
+                      )}
+                      {plan === 'monthly' ? (
                         t(
                           trialEligible
                             ? 'trialCtaMonthly'
@@ -486,15 +495,7 @@ export default function OnboardingPage() {
                         <span className="flex flex-col items-center gap-0.5 leading-relaxed">
                           <span>{yearlyCta.main}</span>
                           {yearlyCta.savings && (
-                            <span
-                              className={`text-xs ${
-                                isPrimary
-                                  ? 'text-fl-accent-fg'
-                                  : 'text-fl-muted-3'
-                              }`}
-                            >
-                              {yearlyCta.savings}
-                            </span>
+                            <span className="text-xs">{yearlyCta.savings}</span>
                           )}
                         </span>
                       )}
@@ -503,7 +504,7 @@ export default function OnboardingPage() {
                 })}
               </div>
               {checkoutError && (
-                <p className="text-fl-hint font-mono text-red-500">
+                <p role="alert" className="text-fl-error-fg text-sm">
                   {checkoutError}
                 </p>
               )}
@@ -516,7 +517,7 @@ export default function OnboardingPage() {
                 type="button"
                 disabled={checkoutLoading !== null}
                 onClick={() => router.push('/dashboard')}
-                className="text-fl-label text-fl-muted-4 hover:text-fl-muted-2 w-full py-1 font-mono tracking-widest uppercase transition-colors disabled:opacity-40"
+                className="fl-btn-text w-full"
               >
                 {t('trialSkip')}
               </button>
@@ -527,7 +528,7 @@ export default function OnboardingPage() {
               type="button"
               disabled={checkoutLoading !== null}
               onClick={() => router.push('/dashboard')}
-              className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-40"
+              className="fl-btn-primary w-full"
             >
               {t('goToDashboard')}
             </button>

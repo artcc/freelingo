@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useId, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Loader2, Star, X } from 'lucide-react'
 import { createReview, fetchMyReview } from '@/lib/reviews'
@@ -61,6 +61,7 @@ export function ReviewForm({
 }: ReviewFormProps) {
   const t = useTranslations('reviewPrompt')
   const tStars = useTranslations('landingReviews')
+  const ratingGroup = useId()
   const [rating, setRating] = useState(initialReview?.rating ?? 0)
   const [comment, setComment] = useState(initialReview?.comment ?? '')
   const [submitting, setSubmitting] = useState(false)
@@ -95,26 +96,32 @@ export function ReviewForm({
             {t('ratingLabel')}
           </p>
           <div
-            className="flex gap-2"
+            className="flex flex-wrap gap-2"
             role="radiogroup"
             aria-label={t('ratingGroupLabel')}
           >
             {[1, 2, 3, 4, 5].map((value) => (
-              <button
+              <label
                 key={value}
-                type="button"
-                role="radio"
-                aria-checked={rating === value}
-                aria-label={tStars('starsLabel', { rating: value })}
-                onClick={() => setRating(value)}
-                className={`border px-3 py-2 transition-colors ${
+                className={`has-focus-visible:outline-fl-accent relative inline-flex size-11 items-center justify-center border transition-colors has-focus-visible:outline-2 has-focus-visible:outline-offset-2 ${
                   value <= rating
-                    ? 'border-yellow-400 text-yellow-400'
+                    ? 'border-fl-accent text-fl-accent'
                     : 'border-fl-border text-fl-muted-3 hover:text-fl-fg'
                 }`}
               >
-                <Star className="size-5 fill-current" />
-              </button>
+                <input
+                  type="radio"
+                  name={ratingGroup}
+                  checked={rating === value}
+                  onChange={() => setRating(value)}
+                  aria-label={tStars('starsLabel', { rating: value })}
+                  className="sr-only"
+                />
+                <Star
+                  aria-hidden="true"
+                  className={value <= rating ? 'size-5 fill-current' : 'size-5'}
+                />
+              </label>
             ))}
           </div>
         </div>
@@ -145,7 +152,7 @@ export function ReviewForm({
           <button
             type="button"
             onClick={onCancel}
-            className="border-fl-border text-fl-muted-2 hover:text-fl-fg flex-1 border py-3 font-mono text-xs font-bold tracking-widest uppercase transition-colors"
+            className="fl-btn-secondary flex-1"
           >
             {cancelLabel ?? t('cancel')}
           </button>
@@ -154,7 +161,7 @@ export function ReviewForm({
           type="button"
           onClick={handleSubmit}
           disabled={submitting}
-          className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 flex flex-1 items-center justify-center gap-2 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-60"
+          className="fl-btn-primary flex-1"
         >
           {submitting && <Loader2 className="size-3.5 animate-spin" />}
           {submitLabel ?? t('submit')}
@@ -227,7 +234,7 @@ export function ReviewPrompt({
           <button
             type="button"
             onClick={handleCancel}
-            className="text-fl-muted-2 hover:text-fl-fg p-2 transition-colors"
+            className="fl-btn-icon"
             aria-label={t('closeLabel')}
           >
             <X className="size-4" />

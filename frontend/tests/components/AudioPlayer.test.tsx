@@ -21,8 +21,8 @@ function makeOkResponse(blob?: Blob) {
 
 const PLAY = '▶'
 const PAUSE = '■'
-const ERROR = '✕'
-const LOADING = '...'
+const ERROR = '↻'
+const LOADING = '◌'
 
 // Stores the latest mock Audio instance so tests can inspect it
 let currentAudioMock: ReturnType<typeof makeAudioMock> | null = null
@@ -120,12 +120,12 @@ describe('AudioPlayer', () => {
 
   it('applies sm size class by default', () => {
     render(<AudioPlayer text="Hello" />)
-    expect(screen.getByRole('button').className).toContain('px-2 py-1')
+    expect(screen.getByRole('button')).toHaveClass('fl-btn-icon', 'fl-btn-compact')
   })
 
   it('applies md size class when size=md', () => {
     render(<AudioPlayer text="Hello" size="md" />)
-    expect(screen.getByRole('button').className).toContain('px-3 py-2')
+    expect(screen.getByRole('button')).not.toHaveClass('fl-btn-compact')
   })
 
   it('applies custom className', () => {
@@ -136,7 +136,7 @@ describe('AudioPlayer', () => {
   it('has idle-only color classes (no active/animation/error)', () => {
     render(<AudioPlayer text="Hello" />)
     const c = screen.getByRole('button').className.split(/\s+/).filter(Boolean)
-    expect(c).toContain('text-fl-muted-2')
+    expect(c).toContain('text-fl-muted-1')
     expect(c).not.toContain('text-fl-fg')
     expect(c).not.toContain('animate-pulse')
     expect(c).not.toContain('text-fl-error-fg')
@@ -437,7 +437,7 @@ describe('AudioPlayer', () => {
 
   // ───────────── LOADING ─────────────
 
-  it('shows loading ellipsis while fetching', async () => {
+  it('disables the named loading control while fetching', async () => {
     fetchMock.mockImplementationOnce(() => new Promise<Response>(() => {}))
 
     render(<AudioPlayer text="Hello" />)
@@ -445,6 +445,9 @@ describe('AudioPlayer', () => {
 
     await waitFor(() => {
       expect(screen.getByText(LOADING)).toBeDefined()
+      const loading = screen.getByRole('button', { name: 'loading' })
+      expect(loading).toBeDisabled()
+      expect(loading).toHaveAttribute('aria-busy', 'true')
     })
   })
 
@@ -459,7 +462,7 @@ describe('AudioPlayer', () => {
         .getByRole('button')
         .className.split(/\s+/)
         .filter(Boolean)
-      expect(c).toContain('animate-pulse')
+      expect(c).toContain('motion-safe:animate-pulse')
       expect(c).toContain('text-fl-muted-3')
     })
   })
@@ -853,6 +856,7 @@ describe('AudioPlayer', () => {
     })
 
     expect(screen.getByText(ERROR)).toBeDefined()
+    expect(screen.getByRole('button', { name: 'retry' })).toBeEnabled()
     const c = screen.getByRole('button').className.split(/\s+/).filter(Boolean)
     expect(c).toContain('text-fl-error-fg')
 

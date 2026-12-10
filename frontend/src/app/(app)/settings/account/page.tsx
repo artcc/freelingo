@@ -21,9 +21,8 @@ export default function AccountSettingsPage() {
   const sessionVersion = useAuthStore((s) => s.sessionVersion)
   const logout = useAuthStore((s) => s.logout)
   const router = useRouter()
-  const handleLogout = useLogout()
+  const logoutDialog = useLogout()
 
-  const [logoutConfirm, setLogoutConfirm] = useState(false)
   const [deleteConfirm, setDeleteConfirm] = useState(false)
   const [deleting, setDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
@@ -125,8 +124,8 @@ export default function AccountSettingsPage() {
         </div>
         <div className="space-y-2">
           <button
-            onClick={() => setLogoutConfirm(true)}
-            className="text-fl-label text-fl-muted-2 border-fl-border hover:text-fl-error hover:border-fl-error/40 w-full border py-3 font-mono tracking-widest uppercase transition-colors"
+            onClick={logoutDialog.show}
+            className="fl-btn-secondary w-full"
           >
             {tCommon('logout')}
           </button>
@@ -140,7 +139,7 @@ export default function AccountSettingsPage() {
               setDeleteConfirm(true)
             }}
             disabled={deleting}
-            className="text-fl-label text-fl-error border-fl-error/40 hover:border-fl-error/70 w-full border py-3 font-mono tracking-widest uppercase transition-colors disabled:opacity-40"
+            className="fl-btn-danger-outline w-full"
           >
             {t('deleteAccount')}
           </button>
@@ -148,12 +147,14 @@ export default function AccountSettingsPage() {
       )}
 
       <ConfirmDialog
-        open={logoutConfirm}
+        open={logoutDialog.open}
         title={tCommon('logoutConfirmTitle')}
         message={tCommon('logoutConfirmMessage')}
         confirmLabel={tCommon('logout')}
-        onConfirm={handleLogout}
-        onCancel={() => setLogoutConfirm(false)}
+        confirming={logoutDialog.confirming}
+        error={logoutDialog.failed && tCommon('errorMessage')}
+        onConfirm={logoutDialog.confirm}
+        onCancel={logoutDialog.cancel}
       />
 
       {deleteConfirm && (
@@ -209,7 +210,7 @@ function DeleteAccountDialog({
               onClick={openPortal}
               disabled={deleting || portalLoading}
               aria-busy={portalLoading}
-              className="underline underline-offset-4 disabled:opacity-50"
+              className="fl-btn-text"
             >
               {tDeletion('manageSubscription')}
             </button>

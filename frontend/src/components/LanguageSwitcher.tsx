@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState, useRef, useMemo } from 'react'
+import { useEffect, useId, useState, useRef, useMemo } from 'react'
 import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
@@ -26,12 +26,13 @@ export default function LanguageSwitcher() {
   const [open, setOpen] = useState(false)
   const [toast, setToast] = useState(false)
   const [toastMsg, setToastMsg] = useState('')
-  const [switchFailed, setSwitchFailed] = useState(false)
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>(
     'loading'
   )
   const [attempt, setAttempt] = useState(0)
   const ref = useRef<HTMLDivElement>(null)
+  const trigger = useRef<HTMLButtonElement>(null)
+  const optionsId = useId()
 
   useEffect(() => {
     const controller = new AbortController()
@@ -56,17 +57,17 @@ export default function LanguageSwitcher() {
 
   async function handleSwitch(code: string) {
     setOpen(false)
+    const snapshot = useLanguageStore.getState()
     if (
-      useLanguageStore.getState().isSwitching ||
+      snapshot.isSwitching ||
+      snapshot.needsRefresh ||
       code === activeLanguage?.code
     )
       return
     setToast(false)
-    setSwitchFailed(false)
     // Capture target language info before switching (store will update after)
     const targetInfo = userLanguages.find((l) => l.target_language === code)
     const ok = await switchLanguage(code)
-    setSwitchFailed(!ok)
     if (ok) {
       const langName = tTarget(code)
       const level = targetInfo?.plan?.cefr_level
@@ -94,7 +95,7 @@ export default function LanguageSwitcher() {
   )
 
   if (
-    (switchFailed && needsRefresh) ||
+    (needsRefresh && !isSwitching && loadState !== 'loading') ||
     (loadState === 'error' && (!activeLanguage || needsRefresh))
   ) {
     return (
@@ -103,9 +104,9 @@ export default function LanguageSwitcher() {
           {tCommon('errorMessage')}
         </p>
         <button
-          disabled={loadState === 'loading' || isSwitching}
+          disabled={isSwitching}
           onClick={() => setAttempt((value) => value + 1)}
-          className="text-fl-muted-2 hover:text-fl-fg text-xs disabled:opacity-50"
+          className="fl-btn-text fl-btn-compact"
         >
           {tCommon('retry')}
         </button>
@@ -128,7 +129,17 @@ export default function LanguageSwitcher() {
   const multiple = userLanguages.length > 1
 
   return (
-    <div ref={ref} className="relative w-full">
+    <div
+      ref={ref}
+      className="relative w-full"
+      onKeyDown={(event) => {
+        if (open && event.key === 'Escape') {
+          event.stopPropagation()
+          setOpen(false)
+          trigger.current?.focus()
+        }
+      }}
+    >
       {toast && (
         <div className="pointer-events-none fixed inset-x-0 top-16 z-50 flex justify-center">
           <div className="animate-in fade-in slide-in-from-top-2 border-fl-border bg-fl-surface text-fl-muted-1 pointer-events-auto border px-4 py-2 font-mono text-xs tracking-widest uppercase shadow-lg motion-reduce:animate-none">
@@ -138,33 +149,43 @@ export default function LanguageSwitcher() {
       )}
 
       <button
+        ref={trigger}
+        aria-expanded={multiple ? open : undefined}
+        aria-controls={open ? optionsId : undefined}
+        aria-busy={isSwitching}
         onClick={() => {
           if (!multiple) return
           if (!open) trackBrowserEvent('language_selector_opened')
           setOpen(!open)
         }}
-        disabled={!multiple || isSwitching}
-        className="text-fl-muted-2 hover:text-fl-fg hover:bg-fl-surface flex w-full items-center gap-2 px-5 py-2.5 font-mono text-xs tracking-widest uppercase transition-colors"
+        disabled={!multiple || isSwitching || needsRefresh}
+        className="fl-btn-text w-full justify-start px-5"
       >
         <Image
           src={activeLanguage.flagPath}
-          alt={activeLanguage.code}
+          alt=""
           width={20}
           height={14}
           className="shrink-0 object-cover"
         />
         <span className="truncate">
-          {isSwitching ? '...' : tTarget(activeLanguage.code)}
+          {isSwitching ? tCommon('loading') : tTarget(activeLanguage.code)}
         </span>
         {multiple && (
-          <span className="text-fl-label text-fl-muted-4 ml-auto">
+          <span
+            aria-hidden="true"
+            className="text-fl-label text-fl-muted-4 ml-auto"
+          >
             {open ? '▴' : '▾'}
           </span>
         )}
       </button>
 
       {open && multiple && (
-        <div className="border-fl-border bg-fl-bg absolute top-full right-0 left-0 z-50 border py-1 shadow-lg">
+        <div
+          id={optionsId}
+          className="border-fl-border bg-fl-bg absolute top-full right-0 left-0 z-50 border py-1 shadow-lg"
+        >
           {[...userLanguages]
             .sort((a, b) =>
               tTarget(a.target_language).localeCompare(
@@ -178,8 +199,9 @@ export default function LanguageSwitcher() {
                 <button
                   key={ulang.target_language}
                   onClick={() => handleSwitch(ulang.target_language)}
-                  disabled={isSwitching}
-                  className={`flex w-full items-center gap-2 px-5 py-2.5 text-left font-mono text-xs tracking-widest uppercase transition-colors ${
+                  disabled={isSwitching || needsRefresh}
+                  aria-pressed={ulang.is_active}
+                  className={`focus-visible:outline-fl-accent flex min-h-11 w-full items-center gap-2 px-5 py-2.5 text-left text-sm transition-colors focus-visible:outline-2 ${
                     ulang.is_active
                       ? 'text-fl-fg bg-fl-surface'
                       : 'text-fl-muted-2 hover:text-fl-fg hover:bg-fl-surface'
@@ -187,7 +209,7 @@ export default function LanguageSwitcher() {
                 >
                   <Image
                     src={lang.flagPath}
-                    alt={lang.code}
+                    alt=""
                     width={20}
                     height={14}
                     className="shrink-0 object-cover"
@@ -199,7 +221,10 @@ export default function LanguageSwitcher() {
                     </span>
                   )}
                   {ulang.is_active && (
-                    <span className="text-fl-label text-fl-accent ml-auto">
+                    <span
+                      aria-hidden="true"
+                      className="text-fl-label text-fl-accent ml-auto"
+                    >
                       ✓
                     </span>
                   )}

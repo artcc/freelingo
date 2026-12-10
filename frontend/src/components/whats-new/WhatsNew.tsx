@@ -6,7 +6,7 @@ import { useTranslations, useMessages } from 'next-intl'
 import { CircleDot } from 'lucide-react'
 import { TOUR_STORAGE_KEY } from '@/lib/onboarding-tour'
 
-export const WHATS_NEW_VERSION = 'v1.14.40'
+export const WHATS_NEW_VERSION = 'v1.14.45'
 const STORAGE_KEY = `fl_whats_new_seen_${WHATS_NEW_VERSION}`
 
 export default function WhatsNew() {
@@ -100,10 +100,7 @@ export default function WhatsNew() {
 
         {/* Footer */}
         <div className="border-fl-border flex justify-end border-t px-5 pt-3 pb-5">
-          <button
-            onClick={dismiss}
-            className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 px-5 py-2 font-mono text-sm tracking-widest uppercase transition-colors"
-          >
+          <button onClick={dismiss} className="fl-btn-primary">
             {t('cta')} →
           </button>
         </div>

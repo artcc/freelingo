@@ -77,10 +77,7 @@ function VerifyEmailContent() {
           {status === 'success' && (
             <>
               <p className="text-fl-fg font-mono text-sm">{t('success')}</p>
-              <Link
-                href="/login"
-                className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 block w-full py-3 text-center font-mono text-sm font-bold tracking-widest uppercase transition-colors"
-              >
+              <Link href="/login" className="fl-btn-primary w-full">
                 {t('goToLogin')}
               </Link>
             </>
@@ -89,10 +86,7 @@ function VerifyEmailContent() {
           {status === 'error' && (
             <>
               <p className="text-fl-error font-mono text-xs">{t('error')}</p>
-              <button
-                onClick={verify}
-                className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 block w-full py-3 text-center font-mono text-sm font-bold tracking-widest uppercase transition-colors"
-              >
+              <button onClick={verify} className="fl-btn-primary w-full">
                 {tCommon('retry')}
               </button>
               <Link

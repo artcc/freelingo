@@ -213,6 +213,8 @@ describe('admin marketing', () => {
     const send = button(formatPanel('confirmSend', { count: 2 }))
     fireEvent.click(send)
     fireEvent.click(send)
+    expect(send).toBeDisabled()
+    expect(send).toHaveAttribute('aria-busy', 'true')
     expect(callsTo(`${campaignPath}/send`)).toHaveLength(1)
     expect(
       JSON.parse(String(callsTo(`${campaignPath}/send`)[0][1]?.body))

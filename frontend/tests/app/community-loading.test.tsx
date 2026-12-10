@@ -260,7 +260,9 @@ describe.each(surfaces)(
       render(<Page />)
       await screen.findAllByText('Current row')
       fireEvent.click(
-        screen.getAllByRole('button', { name: /^(delete|deleteEntry)$/ })[0]
+        screen.getAllByRole('button', {
+          name: /^(delete|deleteEntry|deleteEntryConfirmTitle: Current row)$/,
+        })[0]
       )
       fireEvent.click(
         within(screen.getByRole('alertdialog')).getByRole('button', {
@@ -303,6 +305,50 @@ describe.each(surfaces)(
     })
   }
 )
+
+it('keeps admin feedback deletion failures in the open confirmation and separates refresh failures', async () => {
+  mocks.apiFetch.mockImplementation(() =>
+    Promise.resolve(json({ items: [feedback], total: 1 }))
+  )
+  render(<AdminFeedbackPage />)
+  const [trigger] = await screen.findAllByRole('button', { name: 'delete' })
+  const open = () => {
+    fireEvent.click(trigger)
+    return within(screen.getByRole('alertdialog'))
+  }
+  const failDelete = async (dialog: ReturnType<typeof open>) => {
+    mocks.apiFetch.mockResolvedValueOnce(new Response(null, { status: 500 }))
+    fireEvent.click(dialog.getByRole('button', { name: 'deleteEntryConfirm' }))
+    expect(await dialog.findByRole('alert')).toHaveTextContent(
+      'feedbackDeleteError'
+    )
+    expect(
+      screen.queryByRole('button', { name: 'retry' })
+    ).not.toBeInTheDocument()
+  }
+
+  const first = open()
+  await failDelete(first)
+  fireEvent.click(first.getByRole('button', { name: 'cancel' }))
+  expect(screen.queryByText('feedbackDeleteError')).not.toBeInTheDocument()
+
+  const reopened = open()
+  expect(reopened.queryByRole('alert')).not.toBeInTheDocument()
+  await failDelete(reopened)
+  const retry = deferred<Response>()
+  mocks.apiFetch.mockReturnValueOnce(retry.promise)
+  mocks.apiFetch.mockRejectedValueOnce(new Error('Refresh failed'))
+  const confirm = reopened.getByRole('button', { name: 'deleteEntryConfirm' })
+  fireEvent.click(confirm)
+  expect(confirm).toBeDisabled()
+  expect(reopened.queryByRole('alert')).not.toBeInTheDocument()
+
+  await act(async () => retry.resolve(new Response(null, { status: 204 })))
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+  expect(screen.queryByText('feedbackDeleteError')).not.toBeInTheDocument()
+  expect(screen.getByText('errorLoad')).toBeVisible()
+  expect(screen.queryByText('Refresh failed')).not.toBeInTheDocument()
+})
 
 it('keeps review rows mounted during same-filter moderation refresh and failure', async () => {
   const pending = deferred<Response>()

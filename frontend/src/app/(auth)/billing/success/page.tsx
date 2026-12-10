@@ -144,10 +144,7 @@ export default function BillingSuccessPage() {
             {t('successRedirect', { seconds: countdown })}
           </p>
         )}
-        <Link
-          href="/dashboard"
-          className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 block py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
-        >
+        <Link href="/dashboard" className="fl-btn-primary w-full">
           {t('successCta')}
         </Link>
       </div>

@@ -203,7 +203,8 @@ instead of enabling another completion POST.
 
 - A complete beginner can choose A1 without the adaptive quiz.
 - The current adaptive frontend uses at most 15 static-bank questions, begins at A2, and moves after
-  two consecutive correct or incorrect answers.
+  two consecutive correct or incorrect answers. Answering or selecting “I don't know” consumes
+  the displayed question once; further input during the transition cannot advance the streak.
 - Evaluation starts at the answer limit or when no unused question remains at the selected level.
   Both paths include the last answer, including its `dont_know` flag. HTTP, transport, and response-body
   decoding failures show a localized error and a manual retry instead of leaving the quiz loading.
@@ -220,7 +221,8 @@ instead of enabling another completion POST.
   schemas accept any positive integer; plan creation also enforces the curriculum-capacity rules
   in `study-plan.instructions.md`.
 - Assessment completion creates the plan directly; the normal frontend does not require a separate
-  plan-generation request.
+  plan-generation request. While that submission is pending the choices and Back action are
+  unavailable. A rejected request shows an error with the learner's choices still available.
 
 The free-write assessment endpoint remains available but is not part of the current assessment page.
 Plan structure and completion rules are specified in `study-plan.instructions.md`.

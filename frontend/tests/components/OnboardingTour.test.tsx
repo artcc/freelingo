@@ -278,7 +278,7 @@ describe('dashboard tour', () => {
     fireEvent.click(await screen.findByRole('button', { name: es.tour.listen }))
     expect(await screen.findByText(es.tour.audioError)).toBeVisible()
     expect(screen.getByRole('button', { name: es.tour.next })).toBeEnabled()
-    fireEvent.click(screen.getByRole('button', { name: es.tour.listen }))
+    fireEvent.click(screen.getByRole('button', { name: es.common.retry }))
     await waitFor(() =>
       expect(screen.getByTestId('lingu')).toHaveAttribute(
         'data-animation',

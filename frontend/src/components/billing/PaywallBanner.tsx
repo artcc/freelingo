@@ -7,6 +7,7 @@ import {
   BookOpen,
   GraduationCap,
   Headphones,
+  Loader2,
   MessageSquare,
   Mic,
 } from 'lucide-react'
@@ -137,21 +138,13 @@ export function PaywallBanner({
 
   return (
     <div className={containerClass}>
-      {compact ? (
-        <div className="mx-auto w-full max-w-md">
-          <PaywallContent />
-        </div>
-      ) : (
-        <div className="border-fl-border bg-fl-surface w-full max-w-md border p-8">
-          <PaywallContent />
-        </div>
-      )}
-    </div>
-  )
-
-  function PaywallContent() {
-    return (
-      <>
+      <div
+        className={
+          compact
+            ? 'mx-auto w-full max-w-md'
+            : 'border-fl-border bg-fl-surface w-full max-w-md border p-8'
+        }
+      >
         <Icon
           className="text-fl-muted-2 mx-auto mb-4 h-6 w-6"
           aria-hidden="true"
@@ -176,47 +169,62 @@ export function PaywallBanner({
         {paymentRecovery ? (
           <button
             onClick={openPortal}
-            disabled={portalLoading}
-            className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full px-4 py-3 font-mono text-sm tracking-widest uppercase transition-colors disabled:opacity-50"
+            aria-disabled={portalLoading}
+            aria-busy={portalLoading}
+            className="fl-btn-brand w-full"
           >
-            {portalLoading ? '...' : t('updatePayment')}
+            {portalLoading && (
+              <Loader2
+                aria-hidden="true"
+                className="size-4 shrink-0 animate-spin motion-reduce:animate-none"
+              />
+            )}
+            {t('updatePayment')}
           </button>
         ) : (
           <div className="flex flex-col gap-3">
             <button
               onClick={() => handleCheckout('yearly')}
-              disabled={loading !== null}
-              className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full px-4 py-3 font-mono text-sm tracking-widest uppercase transition-colors disabled:opacity-50"
+              disabled={loading === 'monthly'}
+              aria-disabled={loading !== null}
+              aria-busy={loading === 'yearly'}
+              className="fl-btn-brand w-full"
             >
-              {loading === 'yearly' ? (
-                '...'
-              ) : (
-                <span className="flex flex-col items-center gap-0.5 leading-relaxed">
-                  <span>{yearlyCta.main}</span>
-                  {yearlyCta.savings && (
-                    <span className="text-fl-accent-fg text-xs">
-                      {yearlyCta.savings}
-                    </span>
-                  )}
-                </span>
+              {loading === 'yearly' && (
+                <Loader2
+                  aria-hidden="true"
+                  className="size-4 shrink-0 animate-spin motion-reduce:animate-none"
+                />
               )}
+              <span className="flex flex-col items-center gap-0.5 leading-relaxed">
+                <span>{yearlyCta.main}</span>
+                {yearlyCta.savings && (
+                  <span className="text-xs">{yearlyCta.savings}</span>
+                )}
+              </span>
             </button>
             <button
               onClick={() => handleCheckout('monthly')}
-              disabled={loading !== null}
-              className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 w-full border px-4 py-3 font-mono text-sm tracking-widest uppercase transition-colors disabled:opacity-50"
+              disabled={loading === 'yearly'}
+              aria-disabled={loading !== null}
+              aria-busy={loading === 'monthly'}
+              className="fl-btn-secondary w-full"
             >
-              {loading === 'monthly'
-                ? '...'
-                : t('planMonthly', {
-                    price: new Intl.NumberFormat(locale).format(priceMonthly),
-                  })}
+              {loading === 'monthly' && (
+                <Loader2
+                  aria-hidden="true"
+                  className="size-4 shrink-0 animate-spin motion-reduce:animate-none"
+                />
+              )}
+              {t('planMonthly', {
+                price: new Intl.NumberFormat(locale).format(priceMonthly),
+              })}
             </button>
           </div>
         )}
 
         {(paymentRecovery ? portalError : error) && (
-          <p className="text-fl-hint mt-4 font-mono text-red-500">
+          <p role="alert" className="text-fl-error-fg mt-4 text-sm">
             {paymentRecovery ? portalError : error}
           </p>
         )}
@@ -229,11 +237,11 @@ export function PaywallBanner({
 
         <button
           onClick={() => router.push('/dashboard')}
-          className="text-fl-muted-4 hover:text-fl-muted-2 mt-5 w-full font-mono text-xs tracking-widest uppercase transition-colors"
+          className="fl-btn-text mt-5 w-full"
         >
           {t('paywallSkip')}
         </button>
-      </>
-    )
-  }
+      </div>
+    </div>
+  )
 }

@@ -58,10 +58,7 @@ export function ProgressOverview({
           <p className="text-fl-muted-2 mt-1 text-sm">{t('scope')}</p>
         </div>
         {showDetails && (
-          <Link
-            href="/progress"
-            className="text-fl-accent inline-flex items-center gap-1 text-sm font-medium hover:underline"
-          >
+          <Link href="/progress" className="fl-btn-text">
             {t('details')}
             <ArrowUpRight className="size-4" aria-hidden="true" />
           </Link>

@@ -103,69 +103,66 @@ export function ConversationSection({ title }: { title?: string } = {}) {
       </div>
 
       <div className="space-y-5">
-        <div>
-          <label className="text-fl-muted-2 mb-2 block font-mono text-xs tracking-widest uppercase">
+        <fieldset disabled={savingConv}>
+          <legend className="text-fl-muted-2 mb-2 text-sm">
             {t('conversationMaxDuration')}
-          </label>
+          </legend>
           <div className="flex gap-2">
             {([900, 1800] as const).map((val) => (
-              <button
-                key={val}
-                type="button"
-                disabled={savingConv}
-                onClick={() => setConvMaxDuration(val)}
-                className={`flex-1 border py-3 font-mono text-xs tracking-widest uppercase transition-colors disabled:opacity-40 ${
-                  convMaxDuration === val
-                    ? 'border-fl-accent bg-fl-accent text-fl-accent-fg'
-                    : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'
-                }`}
-              >
+              <label key={val} className="fl-btn-secondary flex-1">
+                <input
+                  type="radio"
+                  name="conversation-max-duration"
+                  checked={convMaxDuration === val}
+                  onChange={() => {
+                    if (!savingConv) setConvMaxDuration(val)
+                  }}
+                  className="accent-fl-accent"
+                />
                 {val === 900 ? t('min15') : t('min30')}
-              </button>
+              </label>
             ))}
           </div>
-        </div>
+        </fieldset>
 
-        <div>
-          <label className="text-fl-muted-2 mb-2 block font-mono text-xs tracking-widest uppercase">
+        <fieldset disabled={savingConv}>
+          <legend className="text-fl-muted-2 mb-2 text-sm">
             {t('conversationInactivityTimeout')}
-          </label>
+          </legend>
           <div className="flex gap-2">
             {([60, 180, 300] as const).map((val) => (
-              <button
-                key={val}
-                type="button"
-                disabled={savingConv}
-                onClick={() => setConvInactivityTimeout(val)}
-                className={`flex-1 border py-3 font-mono text-xs tracking-widest uppercase transition-colors disabled:opacity-40 ${
-                  convInactivityTimeout === val
-                    ? 'border-fl-accent bg-fl-accent text-fl-accent-fg'
-                    : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'
-                }`}
-              >
+              <label key={val} className="fl-btn-secondary flex-1">
+                <input
+                  type="radio"
+                  name="conversation-inactivity-timeout"
+                  checked={convInactivityTimeout === val}
+                  onChange={() => {
+                    if (!savingConv) setConvInactivityTimeout(val)
+                  }}
+                  className="accent-fl-accent"
+                />
                 {val === 60 ? t('min1') : val === 180 ? t('min3') : t('min5')}
-              </button>
+              </label>
             ))}
           </div>
-        </div>
+        </fieldset>
 
-        <div>
-          <label className="text-fl-muted-2 mb-2 block font-mono text-xs tracking-widest uppercase">
+        <fieldset disabled={savingConv}>
+          <legend className="text-fl-muted-2 mb-2 text-sm">
             {t('conversationSpeechPause')}
-          </label>
+          </legend>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {SPEECH_PAUSE_OPTIONS.map((val) => (
-              <button
-                key={val}
-                type="button"
-                disabled={savingConv}
-                onClick={() => setConvSpeechPause(val)}
-                className={`border py-3 font-mono text-xs tracking-widest uppercase transition-colors disabled:opacity-40 ${
-                  convSpeechPause === val
-                    ? 'border-fl-accent bg-fl-accent text-fl-accent-fg'
-                    : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'
-                }`}
-              >
+              <label key={val} className="fl-btn-secondary">
+                <input
+                  type="radio"
+                  name="conversation-speech-pause"
+                  checked={convSpeechPause === val}
+                  onChange={() => {
+                    if (!savingConv) setConvSpeechPause(val)
+                  }}
+                  className="accent-fl-accent"
+                />
                 {val === 0
                   ? t('speechPauseAuto')
                   : val === 1000
@@ -173,13 +170,13 @@ export function ConversationSection({ title }: { title?: string } = {}) {
                     : val === 2000
                       ? t('speechPauseSec2')
                       : t('speechPauseSec3')}
-              </button>
+              </label>
             ))}
           </div>
           <p className="text-fl-hint text-fl-muted-4 mt-2 font-mono">
             {t('conversationSpeechPauseHint')}
           </p>
-        </div>
+        </fieldset>
 
         {convMessage && (
           <div
@@ -193,7 +190,7 @@ export function ConversationSection({ title }: { title?: string } = {}) {
         <button
           onClick={handleSaveConversation}
           disabled={savingConv}
-          className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-40"
+          className="fl-btn-primary w-full"
         >
           {savingConv ? t('saving') : t('saveConversation')}
         </button>

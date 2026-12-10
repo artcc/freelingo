@@ -174,6 +174,9 @@ completed or explicitly skipped.
 
 `POST /api/study-plan/skip-day` increments `progress_day` by one up to `total_days`. It does not create,
 complete, or delete lessons.
+The dashboard disables Skip while the displayed language is switching or needs reconciliation,
+and while a skip is pending. A rejected skip shows an error; the client does not automatically
+repeat the mutation.
 
 `GET /api/study-plan/pending-lessons` returns generated, incomplete lessons whose absolute schedule day
 is before `progress_day`. Ungenerated slots cannot be pending because no lesson row exists.

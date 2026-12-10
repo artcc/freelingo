@@ -21,10 +21,7 @@ export function FlashcardError({ onRetry }: { onRetry: () => void }) {
       <p role="alert" className="text-fl-error-fg">
         {t('errorMessage')}
       </p>
-      <button
-        className="border-fl-border text-fl-fg border px-4 py-2 text-sm"
-        onClick={onRetry}
-      >
+      <button className="fl-btn-secondary" onClick={onRetry}>
         {t('retry')}
       </button>
     </div>

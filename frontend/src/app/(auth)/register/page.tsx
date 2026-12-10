@@ -245,7 +245,7 @@ function RegisterForm() {
                 <button
                   type="button"
                   onClick={() => setShowPassword((v) => !v)}
-                  className="text-fl-muted-4 hover:text-fl-muted-0 absolute inset-y-0 right-0 flex items-center px-3 transition-colors"
+                  className="fl-btn-icon absolute inset-y-0 right-0"
                   aria-label={
                     showPassword ? t('hidePassword') : t('showPassword')
                   }
@@ -304,7 +304,7 @@ function RegisterForm() {
                 <button
                   type="button"
                   onClick={() => setShowConfirmPassword((v) => !v)}
-                  className="text-fl-muted-4 hover:text-fl-muted-0 absolute inset-y-0 right-0 flex items-center px-3 transition-colors"
+                  className="fl-btn-icon absolute inset-y-0 right-0"
                   aria-label={
                     showConfirmPassword ? t('hidePassword') : t('showPassword')
                   }
@@ -415,7 +415,7 @@ function RegisterForm() {
             <button
               type="submit"
               disabled={loading}
-              className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 mt-2 w-full py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-40"
+              className="fl-btn-brand mt-2 w-full"
             >
               {loading ? (
                 <>
@@ -491,7 +491,7 @@ function RegistrationGate() {
           </p>
           <Link
             href={checkoutNavigationHref('/login', selectedPlan)}
-            className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 block py-3 text-center font-mono text-sm font-bold tracking-widest uppercase transition-colors"
+            className="fl-btn-brand w-full"
           >
             {t('login')}
           </Link>

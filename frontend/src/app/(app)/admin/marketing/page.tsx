@@ -18,7 +18,6 @@ import {
   type Language,
   type RequestMarketing,
 } from './marketing'
-import styles from './marketing.module.css'
 
 function MarketingWorkspace({
   userId,
@@ -152,7 +151,7 @@ function MarketingWorkspace({
               {t('error')}
             </p>
             <button
-              className={styles.button}
+              className="fl-btn-text"
               onClick={() => setAudienceRevision((value) => value + 1)}
             >
               {common('retry')}

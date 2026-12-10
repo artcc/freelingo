@@ -14,7 +14,8 @@ interface VoiceRecorderProps {
   onBusyChange?: (busy: boolean) => void
 }
 
-type RecorderState = 'idle' | 'recording' | 'transcribing' | 'error'
+type RecorderState =
+  'idle' | 'requesting' | 'recording' | 'transcribing' | 'error'
 
 interface RecordingContext {
   studyPlanId: number
@@ -40,12 +41,15 @@ export function VoiceRecorder({
   const recordingContextRef = useRef<RecordingContext | null>(null)
   const mountedRef = useRef(true)
   const t = useTranslations('voiceRecorder')
+  const tCommon = useTranslations('common')
   const notifyBusy = useEffectEvent((busy: boolean) => onBusyChange?.(busy))
+  const busy =
+    state === 'requesting' || state === 'recording' || state === 'transcribing'
 
   useEffect(() => {
-    notifyBusy(state === 'recording' || state === 'transcribing')
+    notifyBusy(busy)
     return () => notifyBusy(false)
-  }, [state])
+  }, [busy])
 
   useEffect(() => {
     mountedRef.current = true
@@ -204,6 +208,7 @@ export function VoiceRecorder({
 
       source.connect(processor)
       processor.connect(audioCtx.destination)
+      setState('recording')
 
       autoStopRef.current = setTimeout(() => {
         stopRecording()
@@ -219,47 +224,56 @@ export function VoiceRecorder({
   }
 
   async function handleClick() {
-    if (disabled) return
-
-    if (state === 'recording') {
+    if (state === 'requesting' || state === 'recording') {
       stopRecording()
       return
     }
 
-    if (state !== 'idle') return
+    if (disabled || state !== 'idle') return
 
-    setState('recording')
+    setState('requesting')
     await startRecording()
   }
 
-  const label =
-    state === 'recording'
-      ? `■ ${t('stop')}`
-      : state === 'transcribing'
-        ? `... ${t('processing')}`
-        : state === 'error'
-          ? `✕ ${t('error')}`
-          : `● ${t('record')}`
-
-  const colorClass =
-    state === 'recording'
-      ? 'border-fl-error/60 text-fl-error-fg animate-pulse'
-      : state === 'transcribing'
-        ? 'border-fl-border text-fl-muted-3 animate-pulse'
-        : state === 'error'
-          ? 'border-fl-error/40 text-fl-error-fg'
-          : disabled
-            ? 'border-fl-border text-fl-muted-4 cursor-not-allowed opacity-40'
-            : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'
+  const label = {
+    idle: t('record'),
+    requesting: `${tCommon('loading')} ${tCommon('cancel')}`,
+    recording: t('stop'),
+    transcribing: t('processing'),
+    error: t('error'),
+  }[state]
+  const icon = {
+    idle: '●',
+    requesting: '◌',
+    recording: '■',
+    transcribing: '◌',
+    error: '✕',
+  }[state]
+  const activeColor =
+    state === 'recording' || state === 'error'
+      ? 'border-fl-error-fg text-fl-error-fg'
+      : ''
 
   return (
     <button
+      type="button"
       onClick={handleClick}
-      disabled={disabled && state === 'idle'}
-      aria-label={state === 'recording' ? t('ariaStop') : t('ariaRecord')}
-      className={`border px-3 py-2 font-mono text-xs tracking-widest uppercase transition-colors ${colorClass} ${className}`}
+      disabled={
+        (disabled && state === 'idle') ||
+        state === 'transcribing' ||
+        state === 'error'
+      }
+      aria-busy={state === 'requesting' || state === 'transcribing'}
+      aria-label={
+        state === 'recording'
+          ? t('ariaStop')
+          : state === 'idle'
+            ? t('ariaRecord')
+            : label
+      }
+      className={`fl-btn-secondary fl-btn-compact ${activeColor} ${className}`}
     >
-      {label}
+      <span aria-hidden="true">{icon}</span> {label}
     </button>
   )
 }

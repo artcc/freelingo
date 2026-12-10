@@ -297,11 +297,9 @@ function ProfileEditor({ title, user }: { title?: string; user: User | null }) {
 
       {/* Avatar */}
       <div className="flex items-center gap-4">
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={avatarUploading}
-          className="border-fl-border hover:border-fl-border-2 relative h-16 w-16 flex-shrink-0 overflow-hidden rounded-full border transition-colors focus:outline-none disabled:opacity-60"
+        <div
+          aria-hidden="true"
+          className="border-fl-border relative size-16 shrink-0 overflow-hidden rounded-full border"
         >
           {user?.avatar ? (
             <AuthAvatarImage
@@ -334,13 +332,13 @@ function ProfileEditor({ title, user }: { title?: string; user: User | null }) {
               </span>
             </div>
           )}
-        </button>
-        <div className="space-y-1">
+        </div>
+        <div className="flex flex-col items-start gap-1">
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={avatarUploading}
-            className="text-fl-muted-2 hover:text-fl-fg block font-mono text-xs tracking-widest uppercase transition-colors disabled:opacity-40"
+            className="fl-btn-secondary fl-btn-compact"
           >
             {avatarUploading ? t('avatarUploading') : t('avatarChange')}
           </button>
@@ -348,7 +346,7 @@ function ProfileEditor({ title, user }: { title?: string; user: User | null }) {
             <button
               type="button"
               onClick={handleAvatarRemove}
-              className="text-fl-muted-4 hover:text-fl-error block font-mono text-xs tracking-widest uppercase transition-colors"
+              className="fl-btn-danger-outline fl-btn-compact"
             >
               {t('avatarRemove')}
             </button>
@@ -462,7 +460,7 @@ function ProfileEditor({ title, user }: { title?: string; user: User | null }) {
       <button
         onClick={handleSave}
         disabled={saving}
-        className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-40"
+        className="fl-btn-primary w-full"
       >
         {saving ? t('saving') : t('saveChanges')}
       </button>

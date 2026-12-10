@@ -43,10 +43,7 @@ export function FreemiumQuotaBanner({
         <span className="text-fl-muted-2">
           ★ {t('trialDaysLeft', { days: trialDaysLeft })}
         </span>
-        <Link
-          href="/settings/plan"
-          className="text-fl-accent focus-visible:outline-fl-accent tracking-widest uppercase underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
+        <Link href="/settings/plan" className="fl-btn-text fl-btn-compact">
           {t('trialUnlimited')}
         </Link>
       </div>
@@ -123,10 +120,7 @@ export function FreemiumQuotaBanner({
         className={`border-fl-border bg-fl-surface flex items-center justify-between border px-3 py-2 font-mono text-xs ${className}`}
       >
         <span className="text-fl-muted-2">{info.label}</span>
-        <Link
-          href="/settings/plan"
-          className="text-fl-accent focus-visible:outline-fl-accent tracking-widest uppercase underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
+        <Link href="/settings/plan" className="fl-btn-text fl-btn-compact">
           {t('requiresSubscription')}
         </Link>
       </div>
@@ -147,10 +141,7 @@ export function FreemiumQuotaBanner({
         </span>
       </span>
       {low && (
-        <Link
-          href="/settings/plan"
-          className="text-fl-accent focus-visible:outline-fl-accent tracking-widest uppercase underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
-        >
+        <Link href="/settings/plan" className="fl-btn-text fl-btn-compact">
           {t('freeLimit')}
         </Link>
       )}

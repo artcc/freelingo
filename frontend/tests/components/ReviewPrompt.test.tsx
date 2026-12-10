@@ -71,10 +71,7 @@ describe('ReviewPrompt', () => {
     await screen.findByText('Rating required')
     fireEvent.click(screen.getByLabelText('5 out of 5 stars'))
     await waitFor(() =>
-      expect(screen.getByLabelText('5 out of 5 stars')).toHaveAttribute(
-        'aria-checked',
-        'true'
-      )
+      expect(screen.getByRole('radio', { name: '5 out of 5 stars' })).toBeChecked()
     )
     fireEvent.click(screen.getByText('Submit'))
     await waitFor(() =>
@@ -101,10 +98,7 @@ describe('ReviewPrompt', () => {
     await screen.findByText('Rating required')
     fireEvent.click(screen.getByLabelText('4 out of 5 stars'))
     await waitFor(() =>
-      expect(screen.getByLabelText('4 out of 5 stars')).toHaveAttribute(
-        'aria-checked',
-        'true'
-      )
+      expect(screen.getByRole('radio', { name: '4 out of 5 stars' })).toBeChecked()
     )
     fireEvent.change(screen.getByLabelText('Comment optional'), {
       target: { value: 'Helpful app' },

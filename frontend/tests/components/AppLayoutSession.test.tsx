@@ -1,5 +1,12 @@
 import { StrictMode } from 'react'
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 const navigation = vi.hoisted(() => ({ push: vi.fn(), replace: vi.fn() }))
@@ -14,7 +21,6 @@ vi.mock('next-intl', () => ({
 }))
 vi.mock('@/components/LanguageSwitcher', () => ({ default: () => null }))
 vi.mock('@/components/AuthAvatarImage', () => ({ AuthAvatarImage: () => null }))
-vi.mock('@/components/ui/confirm-dialog', () => ({ ConfirmDialog: () => null }))
 vi.mock('@/components/ui/contact-form-modal', () => ({
   ContactFormModal: () => null,
 }))
@@ -62,6 +68,96 @@ beforeEach(() => {
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
+})
+
+describe('authenticated shell account actions', () => {
+  const post = vi.fn<() => Promise<Response>>()
+
+  beforeEach(() => {
+    post.mockReset()
+    useAuthStore.getState().startSession('original-token')
+    vi.mocked(fetch).mockImplementation(async (url, options) => {
+      if (url === '/api/auth/me')
+        return json({ ...profile, is_verified: false })
+      if (
+        options?.method === 'POST' &&
+        (url === '/api/auth/resend-verification' || url === '/api/auth/logout')
+      ) {
+        return post()
+      }
+      if (url === '/api/feedback/unread-summary')
+        return json({ unread_count: 0 })
+      throw new Error(`Unexpected request: ${String(url)}`)
+    })
+  })
+
+  it('locks the shell logout dialog until the POST settles and allows a retry', async () => {
+    const first = Promise.withResolvers<Response>()
+    post.mockReturnValueOnce(first.promise).mockResolvedValueOnce(json({}))
+    render(<AppLayout>Content</AppLayout>)
+    fireEvent.click(await screen.findByRole('button', { name: 'logout' }))
+    const dialog = within(screen.getByRole('alertdialog'))
+    const confirm = dialog.getByRole('button', { name: 'logout' })
+    fireEvent.click(confirm)
+    fireEvent.click(confirm)
+    fireEvent.keyDown(window, { key: 'Escape' })
+    expect(confirm).toHaveAttribute('aria-busy', 'true')
+    expect(dialog.getByRole('button', { name: 'cancel' })).toBeDisabled()
+    expect(post).toHaveBeenCalledTimes(1)
+    expect(navigation.push).not.toHaveBeenCalled()
+    await act(async () => first.reject(new Error('offline')))
+    expect(dialog.getByRole('alert')).toHaveTextContent('errorMessage')
+    expect(useAuthStore.getState().accessToken).toBe('original-token')
+    await act(async () => fireEvent.click(confirm))
+    expect(navigation.push).toHaveBeenCalledExactlyOnceWith('/login')
+  })
+
+  it('locks verification resend, reports HTTP and network failures, and confirms a successful retry', async () => {
+    const first = Promise.withResolvers<Response>()
+    post
+      .mockReturnValueOnce(first.promise)
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValueOnce(json({}))
+    render(<AppLayout>Content</AppLayout>)
+    const resend = await screen.findByRole('button', {
+      name: 'resendVerification',
+    })
+    fireEvent.click(resend)
+    fireEvent.click(resend)
+    expect(resend).toBeDisabled()
+    expect(resend).toHaveAttribute('aria-busy', 'true')
+    expect(post).toHaveBeenCalledTimes(1)
+    await act(async () => first.resolve(json({}, 429)))
+    expect(screen.getByRole('alert')).toHaveTextContent('errorMessage')
+    await act(async () => fireEvent.click(resend))
+    expect(screen.getByRole('alert')).toHaveTextContent('errorMessage')
+    await act(async () => fireEvent.click(resend))
+    expect(screen.getByText('verifyEmailSent')).toBeInTheDocument()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(post).toHaveBeenCalledTimes(3)
+  })
+
+  it('does not publish an earlier account’s resend result over a new request', async () => {
+    const first = Promise.withResolvers<Response>()
+    const second = Promise.withResolvers<Response>()
+    post.mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise)
+    render(<AppLayout>Content</AppLayout>)
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'resendVerification' })
+    )
+    const owner = useAuthStore.getState().user!
+    act(() => {
+      useAuthStore.getState().startSession('new-session')
+      useAuthStore.getState().setUser({ ...owner, id: owner.id + 1 })
+    })
+    const resend = screen.getByRole('button', { name: 'resendVerification' })
+    fireEvent.click(resend)
+    await act(async () => first.resolve(json({})))
+    expect(resend).toBeDisabled()
+    expect(screen.queryByText('verifyEmailSent')).not.toBeInTheDocument()
+    await act(async () => second.resolve(json({})))
+    expect(screen.getByText('verifyEmailSent')).toBeInTheDocument()
+  })
 })
 
 describe('AppLayout session restoration after a full reload', () => {

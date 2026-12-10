@@ -18,7 +18,7 @@ import { useFreemiumStore } from '@/store/freemium'
 import { useAuthStore } from '@/store/auth'
 import { PremiumResultOffer } from '@/components/billing/PremiumResultOffer'
 
-const button =
+const optionClass =
   'border-fl-border hover:border-fl-border-2 text-fl-fg border px-4 py-2 text-sm disabled:opacity-40'
 
 export default function SentenceOrderSessionPage() {
@@ -211,7 +211,7 @@ function SentenceOrderSessionContent() {
   const challenge = session?.challenges[index]
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-6 font-sans">
-      <Link href="/games/sentence-order" className="text-fl-muted-2 text-sm">
+      <Link href="/games/sentence-order" className="fl-btn-text">
         ← {common('back')}
       </Link>
       <header className="border-fl-border bg-fl-surface space-y-2 border p-6">
@@ -226,7 +226,10 @@ function SentenceOrderSessionContent() {
       {error && (
         <div role="alert" className="space-y-3">
           <p>{common('errorMessage')}</p>
-          <button className={button} onClick={() => setRetry((n) => n + 1)}>
+          <button
+            className="fl-btn-secondary"
+            onClick={() => setRetry((n) => n + 1)}
+          >
             {common('retry')}
           </button>
         </div>
@@ -243,7 +246,7 @@ function SentenceOrderSessionContent() {
       {session?.status === 'failed' && (
         <div role="alert" className="space-y-4">
           <p>{shared('failedDescription')}</p>
-          <Link href="/games/sentence-order" className={button}>
+          <Link href="/games/sentence-order" className="fl-btn-secondary">
             {common('back')}
           </Link>
         </div>
@@ -279,7 +282,7 @@ function SentenceOrderSessionContent() {
                   {order.map((fragmentIndex, position) => (
                     <button
                       key={fragmentIndex}
-                      className={button}
+                      className={optionClass}
                       disabled={busy || error}
                       aria-label={t('removeFragment', {
                         fragment: challenge.fragments[fragmentIndex],
@@ -319,7 +322,7 @@ function SentenceOrderSessionContent() {
                 {challenge.fragments.map((fragment, i) => (
                   <button
                     key={i}
-                    className={button}
+                    className={optionClass}
                     disabled={busy || error || order.includes(i)}
                     onClick={() =>
                       setOrder((current) =>
@@ -337,7 +340,7 @@ function SentenceOrderSessionContent() {
                 ))}
               </div>
               <button
-                className={button}
+                className="fl-btn-primary"
                 disabled={
                   busy || error || order.length !== challenge.fragments.length
                 }
@@ -350,7 +353,7 @@ function SentenceOrderSessionContent() {
             <div aria-live="polite" className="space-y-5">
               {feedback(challenge)}
               <button
-                className={button}
+                className="fl-btn-primary"
                 disabled={busy || error}
                 onClick={() => {
                   setIndex(index + 1)
@@ -363,7 +366,7 @@ function SentenceOrderSessionContent() {
           )}
           <p className="text-fl-muted-2 text-xs">{shared('saved')}</p>
           <button
-            className={button}
+            className="fl-btn-secondary"
             disabled={busy || error}
             onClick={() => setAbandon(true)}
           >
@@ -400,10 +403,10 @@ function SentenceOrderSessionContent() {
             ))}
           <p className="text-fl-muted-2 text-sm">{shared('xpRules')}</p>
           <div className="flex flex-wrap gap-3">
-            <Link className={button} href="/games/sentence-order">
+            <Link className="fl-btn-primary" href="/games/sentence-order">
               {shared('playAgain')}
             </Link>
-            <Link className={button} href="/plan">
+            <Link className="fl-btn-secondary" href="/plan">
               {shared('plan')}
             </Link>
           </div>
@@ -414,6 +417,7 @@ function SentenceOrderSessionContent() {
       )}
       <ConfirmDialog
         open={abandon}
+        danger
         title={shared('abandon')}
         message={shared('abandonDescription')}
         confirmLabel={shared('abandon')}

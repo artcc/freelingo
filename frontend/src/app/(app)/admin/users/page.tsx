@@ -5,17 +5,18 @@ import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import {
+  ChartColumn,
   Check,
   Clipboard,
   CreditCard,
-  ExternalLink,
   FilterX,
   LinkIcon,
   Loader2,
   Plus,
   Search,
-  ShieldAlert,
+  Trash2,
   UserCheck,
+  UserMinus,
   Users,
   X,
   UserPlus,
@@ -122,8 +123,13 @@ export default function AdminUsersPage() {
     const active = searchParams.get('is_active')
     return active === 'true' || active === 'false' ? active : ''
   })
-  const [loading, setLoading] = useState(true)
+  const [listState, setListState] = useState<'initial' | 'loading' | 'idle'>(
+    'initial'
+  )
+  const loading = listState !== 'idle'
   const [showCreate, setShowCreate] = useState(false)
+  const createTrigger = useRef<HTMLButtonElement>(null)
+  const createTitle = useRef<HTMLHeadingElement>(null)
   const [inviteUrl, setInviteUrl] = useState('')
   const [inviteCopied, setInviteCopied] = useState(false)
   const [form, setForm] = useState({
@@ -213,14 +219,16 @@ export default function AdminUsersPage() {
     }
   }, [])
 
-  useEffect(() => {
-    if (!showCreate) return
-    function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === 'Escape') setShowCreate(false)
+  const mountCreateDialog = useCallback((dialog: HTMLDialogElement | null) => {
+    if (!dialog) return
+    const opener = createTrigger.current
+    dialog.showModal()
+    dialog.querySelector<HTMLInputElement>('input')?.focus()
+    return () => {
+      dialog.close()
+      opener?.focus()
     }
-    window.addEventListener('keydown', handleKeyDown)
-    return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [showCreate])
+  }, [])
 
   const visibleTargetLanguages = useMemo(() => {
     if (availableLanguageCodes.length === 0) return SUPPORTED_TARGET_LANGUAGES
@@ -284,7 +292,7 @@ export default function AdminUsersPage() {
       active: string
     ) => {
       const requestId = ++loadRequestId.current
-      setLoading(true)
+      setListState((state) => (state === 'initial' ? 'initial' : 'loading'))
       setError('')
       try {
         const params = new URLSearchParams({
@@ -313,7 +321,7 @@ export default function AdminUsersPage() {
         }
       } finally {
         if (requestId === loadRequestId.current) {
-          setLoading(false)
+          setListState('idle')
         }
       }
     },
@@ -374,11 +382,13 @@ export default function AdminUsersPage() {
 
   async function createUser(e: React.FormEvent) {
     e.preventDefault()
+    if (createSaving) return
     setError('')
     if (!/^[a-zA-Z0-9._\s-]+$/.test(form.username)) {
       setError(t('invalidUsernameChars'))
       return
     }
+    createTitle.current?.focus()
     setCreateSaving(true)
     try {
       const sanitizedUsername = form.username.replace(/\s+/g, '_').toLowerCase()
@@ -408,7 +418,7 @@ export default function AdminUsersPage() {
         target_language: DEFAULT_TARGET_LANGUAGE,
         role: 'user',
       })
-      await loadUsers(
+      void loadUsers(
         page,
         searchTerm,
         activeSubscriptionFilter,
@@ -429,25 +439,33 @@ export default function AdminUsersPage() {
 
   async function toggleActive(user: AdminUserItem) {
     setActionBusy(`active-${user.id}`)
-    const res = await apiFetch(`/api/admin/users/${user.id}`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ is_active: !user.is_active }),
-    })
-    setActivePending(null)
-    setActionBusy(null)
-    if (!res.ok) {
+    try {
+      const res = await apiFetch(`/api/admin/users/${user.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ is_active: !user.is_active }),
+      })
+      if (!res.ok) throw new Error()
+      setActivePending(null)
+      setUsers((current) =>
+        current.map((item) =>
+          item.id === user.id ? { ...item, is_active: !user.is_active } : item
+        )
+      )
+      refreshMetrics()
+      await loadUsers(
+        page,
+        searchTerm,
+        activeSubscriptionFilter,
+        roleFilter,
+        activeFilter
+      )
+    } catch {
+      setActivePending(null)
       setError(t('updateUserError'))
-      return
+    } finally {
+      setActionBusy(null)
     }
-    refreshMetrics()
-    await loadUsers(
-      page,
-      searchTerm,
-      activeSubscriptionFilter,
-      roleFilter,
-      activeFilter
-    )
   }
 
   async function deleteUser(user: AdminUserItem) {
@@ -544,7 +562,7 @@ export default function AdminUsersPage() {
     activeFilter ||
     searchInput
 
-  if (loading && users.length === 0) {
+  if (listState === 'initial') {
     return <PageLoading label={t('loading')} />
   }
 
@@ -557,21 +575,23 @@ export default function AdminUsersPage() {
           <>
             <button
               onClick={generateInvite}
-              disabled={actionBusy === 'invite'}
-              className="border-fl-border text-fl-label text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 inline-flex items-center gap-2 border px-3 py-2 font-mono tracking-widest uppercase transition-colors disabled:opacity-40"
+              disabled={actionBusy !== null}
+              aria-busy={actionBusy === 'invite'}
+              className="fl-btn-secondary"
             >
               {actionBusy === 'invite' ? (
                 <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
               ) : (
-                <LinkIcon className="size-3.5" aria-hidden="true" />
+                <LinkIcon className="size-4" aria-hidden="true" />
               )}
               {t('inviteBtn')}
             </button>
             <button
+              ref={createTrigger}
               onClick={openCreateUser}
-              className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 inline-flex items-center gap-2 px-3 py-2 font-mono text-sm font-bold tracking-widest uppercase transition-colors"
+              className="fl-btn-primary"
             >
-              <Plus className="size-3.5" aria-hidden="true" />
+              <Plus className="size-4" aria-hidden="true" />
               {t('createUserBtn')}
             </button>
           </>
@@ -602,7 +622,7 @@ export default function AdminUsersPage() {
           {metricsFailed && (
             <p role="alert" className="text-fl-error-fg text-sm">
               {tCommon('errorMessage')}{' '}
-              <button onClick={refreshMetrics} className="underline">
+              <button onClick={refreshMetrics} className="fl-btn-text">
                 {tCommon('retry')}
               </button>
             </p>
@@ -618,12 +638,12 @@ export default function AdminUsersPage() {
             </p>
             <button
               onClick={copyInvite}
-              className="border-fl-border text-fl-label text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 inline-flex items-center gap-2 border px-3 py-1.5 font-mono tracking-widest uppercase transition-colors"
+              className="fl-btn-secondary fl-btn-compact"
             >
               {inviteCopied ? (
-                <Check className="size-3.5" aria-hidden="true" />
+                <Check className="size-4" aria-hidden="true" />
               ) : (
-                <Clipboard className="size-3.5" aria-hidden="true" />
+                <Clipboard className="size-4" aria-hidden="true" />
               )}
               {inviteCopied ? t('inviteCopied') : t('copyLink')}
             </button>
@@ -684,10 +704,10 @@ export default function AdminUsersPage() {
             <button
               type="button"
               onClick={handleSearch}
-              className="bg-fl-bg border-fl-border text-fl-muted-3 hover:text-fl-fg hover:border-fl-border-2 -ml-px inline-flex w-10 shrink-0 items-center justify-center border transition-colors"
+              className="fl-btn-icon fl-btn-secondary -ml-px"
               aria-label={t('searchAction')}
             >
-              <Search className="size-3.5" aria-hidden="true" />
+              <Search className="size-4" aria-hidden="true" />
             </button>
           </div>
           <select
@@ -735,14 +755,16 @@ export default function AdminUsersPage() {
             type="button"
             onClick={clearFilters}
             disabled={!hasFilters}
-            className="border-fl-border text-fl-label text-fl-muted-2 hover:text-fl-fg hover:border-fl-border-2 inline-flex items-center justify-center gap-2 border px-3 py-2 font-mono tracking-widest uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-30"
+            className="fl-btn-secondary"
           >
-            <FilterX className="size-3.5" aria-hidden="true" />
+            <FilterX className="size-4" aria-hidden="true" />
             {t('clearFilters')}
           </button>
         </div>
 
-        {users.length === 0 ? (
+        {loading && users.length === 0 ? (
+          <PageLoading fullScreen={false} label={t('loading')} />
+        ) : users.length === 0 ? (
           <p className="text-fl-muted-2 px-6 py-10 text-center font-mono text-xs">
             {t('noUsers')}
           </p>
@@ -793,8 +815,11 @@ export default function AdminUsersPage() {
                           {u.display_name}
                         </p>
                         <p className="text-fl-label text-fl-muted-3 truncate font-mono">
-                          #{u.id} / @{u.username.toLowerCase()} /{' '}
-                          {u.native_language}
+                          #{u.id} /{' '}
+                          <span id={`user-row-${u.id}`}>
+                            @{u.username.toLowerCase()}
+                          </span>{' '}
+                          / {u.native_language}
                         </p>
                       </td>
                       <td className="text-fl-muted-2 truncate px-5 py-4 align-middle font-mono text-xs">
@@ -835,24 +860,25 @@ export default function AdminUsersPage() {
                         <div className="flex justify-end gap-1">
                           <Link
                             href={`/admin/users/${u.id}`}
-                            className="border-fl-border text-fl-muted-2 hover:text-fl-fg hover:border-fl-border-2 inline-flex size-8 items-center justify-center border transition-colors"
+                            className="fl-btn-icon fl-btn-secondary fl-btn-compact"
                             aria-label={t('viewStats')}
+                            aria-describedby={`user-row-${u.id}`}
+                            title={t('viewStats')}
                           >
-                            <ExternalLink
-                              className="size-3.5"
+                            <ChartColumn
+                              className="size-4"
                               aria-hidden="true"
                             />
                           </Link>
                           <button
                             onClick={() => setActivePending(u)}
-                            disabled={u.id === currentUserId}
-                            className={`inline-flex size-8 items-center justify-center border transition-colors ${
-                              u.id === currentUserId
-                                ? 'cursor-not-allowed opacity-20'
-                                : u.is_active
-                                  ? 'border-fl-error/30 text-fl-error-fg hover:border-fl-error'
-                                  : 'border-fl-border text-fl-muted-2 hover:text-fl-fg hover:border-fl-border-2'
-                            }`}
+                            disabled={
+                              u.id === currentUserId ||
+                              actionBusy !== null ||
+                              loading
+                            }
+                            className={`fl-btn-icon fl-btn-compact ${u.is_active ? 'fl-btn-danger-outline' : 'fl-btn-secondary'}`}
+                            aria-describedby={`user-row-${u.id}`}
                             aria-label={
                               u.is_active ? t('deactivate') : t('activate')
                             }
@@ -869,18 +895,26 @@ export default function AdminUsersPage() {
                                 className="size-3.5 animate-spin"
                                 aria-hidden="true"
                               />
+                            ) : u.is_active ? (
+                              <UserMinus
+                                className="size-4"
+                                aria-hidden="true"
+                              />
                             ) : (
-                              <ShieldAlert
-                                className="size-3.5"
+                              <UserCheck
+                                className="size-4"
                                 aria-hidden="true"
                               />
                             )}
                           </button>
                           <button
                             onClick={() => setDeletePending(u)}
-                            disabled={u.id === currentUserId}
-                            className="border-fl-error/30 text-fl-error-fg hover:border-fl-error hover:text-fl-error inline-flex size-8 items-center justify-center border transition-colors disabled:cursor-not-allowed disabled:opacity-20"
+                            disabled={
+                              u.id === currentUserId || actionBusy !== null
+                            }
+                            className="fl-btn-icon fl-btn-danger-outline fl-btn-compact"
                             aria-label={t('delete')}
+                            aria-describedby={`user-row-${u.id}`}
                             title={
                               u.id === currentUserId
                                 ? t('cannotDeleteSelf')
@@ -893,7 +927,7 @@ export default function AdminUsersPage() {
                                 aria-hidden="true"
                               />
                             ) : (
-                              <span className="text-xs leading-none">X</span>
+                              <Trash2 className="size-4" aria-hidden="true" />
                             )}
                           </button>
                         </div>
@@ -936,8 +970,10 @@ export default function AdminUsersPage() {
                     </div>
                     <p className="text-fl-label text-fl-muted-2 font-mono break-all">
                       <span className="text-fl-muted-4">#{u.id}</span> /{' '}
-                      {u.username.toLowerCase()} {u.email ? `/ ${u.email}` : ''}{' '}
-                      / {u.native_language}
+                      <span id={`user-card-${u.id}`}>
+                        {u.username.toLowerCase()}
+                      </span>{' '}
+                      {u.email ? `/ ${u.email}` : ''} / {u.native_language}
                     </p>
                     {stripeEnabled && (
                       <span
@@ -950,21 +986,22 @@ export default function AdminUsersPage() {
                   <div className="flex flex-wrap gap-2">
                     <Link
                       href={`/admin/users/${u.id}`}
-                      className="border-fl-border text-fl-label text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 inline-flex items-center gap-2 border px-3 py-2 font-mono tracking-widest uppercase transition-colors"
+                      className="fl-btn-secondary"
                     >
-                      <ExternalLink className="size-3.5" aria-hidden="true" />
+                      <ChartColumn className="size-4" aria-hidden="true" />
                       {t('viewStats')}
                     </Link>
                     <button
                       onClick={() => setActivePending(u)}
-                      disabled={u.id === currentUserId}
-                      className={`text-fl-label inline-flex items-center gap-2 border px-3 py-2 font-mono tracking-widest uppercase transition-colors ${
-                        u.id === currentUserId
-                          ? 'cursor-not-allowed opacity-20'
-                          : u.is_active
-                            ? 'border-fl-error/30 text-fl-error-fg hover:border-fl-error'
-                            : 'border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2'
-                      }`}
+                      disabled={
+                        u.id === currentUserId || actionBusy !== null || loading
+                      }
+                      className={
+                        u.is_active
+                          ? 'fl-btn-danger-outline'
+                          : 'fl-btn-secondary'
+                      }
+                      aria-describedby={`user-card-${u.id}`}
                     >
                       {actionBusy === `active-${u.id}` && (
                         <Loader2
@@ -976,14 +1013,17 @@ export default function AdminUsersPage() {
                     </button>
                     <button
                       onClick={() => setDeletePending(u)}
-                      disabled={u.id === currentUserId}
-                      className="border-fl-error/30 text-fl-label text-fl-error-fg hover:border-fl-error hover:text-fl-error inline-flex items-center gap-2 border px-3 py-2 font-mono tracking-widest uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-20"
+                      disabled={u.id === currentUserId || actionBusy !== null}
+                      className="fl-btn-danger-outline"
+                      aria-describedby={`user-card-${u.id}`}
                     >
-                      {actionBusy === `delete-${u.id}` && (
+                      {actionBusy === `delete-${u.id}` ? (
                         <Loader2
                           className="size-3.5 animate-spin"
                           aria-hidden="true"
                         />
+                      ) : (
+                        <Trash2 className="size-4" aria-hidden="true" />
                       )}
                       {t('delete')}
                     </button>
@@ -1005,18 +1045,22 @@ export default function AdminUsersPage() {
       />
 
       {showCreate && (
-        <div
-          className="fixed inset-0 z-[200] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-          onClick={() => setShowCreate(false)}
+        <dialog
+          ref={mountCreateDialog}
+          aria-labelledby="admin-create-user-title"
+          aria-describedby="admin-create-user-description"
+          className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none items-center justify-center bg-transparent p-4 backdrop:bg-black/70 backdrop:backdrop-blur-sm open:flex"
+          onCancel={(event) => {
+            event.preventDefault()
+            if (!createSaving) setShowCreate(false)
+          }}
+          onClick={(event) => {
+            if (event.target === event.currentTarget && !createSaving) {
+              setShowCreate(false)
+            }
+          }}
         >
-          <div
-            className="border-fl-border bg-fl-surface max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto border shadow-2xl"
-            onClick={(e) => e.stopPropagation()}
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="admin-create-user-title"
-            aria-describedby="admin-create-user-description"
-          >
+          <div className="border-fl-border bg-fl-surface text-fl-fg max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto border shadow-2xl">
             <div className="border-fl-border flex items-start justify-between gap-4 border-b px-6 py-5">
               <div>
                 <div className="flex items-center gap-2">
@@ -1025,6 +1069,8 @@ export default function AdminUsersPage() {
                     aria-hidden="true"
                   />
                   <h2
+                    ref={createTitle}
+                    tabIndex={-1}
                     id="admin-create-user-title"
                     className="text-fl-fg font-mono text-sm tracking-widest uppercase"
                   >
@@ -1040,8 +1086,9 @@ export default function AdminUsersPage() {
               </div>
               <button
                 type="button"
+                disabled={createSaving}
                 onClick={() => setShowCreate(false)}
-                className="text-fl-muted-2 hover:text-fl-fg p-1 transition-colors"
+                className="fl-btn-icon"
                 aria-label={tCommon('cancel')}
               >
                 <X className="size-4" aria-hidden="true" />
@@ -1054,7 +1101,10 @@ export default function AdminUsersPage() {
               className="space-y-4 px-6 py-5"
             >
               {error && (
-                <div className="border-fl-error/40 text-fl-error border px-4 py-3 font-mono text-xs">
+                <div
+                  role="alert"
+                  className="border-fl-error/40 text-fl-error border px-4 py-3 font-mono text-xs"
+                >
                   {error}
                 </div>
               )}
@@ -1091,6 +1141,7 @@ export default function AdminUsersPage() {
                   <input
                     type={type}
                     required={required}
+                    disabled={createSaving}
                     value={form[key as keyof typeof form]}
                     onChange={(e) =>
                       setForm({ ...form, [key]: e.target.value })
@@ -1119,6 +1170,7 @@ export default function AdminUsersPage() {
                   {t('fieldNativeLanguage')}
                 </span>
                 <select
+                  disabled={createSaving}
                   value={form.native_language}
                   onChange={(e) =>
                     setForm({ ...form, native_language: e.target.value })
@@ -1139,6 +1191,7 @@ export default function AdminUsersPage() {
                   {t('fieldTargetLanguage')}
                 </span>
                 <select
+                  disabled={createSaving}
                   value={form.target_language}
                   onChange={(e) =>
                     setForm({ ...form, target_language: e.target.value })
@@ -1157,6 +1210,7 @@ export default function AdminUsersPage() {
                   {t('fieldRole')}
                 </span>
                 <select
+                  disabled={createSaving}
                   value={form.role}
                   onChange={(e) => setForm({ ...form, role: e.target.value })}
                   className={inputCls + ' appearance-none'}
@@ -1173,8 +1227,9 @@ export default function AdminUsersPage() {
             <div className="border-fl-border grid grid-cols-2 gap-2 border-t px-6 py-5">
               <button
                 type="button"
+                disabled={createSaving}
                 onClick={() => setShowCreate(false)}
-                className="border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg border py-3 font-mono text-xs font-bold tracking-widest uppercase transition-colors"
+                className="fl-btn-secondary"
               >
                 {tCommon('cancel')}
               </button>
@@ -1182,7 +1237,8 @@ export default function AdminUsersPage() {
                 type="submit"
                 form="admin-create-user-form"
                 disabled={createSaving}
-                className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 inline-flex items-center justify-center gap-2 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-50"
+                aria-busy={createSaving}
+                className="fl-btn-primary"
               >
                 {createSaving && (
                   <Loader2
@@ -1194,7 +1250,7 @@ export default function AdminUsersPage() {
               </button>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
 
       <ConfirmDialog
@@ -1211,6 +1267,7 @@ export default function AdminUsersPage() {
           activePending?.is_active ? t('deactivate') : t('activate')
         }
         danger={activePending?.is_active}
+        confirming={actionBusy === `active-${activePending?.id}`}
         onConfirm={() => activePending && toggleActive(activePending)}
         onCancel={() => setActivePending(null)}
       />

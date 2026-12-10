@@ -169,7 +169,7 @@ export default function OnboardingTour() {
             <button
               type="button"
               onClick={() => dismiss()}
-              className="text-fl-muted-2 hover:text-fl-fg min-h-10 text-sm underline-offset-4 hover:underline"
+              className="fl-btn-text"
             >
               {t('skip')}
             </button>
@@ -210,7 +210,7 @@ export default function OnboardingTour() {
                 onStateChange={onAudioState}
                 listenLabel={t('listen')}
                 icon
-                className="flex min-h-10 min-w-10 shrink-0 items-center justify-center"
+                size="md"
               />
             </div>
             {audioState === 'error' && (
@@ -242,7 +242,7 @@ export default function OnboardingTour() {
             type="button"
             onClick={() => goTo(step - 1)}
             disabled={step === 0}
-            className="text-fl-muted-2 hover:text-fl-fg flex min-h-11 items-center gap-2 text-sm disabled:invisible"
+            className="fl-btn-secondary disabled:invisible"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             {t('prev')}
@@ -252,7 +252,7 @@ export default function OnboardingTour() {
             onClick={() =>
               step === STEPS.length - 1 ? dismiss(true) : goTo(step + 1)
             }
-            className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 flex min-h-11 items-center justify-center gap-2 px-4 py-2 text-sm font-semibold transition-colors"
+            className="fl-btn-primary"
           >
             {t(step === STEPS.length - 1 ? 'done' : 'next')}
             <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />

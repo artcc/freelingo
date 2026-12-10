@@ -142,7 +142,7 @@ function SituationConversationPage({
         </p>
         <button
           type="button"
-          className="text-fl-accent font-sans text-sm underline"
+          className="fl-btn-secondary"
           onClick={() => {
             setFailed(false)
             setAttempt((value) => value + 1)
@@ -150,10 +150,7 @@ function SituationConversationPage({
         >
           {t('retry')}
         </button>
-        <Link
-          href="/situations"
-          className="text-fl-muted-1 font-sans text-sm underline"
-        >
+        <Link href="/situations" className="fl-btn-text">
           {t('back')}
         </Link>
       </div>
@@ -233,7 +230,7 @@ function GrammarConversationPage({
         </p>
         <button
           type="button"
-          className="text-fl-accent font-sans text-sm underline"
+          className="fl-btn-secondary"
           onClick={() => {
             setFailed(false)
             setAttempt((value) => value + 1)
@@ -241,10 +238,7 @@ function GrammarConversationPage({
         >
           {tCommon('retry')}
         </button>
-        <Link
-          href="/grammar-practice"
-          className="text-fl-muted-1 font-sans text-sm underline"
-        >
+        <Link href="/grammar-practice" className="fl-btn-text">
           {t('back')}
         </Link>
       </div>
@@ -320,7 +314,7 @@ function LessonConversationPage({ lessonId }: { lessonId: string }) {
         </p>
         <button
           type="button"
-          className="text-fl-accent font-sans text-sm underline"
+          className="fl-btn-secondary"
           onClick={() => {
             setFailed(false)
             setAttempt((value) => value + 1)
@@ -328,10 +322,7 @@ function LessonConversationPage({ lessonId }: { lessonId: string }) {
         >
           {tCommon('retry')}
         </button>
-        <Link
-          href="/plan"
-          className="text-fl-muted-1 font-sans text-sm underline"
-        >
+        <Link href="/plan" className="fl-btn-text">
           {t('back')}
         </Link>
       </div>

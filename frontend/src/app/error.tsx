@@ -53,16 +53,10 @@ export default function GlobalError({
           )}
 
           <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-            <button
-              onClick={reset}
-              className="bg-fl-fg text-fl-bg hover:bg-fl-fg-bright flex-1 px-6 py-3 font-mono text-sm tracking-widest uppercase transition-colors"
-            >
+            <button onClick={reset} className="fl-btn-primary flex-1">
               {t('retry')}
             </button>
-            <a
-              href="/dashboard"
-              className="border-fl-border text-fl-fg-2 hover:bg-fl-surface-2 flex-1 border px-6 py-3 text-center font-mono text-xs tracking-widest uppercase transition-colors"
-            >
+            <a href="/dashboard" className="fl-btn-secondary flex-1">
               {t('dashboard')}
             </a>
           </div>

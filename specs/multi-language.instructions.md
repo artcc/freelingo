@@ -281,8 +281,12 @@ invalidate or replace the new account's summary. A failed GET leaves the summary
 next consumer can recover the committed plan. Abandoned flows cannot resume offers or navigation.
 Assessment entry and My Plan also reconcile missing or invalidated context before loading dependent
 resources, with a recoverable error when reconciliation fails. A confirmed language addition remains
-successful if its summary refresh fails; Assessment retries only the summary GET and never uses the
-preserved, invalidated language to create a plan. Completion retains the language resolved for its flow.
+successful if its summary refresh fails. Adding a language takes the same switch lock because the
+new language becomes active. After a lost response, HTTP 408, or 5xx, the client reconciles through
+GET; only a fresh snapshot with the requested language active confirms the uncertain addition. The
+POST has a 20-second deadline and is never automatically repeated. Assessment retries only the
+summary GET and never uses the preserved, invalidated language to create a plan. Completion
+retains the language resolved for its flow.
 Assessment preserves its in-progress quiz, result, and choices during a provisional switch while
 suspending interaction. Pending responses wait for the switch outcome; a definite rejection resumes
 the same flow. A completion retains its identity through its own summary refresh, but a replacement
@@ -304,6 +308,12 @@ including its authentication-refresh wait; cancellation does not interrupt share
 Timeouts, transport failures, HTTP 408, and server/proxy 5xx responses leave the summary invalidated
 because the mutation outcome is uncertain. Reconciliation uses GET, never an automatic repeat PUT.
 Other rejected HTTP responses preserve the valid summary.
+
+Removing an inactive language has a 20-second DELETE deadline. A lost response, HTTP 408 or 5xx
+may follow a committed deletion: invalidate the snapshot and verify membership with a fresh GET.
+An uncertain result counts as removed only if a current, reconciled snapshot no longer contains
+the language. A confirmed deletion remains successful if the GET fails, but the invalidated
+snapshot cannot authorize another deletion. Recovery retries the summary, never the DELETE.
 
 The store rejects overlapping `switchLanguage` calls without sending another PUT or releasing the
 existing busy state. `isSwitching` stays true through both the PUT and its reconciliation. The

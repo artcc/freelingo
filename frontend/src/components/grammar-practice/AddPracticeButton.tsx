@@ -13,7 +13,6 @@ import {
 } from '@/lib/grammar-practice'
 import {
   PracticeScope,
-  practiceButton,
   practiceScope,
   canActInPractice,
   settlePractice,
@@ -146,7 +145,7 @@ function AddButton({
   return (
     <div className="space-y-3 font-sans">
       <button
-        className={practiceButton}
+        className="fl-btn-secondary"
         disabled={!loaded || !planId || busy || clock < retryAt}
         onClick={() => void add()}
       >
@@ -155,7 +154,7 @@ function AddButton({
       {loaded && !planId && (
         <p className="text-fl-muted-2 text-sm">
           {t('noPlan')}{' '}
-          <Link href="/assessment" className="underline">
+          <Link href="/assessment" className="fl-btn-text">
             {t('assessment')}
           </Link>
         </p>
@@ -164,7 +163,7 @@ function AddButton({
         <div role="alert">
           <p>{error}</p>
           <button
-            className={practiceButton}
+            className="fl-btn-secondary"
             disabled={busy || clock < retryAt}
             onClick={() => {
               if (!canActInPractice(scope)) return

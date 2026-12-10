@@ -17,7 +17,7 @@ export function AppearanceSection({ title }: { title?: string } = {}) {
           {title ?? t('sectionAppearance')}
         </span>
       </div>
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <p className="text-fl-fg font-mono text-xs tracking-wide">
             {t('theme')}
@@ -30,20 +30,23 @@ export function AppearanceSection({ title }: { title?: string } = {}) {
                 : t('systemActive')}
           </p>
         </div>
-        <div className="flex gap-1">
+        <div
+          className="flex flex-wrap gap-1"
+          role="group"
+          aria-label={t('theme')}
+        >
           {(['system', 'dark', 'light'] as const).map((opt) => (
             <button
               key={opt}
+              type="button"
+              aria-pressed={theme === opt}
               onClick={() => {
                 if (theme !== opt) trackBrowserEvent('appearance_changed')
                 setTheme(opt)
               }}
-              className={`border px-3 py-2 font-mono text-xs tracking-widest uppercase transition-colors ${
-                theme === opt
-                  ? 'border-fl-border-2 text-fl-fg bg-fl-surface-2'
-                  : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'
-              }`}
+              className="fl-btn-secondary"
             >
+              {theme === opt && <span aria-hidden="true">✓</span>}
               {opt === 'system'
                 ? t('themeSystem')
                 : opt === 'dark'

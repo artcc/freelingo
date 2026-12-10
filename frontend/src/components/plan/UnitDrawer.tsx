@@ -96,7 +96,7 @@ export default function UnitDrawer({
               </div>
               <Dialog.Close
                 aria-label={tCommon('close')}
-                className="border-fl-border text-fl-muted-1 hover:bg-fl-surface-2 hover:text-fl-fg focus-visible:outline-fl-fg flex size-10 shrink-0 items-center justify-center border focus-visible:outline-2 focus-visible:outline-offset-2"
+                className="fl-btn-icon shrink-0"
               >
                 <X className="size-4" aria-hidden="true" />
               </Dialog.Close>
@@ -191,11 +191,7 @@ export default function UnitDrawer({
                             {lesson.id != null && lesson.action && (
                               <button
                                 onClick={() => onStartLesson(lesson.id!)}
-                                className={`focus-visible:outline-fl-fg w-full shrink-0 px-4 py-2.5 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 sm:w-auto ${
-                                  isCurrent
-                                    ? 'bg-fl-fg text-fl-bg hover:bg-fl-fg/90'
-                                    : 'border-fl-border text-fl-fg hover:bg-fl-surface-2 border'
-                                }`}
+                                className={`w-full shrink-0 sm:w-auto ${isCurrent ? 'fl-btn-primary' : 'fl-btn-secondary'}`}
                               >
                                 {lesson.action === 'review'
                                   ? t('reviewLesson')
@@ -237,7 +233,7 @@ export default function UnitDrawer({
           </div>
 
           <footer className="border-fl-border flex shrink-0 justify-end border-t px-5 py-4 sm:px-6">
-            <Dialog.Close className="border-fl-border text-fl-fg hover:bg-fl-surface-2 focus-visible:outline-fl-fg w-full border px-5 py-2.5 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 sm:w-auto">
+            <Dialog.Close className="fl-btn-secondary w-full sm:w-auto">
               {tCommon('close')}
             </Dialog.Close>
           </footer>

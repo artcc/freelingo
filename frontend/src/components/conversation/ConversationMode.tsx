@@ -1,8 +1,8 @@
 'use client'
 
-import { useEffect, useRef, useState, useCallback, useMemo } from 'react'
+import { useEffect, useRef, useState, useCallback, useId, useMemo } from 'react'
 import { useMicVAD } from '@ricky0123/vad-react'
-import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import { TargetLanguageText } from '@/components/TargetLanguageText'
 import { useAuthStore, isSubscribed, needsPaymentRecovery } from '@/store/auth'
@@ -116,6 +116,7 @@ function QuotaBar({
 
 function QuotaPill({ quota }: { quota: QuotaStatus }) {
   const [open, setOpen] = useState(false)
+  const detailsId = useId()
   const t = useTranslations('conversation')
   const locale = useLocale()
   const parts: string[] = []
@@ -165,15 +166,14 @@ function QuotaPill({ quota }: { quota: QuotaStatus }) {
     <div className="w-full">
       <button
         aria-expanded={open}
+        aria-controls={open ? detailsId : undefined}
         onClick={() => setOpen((v) => !v)}
-        className={`text-fl-hint flex w-full items-center justify-between border px-3 py-1.5 font-mono tracking-widest uppercase transition-colors ${
-          alert
-            ? 'border-fl-error/50 text-fl-error hover:border-fl-error'
-            : 'border-fl-border text-fl-muted-3 hover:border-fl-border-2 hover:text-fl-muted-1'
-        }`}
+        className={`fl-btn-secondary fl-btn-compact w-full justify-between ${alert ? 'border-fl-error-fg text-fl-error-fg' : ''}`}
       >
         <span>● {parts.length ? parts.join(' · ') : '∞'}</span>
-        <span className="text-fl-muted-4">{open ? '▴' : '▾'}</span>
+        <span className="text-fl-muted-1" aria-hidden="true">
+          {open ? '▴' : '▾'}
+        </span>
       </button>
       {daily === 0 && (
         <p className="text-fl-muted-2 mt-1 text-xs">{t('dailyReset')}</p>
@@ -183,7 +183,10 @@ function QuotaPill({ quota }: { quota: QuotaStatus }) {
       )}
 
       {open && (
-        <div className="border-fl-border bg-fl-surface space-y-1.5 border border-t-0 px-4 py-3">
+        <div
+          id={detailsId}
+          className="border-fl-border bg-fl-surface space-y-1.5 border border-t-0 px-4 py-3"
+        >
           <QuotaBar
             label={t('quotaSessions')}
             used={quota.sessions_this_week}
@@ -215,7 +218,6 @@ function QuotaPill({ quota }: { quota: QuotaStatus }) {
 function TrialPremiumCta() {
   const t = useTranslations('billing')
   const tConversation = useTranslations('conversation')
-  const router = useRouter()
   const user = useAuthStore((s) => s.user)
 
   if (needsPaymentRecovery(user))
@@ -233,12 +235,9 @@ function TrialPremiumCta() {
         {tConversation('trialCtaDesc')}
       </p>
       <SubscriptionPlanButtons showPlanDetails />
-      <button
-        onClick={() => router.push('/plan')}
-        className="text-fl-muted-4 hover:text-fl-muted-2 mt-5 w-full font-mono text-xs tracking-widest uppercase transition-colors"
-      >
+      <Link href="/plan" className="fl-btn-text mt-5 w-full">
         {t('paywallSkip')}
-      </button>
+      </Link>
     </div>
   )
 }
@@ -1600,10 +1599,7 @@ export default function ConversationMode({
           </h1>
         </div>
         {onClose && (
-          <button
-            onClick={onClose}
-            className="text-fl-hint text-fl-muted-2 hover:text-fl-fg font-mono tracking-widest uppercase transition-colors"
-          >
+          <button onClick={onClose} className="fl-btn-text fl-btn-compact">
             ← {tCommon('back')}
           </button>
         )}
@@ -1726,7 +1722,7 @@ export default function ConversationMode({
                             },
                           ])
                         }
-                        className="text-fl-muted-1 border-fl-border hover:border-fl-border-2 hover:text-fl-fg border px-3 py-2 font-mono text-xs tracking-wide transition-colors"
+                        className="fl-btn-secondary fl-btn-compact"
                       >
                         {topic}
                       </button>

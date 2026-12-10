@@ -32,6 +32,7 @@ export function ExerciseAudioPlayer({
 }: ExerciseAudioPlayerProps) {
   const t = useTranslations('listening')
   const tAudio = useTranslations('audioPlayer')
+  const tCommon = useTranslations('common')
   const hasTts = !!tts
   const source = JSON.stringify([
     exerciseId,
@@ -255,17 +256,32 @@ export function ExerciseAudioPlayer({
     setProgress(ratio * 100)
   }
 
-  const icon = state === 'loading' ? '◌' : state === 'playing' ? '▐▐' : '▶'
-  const label = tAudio(state === 'playing' ? 'ariaPause' : 'listen')
+  const icon = {
+    idle: '▶',
+    paused: '▶',
+    loading: '◌',
+    playing: '▐▐',
+    error: '↻',
+  }[state]
+  const label = {
+    idle: tAudio('listen'),
+    paused: tAudio('listen'),
+    loading: tCommon('loading'),
+    playing: tAudio('ariaPause'),
+    error: tCommon('retry'),
+  }[state]
 
   return (
     <div className="border-fl-border bg-fl-surface space-y-2 border p-4">
       <div className="flex items-center gap-4">
         <button
+          type="button"
           onClick={handlePlayPause}
           disabled={state === 'loading'}
+          aria-busy={state === 'loading'}
           aria-label={label}
-          className="text-fl-fg hover:text-fl-fg-bright w-8 shrink-0 text-center font-mono text-base transition-colors disabled:opacity-40"
+          title={label}
+          className="fl-btn-icon shrink-0"
         >
           {icon}
         </button>
@@ -307,7 +323,7 @@ export function ExerciseAudioPlayer({
         )}
       </div>
       {state === 'error' && (
-        <p className="text-fl-label font-mono text-red-500">
+        <p role="status" className="text-fl-label text-fl-error-fg font-mono">
           {t('audioError')}
         </p>
       )}

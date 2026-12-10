@@ -113,6 +113,7 @@ function AdminFeedbackContent() {
   const [savingStatus, setSavingStatus] = useState<number | null>(null)
   const [deletingId, setDeletingId] = useState<number | null>(null)
   const [deletePending, setDeletePending] = useState<FeedbackEntry | null>(null)
+  const [deleteFailed, setDeleteFailed] = useState(false)
   const loadController = useRef<AbortController | null>(null)
   const listContext = useRef('')
   const [reload, setReload] = useState(0)
@@ -299,11 +300,16 @@ function AdminFeedbackContent() {
     }
   }
 
+  function selectDeleteEntry(entry: FeedbackEntry | null) {
+    setDeleteFailed(false)
+    setDeletePending(entry)
+  }
+
   async function handleDelete(entry: FeedbackEntry) {
     if (loading || savingStatus !== null || deletingId !== null) return
     const owner = loadController.current
     setDeletingId(entry.id)
-    setError('')
+    setDeleteFailed(false)
     try {
       const res = await apiFetch(`/api/feedback/${entry.id}`, {
         method: 'DELETE',
@@ -332,8 +338,7 @@ function AdminFeedbackContent() {
         )
       }
     } catch {
-      if (loadController.current === owner)
-        setError(tAdmin('feedbackDeleteError'))
+      if (loadController.current === owner) setDeleteFailed(true)
     } finally {
       if (loadController.current) setDeletingId(null)
     }
@@ -414,7 +419,7 @@ function AdminFeedbackContent() {
           <button
             onClick={() => setReload((value) => value + 1)}
             disabled={loading}
-            className="ml-3 underline disabled:opacity-50"
+            className="fl-btn-text ml-3"
           >
             {tCommon('retry')}
           </button>
@@ -455,10 +460,10 @@ function AdminFeedbackContent() {
             <button
               type="button"
               onClick={handleSearch}
-              className="bg-fl-bg border-fl-border text-fl-muted-3 hover:text-fl-fg hover:border-fl-border-2 -ml-px inline-flex w-10 shrink-0 items-center justify-center border transition-colors"
+              className="fl-btn-icon fl-btn-secondary -ml-px"
               aria-label={tAdmin('feedbackSearchAction')}
             >
-              <Search className="size-3.5" aria-hidden="true" />
+              <Search className="size-4" aria-hidden="true" />
             </button>
           </div>
 
@@ -514,9 +519,9 @@ function AdminFeedbackContent() {
             type="button"
             onClick={clearFilters}
             disabled={!hasFilters}
-            className="border-fl-border text-fl-label text-fl-muted-2 hover:text-fl-fg hover:border-fl-border-2 inline-flex items-center justify-center gap-2 border px-3 py-2 font-mono tracking-widest uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-30"
+            className="fl-btn-secondary"
           >
-            <FilterX className="size-3.5" aria-hidden="true" />
+            <FilterX className="size-4" aria-hidden="true" />
             {tAdmin('clearFilters')}
           </button>
         </div>
@@ -565,7 +570,10 @@ function AdminFeedbackContent() {
                       className="border-fl-border hover:bg-fl-bg/60 border-b last:border-0"
                     >
                       <td className="px-5 py-4 align-top">
-                        <p className="text-fl-fg line-clamp-1 font-mono text-sm">
+                        <p
+                          id={`feedback-row-${entry.id}`}
+                          className="text-fl-fg line-clamp-1 font-mono text-sm"
+                        >
                           {entry.title}
                         </p>
                         <p className="text-fl-muted-2 mt-1 line-clamp-2 font-mono text-xs leading-relaxed">
@@ -626,14 +634,15 @@ function AdminFeedbackContent() {
                       </td>
                       <td className="px-5 py-4 text-right align-top">
                         <button
-                          onClick={() => setDeletePending(entry)}
+                          onClick={() => selectDeleteEntry(entry)}
                           disabled={
                             loading ||
                             savingStatus !== null ||
                             deletingId !== null
                           }
-                          className="border-fl-error/30 text-fl-error-fg hover:border-fl-error hover:text-fl-error inline-flex size-8 items-center justify-center border transition-colors disabled:opacity-40"
+                          className="fl-btn-icon fl-btn-danger-outline fl-btn-compact"
                           aria-label={tAdmin('delete')}
+                          aria-describedby={`feedback-row-${entry.id}`}
                           title={tAdmin('delete')}
                         >
                           {deletingId === entry.id ? (
@@ -642,7 +651,7 @@ function AdminFeedbackContent() {
                               aria-hidden="true"
                             />
                           ) : (
-                            <span className="text-xs leading-none">X</span>
+                            <Trash2 className="size-4" aria-hidden="true" />
                           )}
                         </button>
                       </td>
@@ -674,7 +683,10 @@ function AdminFeedbackContent() {
                   </div>
 
                   <div className="min-w-0">
-                    <p className="text-fl-fg font-mono text-sm">
+                    <p
+                      id={`feedback-card-${entry.id}`}
+                      className="text-fl-fg font-mono text-sm"
+                    >
                       {entry.title}
                     </p>
                     <p className="text-fl-muted-2 mt-1 line-clamp-3 font-mono text-xs leading-relaxed">
@@ -713,11 +725,12 @@ function AdminFeedbackContent() {
                       ))}
                     </select>
                     <button
-                      onClick={() => setDeletePending(entry)}
+                      onClick={() => selectDeleteEntry(entry)}
                       disabled={
                         loading || savingStatus !== null || deletingId !== null
                       }
-                      className="border-fl-error/30 text-fl-label text-fl-error-fg hover:border-fl-error hover:text-fl-error inline-flex items-center justify-center gap-2 border px-3 py-2 font-mono tracking-widest uppercase transition-colors disabled:opacity-40"
+                      className="fl-btn-danger-outline"
+                      aria-describedby={`feedback-card-${entry.id}`}
                     >
                       {deletingId === entry.id ? (
                         <Loader2
@@ -725,7 +738,7 @@ function AdminFeedbackContent() {
                           aria-hidden="true"
                         />
                       ) : (
-                        <Trash2 className="size-3.5" aria-hidden="true" />
+                        <Trash2 className="size-4" aria-hidden="true" />
                       )}
                       {tAdmin('delete')}
                     </button>
@@ -752,8 +765,9 @@ function AdminFeedbackContent() {
         confirmLabel={t('deleteEntryConfirm')}
         danger
         confirming={deletingId !== null}
+        error={deleteFailed ? tAdmin('feedbackDeleteError') : undefined}
         onConfirm={() => deletePending && handleDelete(deletePending)}
-        onCancel={() => setDeletePending(null)}
+        onCancel={() => selectDeleteEntry(null)}
       />
     </div>
   )

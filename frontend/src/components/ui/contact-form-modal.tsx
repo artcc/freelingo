@@ -96,7 +96,7 @@ export function ContactFormModal({ open, onClose }: ContactFormModalProps) {
           </span>
           <button
             onClick={onClose}
-            className="text-fl-label text-fl-muted-3 hover:text-fl-fg font-mono transition-colors"
+            className="fl-btn-icon"
             aria-label={tCommon('close')}
           >
             ✕
@@ -178,14 +178,14 @@ export function ContactFormModal({ open, onClose }: ContactFormModalProps) {
                 type="button"
                 onClick={onClose}
                 disabled={isLoading}
-                className="border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg flex-1 border py-3 font-mono text-xs font-bold tracking-widest uppercase transition-colors disabled:opacity-50"
+                className="fl-btn-secondary flex-1"
               >
                 {tCommon('cancel')}
               </button>
               <button
                 type="submit"
                 disabled={isLoading}
-                className="bg-fl-fg text-fl-bg hover:bg-fl-fg-bright flex-1 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-50"
+                className="fl-btn-primary flex-1"
               >
                 {isLoading ? (
                   <>

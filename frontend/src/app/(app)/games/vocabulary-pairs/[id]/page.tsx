@@ -15,7 +15,7 @@ import { useFreemiumStore } from '@/store/freemium'
 import { useAuthStore } from '@/store/auth'
 import { PremiumResultOffer } from '@/components/billing/PremiumResultOffer'
 
-const button =
+const optionClass =
   'border-fl-border hover:border-fl-border-2 text-fl-fg border px-4 py-2 text-sm disabled:opacity-40'
 
 export default function VocabularyPairsSessionPage() {
@@ -168,7 +168,7 @@ function VocabularyPairsSessionContent() {
   const last = session?.attempts.at(-1)
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-6 font-sans">
-      <Link href="/games/vocabulary-pairs" className="text-fl-muted-2 text-sm">
+      <Link href="/games/vocabulary-pairs" className="fl-btn-text">
         ← {common('back')}
       </Link>
       <header className="border-fl-border bg-fl-surface space-y-2 border p-6">
@@ -183,7 +183,10 @@ function VocabularyPairsSessionContent() {
       {error && (
         <div role="alert" className="space-y-3">
           <p>{common('errorMessage')}</p>
-          <button className={button} onClick={() => setRetry((n) => n + 1)}>
+          <button
+            className="fl-btn-secondary"
+            onClick={() => setRetry((n) => n + 1)}
+          >
             {common('retry')}
           </button>
         </div>
@@ -219,11 +222,12 @@ function VocabularyPairsSessionContent() {
               {session.challenges.map((c) => (
                 <button
                   key={c.index}
-                  className={`${button} w-full break-words ${term === c.index ? 'bg-fl-surface-2 border-fl-border-2' : ''}`}
+                  className={`${optionClass} w-full break-words ${term === c.index ? 'bg-fl-surface-2 border-fl-border-2' : ''}`}
                   aria-pressed={term === c.index}
                   disabled={busy || error || c.matched}
                   onClick={() => setTerm(term === c.index ? null : c.index)}
                 >
+                  {term === c.index && <span aria-hidden="true">✓ </span>}
                   <TargetLanguageText
                     languageCode={session.target_language}
                     className="text-lg"
@@ -247,13 +251,14 @@ function VocabularyPairsSessionContent() {
                 return (
                   <button
                     key={m.index}
-                    className={`${button} w-full break-words ${meaning === m.index ? 'bg-fl-surface-2 border-fl-border-2' : ''}`}
+                    className={`${optionClass} w-full break-words ${meaning === m.index ? 'bg-fl-surface-2 border-fl-border-2' : ''}`}
                     aria-pressed={meaning === m.index}
                     disabled={busy || error || solved}
                     onClick={() =>
                       setMeaning(meaning === m.index ? null : m.index)
                     }
                   >
+                    {meaning === m.index && <span aria-hidden="true">✓ </span>}
                     <span lang={session.native_language}>{m.text}</span>{' '}
                     {solved && (
                       <span className="block text-xs">{t('matched')}</span>
@@ -264,7 +269,7 @@ function VocabularyPairsSessionContent() {
             </div>
           </div>
           <button
-            className={button}
+            className="fl-btn-primary"
             disabled={
               busy || error || term === null || meaning === null || tried
             }
@@ -293,7 +298,7 @@ function VocabularyPairsSessionContent() {
           </div>
           <p className="text-fl-muted-2 text-xs">{shared('saved')}</p>
           <button
-            className={button}
+            className="fl-btn-secondary"
             disabled={busy || error}
             onClick={() => setAbandon(true)}
           >
@@ -363,10 +368,10 @@ function VocabularyPairsSessionContent() {
             <p className="text-fl-muted-2 text-sm">{t('xpRules')}</p>
             {session.status !== 'ready' && (
               <div className="flex flex-wrap gap-3">
-                <Link className={button} href="/games/vocabulary-pairs">
+                <Link className="fl-btn-primary" href="/games/vocabulary-pairs">
                   {shared('playAgain')}
                 </Link>
-                <Link className={button} href="/plan">
+                <Link className="fl-btn-secondary" href="/plan">
                   {shared('plan')}
                 </Link>
               </div>
@@ -378,6 +383,7 @@ function VocabularyPairsSessionContent() {
       )}
       <ConfirmDialog
         open={abandon}
+        danger
         title={shared('abandon')}
         message={shared('abandonDescription')}
         confirmLabel={shared('abandon')}

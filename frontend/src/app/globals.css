@@ -96,6 +96,8 @@
   --fl-error-fg: #ff6b6b;
   --fl-error-dim: #cc6666;
   --fl-error-hover: #ff5555;
+  --fl-danger-ink: #0a0a0a;
+  --fl-danger-outline: var(--fl-error-fg);
   --fl-success: #4ade80;
   --fl-warning: #fbbf24;
   --fl-accent: #75b7c5;
@@ -163,6 +165,11 @@
     @apply border-border outline-ring/50;
   }
 
+  :where(button, a[href], summary):focus-visible {
+    outline: 2px solid var(--fl-accent);
+    outline-offset: 2px;
+  }
+
   body {
     @apply bg-background text-foreground font-sans;
   }
@@ -185,6 +192,91 @@
   h5,
   h6 {
     letter-spacing: -0.02em;
+  }
+}
+
+@layer components {
+  .fl-btn-primary,
+  .fl-btn-brand,
+  .fl-btn-secondary,
+  .fl-btn-text,
+  .fl-btn-icon,
+  .fl-btn-danger,
+  .fl-btn-danger-outline {
+    @apply inline-flex min-h-11 max-w-full min-w-0 items-center justify-center gap-2 border border-transparent px-4 py-2 text-center font-sans text-sm leading-5 font-semibold wrap-anywhere transition-colors motion-reduce:transition-none;
+    &:disabled,
+    &[aria-disabled='true'] {
+      cursor: not-allowed;
+      opacity: 0.5;
+    }
+  }
+
+  .fl-btn-primary {
+    @apply bg-fl-fg text-fl-bg;
+  }
+
+  .fl-btn-secondary {
+    @apply border-fl-border-2 text-fl-fg;
+  }
+
+  .fl-btn-brand {
+    @apply bg-fl-accent text-fl-accent-fg;
+  }
+
+  .fl-btn-danger {
+    background-color: var(--fl-error);
+    color: var(--fl-danger-ink);
+  }
+
+  .fl-btn-danger-outline {
+    color: var(--fl-danger-outline);
+    border-color: currentColor;
+  }
+
+  .fl-btn-text {
+    @apply text-fl-muted-1 px-1 underline-offset-4;
+  }
+
+  .fl-btn-icon {
+    @apply min-w-11 shrink-0 px-0;
+  }
+
+  @media (hover: hover) {
+    .fl-btn-primary:not(:disabled, [aria-disabled='true']):hover {
+      @apply bg-fl-fg-bright;
+    }
+    .fl-btn-brand:not(:disabled, [aria-disabled='true']):hover {
+      background-color: color-mix(in srgb, var(--fl-accent) 90%, var(--fl-fg));
+    }
+    .fl-btn-secondary:not(:disabled, [aria-disabled='true']):hover,
+    .fl-btn-icon:where(
+        :not(
+          .fl-btn-danger-outline,
+          .fl-btn-primary,
+          .fl-btn-danger,
+          .fl-btn-brand
+        )
+      ):not(:disabled, [aria-disabled='true']):hover {
+      @apply bg-fl-surface-2 text-fl-fg;
+    }
+    .fl-btn-text:not(:disabled, [aria-disabled='true']):hover {
+      @apply text-fl-fg underline;
+    }
+    .fl-btn-danger:not(:disabled, [aria-disabled='true']):hover {
+      @apply bg-fl-error-hover;
+    }
+    .fl-btn-danger-outline:not(:disabled, [aria-disabled='true']):hover {
+      @apply bg-fl-error/10;
+    }
+  }
+}
+
+@utility fl-btn-compact {
+  @media (min-width: 48rem) and (pointer: fine) {
+    @apply min-h-8 px-2 py-1 text-xs;
+    &.fl-btn-icon {
+      @apply min-w-8 px-0;
+    }
   }
 }
 
@@ -262,6 +354,8 @@ html[data-theme='light'] {
   --fl-error-fg: #cc3333;
   --fl-error-dim: #994444;
   --fl-error-hover: #c02020;
+  --fl-danger-ink: #ffffff;
+  --fl-danger-outline: #ab2424;
   --fl-success: #15803d;
   --fl-warning: #92400e;
   --fl-accent: #286779;

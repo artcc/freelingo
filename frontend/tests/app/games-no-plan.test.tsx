@@ -60,9 +60,11 @@ describe('Games no-plan presentation', () => {
     expect(
       await screen.findByRole('heading', { name: 'noPlanTitle' })
     ).toBeVisible()
-    expect(screen.queryByRole('link')).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'startAssessment' }))
-    expect(push).toHaveBeenCalledWith('/assessment')
+    expect(screen.getAllByRole('link')).toHaveLength(1)
+    expect(screen.getByRole('link', { name: 'startAssessment' })).toHaveAttribute(
+      'href',
+      '/assessment'
+    )
     expect(apiFetch).toHaveBeenCalledWith('/api/languages', expect.anything())
   })
 
@@ -126,7 +128,9 @@ describe('Games no-plan presentation', () => {
       })
     )
     expect(screen.getByText('noPlanTitle')).toBeVisible()
-    expect(screen.queryByRole('link')).not.toBeInTheDocument()
+    expect(screen.getAllByRole('link')).toEqual([
+      screen.getByRole('link', { name: 'startAssessment' }),
+    ])
   })
 
   it('does not reuse the previous account snapshot when the new session lookup fails', async () => {
@@ -160,8 +164,10 @@ describe('Games no-plan presentation', () => {
         await screen.findByRole('heading', { name: 'noPlanTitle' })
       ).toBeVisible()
       expect(screen.queryByText('rules')).not.toBeInTheDocument()
-      fireEvent.click(screen.getByRole('button', { name: 'startAssessment' }))
-      expect(push).toHaveBeenCalledWith('/assessment')
+      expect(screen.getByRole('link', { name: 'startAssessment' })).toHaveAttribute(
+        'href',
+        '/assessment'
+      )
       await waitFor(() =>
         expect(gameRequest).toHaveBeenCalledWith(path, expect.anything())
       )

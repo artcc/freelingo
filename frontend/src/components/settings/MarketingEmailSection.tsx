@@ -136,7 +136,7 @@ export function MarketingEmailSection() {
           </p>
           <button
             type="button"
-            className="text-fl-accent mt-2 text-sm underline"
+            className="fl-btn-text mt-2"
             onClick={() => void reconcile(request)}
           >
             {tCommon('retry')}

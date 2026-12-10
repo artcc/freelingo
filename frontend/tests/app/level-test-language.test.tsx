@@ -65,12 +65,15 @@ describe('level test in a Japanese interface', () => {
         'ja'
       )
 
-      fireEvent.click(screen.getByRole('button', { name: /桌子/ }))
+      const answer = screen.getByRole('radio', { name: /桌子/ })
+      fireEvent.click(answer)
+      expect(answer).toBeChecked()
       const confirm = screen.getByRole('button', {
         name: messages.assessment.levelTest.confirm,
       })
       expect(confirm.closest('[lang]')).toHaveAttribute('lang', 'ja')
       fireEvent.click(confirm)
+      expect(answer).toBeDisabled()
 
       const feedback = screen.getByText('✗ 不正解。正解：')
       expect(feedback.closest('[lang]')).toHaveAttribute('lang', 'ja')
