@@ -120,10 +120,21 @@ it('shows only interface language, native language and theme in Preferences', ()
     screen.getByRole('button', { name: es.settings.themeDark })
   ).toBeVisible()
   expect(screen.getAllByRole('region').map((region) => region.id)).toEqual([
-    'interface',
-    'native-language',
+    'account-languages',
     'theme',
   ])
+  const languages = screen.getByRole('region', {
+    name: es.settings.accountLanguages,
+  })
+  expect(
+    within(languages).getByLabelText(es.settings.uiLocale)
+  ).toHaveAttribute('id', 'interface')
+  expect(
+    within(languages).getByLabelText(es.settings.nativeLanguage)
+  ).toHaveAttribute('id', 'native-language')
+  expect(within(languages).getByRole('button')).toHaveAccessibleName(
+    es.settings.saveChanges
+  )
   expect(fetchMemories).not.toHaveBeenCalled()
 })
 

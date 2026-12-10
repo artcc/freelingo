@@ -219,8 +219,8 @@ export default function AdminAnalyticsPage() {
         <dl className="grid gap-3 md:grid-cols-3">
           {[
             { label: t('weekly'), counts: report.weekly },
-            { label: t('repeatWeekly'), counts: report.repeat_weekly },
             { label: t('monthly'), counts: report.monthly },
+            { label: t('repeatWeekly'), counts: report.repeat_weekly },
           ].map(({ label, counts }) => (
             <div
               key={label}

@@ -59,12 +59,12 @@ afterEach(() => {
 
 describe('LanguagePreference', () => {
   it.each([
-    ['ui_locale', 'uiLocale', 'fi'],
-    ['native_language', 'nativeLanguage', 'es'],
+    ['uiLocale', 'fi', 'uiLocaleHint'],
+    ['nativeLanguage', 'es', 'nativeLanguageHint'],
   ] as const)(
     'shows the saved %s and canonical account options',
-    (field, label, value) => {
-      render(<LanguagePreference field={field} />)
+    (label, value, hint) => {
+      render(<LanguagePreference />)
       const select = screen.getByRole('combobox', { name: label })
       expect(select).toHaveValue(value)
       expect(
@@ -76,9 +76,7 @@ describe('LanguagePreference', () => {
           ' '
         )
       )
-      expect(screen.queryByText('uiLocaleHint') !== null).toBe(
-        field === 'ui_locale'
-      )
+      expect(select).toHaveAccessibleDescription(hint)
     }
   )
 
@@ -86,7 +84,7 @@ describe('LanguagePreference', () => {
     'saves only native language %s, leaving cookies and the latest profile intact',
     async (native) => {
       const finish = pendingResponse()
-      render(<LanguagePreference field="native_language" />)
+      render(<LanguagePreference />)
       fireEvent.change(screen.getByLabelText('nativeLanguage'), {
         target: { value: native },
       })
@@ -122,7 +120,7 @@ describe('LanguagePreference', () => {
     'applies %s after confirmation and refreshes only when the rendered locale changes',
     async (locale) => {
       const finish = pendingResponse()
-      render(<LanguagePreference field="ui_locale" />)
+      render(<LanguagePreference />)
       const select = screen.getByLabelText('uiLocale')
       if (locale !== user.ui_locale)
         fireEvent.change(select, { target: { value: locale } })
@@ -146,35 +144,63 @@ describe('LanguagePreference', () => {
     }
   )
 
-  it('preserves the unsaved native selection when applying the interface language', async () => {
+  it('saves both selections together and retries an incompletely confirmed response', async () => {
     const finish = pendingResponse()
-    render(
-      <>
-        <section aria-label="Interface">
-          <LanguagePreference field="ui_locale" />
-        </section>
-        <LanguagePreference field="native_language" />
-      </>
-    )
+    render(<LanguagePreference />)
     fireEvent.change(screen.getByLabelText('nativeLanguage'), {
       target: { value: 'cs' },
     })
     fireEvent.change(screen.getByLabelText('uiLocale'), {
       target: { value: 'ja' },
     })
-    const ui = screen.getByRole('region', { name: 'Interface' })
-    fireEvent.click(within(ui).getByText('saveChanges'))
+    fireEvent.click(screen.getByText('saveChanges'))
+    expect(apiFetch).toHaveBeenCalledExactlyOnceWith('/api/auth/me', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ui_locale: 'ja', native_language: 'cs' }),
+    })
     await finish({ ...user, ui_locale: 'ja' })
+    expect(screen.getByRole('alert')).toHaveTextContent('saveFailed')
+    expect(screen.getByLabelText('nativeLanguage')).toHaveValue('cs')
+    expect(screen.getByLabelText('uiLocale')).toHaveValue('ja')
+    expect(useAuthStore.getState().user).toBe(user)
+    expect(document.cookie).toContain('NEXT_LOCALE=en')
+    expect(refresh).not.toHaveBeenCalled()
 
+    const retry = pendingResponse()
+    fireEvent.click(screen.getByText('saveChanges'))
+    await retry({ ...user, ui_locale: 'ja', native_language: 'cs' })
     expect(refresh).toHaveBeenCalledOnce()
     expect(reload).not.toHaveBeenCalled()
-    expect(screen.getByLabelText('nativeLanguage')).toHaveValue('cs')
-    expect(useAuthStore.getState().user?.native_language).toBe('es')
+    expect(useAuthStore.getState().user).toEqual({
+      ...user,
+      ui_locale: 'ja',
+      native_language: 'cs',
+    })
+  })
+
+  it('does not persist the browser locale when only the native language changes', async () => {
+    useAuthStore.getState().setUser({ ...user, ui_locale: null })
+    const finish = pendingResponse()
+    render(<LanguagePreference />)
+    fireEvent.change(screen.getByLabelText('nativeLanguage'), {
+      target: { value: 'cs' },
+    })
+    fireEvent.click(screen.getByText('saveChanges'))
+    expect(apiFetch).toHaveBeenCalledExactlyOnceWith('/api/auth/me', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ native_language: 'cs' }),
+    })
+    await finish({ ...user, native_language: 'cs', ui_locale: null })
+    expect(useAuthStore.getState().user?.ui_locale).toBeNull()
+    expect(document.cookie).not.toContain('LOCALE_DETECTED')
+    expect(refresh).not.toHaveBeenCalled()
   })
 
   it('preserves the Account draft when an interface save finishes after navigation', async () => {
     const finish = pendingResponse()
-    const view = render(<LanguagePreference field="ui_locale" />)
+    const view = render(<LanguagePreference />)
     fireEvent.change(screen.getByLabelText('uiLocale'), {
       target: { value: 'ja' },
     })
@@ -190,7 +216,7 @@ describe('LanguagePreference', () => {
     expect(refresh).toHaveBeenCalledOnce()
     expect(reload).not.toHaveBeenCalled()
     expect(screen.getByLabelText('displayName')).toHaveValue('Unsaved name')
-    view.rerender(<LanguagePreference field="ui_locale" />)
+    view.rerender(<LanguagePreference />)
     expect(screen.getByLabelText('uiLocale')).toHaveValue('ja')
     expect(screen.getByLabelText('uiLocale')).toBeEnabled()
     expect(refresh).toHaveBeenCalledOnce()
@@ -204,7 +230,7 @@ describe('LanguagePreference', () => {
     'rejects an unconfirmed save (%s, %s, %s)',
     async (id, locale, status) => {
       const finish = pendingResponse()
-      render(<LanguagePreference field="ui_locale" />)
+      render(<LanguagePreference />)
       fireEvent.click(screen.getByText('saveChanges'))
       await finish({ id, ui_locale: locale }, status)
       expect(screen.getByRole('alert')).toHaveTextContent('saveFailed')
@@ -217,10 +243,10 @@ describe('LanguagePreference', () => {
 
   it('keeps a pending save locked across navigation and ignores a replaced session', async () => {
     const finishOld = pendingResponse()
-    const editor = render(<LanguagePreference field="ui_locale" />)
+    const editor = render(<LanguagePreference />)
     fireEvent.click(screen.getByText('saveChanges'))
     editor.unmount()
-    render(<LanguagePreference field="ui_locale" />)
+    render(<LanguagePreference />)
     expect(screen.getByLabelText('uiLocale')).toBeDisabled()
     act(() => {
       useAuthStore.getState().startSession('second-token')
@@ -253,31 +279,25 @@ describe('LanguagePreference', () => {
     account.unmount()
 
     const conversation = render(<ConversationSection />)
-    const ui = render(<LanguagePreference field="ui_locale" />)
-    const native = render(<LanguagePreference field="native_language" />)
+    const preferences = render(<LanguagePreference />)
     const finishConversation = pendingResponse()
     fireEvent.click(within(conversation.container).getByText('min15'))
     fireEvent.click(
       within(conversation.container).getByText('saveConversation')
     )
-    const finishNative = pendingResponse()
+    const finishLanguages = pendingResponse()
     fireEvent.change(screen.getByLabelText('nativeLanguage'), {
       target: { value: 'cs' },
     })
-    fireEvent.click(within(native.container).getByText('saveChanges'))
-    const saveUi = within(ui.container).getByText('saveChanges')
-    expect(saveUi).toBeDisabled()
-    fireEvent.click(saveUi)
-    expect(apiFetch).toHaveBeenCalledTimes(3)
-    await finishNative({ ...user, native_language: 'cs' })
-    expect(saveUi).toBeEnabled()
-    const finishUi = pendingResponse()
     fireEvent.change(screen.getByLabelText('uiLocale'), {
       target: { value: 'en' },
     })
-    fireEvent.click(saveUi)
-    expect(within(native.container).getByText('saveChanges')).toBeDisabled()
-    await finishUi({ ...user, ui_locale: 'en' })
+    const save = within(preferences.container).getByRole('button')
+    fireEvent.click(save)
+    expect(save).toBeDisabled()
+    fireEvent.click(save)
+    expect(apiFetch).toHaveBeenCalledTimes(3)
+    await finishLanguages({ ...user, ui_locale: 'en', native_language: 'cs' })
     await finishProfile({
       ...user,
       display_name: 'New name',

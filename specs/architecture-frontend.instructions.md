@@ -573,6 +573,11 @@ backend authorization.
 Admin opens Users (`/admin/users`), and `/admin` redirects there. The shared admin navigation
 sorts all sections by their translated labels using the active interface locale.
 
+Above the user list, Admin → Users shows global counts from `/api/admin/stats`: enabled accounts,
+accounts with an active subscription (excluding trials), and all accounts, in that order. Search,
+filters, and pagination apply only to the list. Creating, activating, deactivating, or deleting an
+account refreshes the counts.
+
 `/admin/analytics` loads the daily practice chart, usage metrics, and cohort reports. Neither the admin navigation
 nor the shared app layout loads these aggregates. See [Admin analytics](admin-analytics.instructions.md).
 
@@ -584,8 +589,9 @@ there unless a legacy section anchor identifies another destination.
 - `/settings/account` (Account and privacy): access and profile, followed immediately by
   account-wide memories at `#memories`, then email preferences and legal documents at `#privacy`,
   session controls, and a separate account deletion section.
-- `/settings/preferences` (Preferences): interface language at `#interface`, native language at
-  `#native-language`, and theme at `#theme`.
+- `/settings/preferences` (Preferences): the Account languages card groups interface language
+  (`#interface`) and native language (`#native-language`) with help for each selector and one save
+  button. Theme (`#theme`) is separate and takes effect immediately.
 - `/settings/studies` (Studies): My languages at `#languages`, conversation timing at `#conversation`,
   Lingu's voice at `#voice` when the configured provider offers voice selection, and account-wide
   current usage at `#usage`.
