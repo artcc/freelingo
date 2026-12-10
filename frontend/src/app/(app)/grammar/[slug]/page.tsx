@@ -182,7 +182,7 @@ export default function GrammarDetailPage({
             setLoading(true)
             setAttempt((value) => value + 1)
           }}
-          className="text-fl-accent font-mono text-xs tracking-widest uppercase underline"
+          className="fl-btn-secondary"
         >
           {tCommon('retry')}
         </button>
@@ -549,7 +549,7 @@ function GrammarTopicContent({
                         ? () => window.location.reload()
                         : generateNativeHelp
                     }
-                    className="text-fl-muted-3 hover:text-fl-fg font-mono text-sm transition-colors"
+                    className="fl-btn-text"
                   >
                     {nativeHelpError
                       ? tCommon(
@@ -672,7 +672,7 @@ function GrammarTopicContent({
                   <Link
                     key={rt.slug}
                     href={`/grammar/${rt.slug}`}
-                    className="border-fl-border text-fl-label text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg border px-3 py-2 font-mono tracking-widest uppercase transition-colors"
+                    className="fl-btn-secondary fl-btn-compact"
                   >
                     {'\u25cf'} {rt.title}
                     <span className="text-fl-muted-4 ml-2">{rt.level}</span>
@@ -683,10 +683,7 @@ function GrammarTopicContent({
         </div>
       )}
 
-      <Link
-        href="/grammar"
-        className="text-fl-label text-fl-muted-2 hover:text-fl-fg inline-block font-mono tracking-widest uppercase transition-colors"
-      >
+      <Link href="/grammar" className="fl-btn-text">
         {'\u2190'} {t('backLink')}
       </Link>
     </div>

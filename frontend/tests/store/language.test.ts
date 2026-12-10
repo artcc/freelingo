@@ -412,7 +412,11 @@ describe('useLanguageStore — fetchLanguages', () => {
     ['switchLanguage', 'server error'],
     ['switchLanguage', 'network error'],
     ['addLanguage', 'success'],
+    ['addLanguage', 'server error'],
+    ['addLanguage', 'network error'],
     ['removeLanguage', 'success'],
+    ['removeLanguage', 'server error'],
+    ['removeLanguage', 'network error'],
   ] as const)(
     'ignores a previous session’s %s (%s) during the new session’s switch',
     async (operation, outcome) => {
@@ -654,6 +658,7 @@ describe('useLanguageStore — addLanguage', () => {
       supportedLanguages: SUPPORTED_TARGET_LANGUAGES,
       availableLanguageCodes: [],
       isSwitching: false,
+      needsRefresh: false,
     })
     vi.clearAllMocks()
   })
@@ -670,6 +675,7 @@ describe('useLanguageStore — addLanguage', () => {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ target_language: 'es-ES' }),
+      signal: expect.any(AbortSignal),
     })
     expect(mockApiFetch).toHaveBeenCalledTimes(2)
   })
@@ -708,6 +714,7 @@ describe('useLanguageStore — addLanguage', () => {
     expect(await useLanguageStore.getState().removeLanguage('pt-BR')).toBe(true)
     expect(mockApiFetch).toHaveBeenCalledWith('/api/languages/pt-BR', {
       method: 'DELETE',
+      signal: expect.any(AbortSignal),
     })
     expect(
       useLanguageStore
@@ -746,6 +753,7 @@ describe('useLanguageStore — addLanguage', () => {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ target_language: code }),
+        signal: expect.any(AbortSignal),
       })
       expect(useLanguageStore.getState().activeLanguage?.flagPath).toBe(
         flagPath
@@ -786,6 +794,7 @@ describe('useLanguageStore — addLanguage', () => {
       expect(await useLanguageStore.getState().removeLanguage(code)).toBe(true)
       expect(mockApiFetch).toHaveBeenCalledWith(`/api/languages/${code}`, {
         method: 'DELETE',
+        signal: expect.any(AbortSignal),
       })
       expect(
         useLanguageStore
@@ -799,17 +808,59 @@ describe('useLanguageStore — addLanguage', () => {
   it('does not call fetchLanguages when POST fails', async () => {
     mockApiFetch.mockResolvedValueOnce(mockResponse(null, false, 409))
 
-    await useLanguageStore.getState().addLanguage('es-ES')
-
+    expect(await useLanguageStore.getState().addLanguage('es-ES')).toBe(false)
+    expect(useLanguageStore.getState().needsRefresh).toBe(false)
     expect(mockApiFetch).toHaveBeenCalledTimes(1)
   })
 
-  it('handles network error silently', async () => {
-    mockApiFetch.mockRejectedValueOnce(new Error('network error'))
+  it('bounds the POST and reads the active language after its deadline', async () => {
+    const controller = new AbortController()
+    const timeout = vi.spyOn(AbortSignal, 'timeout')
+    try {
+      timeout.mockReturnValueOnce(controller.signal)
+      const pending = Promise.withResolvers<Response>()
+      mockApiFetch.mockReturnValueOnce(pending.promise).mockResolvedValueOnce(
+        mockResponse({ languages: [{ target_language: 'en-GB', is_active: true }] })
+      )
+      const adding = useLanguageStore.getState().addLanguage('es-ES')
+      expect(timeout).toHaveBeenCalledWith(20_000)
+      expect(mockApiFetch.mock.calls[0][1]?.signal).toBe(controller.signal)
+      controller.abort()
+      pending.reject(controller.signal.reason)
+      expect(await adding).toBe(false)
+      expect(useLanguageStore.getState().activeLanguage?.code).toBe('en-GB')
+      expect(useLanguageStore.getState().needsRefresh).toBe(false)
+      expect(mockApiFetch).toHaveBeenCalledTimes(2)
+    } finally {
+      timeout.mockRestore()
+    }
+  })
 
-    const result = await useLanguageStore.getState().addLanguage('pt-PT')
+  it.each([true, false])(
+    'retains a failed reconciliation until GET succeeds (POST confirmed: %s)',
+    async (confirmed) => {
+      const { addLanguage } = useLanguageStore.getState()
+      if (confirmed) mockApiFetch.mockResolvedValueOnce(mockResponse({}))
+      else mockApiFetch.mockRejectedValueOnce(new TypeError('network error'))
+      mockApiFetch.mockResolvedValueOnce(mockResponse({}, false, 503))
+      expect(await addLanguage('pt-PT')).toBe(confirmed)
+      expect(useLanguageStore.getState().needsRefresh).toBe(true)
+      expect(await addLanguage('pt-PT')).toBe(false)
+      expect(mockApiFetch.mock.calls.map(([, options]) => options?.method ?? 'GET')).toEqual(['POST', 'GET'])
+    }
+  )
 
-    expect(result).toBe(false)
+  it.each([408, 503])('recognizes the active addition after HTTP %s using only GET', async (status) => {
+    const pending = Promise.withResolvers<Response>()
+    mockApiFetch.mockReturnValueOnce(pending.promise).mockResolvedValueOnce(
+      mockResponse({ languages: [{ target_language: 'es-ES', is_active: true }] })
+    )
+    const { addLanguage } = useLanguageStore.getState()
+    const adding = addLanguage('es-ES')
+    expect(await addLanguage('es-ES')).toBe(false)
+    pending.resolve(mockResponse(null, false, status))
+    expect(await adding).toBe(true)
+    expect(mockApiFetch.mock.calls.map(([, options]) => options?.method ?? 'GET')).toEqual(['POST', 'GET'])
   })
 })
 
@@ -834,6 +885,7 @@ describe('useLanguageStore — removeLanguage', () => {
       supportedLanguages: SUPPORTED_TARGET_LANGUAGES,
       availableLanguageCodes: ['es-ES', 'it-IT'],
       isSwitching: false,
+      needsRefresh: false,
     })
     vi.clearAllMocks()
   })
@@ -848,6 +900,7 @@ describe('useLanguageStore — removeLanguage', () => {
 
     expect(mockApiFetch).toHaveBeenCalledWith('/api/languages/it-IT', {
       method: 'DELETE',
+      signal: expect.any(AbortSignal),
     })
     expect(mockApiFetch).toHaveBeenCalledTimes(2)
   })
@@ -862,22 +915,112 @@ describe('useLanguageStore — removeLanguage', () => {
 
     expect(mockApiFetch).toHaveBeenCalledWith('/api/languages/pt-PT', {
       method: 'DELETE',
+      signal: expect.any(AbortSignal),
     })
   })
 
-  it('does not call fetchLanguages when DELETE fails', async () => {
+  it('preserves the catalog when the server rejects the deletion', async () => {
     mockApiFetch.mockResolvedValueOnce(mockResponse(null, false, 400))
 
-    await useLanguageStore.getState().removeLanguage('es-ES')
+    const snapshot = useLanguageStore.getState()
+    expect(await snapshot.removeLanguage('es-ES')).toBe(false)
 
+    expect(useLanguageStore.getState()).toBe(snapshot)
     expect(mockApiFetch).toHaveBeenCalledTimes(1)
   })
 
-  it('handles network error silently', async () => {
-    mockApiFetch.mockRejectedValueOnce(new Error('network error'))
+  it.each([408, 503])(
+    'reconciles an HTTP %s using GET and reports the language still present',
+    async (status) => {
+      const { removeLanguage, userLanguages } = useLanguageStore.getState()
+      mockApiFetch
+        .mockResolvedValueOnce(mockResponse(null, false, status))
+        .mockResolvedValueOnce(mockResponse({ languages: userLanguages }))
 
-    const result = await useLanguageStore.getState().removeLanguage('es-ES')
+      expect(await removeLanguage('it-IT')).toBe(false)
+      expect(mockApiFetch).toHaveBeenCalledTimes(2)
+      expect(mockApiFetch).toHaveBeenNthCalledWith(2, '/api/languages', {
+        signal: expect.any(AbortSignal),
+      })
+      expect(useLanguageStore.getState().needsRefresh).toBe(false)
+    }
+  )
 
-    expect(result).toBe(false)
+  it('uses a fresh GET after the DELETE deadline and recognizes a committed deletion', async () => {
+    const controller = new AbortController()
+    const timeout = vi.spyOn(AbortSignal, 'timeout')
+    try {
+      timeout.mockReturnValueOnce(controller.signal)
+      const pending = Promise.withResolvers<Response>()
+      mockApiFetch
+        .mockReturnValueOnce(pending.promise)
+        .mockResolvedValueOnce(mockResponse({ languages: [] }))
+      const result = useLanguageStore.getState().removeLanguage('it-IT')
+      expect(timeout).toHaveBeenCalledWith(20_000)
+      expect(mockApiFetch).toHaveBeenNthCalledWith(1, '/api/languages/it-IT', {
+        method: 'DELETE',
+        signal: controller.signal,
+      })
+      controller.abort(new DOMException('Deadline exceeded', 'TimeoutError'))
+      pending.resolve(mockResponse(null, false, 400))
+      expect(await result).toBe(true)
+      expect(mockApiFetch).toHaveBeenCalledTimes(2)
+      expect(mockApiFetch).toHaveBeenNthCalledWith(2, '/api/languages', {
+        signal: expect.any(AbortSignal),
+      })
+      expect(useLanguageStore.getState().needsRefresh).toBe(false)
+    } finally {
+      timeout.mockRestore()
+    }
+  })
+
+  it.each([true, false])(
+    'blocks another DELETE until GET recovers (DELETE confirmed: %s)',
+    async (confirmed) => {
+      const { removeLanguage, fetchLanguages, userLanguages } =
+        useLanguageStore.getState()
+      if (confirmed) {
+        mockApiFetch.mockResolvedValueOnce(mockResponse(null, true, 204))
+      } else {
+        mockApiFetch.mockRejectedValueOnce(new TypeError('network error'))
+      }
+      mockApiFetch.mockResolvedValueOnce(mockResponse({}, false, 502))
+      expect(await removeLanguage('it-IT')).toBe(confirmed)
+      expect(useLanguageStore.getState().needsRefresh).toBe(true)
+      expect(useLanguageStore.getState().userLanguages).toBe(userLanguages)
+      expect(await removeLanguage('it-IT')).toBe(false)
+      expect(mockApiFetch).toHaveBeenCalledTimes(2)
+
+      mockApiFetch.mockResolvedValueOnce(mockResponse({ languages: [] }))
+      expect(await fetchLanguages()).toBe(true)
+      expect(useLanguageStore.getState().needsRefresh).toBe(false)
+      expect(
+        mockApiFetch.mock.calls.map(([, options]) => options?.method ?? 'GET')
+      ).toEqual(['DELETE', 'GET', 'GET'])
+    }
+  )
+
+  it('does not treat a missing language list as confirmation of deletion', async () => {
+    mockApiFetch
+      .mockRejectedValueOnce(new TypeError('network error'))
+      .mockResolvedValueOnce(mockResponse({}))
+    const { removeLanguage, userLanguages } = useLanguageStore.getState()
+    expect(await removeLanguage('it-IT')).toBe(false)
+    expect(useLanguageStore.getState().userLanguages).toBe(userLanguages)
+    expect(useLanguageStore.getState().needsRefresh).toBe(true)
+  })
+
+  it('discards a confirmed deletion if the session changes during reconciliation', async () => {
+    const pending = Promise.withResolvers<Response>()
+    mockApiFetch
+      .mockResolvedValueOnce(mockResponse(null, true, 204))
+      .mockReturnValueOnce(pending.promise)
+    const result = useLanguageStore.getState().removeLanguage('it-IT')
+    await vi.waitFor(() => expect(mockApiFetch).toHaveBeenCalledTimes(2))
+    useAuthStore.getState().startSession('replacement')
+    const replacement = useLanguageStore.getState()
+    pending.resolve(mockResponse({ languages: [] }))
+    expect(await result).toBe(false)
+    expect(useLanguageStore.getState()).toBe(replacement)
   })
 })

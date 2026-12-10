@@ -150,7 +150,7 @@ export default function VocabularyIndexPage() {
             setLoading(true)
             setAttempt((value) => value + 1)
           }}
-          className="text-fl-accent font-mono text-xs tracking-widest uppercase underline"
+          className="fl-btn-secondary"
         >
           {tCommon('retry')}
         </button>
@@ -190,12 +190,14 @@ export default function VocabularyIndexPage() {
           <div className="flex flex-wrap gap-2">
             <button
               onClick={() => setActiveLevel('All')}
+              aria-pressed={activeLevel === 'All'}
               className={`text-fl-label border px-3 py-1.5 font-mono tracking-widest uppercase transition-colors ${
                 activeLevel === 'All'
                   ? 'border-fl-fg text-fl-fg bg-fl-surface-2'
                   : 'border-fl-border text-fl-muted-3 hover:border-fl-border-2 hover:text-fl-fg'
               }`}
             >
+              {activeLevel === 'All' && <span aria-hidden="true">✓ </span>}
               {t('all')}
             </button>
             {usedLevels.map((level) => (
@@ -204,12 +206,14 @@ export default function VocabularyIndexPage() {
                 onClick={() =>
                   setActiveLevel(activeLevel === level ? 'All' : level)
                 }
+                aria-pressed={activeLevel === level}
                 className={`text-fl-label border px-3 py-1.5 font-mono tracking-widest uppercase transition-colors ${
                   activeLevel === level
                     ? 'border-fl-fg text-fl-fg bg-fl-surface-2'
                     : 'border-fl-border text-fl-muted-3 hover:border-fl-border-2 hover:text-fl-fg'
                 }`}
               >
+                {activeLevel === level && <span aria-hidden="true">✓ </span>}
                 {level}
               </button>
             ))}
@@ -253,7 +257,7 @@ export default function VocabularyIndexPage() {
                 setSearch('')
                 setActiveLevel('All')
               }}
-              className="text-fl-label border-fl-border text-fl-muted-3 hover:border-fl-border-2 hover:text-fl-fg border px-4 py-2 font-mono tracking-widest uppercase transition-colors"
+              className="fl-btn-secondary"
             >
               {tCommon('clearFilters')}
             </button>

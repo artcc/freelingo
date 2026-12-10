@@ -149,17 +149,11 @@ export default function TermsPage() {
           {t('linkContact')}
         </p>
 
-        <div className="border-fl-border flex gap-6 border-t pt-4">
-          <Link
-            href={privacyHref}
-            className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
-          >
+        <div className="border-fl-border flex flex-wrap gap-4 border-t pt-4">
+          <Link href={privacyHref} className="fl-btn-text">
             {t('linkPrivacy')}
           </Link>
-          <Link
-            href={backHref}
-            className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
-          >
+          <Link href={backHref} className="fl-btn-secondary">
             {backLabel}
           </Link>
         </div>

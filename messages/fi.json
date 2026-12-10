@@ -407,6 +407,7 @@
     }
   },
   "common": {
+    "submissionUnknown": "Emme voineet vahvistaa tulosta. Toiminto on saattanut jo valmistua, joten älä toista sitä.",
     "yes": "Kyllä",
     "no": "Ei",
     "loading": "Ladataan...",
@@ -2309,7 +2310,7 @@
   },
   "whatsNew": {
     "title": "Uutta",
-    "version": "v1.14.40",
+    "version": "v1.14.45",
     "cta": "Selvä",
     "entry1": {
       "label": "Lisää kieliä FreeLingoon",

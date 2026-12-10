@@ -287,7 +287,7 @@ describe('My Plan unit progression', () => {
       screen.getByText('completionTestTitle').closest('button')
     ).toBeDisabled()
     fireEvent.click(screen.getByText(/pendingLessons/))
-    expect(screen.getByRole('button', { name: 'resume' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'resume' })).toBeInTheDocument()
   })
 
   it('uses a late auto-advance without waiting for it to display the plan', async () => {
@@ -444,9 +444,9 @@ describe('My Plan unit progression', () => {
     expect(mockPush).not.toHaveBeenCalled()
     fireEvent.click(summary)
     expect(pendingSection).toHaveAttribute('open')
-    fireEvent.click(
-      within(pendingSection).getByRole('button', { name: 'resume' })
+    expect(within(pendingSection).getByRole('link', { name: 'resume' })).toHaveAttribute(
+      'href',
+      '/lesson/1'
     )
-    expect(mockPush).toHaveBeenCalledWith('/lesson/1')
   })
 })

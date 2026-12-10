@@ -695,9 +695,7 @@ describe('Assessment evaluation recovery', () => {
       ])
       await act(async () => newBody.resolve(evaluation))
       expect(await screen.findByText('resultStep')).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: 'B1' })).toHaveClass(
-        'border-fl-accent'
-      )
+      expect(screen.getByRole('radio', { name: 'B1' })).toBeChecked()
       expect(
         vi
           .mocked(fetch)
@@ -869,6 +867,13 @@ describe('Assessment start analytics', () => {
     expect(
       await screen.findByRole('button', { name: /startMyPlan/ })
     ).toBeInTheDocument()
+    const intensive = screen.getByRole('radio', { name: /intensity.intensive/ })
+    fireEvent.click(intensive)
+    expect(screen.getAllByRole('radio', { checked: true })).toEqual([intensive])
+    const grammar = screen.getByRole('checkbox', { name: 'goals.grammar' })
+    fireEvent.click(grammar)
+    expect(grammar).not.toBeChecked()
+    expect(screen.getByRole('checkbox', { name: 'goals.vocabulary' })).toBeChecked()
     expect(
       vi
         .mocked(fetch)
@@ -1284,7 +1289,7 @@ describe('Assessment provisional language switches', () => {
           : null
       if (stage === 'result') {
         await screen.findByText('resultStep')
-        fireEvent.click(screen.getByRole('button', { name: 'B2' }))
+        fireEvent.click(screen.getByRole('radio', { name: 'B2' }))
       }
       let switching!: Promise<boolean>
       act(() => {
@@ -1300,12 +1305,10 @@ describe('Assessment provisional language switches', () => {
         expect(await screen.findByText(question!)).toBeInTheDocument()
         await answerQuestions(14)
         await screen.findByText('resultStep')
-        fireEvent.click(screen.getByRole('button', { name: 'B2' }))
+        fireEvent.click(screen.getByRole('radio', { name: 'B2' }))
       } else {
         expect(await screen.findByText('resultStep')).toBeInTheDocument()
-        expect(screen.getByRole('button', { name: 'B2' })).toHaveClass(
-          'border-fl-accent'
-        )
+        expect(screen.getByRole('radio', { name: 'B2' })).toBeChecked()
       }
       const evaluations = vi
         .mocked(fetch)

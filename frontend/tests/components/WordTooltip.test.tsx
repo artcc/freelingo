@@ -1,4 +1,4 @@
-import { act, render, renderHook, screen } from '@testing-library/react'
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WordTooltip, useWordSave } from '@/components/ui/WordTooltip'
 
@@ -94,17 +94,20 @@ describe('WordTooltip component', () => {
   })
 
   it('renders wordSaveError in error state', () => {
+    const onSave = vi.fn()
     render(
       <WordTooltip
         word="perro"
         pos={{ x: 0, y: 0 }}
         saveState="error"
-        onSave={() => {}}
+        onSave={onSave}
         onDismiss={() => {}}
         labels={labels}
       />
     )
     expect(screen.getByText('Something went wrong')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'retry' }))
+    expect(onSave).toHaveBeenCalledOnce()
   })
 })
 

@@ -407,6 +407,7 @@
     }
   },
   "common": {
+    "submissionUnknown": "Nu am putut confirma rezultatul. Este posibil ca acțiunea să fi fost deja finalizată, așa că nu o repeta.",
     "yes": "Da",
     "no": "Nu",
     "loading": "Se încarcă...",
@@ -2309,7 +2310,7 @@
   },
   "whatsNew": {
     "title": "Noutăți",
-    "version": "v1.14.40",
+    "version": "v1.14.45",
     "cta": "Am înțeles",
     "entry1": {
       "label": "Mai multe limbi pentru FreeLingo",

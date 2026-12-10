@@ -18,10 +18,6 @@ import es from '../../../messages/es.json'
 import ja from '../../../messages/ja.json'
 import ko from '../../../messages/ko.json'
 
-const originalDialogMethods = Object.getOwnPropertyDescriptors(
-  HTMLDialogElement.prototype
-)
-
 vi.mock('@/components/lingu/LinguAvatar', () => ({
   default: ({ animation }: { animation: string }) => (
     <div data-testid="lingu" data-animation={animation} />
@@ -66,31 +62,11 @@ beforeEach(() => {
   vi.stubGlobal('fetch', vi.fn().mockResolvedValue(audioResponse()))
   vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:tour-audio')
   vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
-  Object.defineProperties(HTMLDialogElement.prototype, {
-    showModal: {
-      configurable: true,
-      value: function (this: HTMLDialogElement) {
-        this.setAttribute('open', '')
-      },
-    },
-    close: {
-      configurable: true,
-      value: function (this: HTMLDialogElement) {
-        this.removeAttribute('open')
-      },
-    },
-  })
 })
 
 afterEach(() => {
   cleanup()
   vi.unstubAllGlobals()
-  for (const name of ['showModal', 'close']) {
-    const original = originalDialogMethods[name]
-    if (original)
-      Object.defineProperty(HTMLDialogElement.prototype, name, original)
-    else Reflect.deleteProperty(HTMLDialogElement.prototype, name)
-  }
 })
 
 describe('dashboard tour', () => {
@@ -126,15 +102,20 @@ describe('dashboard tour', () => {
   it('reopens all seven steps after legacy completion and defers the news modal', async () => {
     localStorage.setItem('fl_tour_done', '1')
     showTour(true)
-    expect(await screen.findByRole('dialog')).toBeVisible()
+    const dialog = await screen.findByRole('dialog', {
+      name: es.tour.step1.title,
+    })
+    expect(dialog).toHaveAccessibleDescription(es.tour.step1.desc)
     expect(screen.getByTestId('lingu')).toHaveAttribute(
       'data-animation',
       'saludo'
     )
     expect(screen.queryByText(es.whatsNew.title)).not.toBeInTheDocument()
-    expect(
-      screen.getByRole('heading', { name: es.tour.step1.title })
-    ).toHaveFocus()
+    await waitFor(() =>
+      expect(
+        screen.getByRole('heading', { name: es.tour.step1.title })
+      ).toHaveFocus()
+    )
     for (let i = 0; i < 5; i++)
       fireEvent.click(screen.getByRole('button', { name: es.tour.next }))
     expect(screen.getByText(es.tour.step6.desc)).toBeVisible()
@@ -146,7 +127,13 @@ describe('dashboard tour', () => {
       'animando'
     )
     fireEvent.click(screen.getByRole('button', { name: es.tour.prev }))
+    expect(
+      screen.getByRole('heading', { name: es.tour.step5.title })
+    ).toHaveFocus()
     fireEvent.click(screen.getByRole('button', { name: es.tour.next }))
+    expect(
+      screen.getByRole('heading', { name: es.tour.step6.title })
+    ).toHaveFocus()
     expect(screen.getByTestId('lingu')).toHaveAttribute(
       'data-animation',
       'reposo'
@@ -158,10 +145,11 @@ describe('dashboard tour', () => {
     )
     expect(fetch).not.toHaveBeenCalled()
     fireEvent.click(screen.getByRole('button', { name: es.tour.done }))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    )
     expect(localStorage.getItem('fl_tour_done_v2')).toBe('1')
     expect(screen.queryByText(es.whatsNew.title)).not.toBeInTheDocument()
-    expect(document.body.style.overflow).toBe('')
   })
 
   it.each(['ja', 'ko', 'cs'] as const)(
@@ -262,13 +250,12 @@ describe('dashboard tour', () => {
     showTour()
     fireEvent.click(await screen.findByRole('button', { name: es.tour.listen }))
     await waitFor(() => expect(MockAudio.instances).toHaveLength(1))
-    fireEvent(
-      screen.getByRole('dialog'),
-      new Event('cancel', { cancelable: true })
-    )
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
     expect(MockAudio.instances[0].pause).toHaveBeenCalled()
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(opener).toHaveFocus()
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    )
+    await waitFor(() => expect(opener).toHaveFocus())
     opener.remove()
   })
 
@@ -278,7 +265,7 @@ describe('dashboard tour', () => {
     fireEvent.click(await screen.findByRole('button', { name: es.tour.listen }))
     expect(await screen.findByText(es.tour.audioError)).toBeVisible()
     expect(screen.getByRole('button', { name: es.tour.next })).toBeEnabled()
-    fireEvent.click(screen.getByRole('button', { name: es.tour.listen }))
+    fireEvent.click(screen.getByRole('button', { name: es.common.retry }))
     await waitFor(() =>
       expect(screen.getByTestId('lingu')).toHaveAttribute(
         'data-animation',
@@ -287,11 +274,24 @@ describe('dashboard tour', () => {
     )
   })
 
-  it('respects the current completion flag and allows the news modal instead', () => {
+  it('respects the current completion flag and allows the news modal instead', async () => {
     localStorage.setItem('fl_tour_done_v2', '1')
+    const visit = showTour(true)
+    expect(
+      await screen.findByRole('dialog', { name: es.whatsNew.title })
+    ).toBeVisible()
+    expect(
+      screen.queryByRole('dialog', { name: es.tour.step1.title })
+    ).not.toBeInTheDocument()
+    fireEvent.click(
+      screen.getByRole('button', { name: `${es.whatsNew.cta} →` })
+    )
+    await waitFor(() =>
+      expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    )
+    visit.unmount()
     showTour(true)
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(screen.getByText(es.whatsNew.title)).toBeVisible()
     expect(fetch).not.toHaveBeenCalled()
   })
 })

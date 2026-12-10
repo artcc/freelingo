@@ -407,6 +407,7 @@
     }
   },
   "common": {
+    "submissionUnknown": "We konden het resultaat niet bevestigen. De actie is mogelijk al uitgevoerd; herhaal deze daarom niet.",
     "yes": "Ja",
     "no": "Nee",
     "loading": "Laden...",
@@ -2309,7 +2310,7 @@
   },
   "whatsNew": {
     "title": "Nieuw",
-    "version": "v1.14.40",
+    "version": "v1.14.45",
     "cta": "Begrepen",
     "entry1": {
       "label": "Meer talen voor FreeLingo",

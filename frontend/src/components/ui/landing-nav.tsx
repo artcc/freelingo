@@ -41,7 +41,7 @@ export function LandingNav({
       <a
         href="#features"
         onClick={() => setOpen(false)}
-        className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
+        className="fl-btn-text fl-btn-compact justify-start"
       >
         {navFeatures}
       </a>
@@ -49,7 +49,7 @@ export function LandingNav({
         <a
           href="#reviews"
           onClick={() => setOpen(false)}
-          className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
+          className="fl-btn-text fl-btn-compact justify-start"
         >
           {navReviews}
         </a>
@@ -58,7 +58,7 @@ export function LandingNav({
         <a
           href="#pricing"
           onClick={() => setOpen(false)}
-          className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
+          className="fl-btn-text fl-btn-compact justify-start"
         >
           {navPricing}
         </a>
@@ -66,14 +66,14 @@ export function LandingNav({
       <a
         href="#faq"
         onClick={() => setOpen(false)}
-        className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
+        className="fl-btn-text fl-btn-compact justify-start"
       >
         {navFAQ}
       </a>
       <Link
         href={hasSession ? '/dashboard' : '/login'}
         onClick={() => setOpen(false)}
-        className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
+        className="fl-btn-secondary fl-btn-compact"
       >
         {hasSession ? dashboard : signIn}
       </Link>
@@ -91,12 +91,14 @@ export function LandingNav({
         </div>
 
         {/* Desktop links */}
-        <div className="hidden items-center gap-6 md:flex">{links}</div>
+        <div className="hidden items-center gap-2 md:flex">{links}</div>
 
         {/* Mobile hamburger */}
         <button
           onClick={() => setOpen(!open)}
-          className="text-fl-muted-2 hover:text-fl-fg md:hidden"
+          className="fl-btn-icon md:hidden"
+          aria-expanded={open}
+          aria-controls="landing-mobile-navigation"
           aria-label={open ? tCommon('closeMenu') : tCommon('openMenu')}
         >
           {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
@@ -104,11 +106,12 @@ export function LandingNav({
       </div>
 
       {/* Mobile dropdown */}
-      {open && (
-        <div className="border-fl-border bg-fl-bg flex flex-col gap-4 border-b px-6 pb-5 md:hidden">
-          {links}
-        </div>
-      )}
+      <div
+        id="landing-mobile-navigation"
+        className={`border-fl-border bg-fl-bg flex-col border-b px-6 pb-5 md:hidden ${open ? 'flex' : 'hidden'}`}
+      >
+        {open && links}
+      </div>
     </nav>
   )
 }

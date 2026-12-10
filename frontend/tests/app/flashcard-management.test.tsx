@@ -383,6 +383,7 @@ describe('flashcard library', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       messages.common.errorMessage
     )
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Cancel' }))
     expect(screen.getByRole('heading', { name: 'book' })).toBeInTheDocument()
   })
 

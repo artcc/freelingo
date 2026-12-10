@@ -65,7 +65,10 @@ describe('ConversationSection', () => {
   it('saves the selected pause', async () => {
     render(<ConversationSection />)
 
-    fireEvent.click(screen.getByText('speechPauseSec3'))
+    const option = screen.getByRole('radio', { name: 'speechPauseSec3' })
+    fireEvent.click(option)
+    expect(option).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'speechPauseAuto' })).not.toBeChecked()
     fireEvent.click(screen.getByText('saveConversation'))
 
     await waitFor(() => expect(mockApiFetch).toHaveBeenCalledTimes(1))
@@ -111,9 +114,9 @@ describe('ConversationSection', () => {
     editor.unmount()
     render(<ConversationSection />)
     act(() => useAuthStore.getState().setTokens('rotated-token'))
-    for (const button of screen.getAllByRole('button')) {
-      expect(button).toBeDisabled()
-      fireEvent.click(button)
+    for (const control of [...screen.getAllByRole('radio'), ...screen.getAllByRole('button')]) {
+      expect(control).toBeDisabled()
+      fireEvent.click(control)
     }
     expect(mockApiFetch).toHaveBeenCalledTimes(1)
 
@@ -143,7 +146,7 @@ describe('ConversationSection', () => {
     fireEvent.click(screen.getByText('speechPauseSec1'))
     fireEvent.click(screen.getByText('saveConversation'))
     for (const name of ['min30', 'min3', 'speechPauseAuto']) {
-      const option = screen.getByText(name)
+      const option = screen.getByRole('radio', { name })
       expect(option).toBeDisabled()
       fireEvent.click(option)
     }

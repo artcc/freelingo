@@ -407,6 +407,7 @@
     }
   },
   "common": {
+    "submissionUnknown": "無法確認操作結果。操作可能已經完成，請勿重複執行。",
     "yes": "是",
     "no": "否",
     "loading": "正在載入......",
@@ -2309,7 +2310,7 @@
   },
   "whatsNew": {
     "title": "更新內容",
-    "version": "v1.14.40",
+    "version": "v1.14.45",
     "cta": "知道了",
     "entry1": {
       "label": "FreeLingo 支援更多語言",

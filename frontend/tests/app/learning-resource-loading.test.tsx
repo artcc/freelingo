@@ -103,6 +103,24 @@ afterEach(() => {
 })
 
 describe.each(catalogs)('$name catalog lifecycle', ({ name, Page, body }) => {
+  it('exposes the active filter and clears its pressed state on reset', async () => {
+    api.mockResolvedValueOnce(Response.json(body('Greetings')))
+    render(<Page />)
+    const filter = await screen.findByRole('button', {
+      name: name === 'grammar' ? 'Basics' : 'A1',
+      pressed: false,
+    })
+    fireEvent.click(filter)
+    expect(filter).toHaveAttribute('aria-pressed', 'true')
+    expect(filter).toHaveTextContent('✓')
+    fireEvent.change(screen.getByRole('textbox'), {
+      target: { value: 'absent phrase' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'common.clearFilters' }))
+    expect(filter).toHaveAttribute('aria-pressed', 'false')
+    expect(filter).not.toHaveTextContent('✓')
+  })
+
   it('shows an empty result only after a successful response', async () => {
     const pending = deferred<Response>()
     api.mockReturnValue(pending.promise)

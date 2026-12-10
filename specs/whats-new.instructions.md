@@ -21,7 +21,8 @@ fl_whats_new_seen_<WHATS_NEW_VERSION>
 
 On mount it opens only when the completion flag identified by `TOUR_STORAGE_KEY` from
 `lib/onboarding-tour.ts` exists and the current What's New key does not.
-Dismissal by button or backdrop writes the What's New key and hides the modal. Logout does not clear
+Dismissal by button, Escape or backdrop writes the What's New key and hides the modal. If the
+write fails, dismissal still applies to the current visit. Logout does not clear
 What's New keys, but clears the current onboarding-tour key.
 
 Consequences:
@@ -40,7 +41,7 @@ state.
 `WhatsNew` is rendered after `OnboardingTour` on Dashboard and returns no DOM when hidden.
 
 - Full-screen fixed blurred backdrop; backdrop click dismisses.
-- Centered `max-w-md` card using `fl-*` surface and border tokens.
+- Use the form width of the [shared modal](modals.instructions.md).
 - Header illustration `/logo_update.png` appears on the left; title/version text appears on the right.
 - Version text uses `font-code`.
 - Entries use `CircleDot`, `text-sm` labels/descriptions, and theme tokens.

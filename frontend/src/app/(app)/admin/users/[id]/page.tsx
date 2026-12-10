@@ -268,6 +268,8 @@ export default function AdminUserStatsPage() {
       }
       const updated: AdminUser = await res.json()
       setUser(updated)
+    } catch {
+      setError(t('updateUserError'))
     } finally {
       setVerifySaving(false)
       setVerifyPending(false)
@@ -346,6 +348,8 @@ export default function AdminUserStatsPage() {
       }
       const updated: AdminUser = await res.json()
       setUser(updated)
+    } catch {
+      setError(t('subscriptionUpdateError'))
     } finally {
       setSubscriptionSaving(false)
       setPendingPlan(null)
@@ -378,10 +382,7 @@ export default function AdminUserStatsPage() {
     <div className="mx-auto max-w-5xl space-y-4 p-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2">
-          <Link
-            href="/admin/users"
-            className="text-fl-label text-fl-muted-2 hover:text-fl-fg font-mono tracking-widest uppercase transition-colors"
-          >
+          <Link href="/admin/users" className="fl-btn-text">
             {t('users')}
           </Link>
           <span className="text-fl-muted-4 text-fl-label font-mono">/</span>
@@ -513,7 +514,11 @@ export default function AdminUserStatsPage() {
               <button
                 onClick={() => setVerifyPending(true)}
                 disabled={verifySaving}
-                className="text-fl-hint hover:border-fl-fg hover:text-fl-fg border-fl-border text-fl-muted-2 inline-flex items-center gap-2 border px-2 py-1 font-mono tracking-widest uppercase transition-colors disabled:opacity-40"
+                className={
+                  user.is_verified
+                    ? 'fl-btn-danger-outline fl-btn-compact'
+                    : 'fl-btn-secondary fl-btn-compact'
+                }
               >
                 {verifySaving && (
                   <Loader2
@@ -736,7 +741,8 @@ export default function AdminUserStatsPage() {
               <button
                 onClick={saveQuota}
                 disabled={quotaSaving || !quotaValuesValid}
-                className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 inline-flex w-full items-center justify-center gap-2 px-4 py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-40"
+                aria-busy={quotaSaving}
+                className="fl-btn-primary w-full"
               >
                 {quotaSaving && (
                   <Loader2
@@ -807,6 +813,7 @@ export default function AdminUserStatsPage() {
         }
         confirmLabel={user.is_verified ? t('unverifyEmail') : t('verifyEmail')}
         danger={user.is_verified}
+        confirming={verifySaving}
         onConfirm={toggleVerified}
         onCancel={() => setVerifyPending(false)}
       />
@@ -824,6 +831,7 @@ export default function AdminUserStatsPage() {
           }
           confirmLabel={t('subscriptionConfirm')}
           danger={pendingPlan === 'none'}
+          confirming={subscriptionSaving}
           onConfirm={() => pendingPlan && handleSubscriptionChange(pendingPlan)}
           onCancel={() => setPendingPlan(null)}
         />

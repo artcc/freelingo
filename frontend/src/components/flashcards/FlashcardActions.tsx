@@ -154,8 +154,6 @@ export function FlashcardActions({
     }
   }
 
-  const buttonClass =
-    'border-fl-border text-fl-muted-1 hover:bg-fl-surface-2 hover:text-fl-fg focus-visible:outline-fl-accent inline-flex min-h-11 items-center justify-center gap-2 border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40'
   const inputClass =
     'border-fl-border bg-fl-bg text-fl-fg focus-visible:outline-fl-accent min-h-11 w-full border px-3 py-2 font-sans text-base focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50'
 
@@ -165,7 +163,7 @@ export function FlashcardActions({
         <button
           ref={editButton}
           disabled={disabled || pending || mode !== null}
-          className={buttonClass}
+          className="fl-btn-secondary fl-btn-compact"
           onClick={() => {
             setDraft({
               word: card.word,
@@ -183,7 +181,7 @@ export function FlashcardActions({
         </button>
         <button
           disabled={disabled || pending || mode !== null}
-          className={buttonClass}
+          className="fl-btn-secondary fl-btn-compact"
           onClick={() => void mutate('suspend')}
         >
           {card.is_suspended ? (
@@ -195,7 +193,7 @@ export function FlashcardActions({
         </button>
         <button
           disabled={disabled || pending || mode !== null}
-          className={buttonClass}
+          className="fl-btn-danger-outline fl-btn-compact"
           onClick={() => {
             setError('')
             setMode('delete')
@@ -269,7 +267,7 @@ export function FlashcardActions({
                 !draft.word.trim() ||
                 !draft.definition.trim()
               }
-              className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 focus-visible:outline-fl-accent inline-flex min-h-11 items-center justify-center gap-2 px-4 py-2 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+              className="fl-btn-primary"
             >
               <Check className="size-4 shrink-0" aria-hidden="true" />
               {pending ? common('saving') : common('save')}
@@ -277,7 +275,7 @@ export function FlashcardActions({
             <button
               type="button"
               disabled={pending}
-              className={buttonClass}
+              className="fl-btn-secondary"
               onClick={close}
             >
               {common('cancel')}

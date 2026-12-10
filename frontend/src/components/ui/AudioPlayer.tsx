@@ -54,6 +54,7 @@ export function AudioPlayer({
   const recoveryRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const sessionVersion = useAuthStore((s) => s.sessionVersion)
   const t = useTranslations('audioPlayer')
+  const tCommon = useTranslations('common')
 
   const voicePreferences = JSON.stringify([
     resolveTtsVoice('openai', voice),
@@ -275,37 +276,40 @@ export function AudioPlayer({
     }
   }
 
-  const sizeClass =
-    size === 'sm' ? 'px-2 py-1 text-fl-hint' : 'px-3 py-2 text-xs'
+  const sizeClass = size === 'sm' ? 'fl-btn-compact' : ''
 
-  const label =
-    state === 'loading'
-      ? '...'
-      : state === 'playing'
-        ? '■'
-        : state === 'error'
-          ? '✕'
-          : '▶'
+  const symbol = { idle: '▶', loading: '◌', playing: '■', error: '↻' }[state]
+  const title = {
+    idle: listenLabel ?? t('listen'),
+    loading: tCommon('loading'),
+    playing: t('stop'),
+    error: tCommon('retry'),
+  }[state]
 
   const colorClass =
     state === 'playing'
       ? 'border-fl-border-2 text-fl-fg'
       : state === 'loading'
-        ? 'border-fl-border text-fl-muted-3 animate-pulse'
+        ? 'border-fl-border text-fl-muted-3 motion-safe:animate-pulse'
         : state === 'error'
           ? 'border-fl-error/40 text-fl-error-fg'
-          : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'
+          : 'border-fl-border text-fl-muted-1 hover:border-fl-border-2'
 
   return (
     <button
       type="button"
       onClick={handleClick}
-      title={state === 'playing' ? t('stop') : (listenLabel ?? t('listen'))}
+      aria-disabled={state === 'loading'}
+      title={title}
       aria-label={
-        state === 'playing' ? t('ariaStop') : (listenLabel ?? t('ariaListen'))
+        state === 'playing'
+          ? t('ariaStop')
+          : state === 'idle'
+            ? (listenLabel ?? t('ariaListen'))
+            : title
       }
       aria-busy={state === 'loading'}
-      className={`border font-mono tracking-widest uppercase transition-colors ${colorClass} ${sizeClass} ${className}`}
+      className={`fl-btn-icon ${colorClass} ${sizeClass} ${className}`}
     >
       {icon ? (
         state === 'loading' ? (
@@ -321,7 +325,7 @@ export function AudioPlayer({
           <Volume2 className="h-4 w-4" aria-hidden="true" />
         )
       ) : (
-        label
+        symbol
       )}
     </button>
   )

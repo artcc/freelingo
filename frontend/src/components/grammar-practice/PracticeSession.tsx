@@ -19,7 +19,6 @@ import {
 } from '@/lib/grammar-practice'
 import {
   PracticeScope,
-  practiceButton,
   practiceScope,
   canActInPractice,
   settlePractice,
@@ -240,7 +239,7 @@ function SessionContent({ sessionId }: { sessionId: string }) {
             ? `/grammar-practice/${session.topic_id}`
             : '/grammar-practice'
         }
-        className="text-fl-muted-2 hover:text-fl-fg inline-flex text-sm transition-colors"
+        className="fl-btn-text"
       >
         ← {t('back')}
       </Link>
@@ -248,7 +247,7 @@ function SessionContent({ sessionId }: { sessionId: string }) {
         <div role="alert" className="space-y-3">
           <p className="text-fl-error-fg text-sm">{error}</p>
           <button
-            className={practiceButton}
+            className="fl-btn-secondary"
             disabled={busy || clock < retryAt}
             onClick={() => setRetry((n) => n + 1)}
           >
@@ -258,7 +257,7 @@ function SessionContent({ sessionId }: { sessionId: string }) {
       )}
       {missingCreation && (
         <Link
-          className={practiceButton}
+          className="fl-btn-secondary"
           href={`/grammar-practice/${missingCreation.topic_id}`}
         >
           {t('retryCreation')}
@@ -289,7 +288,7 @@ function SessionContent({ sessionId }: { sessionId: string }) {
           )}
           {(session.status === 'failed' || session.status === 'abandoned') && (
             <Link
-              className={practiceButton}
+              className="fl-btn-primary"
               href={`/grammar-practice/${session.topic_id}`}
             >
               {t('another')}
@@ -357,7 +356,7 @@ function SessionContent({ sessionId }: { sessionId: string }) {
           )}
           {session.status === 'ready' && (
             <button
-              className={practiceButton}
+              className="fl-btn-secondary"
               disabled={busy || !known}
               onClick={() => setAbandon(true)}
             >
@@ -378,7 +377,7 @@ function SessionContent({ sessionId }: { sessionId: string }) {
               </p>
               <div className="flex flex-wrap gap-3">
                 <Link
-                  className={practiceButton}
+                  className="fl-btn-primary"
                   href={`/grammar-practice/${session.topic_id}`}
                 >
                   {t('another')}
@@ -487,7 +486,7 @@ function ChallengeForm({
         </label>
       )}
       <button
-        className="border-fl-border bg-fl-fg text-fl-bg hover:bg-fl-fg/90 focus-visible:outline-fl-fg w-full border py-3 text-sm font-bold tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+        className="fl-btn-primary w-full"
         disabled={
           disabled ||
           value === '' ||

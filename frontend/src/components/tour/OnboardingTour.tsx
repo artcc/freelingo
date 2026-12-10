@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback, useId, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import {
   ArrowLeft,
@@ -20,6 +20,12 @@ import LinguAvatar, {
   type LinguAnimation,
 } from '@/components/lingu/LinguAvatar'
 import { AudioPlayer, type PlayerState } from '@/components/ui/AudioPlayer'
+import {
+  Modal,
+  ModalClose,
+  ModalDescription,
+  ModalTitle,
+} from '@/components/ui/modal'
 import { TOUR_STORAGE_KEY } from '@/lib/onboarding-tour'
 import { useConfigStore } from '@/store/config'
 import { trackBrowserEvent } from '@/lib/analytics'
@@ -47,10 +53,7 @@ export default function OnboardingTour() {
   const [animation, setAnimation] = useState<LinguAnimation>('saludo')
   const [audioState, setAudioState] = useState<PlayerState>('idle')
   const visited = useRef(new Set([0]))
-  const dialogRef = useRef<HTMLDialogElement>(null)
   const titleRef = useRef<HTMLHeadingElement>(null)
-  const titleId = useId()
-  const descriptionId = useId()
 
   useEffect(() => {
     try {
@@ -76,23 +79,8 @@ export default function OnboardingTour() {
   }, [visible, analyticsEnabled])
 
   useEffect(() => {
-    if (!visible) return
-    const dialog = dialogRef.current
-    const opener = document.activeElement as HTMLElement | null
-    const previousOverflow = document.body.style.overflow
-    dialog?.showModal()
-    document.body.style.overflow = 'hidden'
     titleRef.current?.focus()
-    return () => {
-      dialog?.close()
-      document.body.style.overflow = previousOverflow
-      opener?.focus()
-    }
-  }, [visible])
-
-  useEffect(() => {
-    if (visible) titleRef.current?.focus()
-  }, [step, visible])
+  }, [step])
 
   const onAudioState = useCallback((state: PlayerState) => {
     setAudioState(state)
@@ -115,8 +103,6 @@ export default function OnboardingTour() {
     setAudioState('idle')
     setStep(next)
   }
-
-  if (!visible) return null
 
   const current = STEPS[step]
   const Icon = current.icon
@@ -141,41 +127,29 @@ export default function OnboardingTour() {
           : []
 
   return (
-    <dialog
-      ref={dialogRef}
-      aria-labelledby={titleId}
-      aria-describedby={descriptionId}
-      className="border-fl-border bg-fl-surface text-fl-fg backdrop:bg-fl-bg/80 m-auto max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-3xl overflow-y-auto border p-0 shadow-2xl backdrop:backdrop-blur-sm"
-      onCancel={(event) => {
-        event.preventDefault()
-        dismiss()
-      }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) dismiss()
-      }}
+    <Modal
+      open={visible}
+      onClose={() => dismiss()}
+      size="tour"
+      initialFocus={titleRef}
+      dismissOnBackdrop
     >
-      <div>
-        <div className="border-fl-border flex items-center justify-between gap-4 border-b px-5 py-4 md:px-8">
-          <span className="font-code text-sm font-bold tracking-widest uppercase">
-            FreeLingo
+      <div className="border-fl-border flex shrink-0 items-center justify-between gap-4 border-b px-5 py-4 md:px-8">
+        <span className="font-code text-sm font-bold tracking-widest uppercase">
+          FreeLingo
+        </span>
+        <div className="flex items-center gap-4">
+          <span
+            className="text-fl-muted-2 font-code text-xs tabular-nums"
+            aria-live="polite"
+          >
+            {t('progress', { current: step + 1, total: STEPS.length })}
           </span>
-          <div className="flex items-center gap-4">
-            <span
-              className="text-fl-muted-2 font-code text-xs tabular-nums"
-              aria-live="polite"
-            >
-              {t('progress', { current: step + 1, total: STEPS.length })}
-            </span>
-            <button
-              type="button"
-              onClick={() => dismiss()}
-              className="text-fl-muted-2 hover:text-fl-fg min-h-10 text-sm underline-offset-4 hover:underline"
-            >
-              {t('skip')}
-            </button>
-          </div>
+          <ModalClose className="fl-btn-text">{t('skip')}</ModalClose>
         </div>
+      </div>
 
+      <div className="fl-modal-body">
         <div className="grid items-center gap-3 px-6 py-5 md:min-h-[390px] md:grid-cols-[240px_1fr] md:gap-8 md:px-8 md:py-8">
           <LinguAvatar animation={animation} onFinished={onGestureFinished} />
           <div className="min-w-0 space-y-4">
@@ -186,32 +160,30 @@ export default function OnboardingTour() {
                 <span aria-label="Premium">★</span>
               )}
             </p>
-            <h2
-              id={titleId}
+            <ModalTitle
               ref={titleRef}
               tabIndex={-1}
               className="text-xl font-semibold tracking-tight outline-none md:text-2xl"
             >
               {t(`${current.id}.title`)}
-            </h2>
+            </ModalTitle>
             <div className="flex items-start gap-3">
-              <p
-                id={descriptionId}
-                className="text-fl-muted-1 flex-1 text-base leading-relaxed"
-              >
+              <ModalDescription className="text-fl-muted-1 flex-1 text-base leading-relaxed">
                 {t(`${current.id}.desc`)}
-              </p>
-              <AudioPlayer
-                key={`${locale}:${current.id}`}
-                text={t(`${current.id}.desc`)}
-                audioUrl={audioUrl}
-                audioMethod="POST"
-                timeoutMs={75_000}
-                onStateChange={onAudioState}
-                listenLabel={t('listen')}
-                icon
-                className="flex min-h-10 min-w-10 shrink-0 items-center justify-center"
-              />
+              </ModalDescription>
+              {visible && (
+                <AudioPlayer
+                  key={`${locale}:${current.id}`}
+                  text={t(`${current.id}.desc`)}
+                  audioUrl={audioUrl}
+                  audioMethod="POST"
+                  timeoutMs={75_000}
+                  onStateChange={onAudioState}
+                  listenLabel={t('listen')}
+                  icon
+                  size="md"
+                />
+              )}
             </div>
             {audioState === 'error' && (
               <p role="status" className="text-fl-muted-2 text-sm">
@@ -236,29 +208,29 @@ export default function OnboardingTour() {
             )}
           </div>
         </div>
-
-        <div className="border-fl-border flex items-center justify-between gap-3 border-t px-6 py-4 md:px-8">
-          <button
-            type="button"
-            onClick={() => goTo(step - 1)}
-            disabled={step === 0}
-            className="text-fl-muted-2 hover:text-fl-fg flex min-h-11 items-center gap-2 text-sm disabled:invisible"
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-            {t('prev')}
-          </button>
-          <button
-            type="button"
-            onClick={() =>
-              step === STEPS.length - 1 ? dismiss(true) : goTo(step + 1)
-            }
-            className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 flex min-h-11 items-center justify-center gap-2 px-4 py-2 text-sm font-semibold transition-colors"
-          >
-            {t(step === STEPS.length - 1 ? 'done' : 'next')}
-            <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
-          </button>
-        </div>
       </div>
-    </dialog>
+
+      <div className="border-fl-border flex shrink-0 items-center justify-between gap-3 border-t px-6 py-4 md:px-8">
+        <button
+          type="button"
+          onClick={() => goTo(step - 1)}
+          disabled={step === 0}
+          className="fl-btn-secondary disabled:invisible"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+          {t('prev')}
+        </button>
+        <button
+          type="button"
+          onClick={() =>
+            step === STEPS.length - 1 ? dismiss(true) : goTo(step + 1)
+          }
+          className="fl-btn-primary"
+        >
+          {t(step === STEPS.length - 1 ? 'done' : 'next')}
+          <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+        </button>
+      </div>
+    </Modal>
   )
 }

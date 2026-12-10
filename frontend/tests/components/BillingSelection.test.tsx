@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import React from 'react'
 
 const { selection, createCheckout } = vi.hoisted(() => ({
@@ -43,6 +43,23 @@ beforeEach(() => {
 })
 
 describe('settings plan selection', () => {
+  it('retains the plan name and keyboard focus while checkout is pending', async () => {
+    selection.value = 'plan=monthly'
+    const pending = Promise.withResolvers<string | null>()
+    createCheckout.mockReturnValueOnce(pending.promise)
+    render(<BillingSection />)
+    const button = screen.getByRole('button', { name: 'planMonthly' })
+    button.focus()
+    fireEvent.click(button)
+    expect(screen.getByRole('button', { name: 'planMonthly', busy: true })).toHaveFocus()
+    expect(button).toHaveAttribute('aria-disabled', 'true')
+    fireEvent.click(button)
+    expect(createCheckout).toHaveBeenCalledTimes(1)
+    await act(async () => pending.resolve(null))
+    expect(button).toHaveFocus()
+    expect(button).toHaveAttribute('aria-disabled', 'false')
+  })
+
   it.each([
     ['plan=monthly', 'monthly'],
     ['plan=yearly', 'yearly'],

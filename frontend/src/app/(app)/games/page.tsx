@@ -76,7 +76,7 @@ function GamesContextRecovery({
         {common('errorMessage')}
       </p>
       <button
-        className="border-fl-border text-fl-fg border px-4 py-2 text-sm"
+        className="fl-btn-secondary"
         onClick={() => {
           setFailed(false)
           setAttempt((value) => value + 1)
@@ -114,10 +114,7 @@ function GamesContent() {
           <p className="text-fl-muted-2 mx-auto max-w-lg font-sans text-sm leading-relaxed">
             {t('emptyDescription')}
           </p>
-          <Link
-            href="/plan"
-            className="text-fl-label border-fl-border text-fl-muted-3 hover:border-fl-border-2 hover:text-fl-fg inline-block border px-4 py-2 font-sans tracking-widest uppercase transition-colors"
-          >
+          <Link href="/plan" className="fl-btn-secondary">
             {t('goToPlan')}
           </Link>
         </section>

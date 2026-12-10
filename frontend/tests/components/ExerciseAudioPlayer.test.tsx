@@ -44,9 +44,9 @@ class FakeAudio extends EventTarget {
   removeAttribute = vi.fn()
 }
 
-async function play() {
+async function play(name = 'listen') {
   await act(async () => {
-    fireEvent.click(screen.getByRole('button', { name: 'listen' }))
+    fireEvent.click(screen.getByRole('button', { name }))
   })
 }
 
@@ -425,7 +425,7 @@ describe('ExerciseAudioPlayer lifecycle', () => {
         act(() => audios[0].dispatchEvent(new Event('error')))
       expect(screen.getByText('audioError')).toBeVisible()
       if (audios.length) expectReleased(audios[0], 'blob:1')
-      await play()
+      await play('retry')
       expect(screen.getByRole('button', { name: 'ariaPause' })).toBeEnabled()
       expect(screen.queryByText('audioError')).not.toBeInTheDocument()
       expect(onFirstPlay).toHaveBeenCalledTimes(1)
@@ -440,7 +440,7 @@ describe('ExerciseAudioPlayer lifecycle', () => {
     await play()
     act(() => audios[0].dispatchEvent(new Event('error')))
     expectReleased(audios[0], 'blob:1')
-    await play()
+    await play('retry')
     await act(async () => failedPlay.reject(new Error('Late rejection')))
     expect(screen.getByRole('button', { name: 'ariaPause' })).toBeEnabled()
     expect(audios[1].pause).not.toHaveBeenCalled()
@@ -699,7 +699,7 @@ describe('ExerciseAudioPlayer lesson TTS', () => {
         expectReleased(audios[0], 'blob:1')
       }
       expect(screen.getByText('audioError')).toBeVisible()
-      await listen()
+      await play('retry')
       expect(screen.getByRole('button', { name: 'ariaPause' })).toBeEnabled()
       expect(apiFetch).toHaveBeenCalledTimes(2)
     }
@@ -726,7 +726,9 @@ describe('ExerciseAudioPlayer lesson TTS', () => {
     await act(async () => synthesis.resolve(audioResponse))
     await act(async () => vi.advanceTimersByTimeAsync(10_000))
     expect(signal.aborted).toBe(false)
-    expect(screen.getByRole('button', { name: 'listen' })).toBeDisabled()
+    const loading = screen.getByRole('button', { name: 'loading' })
+    expect(loading).toBeDisabled()
+    expect(loading).toHaveAttribute('aria-busy', 'true')
     await act(async () => transfer.resolve(blob()))
     expect(screen.getByRole('button', { name: 'ariaPause' })).toBeEnabled()
     await act(async () => vi.advanceTimersByTimeAsync(20_000))
@@ -744,11 +746,11 @@ describe('ExerciseAudioPlayer lesson TTS', () => {
     const signal = apiFetch.mock.calls[0][1].signal as AbortSignal
     await act(async () => vi.advanceTimersByTimeAsync(89_999))
     expect(signal.aborted).toBe(false)
-    expect(screen.getByRole('button', { name: 'listen' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'loading' })).toBeDisabled()
     await act(async () => vi.advanceTimersByTimeAsync(1))
     expect(signal.aborted).toBe(true)
     expect(screen.getByText('audioError')).toBeVisible()
-    await listen()
+    await play('retry')
     await act(async () => pending.resolve(response()))
     expect(audios).toHaveLength(1)
     expect(screen.getByRole('button', { name: 'ariaPause' })).toBeEnabled()

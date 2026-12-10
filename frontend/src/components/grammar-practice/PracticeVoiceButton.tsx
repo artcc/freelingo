@@ -6,11 +6,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { Mic } from 'lucide-react'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { TargetLanguageText } from '@/components/TargetLanguageText'
-import {
-  practiceButton,
-  practiceScope,
-  canActInPractice,
-} from './PracticeScope'
+import { practiceScope, canActInPractice } from './PracticeScope'
 
 export function PracticeVoiceButton({
   sessionId,
@@ -31,7 +27,7 @@ export function PracticeVoiceButton({
     <>
       <button
         type="button"
-        className={`${practiceButton} inline-flex items-center gap-2`}
+        className="fl-btn-secondary"
         onClick={() => setOpen(true)}
       >
         <Mic className="size-4" aria-hidden="true" />

@@ -1,6 +1,7 @@
 'use client'
 
 import { Suspense } from 'react'
+import { Loader2 } from 'lucide-react'
 import { useSearchParams } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import { useBillingPortal } from '@/hooks/useBillingPortal'
@@ -153,12 +154,17 @@ export function BillingSection() {
         {showPortal ? (
           <button
             onClick={openPortal}
-            disabled={portalLoading}
-            className="border-fl-border text-fl-muted-1 hover:text-fl-fg hover:border-fl-border-2 focus-visible:outline-fl-accent w-full border py-2.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
+            aria-disabled={portalLoading}
+            aria-busy={portalLoading}
+            className="fl-btn-secondary w-full"
           >
-            {portalLoading
-              ? '...'
-              : tBilling(paymentRecovery ? 'updatePayment' : 'manage')}
+            {portalLoading && (
+              <Loader2
+                aria-hidden="true"
+                className="size-4 shrink-0 animate-spin motion-reduce:animate-none"
+              />
+            )}
+            {tBilling(paymentRecovery ? 'updatePayment' : 'manage')}
           </button>
         ) : (
           <Suspense

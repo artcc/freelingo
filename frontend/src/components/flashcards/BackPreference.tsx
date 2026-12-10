@@ -50,10 +50,7 @@ export function BackPreference({
           <p role="alert" className="text-fl-error-fg">
             {common('errorMessage')}
           </p>
-          <button
-            className="focus-visible:outline-fl-accent min-h-11 px-1 underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2"
-            onClick={retry}
-          >
+          <button className="fl-btn-text" onClick={retry}>
             {common('retry')}
           </button>
         </div>

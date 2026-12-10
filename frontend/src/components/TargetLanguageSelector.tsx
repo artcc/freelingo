@@ -1,6 +1,7 @@
 'use client'
 
 import Image from 'next/image'
+import { useId } from 'react'
 import { useTranslations } from 'next-intl'
 import { TARGET_LANGUAGE_CATALOG } from '@/lib/target-languages'
 
@@ -16,6 +17,7 @@ export default function TargetLanguageSelector({
   availableCodes,
 }: Props) {
   const t = useTranslations('targetLanguages')
+  const name = useId()
 
   const filtered = TARGET_LANGUAGE_CATALOG.filter((lang) =>
     availableCodes.includes(lang.code)
@@ -24,16 +26,21 @@ export default function TargetLanguageSelector({
   return (
     <div className="grid grid-cols-2 gap-2">
       {filtered.map((lang) => (
-        <button
+        <label
           key={lang.code}
-          type="button"
-          onClick={() => onChange(lang.code)}
-          className={`flex items-center gap-2 border px-3 py-3 text-left font-mono text-xs tracking-widest uppercase transition-colors ${
-            value === lang.code
-              ? 'border-fl-accent bg-fl-accent text-fl-accent-fg'
-              : 'border-fl-border text-fl-muted-2 hover:border-fl-border-2 hover:text-fl-fg'
-          }`}
+          className="fl-btn-secondary justify-start text-left"
         >
+          <input
+            type="radio"
+            name={name}
+            checked={value === lang.code}
+            aria-label={t(lang.code)}
+            onChange={() => onChange(lang.code)}
+            onClick={() => {
+              if (value === lang.code) onChange(lang.code)
+            }}
+            className="accent-fl-accent shrink-0"
+          />
           <Image
             src={lang.flagPath}
             alt={lang.code}
@@ -42,7 +49,7 @@ export default function TargetLanguageSelector({
             className="object-cover"
           />
           {t(lang.code)}
-        </button>
+        </label>
       ))}
     </div>
   )

@@ -1,4 +1,11 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import {
+  act,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { NextIntlClientProvider } from 'next-intl'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import messages from '../../../messages/en.json'
@@ -313,7 +320,9 @@ describe('speaking feedback', () => {
 describe('generation feedback', () => {
   it('starts at the plan level, preserves a chosen level and displays actual counts', async () => {
     show()
-    fireEvent.click(await screen.findByRole('button', { name: '+ Generate' }))
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Generate', expanded: false })
+    )
     expect(screen.getByLabelText('Level')).toHaveValue('C1')
     fireEvent.change(screen.getByLabelText('Level'), {
       target: { value: 'B2' },
@@ -329,7 +338,12 @@ describe('generation feedback', () => {
         skipped_empty: 1,
       })
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Generate' }))
+    fireEvent.click(
+      within(screen.getByLabelText('Topic').closest('form')!).getByRole(
+        'button',
+        { name: 'Generate' }
+      )
+    )
     expect(
       await screen.findByText('Cards created: 2. Duplicates skipped: 3.')
     ).toBeInTheDocument()
@@ -342,13 +356,17 @@ describe('generation feedback', () => {
       count: 10,
       cefr_level: 'B2',
     })
-    fireEvent.click(screen.getByRole('button', { name: '+ Generate' }))
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Generate', expanded: false })
+    )
     expect(screen.getByLabelText('Level')).toHaveValue('B2')
   })
 
   it('reports a zero-card generation without turning it into an error', async () => {
     show()
-    fireEvent.click(await screen.findByRole('button', { name: '+ Generate' }))
+    fireEvent.click(
+      await screen.findByRole('button', { name: 'Generate', expanded: false })
+    )
     fireEvent.change(screen.getByLabelText('Topic'), {
       target: { value: 'travel' },
     })
@@ -360,7 +378,12 @@ describe('generation feedback', () => {
         skipped_empty: 0,
       })
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Generate' }))
+    fireEvent.click(
+      within(screen.getByLabelText('Topic').closest('form')!).getByRole(
+        'button',
+        { name: 'Generate' }
+      )
+    )
     expect(
       await screen.findByText('Cards created: 0. Duplicates skipped: 4.')
     ).toBeInTheDocument()

@@ -278,7 +278,7 @@ function CategoryCard({
                       ? () => window.location.reload()
                       : generateNativeHelp
                   }
-                  className="text-fl-muted-3 hover:text-fl-fg font-mono text-sm transition-colors"
+                  className="fl-btn-text"
                 >
                   {nativeHelpError
                     ? tCommon(
@@ -356,7 +356,7 @@ function CopyButton({ text }: { text: string }) {
   return (
     <button
       onClick={handleCopy}
-      className="text-fl-label text-fl-muted-4 hover:text-fl-fg px-1 font-mono transition-colors"
+      className="fl-btn-icon fl-btn-compact"
       title={t('copy')}
       aria-label={t('copyPhrase')}
     >
@@ -474,7 +474,7 @@ export default function PhrasebookPage() {
             setLoading(true)
             setAttempt((value) => value + 1)
           }}
-          className="text-fl-accent font-mono text-xs tracking-widest uppercase underline"
+          className="fl-btn-secondary"
         >
           {tCommon('retry')}
         </button>
@@ -522,12 +522,14 @@ export default function PhrasebookPage() {
                 <button
                   key={lvl}
                   onClick={() => setActiveLevel(lvl)}
+                  aria-pressed={activeLevel === lvl}
                   className={`text-fl-label border px-3 py-1.5 font-mono tracking-widest uppercase transition-colors ${
                     activeLevel === lvl
                       ? 'border-fl-fg text-fl-fg bg-fl-surface-2'
                       : 'border-fl-border text-fl-muted-3 hover:border-fl-border-2 hover:text-fl-fg'
                   }`}
                 >
+                  {activeLevel === lvl && <span aria-hidden="true">✓ </span>}
                   {lvl === 'All' ? tCommon('all') : lvl}
                 </button>
               ))}
@@ -543,12 +545,14 @@ export default function PhrasebookPage() {
                 <button
                   key={reg}
                   onClick={() => setActiveRegister(reg)}
+                  aria-pressed={activeRegister === reg}
                   className={`text-fl-label border px-3 py-1.5 font-mono tracking-widest uppercase transition-colors ${
                     activeRegister === reg
                       ? 'border-fl-fg text-fl-fg bg-fl-surface-2'
                       : 'border-fl-border text-fl-muted-3 hover:border-fl-border-2 hover:text-fl-fg'
                   }`}
                 >
+                  {activeRegister === reg && <span aria-hidden="true">✓ </span>}
                   {reg === 'All' ? tCommon('all') : t(reg)}
                 </button>
               ))}
@@ -601,7 +605,7 @@ export default function PhrasebookPage() {
                 setActiveRegister('All')
                 setSearch('')
               }}
-              className="text-fl-label border-fl-border text-fl-muted-3 hover:border-fl-border-2 hover:text-fl-fg border px-4 py-2 font-mono tracking-widest uppercase transition-colors"
+              className="fl-btn-secondary"
             >
               {tCommon('clearFilters')}
             </button>

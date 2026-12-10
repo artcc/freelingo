@@ -56,11 +56,7 @@ export function RewardGuide() {
               </p>
               <div className="flex flex-wrap gap-3">
                 {links.map(({ label, href }) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    className="text-fl-accent inline-flex items-center gap-1 text-sm font-medium hover:underline"
-                  >
+                  <Link key={href} href={href} className="fl-btn-text">
                     {nav(label)}
                     <ArrowUpRight className="size-4" aria-hidden="true" />
                   </Link>

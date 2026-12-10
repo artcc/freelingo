@@ -10,6 +10,7 @@ import {
   Clock,
   Layers,
   Mic,
+  Minus,
   Plus,
   RotateCcw,
   Sparkles,
@@ -336,10 +337,7 @@ function FlashcardsContent({
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Link
-            href="/flashcards/vocabulary"
-            className="border-fl-border text-fl-fg hover:bg-fl-surface-2 focus-visible:outline-fl-accent inline-flex min-h-11 items-center gap-2 border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2"
-          >
+          <Link href="/flashcards/vocabulary" className="fl-btn-secondary">
             <BookOpen className="size-4 shrink-0" aria-hidden="true" />
             {t('myVocabularyBtn')}
           </Link>
@@ -355,15 +353,14 @@ function FlashcardsContent({
               setShowGenerate(!showGenerate)
             }}
             aria-expanded={showGenerate}
-            aria-label={`+ ${t('generateBtn')}`}
             aria-controls="flashcard-generate-panel"
-            className={`focus-visible:outline-fl-accent inline-flex min-h-11 items-center gap-2 border px-4 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 ${
-              showGenerate
-                ? 'border-fl-accent/40 bg-fl-accent/10 text-fl-fg'
-                : 'border-fl-border text-fl-fg hover:bg-fl-surface-2'
-            }`}
+            className="fl-btn-secondary"
           >
-            <Plus className="size-4 shrink-0" aria-hidden="true" />
+            {showGenerate ? (
+              <Minus className="size-4 shrink-0" aria-hidden="true" />
+            ) : (
+              <Plus className="size-4 shrink-0" aria-hidden="true" />
+            )}
             {t('generateBtn')}
           </button>
         </div>
@@ -487,7 +484,7 @@ function FlashcardsContent({
                 !genTopic.trim() ||
                 !genCefr
               }
-              className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 focus-visible:outline-fl-accent min-h-11 w-full px-5 py-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+              className="fl-btn-primary w-full sm:w-auto"
             >
               {generating ? t('generating') : t('submit')}
             </button>
@@ -518,7 +515,7 @@ function FlashcardsContent({
           <button
             onClick={loadDue}
             disabled={generating}
-            className="border-fl-border text-fl-fg hover:bg-fl-surface-2 focus-visible:outline-fl-accent mt-6 inline-flex min-h-11 items-center gap-2 border px-5 py-2 text-sm font-medium focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
+            className="fl-btn-secondary mt-6"
           >
             <RotateCcw className="size-4" aria-hidden="true" />
             {t('refresh')}
@@ -581,7 +578,7 @@ function FlashcardsContent({
           <button
             disabled={generating}
             onClick={startSession}
-            className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 focus-visible:outline-fl-accent inline-flex min-h-11 w-full items-center justify-center gap-2 px-5 py-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40 sm:w-auto"
+            className="fl-btn-primary w-full sm:w-auto"
           >
             <BookOpen className="size-4" aria-hidden="true" />
             {t('sessionStart')}
@@ -671,7 +668,7 @@ function FlashcardsContent({
           <button
             disabled={generating}
             onClick={() => void loadDue()}
-            className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 focus-visible:outline-fl-accent inline-flex min-h-11 w-full items-center justify-center gap-2 px-5 py-3 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40 sm:w-auto"
+            className="fl-btn-primary w-full sm:w-auto"
           >
             <RotateCcw className="size-4" aria-hidden="true" />
             {t('sessionReturn')}
@@ -700,7 +697,7 @@ function FlashcardsContent({
                   generating
                 }
                 onClick={() => setStage('summary')}
-                className="text-fl-muted-1 hover:text-fl-fg focus-visible:outline-fl-accent min-h-11 px-2 text-sm underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-40"
+                className="fl-btn-text"
               >
                 {t('sessionFinish')}
               </button>
@@ -940,7 +937,7 @@ function FlashcardsContent({
                 {tCommon('errorMessage')} {t('reviewRetryHint')}
               </p>
               <button
-                className="underline"
+                className="fl-btn-text"
                 disabled={reviewing || managing || recording || generating}
                 onClick={() =>
                   void reviewCard(reviewAttempt.current?.quality ?? 4)
@@ -950,7 +947,7 @@ function FlashcardsContent({
               </button>
               {reviewCanRefresh && (
                 <button
-                  className="underline"
+                  className="fl-btn-text"
                   disabled={reviewing}
                   onClick={() => {
                     reviewAttempt.current = null

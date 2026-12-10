@@ -1,6 +1,6 @@
 # AGENTS.md — FreeLingo
 
-**Current version: 1.14.40**
+**Current version: 1.14.45**
 
 ## Project
 
@@ -60,6 +60,8 @@ Common documentation targets:
 Use the narrowest relevant spec first:
 
 - Architecture: `architecture.instructions.md`, `architecture-backend.instructions.md`, `architecture-frontend.instructions.md`.
+- Buttons, action hierarchy and interaction states: [`buttons.instructions.md`](specs/buttons.instructions.md).
+- Modal sizing, focus, scrolling and dismissal: [Modals](specs/modals.instructions.md).
 - Public landing and static project site: `public-site.instructions.md`.
 - Technical SEO and Search Console: `seo.instructions.md`.
 - Platform and languages: `platform.instructions.md`, `target-language.instructions.md`, `multi-language.instructions.md`, `add-target-language.instructions.md`, `add-ui-native-language.instructions.md`.

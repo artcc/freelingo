@@ -20,9 +20,6 @@ import {
   type SituationCategory,
 } from '@/lib/situations'
 
-const buttonClass =
-  'border-fl-border bg-fl-surface text-fl-fg hover:border-fl-border-2 hover:bg-fl-surface-2 focus-visible:outline-fl-accent inline-flex items-center justify-center border px-4 py-2 text-sm transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40'
-
 function currentScope() {
   const auth = useAuthStore.getState()
   const state = useLanguageStore.getState()
@@ -69,7 +66,10 @@ export function SituationsCatalog() {
     return (
       <div role="alert" className="space-y-3 p-6">
         <p>{t('loadError')}</p>
-        <button className={buttonClass} onClick={() => setRetry((n) => n + 1)}>
+        <button
+          className="fl-btn-secondary"
+          onClick={() => setRetry((n) => n + 1)}
+        >
           {t('retry')}
         </button>
       </div>
@@ -185,7 +185,7 @@ function Catalog({
         <div role="alert" className="space-y-3">
           <p className="text-fl-error text-sm">{t(error)}</p>
           <button
-            className={buttonClass}
+            className="fl-btn-secondary"
             onClick={() => {
               if (error === 'contextChanged')
                 useLanguageStore.getState().invalidateLanguages()
@@ -267,7 +267,7 @@ function Catalog({
                         {t(`items.${item.id}.description`)}
                       </p>
                       <button
-                        className={buttonClass}
+                        className="fl-btn-primary"
                         disabled={!!blockedFeature}
                         aria-label={`${t('start')}: ${t(`items.${item.id}.title`)}`}
                         onClick={() => {

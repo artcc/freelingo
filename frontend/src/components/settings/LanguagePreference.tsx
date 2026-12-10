@@ -189,7 +189,7 @@ function PreferenceEditor() {
         type="button"
         onClick={save}
         disabled={!canSave}
-        className="bg-fl-accent text-fl-accent-fg hover:bg-fl-accent/90 w-full py-3 text-sm font-bold tracking-widest uppercase transition-colors disabled:opacity-40"
+        className="fl-btn-primary w-full"
       >
         {t(pending ? 'saving' : 'saveChanges')}
       </button>

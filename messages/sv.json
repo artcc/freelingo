@@ -407,6 +407,7 @@
     }
   },
   "common": {
+    "submissionUnknown": "Vi kunde inte bekräfta resultatet. Åtgärden kan redan ha slutförts, så upprepa den inte.",
     "yes": "Ja",
     "no": "Nej",
     "loading": "Laddar...",
@@ -2309,7 +2310,7 @@
   },
   "whatsNew": {
     "title": "Nyheter",
-    "version": "v1.14.40",
+    "version": "v1.14.45",
     "cta": "Jag förstår",
     "entry1": {
       "label": "Fler språk i FreeLingo",

@@ -47,8 +47,7 @@ describe('TargetLanguageSelector', () => {
       />
     )
 
-    const buttons = screen.getAllByRole('button')
-    expect(buttons).toHaveLength(2)
+    expect(screen.getAllByRole('radio')).toHaveLength(2)
   })
 
   it('renders all languages when all codes are available', () => {
@@ -60,8 +59,7 @@ describe('TargetLanguageSelector', () => {
       />
     )
 
-    const buttons = screen.getAllByRole('button')
-    expect(buttons).toHaveLength(20)
+    expect(screen.getAllByRole('radio')).toHaveLength(20)
   })
 
   it('renders nothing when availableCodes is empty', () => {
@@ -73,7 +71,7 @@ describe('TargetLanguageSelector', () => {
       />
     )
 
-    expect(screen.queryByRole('button')).toBeNull()
+    expect(screen.queryByRole('radio')).toBeNull()
     const div = container.firstChild as HTMLElement
     expect(div.children).toHaveLength(0)
   })
@@ -87,14 +85,9 @@ describe('TargetLanguageSelector', () => {
       />
     )
 
-    const buttons = screen.getAllByRole('button')
-    expect(buttons).toHaveLength(2)
-    expect(buttons.map((button) => button.textContent).join(' ')).toContain(
-      'ja-JP'
-    )
-    expect(buttons.map((button) => button.textContent).join(' ')).toContain(
-      'ko-KR'
-    )
+    expect(screen.getAllByRole('radio')).toHaveLength(2)
+    expect(screen.getByRole('radio', { name: 'ja-JP' })).toBeVisible()
+    expect(screen.getByRole('radio', { name: 'ko-KR' })).toBeVisible()
   })
 
   it('renders the Polish catalog entry when availableCodes includes it', () => {
@@ -106,9 +99,8 @@ describe('TargetLanguageSelector', () => {
       />
     )
 
-    const buttons = screen.getAllByRole('button')
-    expect(buttons).toHaveLength(1)
-    expect(buttons[0].textContent).toContain('pl-PL')
+    expect(screen.getAllByRole('radio')).toHaveLength(1)
+    expect(screen.getByRole('radio', { name: 'pl-PL' })).toBeVisible()
     expect(screen.getByRole('img').getAttribute('src')).toBe(
       '/flags/poland.jpg'
     )
@@ -127,7 +119,7 @@ describe('TargetLanguageSelector', () => {
       '/flags/brazil.jpg',
       '/flags/portugal.jpg',
     ])
-    fireEvent.click(screen.getByRole('button', { name: /pt-BR/ }))
+    fireEvent.click(screen.getByRole('radio', { name: 'pt-BR' }))
     expect(onChange).toHaveBeenCalledWith('pt-BR')
     rerender(
       <TargetLanguageSelector
@@ -136,8 +128,8 @@ describe('TargetLanguageSelector', () => {
         availableCodes={['pt-PT']}
       />
     )
-    expect(screen.queryByRole('button', { name: /pt-BR/ })).toBeNull()
-    expect(screen.getAllByRole('button')).toHaveLength(1)
+    expect(screen.queryByRole('radio', { name: 'pt-BR' })).toBeNull()
+    expect(screen.getAllByRole('radio')).toHaveLength(1)
   })
 
   it('selects Dutch only when enabled by the backend', () => {
@@ -149,7 +141,7 @@ describe('TargetLanguageSelector', () => {
         availableCodes={['en-GB', 'nl-NL']}
       />
     )
-    fireEvent.click(screen.getByRole('button', { name: /nl-NL/ }))
+    fireEvent.click(screen.getByRole('radio', { name: 'nl-NL' }))
     expect(onChange).toHaveBeenCalledWith('nl-NL')
     rerender(
       <TargetLanguageSelector
@@ -158,7 +150,7 @@ describe('TargetLanguageSelector', () => {
         availableCodes={['en-GB']}
       />
     )
-    expect(screen.queryByRole('button', { name: /nl-NL/ })).toBeNull()
+    expect(screen.queryByRole('radio', { name: 'nl-NL' })).toBeNull()
   })
 
   it.each([
@@ -178,9 +170,9 @@ describe('TargetLanguageSelector', () => {
         availableCodes={['en-GB', code, 'xx-XX']}
       />
     )
-    expect(screen.getAllByRole('button')).toHaveLength(2)
+    expect(screen.getAllByRole('radio')).toHaveLength(2)
     expect(screen.getByAltText(code)).toHaveAttribute('src', flag)
-    fireEvent.click(screen.getByRole('button', { name: new RegExp(code) }))
+    fireEvent.click(screen.getByRole('radio', { name: code }))
     expect(onChange).toHaveBeenCalledWith(code)
     rerender(
       <TargetLanguageSelector
@@ -189,8 +181,8 @@ describe('TargetLanguageSelector', () => {
         availableCodes={['en-GB']}
       />
     )
-    expect(screen.queryByRole('button', { name: new RegExp(code) })).toBeNull()
-    expect(screen.getAllByRole('button')).toHaveLength(1)
+    expect(screen.queryByRole('radio', { name: code })).toBeNull()
+    expect(screen.getAllByRole('radio')).toHaveLength(1)
   })
 
   it('shows active state for the selected language', () => {
@@ -202,13 +194,7 @@ describe('TargetLanguageSelector', () => {
       />
     )
 
-    const buttons = screen.getAllByRole('button')
-    const activeButton = buttons.find((btn) =>
-      btn.className.includes('bg-fl-accent')
-    )
-
-    expect(activeButton).toBeDefined()
-    expect(activeButton!.textContent).toContain('es-ES')
+    expect(screen.getByRole('radio', { checked: true })).toHaveAccessibleName('es-ES')
   })
 
   it('calls onChange with the clicked code', () => {
@@ -222,13 +208,7 @@ describe('TargetLanguageSelector', () => {
       />
     )
 
-    const buttons = screen.getAllByRole('button')
-    const italianButton = buttons.find((btn) =>
-      btn.textContent?.includes('it-IT')
-    )
-
-    expect(italianButton).toBeDefined()
-    fireEvent.click(italianButton!)
+    fireEvent.click(screen.getByRole('radio', { name: 'it-IT' }))
 
     expect(onChange).toHaveBeenCalledWith('it-IT')
   })
@@ -244,12 +224,7 @@ describe('TargetLanguageSelector', () => {
       />
     )
 
-    const buttons = screen.getAllByRole('button')
-    const activeButton = buttons.find((btn) =>
-      btn.className.includes('bg-fl-accent')
-    )
-
-    fireEvent.click(activeButton!)
+    fireEvent.click(screen.getByRole('radio', { checked: true }))
 
     expect(onChange).toHaveBeenCalledWith('en-GB')
   })
@@ -294,16 +269,9 @@ describe('TargetLanguageSelector', () => {
       />
     )
 
-    const buttons = screen.getAllByRole('button')
-    const textContent = buttons.map((b) => b.textContent).join(' ')
-
-    expect(textContent).toContain('en-US')
-    expect(textContent).toContain('en-GB')
-    expect(textContent).toContain('es-ES')
-    expect(textContent).toContain('it-IT')
-    expect(textContent).toContain('pt-PT')
-    expect(textContent).toContain('fr-FR')
-    expect(textContent).toContain('de-DE')
+    for (const code of allCodes) {
+      expect(screen.getByRole('radio', { name: code })).toBeVisible()
+    }
   })
 
   it('does not re-render filtered languages when onChange does not change', () => {
@@ -323,6 +291,6 @@ describe('TargetLanguageSelector', () => {
       />
     )
 
-    expect(screen.getAllByRole('button')).toHaveLength(2)
+    expect(screen.getAllByRole('radio')).toHaveLength(2)
   })
 })

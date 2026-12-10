@@ -407,6 +407,7 @@
     }
   },
   "common": {
+    "submissionUnknown": "Nismo mogli potvrditi rezultat. Radnja je možda već dovršena, stoga je nemoj ponavljati.",
     "yes": "Da",
     "no": "Ne",
     "loading": "Učitavanje...",
@@ -2309,7 +2310,7 @@
   },
   "whatsNew": {
     "title": "Novosti",
-    "version": "v1.14.40",
+    "version": "v1.14.45",
     "cta": "Razumijem",
     "entry1": {
       "label": "Više jezika za korištenje aplikacije FreeLingo",

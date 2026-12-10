@@ -59,6 +59,9 @@ export default function DashboardPage() {
     setTodayLessons,
   } = useProgressStore()
   const activeLanguage = useLanguageStore((s) => s.activeLanguage)
+  const languagePending = useLanguageStore(
+    (s) => s.isSwitching || s.needsRefresh
+  )
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
   const [hasPlan, setHasPlan] = useState(false)
@@ -79,19 +82,26 @@ export default function DashboardPage() {
   const [vocabularyTotal, setVocabularyTotal] = useState(0)
   const [vocabularyProgress, setVocabularyProgress] = useState(0)
   const [skipping, setSkipping] = useState(false)
+  const skipPending = useRef(false)
   const [skipError, setSkipError] = useState(false)
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (): Promise<number | null> => {
     const sequence = ++loadSequence.current
     try {
       const [progRes, planRes] = await Promise.all([
         apiFetch('/api/progress/summary'),
         apiFetch('/api/study-plan/today'),
       ])
-      if (sequence !== loadSequence.current) return
+      if (sequence !== loadSequence.current) return null
+      if (
+        (!progRes.ok && progRes.status !== 404) ||
+        (!planRes.ok && planRes.status !== 404)
+      ) {
+        throw new Error('Dashboard data could not be refreshed')
+      }
       const prog = progRes.ok ? await progRes.json() : null
       const plan = planRes.ok ? await planRes.json() : null
-      if (sequence !== loadSequence.current) return
+      if (sequence !== loadSequence.current) return null
       if (progRes.ok) {
         setProgress({
           streak: prog.current_streak ?? 0,
@@ -123,7 +133,8 @@ export default function DashboardPage() {
         setCefrLevel(plan.cefr_level ?? null)
         setPlanId(plan.plan_id ?? null)
         setCompletion(plan.completion ?? null)
-        setProgressDay(plan.progress_day ?? 0)
+        const currentProgressDay = plan.progress_day ?? 0
+        setProgressDay(currentProgressDay)
         setTotalDays(plan.total_days ?? 0)
         setPendingCount(plan.pending_count ?? 0)
         setTodayLessons(
@@ -149,8 +160,10 @@ export default function DashboardPage() {
         setTodayLessons([])
         setHasPlan(false)
       }
+      return planRes.ok ? (plan.progress_day ?? 0) : null
     } catch {
       if (sequence === loadSequence.current) setLoadError(true)
+      return null
     } finally {
       if (sequence === loadSequence.current) setLoading(false)
     }
@@ -160,6 +173,7 @@ export default function DashboardPage() {
   useEffect(() => {
     setLoading(true)
     setLoadError(false)
+    setSkipError(false)
     loadData()
     return () => {
       loadSequence.current += 1
@@ -167,14 +181,37 @@ export default function DashboardPage() {
   }, [loadData])
 
   async function skipDay() {
-    if (skipping) return
+    const language = useLanguageStore.getState()
+    if (
+      skipPending.current ||
+      language.isSwitching ||
+      language.needsRefresh ||
+      language.activeLanguage?.code !== activeLanguage?.code
+    )
+      return
+    const sequence = loadSequence.current
+    const previousDay = progressDay
+    skipPending.current = true
     setSkipping(true)
+    setSkipError(false)
+    let skipped = false
     try {
-      await apiFetch('/api/study-plan/skip-day', { method: 'POST' })
-      await loadData()
-    } catch {
-      setSkipError(true)
+      try {
+        const res = await apiFetch('/api/study-plan/skip-day', {
+          method: 'POST',
+        })
+        skipped = res.ok
+      } catch {
+        // A lost response can follow a committed skip; the reload shows the stored day.
+      }
+      if (sequence !== loadSequence.current) return
+      // Reload even after a failed response, so a committed skip is never retried on the old day.
+      const currentDay = await loadData()
+      if (currentDay !== null) {
+        setSkipError(!skipped && currentDay <= previousDay)
+      }
     } finally {
+      skipPending.current = false
       setSkipping(false)
     }
   }
@@ -193,7 +230,7 @@ export default function DashboardPage() {
             setLoading(true)
             loadData()
           }}
-          className="text-fl-accent font-mono text-xs tracking-widest uppercase underline"
+          className="fl-btn-secondary"
         >
           {tError('retry')}
         </button>
@@ -312,10 +349,8 @@ export default function DashboardPage() {
                   {t('assessmentCreatesPlan')}
                 </p>
               </div>
-              <Link href="/assessment">
-                <button className="text-fl-bg bg-fl-fg hover:bg-fl-fg/90 focus-visible:outline-fl-fg px-4 py-2 font-mono text-sm font-bold tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">
-                  {t('takeAssessmentArrow')}
-                </button>
+              <Link href="/assessment" className="fl-btn-primary">
+                {t('takeAssessmentArrow')}
               </Link>
             </div>
           ) : completion?.state === 'taken' ? (
@@ -334,16 +369,12 @@ export default function DashboardPage() {
                 </p>
               </div>
               {completion.next_level != null ? (
-                <Link href="/assessment">
-                  <button className="text-fl-bg bg-fl-fg hover:bg-fl-fg/90 focus-visible:outline-fl-fg px-4 py-2 font-mono text-sm font-bold tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">
-                    {tAssessment('retake')}
-                  </button>
+                <Link href="/assessment" className="fl-btn-primary">
+                  {tAssessment('retake')}
                 </Link>
               ) : (
-                <Link href="/plan">
-                  <button className="text-fl-bg bg-fl-fg hover:bg-fl-fg/90 focus-visible:outline-fl-fg px-4 py-2 font-mono text-sm font-bold tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">
-                    {t('goToMyPlan')}
-                  </button>
+                <Link href="/plan" className="fl-btn-primary">
+                  {t('goToMyPlan')}
                 </Link>
               )}
             </div>
@@ -358,10 +389,11 @@ export default function DashboardPage() {
                 </p>
               </div>
               {planId != null && (
-                <Link href={`/assessment/level-test?plan=${planId}`}>
-                  <button className="text-fl-bg bg-fl-fg hover:bg-fl-fg/90 focus-visible:outline-fl-fg px-4 py-2 font-mono text-sm font-bold tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">
-                    {tPlan('beginLevelTest')}
-                  </button>
+                <Link
+                  href={`/assessment/level-test?plan=${planId}`}
+                  className="fl-btn-primary"
+                >
+                  {tPlan('beginLevelTest')}
                 </Link>
               )}
             </div>
@@ -379,10 +411,11 @@ export default function DashboardPage() {
                   {nextLesson.estimatedMinutes}min
                 </p>
               </div>
-              <Link href={`/lesson/${nextLesson.id}`}>
-                <button className="text-fl-bg bg-fl-fg hover:bg-fl-fg/90 focus-visible:outline-fl-fg px-4 py-2 font-mono text-sm font-bold tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">
-                  {t('startLesson')}
-                </button>
+              <Link
+                href={`/lesson/${nextLesson.id}`}
+                className="fl-btn-primary"
+              >
+                {t('startLesson')}
               </Link>
             </div>
           ) : (
@@ -397,10 +430,8 @@ export default function DashboardPage() {
                     : t('noPendingToday')}
                 </p>
               </div>
-              <Link href="/plan">
-                <button className="text-fl-bg bg-fl-fg hover:bg-fl-fg/90 focus-visible:outline-fl-fg px-4 py-2 font-mono text-sm font-bold tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">
-                  {t('goToMyPlan')}
-                </button>
+              <Link href="/plan" className="fl-btn-primary">
+                {t('goToMyPlan')}
               </Link>
             </div>
           )}
@@ -571,16 +602,15 @@ export default function DashboardPage() {
                             {t('lessonDone')}
                           </span>
                         ) : lesson.id ? (
-                          <Link href={`/lesson/${lesson.id}`}>
-                            <button
-                              className={`text-fl-caption focus-visible:outline-fl-fg px-3 py-1 font-mono tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 ${
-                                isNext
-                                  ? 'text-fl-bg bg-fl-fg hover:bg-fl-fg/90 font-bold'
-                                  : 'text-fl-fg border-fl-border hover:border-fl-border-2 border'
-                              }`}
-                            >
-                              {t('startLesson')}
-                            </button>
+                          <Link
+                            href={`/lesson/${lesson.id}`}
+                            className={
+                              isNext
+                                ? 'fl-btn-primary fl-btn-compact'
+                                : 'fl-btn-secondary fl-btn-compact'
+                            }
+                          >
+                            {t('startLesson')}
                           </Link>
                         ) : null}
                       </div>
@@ -590,13 +620,17 @@ export default function DashboardPage() {
                 <div className="pt-1">
                   <button
                     onClick={skipDay}
-                    disabled={skipping}
-                    className="text-fl-hint text-fl-muted-3 hover:text-fl-muted-1 font-mono tracking-widest uppercase transition-colors disabled:opacity-40"
+                    disabled={skipping || languagePending}
+                    aria-busy={skipping}
+                    className="fl-btn-text"
                   >
-                    {skipping ? '...' : t('skipDay')}
+                    {t('skipDay')}
                   </button>
                   {skipError && (
-                    <p className="text-fl-error mt-1 font-mono text-xs">
+                    <p
+                      role="alert"
+                      className="text-fl-error-fg mt-1 font-mono text-xs"
+                    >
                       {tError('title')}
                     </p>
                   )}
@@ -614,10 +648,8 @@ export default function DashboardPage() {
                     : t('startWithAssessment')}
                 </p>
                 {!hasPlan && (
-                  <Link href="/assessment">
-                    <button className="text-fl-bg bg-fl-fg hover:bg-fl-fg/90 focus-visible:outline-fl-fg px-4 py-2 font-mono text-sm font-bold tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2">
-                      {t('takeAssessmentArrow')}
-                    </button>
+                  <Link href="/assessment" className="fl-btn-primary">
+                    {t('takeAssessmentArrow')}
                   </Link>
                 )}
               </div>
@@ -680,33 +712,23 @@ export default function DashboardPage() {
         {/* Quick actions */}
         <div className="flex flex-wrap gap-2">
           {hasPlan && (
-            <Link href="/plan">
-              <button className="text-fl-bg bg-fl-fg hover:bg-fl-accent/90 px-4 py-2 font-mono text-sm tracking-widest uppercase transition-colors">
-                {t('goToMyPlan')}
-              </button>
+            <Link href="/plan" className="fl-btn-primary">
+              {t('goToMyPlan')}
             </Link>
           )}
           {pendingCount > 0 && (
-            <Link href="/plan">
-              <button className="text-fl-fg border-fl-accent/50 hover:border-fl-accent border px-4 py-2 font-mono text-xs tracking-widest uppercase transition-colors">
-                {pendingCount} {t('pendingLessons')} →
-              </button>
+            <Link href="/plan" className="fl-btn-secondary">
+              {pendingCount} {t('pendingLessons')} →
             </Link>
           )}
-          <Link href="/flashcards">
-            <button className="text-fl-fg border-fl-border hover:border-fl-border-2 border px-4 py-2 font-mono text-xs tracking-widest uppercase transition-colors">
-              {tNav('flashcards')}
-            </button>
+          <Link href="/flashcards" className="fl-btn-secondary">
+            {tNav('flashcards')}
           </Link>
-          <Link href="/chat">
-            <button className="text-fl-fg border-fl-border hover:border-fl-border-2 border px-4 py-2 font-mono text-xs tracking-widest uppercase transition-colors">
-              {tNav('tutor')}
-            </button>
+          <Link href="/chat" className="fl-btn-secondary">
+            {tNav('tutor')}
           </Link>
-          <Link href="/assessment">
-            <button className="text-fl-fg border-fl-border hover:border-fl-border-2 border px-4 py-2 font-mono text-xs tracking-widest uppercase transition-colors">
-              {tNav('assessment')}
-            </button>
+          <Link href="/assessment" className="fl-btn-secondary">
+            {tNav('assessment')}
           </Link>
         </div>
       </div>

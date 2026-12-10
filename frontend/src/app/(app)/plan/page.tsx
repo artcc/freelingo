@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -149,10 +150,7 @@ function PlanLoadError({ onRetry }: { onRetry: () => void }) {
       <p role="alert" className="text-fl-muted-1">
         {t('errorMessage')}
       </p>
-      <button
-        className="border-fl-border text-fl-fg hover:bg-fl-surface-2 border px-4 py-2 text-sm"
-        onClick={onRetry}
-      >
+      <button className="fl-btn-secondary" onClick={onRetry}>
         {t('retry')}
       </button>
     </div>
@@ -539,12 +537,12 @@ function PlanContent({ language }: { language: TargetLanguage }) {
                     })}
                   </p>
                 </div>
-                <button
-                  onClick={() => router.push(`/lesson/${lesson.id}`)}
-                  className="border-fl-border text-fl-fg hover:bg-fl-surface-2 focus-visible:outline-fl-fg shrink-0 border px-4 py-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+                <Link
+                  href={`/lesson/${lesson.id}`}
+                  className="fl-btn-primary shrink-0"
                 >
                   {t('resume')}
-                </button>
+                </Link>
               </div>
             ))}
           </div>
@@ -561,7 +559,7 @@ function PlanContent({ language }: { language: TargetLanguage }) {
               {tCommon('errorMessage')}
             </p>
             <button
-              className="border-fl-border text-fl-fg hover:bg-fl-surface-2 border px-4 py-2 text-sm"
+              className="fl-btn-secondary"
               onClick={() => {
                 setUnitsLoading(true)
                 setUnitsAttempt((value) => value + 1)

@@ -18,7 +18,6 @@ import {
   type Language,
   type RequestMarketing,
 } from './marketing'
-import styles from './marketing.module.css'
 
 function MarketingWorkspace({
   userId,
@@ -75,7 +74,10 @@ function MarketingWorkspace({
       }
       checkSession()
       const response = await apiFetch(`/api/admin/marketing${path}`, {
-        signal,
+        signal:
+          signal && method === 'POST' && path.endsWith('/send')
+            ? AbortSignal.any([signal, AbortSignal.timeout(20_000)])
+            : signal,
         method,
         cache: 'no-store',
         ...(payload && {
@@ -152,7 +154,7 @@ function MarketingWorkspace({
               {t('error')}
             </p>
             <button
-              className={styles.button}
+              className="fl-btn-text"
               onClick={() => setAudienceRevision((value) => value + 1)}
             >
               {common('retry')}

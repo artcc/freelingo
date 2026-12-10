@@ -27,6 +27,7 @@ import { Pagination } from '@/components/ui/pagination'
 import { TargetLanguageText } from '@/components/TargetLanguageText'
 import { ExerciseTypeLabel } from '@/components/comprehension/ExerciseTypeLabel'
 import { QuestionExplanation } from '@/components/comprehension/QuestionExplanation'
+import { QuestionOptions } from '@/components/comprehension/QuestionOptions'
 import {
   ReviewPrompt,
   getReviewPromptDismissal,
@@ -424,10 +425,7 @@ function ReadingPage() {
           <h1 className="text-fl-fg font-mono text-sm font-bold tracking-widest uppercase">
             {t('historyTitle')}
           </h1>
-          <button
-            onClick={loadNext}
-            className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
-          >
+          <button onClick={loadNext} className="fl-btn-text">
             {t('practiceMore')}
           </button>
         </div>
@@ -447,7 +445,7 @@ function ReadingPage() {
             )}
             <button
               onClick={() => loadHistory(historyPage)}
-              className="border-fl-border text-fl-fg border px-4 py-2 text-sm"
+              className="fl-btn-secondary"
             >
               {tCommon('retry')}
             </button>
@@ -501,7 +499,7 @@ function ReadingPage() {
                     setIsReplay(true)
                     setPageState('exercise')
                   }}
-                  className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
+                  className="fl-btn-text"
                 >
                   {t('practiceAgain')}
                 </button>
@@ -640,14 +638,11 @@ function ReadingPage() {
           <button
             onClick={loadNext}
             disabled={!!freemiumExhausted}
-            className="border-fl-border bg-fl-surface text-fl-fg hover:bg-fl-surface-2 flex-1 border py-3 font-mono text-sm tracking-widest uppercase transition-colors disabled:cursor-not-allowed disabled:opacity-50"
+            className="fl-btn-primary flex-1"
           >
             {t('nextExercise')}
           </button>
-          <button
-            onClick={() => loadHistory(0)}
-            className="border-fl-border bg-fl-surface text-fl-muted-2 hover:text-fl-fg hover:bg-fl-surface-2 border px-4 py-3 font-mono text-xs tracking-widest uppercase transition-colors"
-          >
+          <button onClick={() => loadHistory(0)} className="fl-btn-secondary">
             {t('viewHistory')}
           </button>
         </div>
@@ -678,10 +673,7 @@ function ReadingPage() {
           <h1 className="text-fl-fg font-mono text-sm font-bold tracking-widest uppercase">
             {t('title')}
           </h1>
-          <button
-            onClick={() => loadHistory(0)}
-            className="text-fl-muted-2 hover:text-fl-fg font-mono text-xs tracking-widest uppercase transition-colors"
-          >
+          <button onClick={() => loadHistory(0)} className="fl-btn-text">
             {t('history')}
           </button>
         </div>
@@ -702,7 +694,7 @@ function ReadingPage() {
             </p>
             <button
               onClick={needsContext ? loadNext : () => generate()}
-              className="border-fl-border bg-fl-surface text-fl-fg hover:bg-fl-surface-2 border px-8 py-3 font-mono text-sm tracking-widest uppercase transition-colors"
+              className={needsContext ? 'fl-btn-secondary' : 'fl-btn-primary'}
             >
               {needsContext ? tCommon('retry') : t('generate')}
             </button>
@@ -729,10 +721,7 @@ function ReadingPage() {
             {exercise.topic}
           </p>
         </div>
-        <button
-          onClick={() => loadHistory(0)}
-          className="text-fl-muted-2 hover:text-fl-fg shrink-0 font-mono text-xs tracking-widest uppercase transition-colors"
-        >
+        <button onClick={() => loadHistory(0)} className="fl-btn-text shrink-0">
           {t('history')}
         </button>
       </div>
@@ -778,52 +767,20 @@ function ReadingPage() {
           </p>
           <div className="space-y-4">
             {exercise.questions.map((q) => (
-              <div
+              <QuestionOptions
                 key={q.index}
-                className="border-fl-border bg-fl-surface border p-4"
-              >
-                <TargetLanguageText
-                  as="p"
-                  languageCode={exercise.target_language}
-                  onPointerUp={() =>
-                    handleTextSelection(q.question, exercise.level)
-                  }
-                  className="text-fl-fg word-selectable mb-3 cursor-text select-text"
-                >
-                  {q.index + 1}. {q.question}
-                </TargetLanguageText>
-                <div className="space-y-2">
-                  {Object.entries(q.options).map(([k, v]) => {
-                    const selected = answers[String(q.index)] === k
-                    return (
-                      <button
-                        key={k}
-                        onClick={() => {
-                          startAnalytics(exercise.id, exerciseContext, isReplay)
-                          setAnswers((prev) => ({
-                            ...prev,
-                            [String(q.index)]: k,
-                          }))
-                        }}
-                        className={`w-full border px-3 py-2 text-left transition-colors ${
-                          selected
-                            ? 'border-fl-accent text-fl-fg bg-fl-surface-2'
-                            : 'border-fl-border text-fl-muted-1 hover:border-fl-muted-2 hover:text-fl-fg'
-                        }`}
-                      >
-                        <span className="text-fl-label font-mono font-bold">
-                          {k}.
-                        </span>{' '}
-                        <TargetLanguageText
-                          languageCode={exercise.target_language}
-                        >
-                          {v}
-                        </TargetLanguageText>
-                      </button>
-                    )
-                  })}
-                </div>
-              </div>
+                question={q}
+                targetLanguage={exercise.target_language}
+                answer={answers[String(q.index)]}
+                disabled={submitting}
+                onSelectText={() =>
+                  handleTextSelection(q.question, exercise.level)
+                }
+                onSelect={(answer) => {
+                  startAnalytics(exercise.id, exerciseContext, isReplay)
+                  setAnswers((prev) => ({ ...prev, [String(q.index)]: answer }))
+                }}
+              />
             ))}
           </div>
 
@@ -835,10 +792,11 @@ function ReadingPage() {
 
           <button
             onClick={handleSubmit}
+            aria-busy={submitting}
             disabled={!allAnswered || submitting || !!freemiumExhausted}
-            className="border-fl-border bg-fl-fg text-fl-bg hover:bg-fl-fg/90 focus-visible:outline-fl-fg mt-4 w-full border py-3 font-mono text-sm font-bold tracking-widest uppercase transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-40"
+            className="fl-btn-primary mt-4 w-full"
           >
-            {submitting ? '...' : t('submit')}
+            {submitting ? tCommon('checking') : t('submit')}
           </button>
         </div>
       </div>

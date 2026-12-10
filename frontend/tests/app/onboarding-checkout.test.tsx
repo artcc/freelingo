@@ -146,7 +146,7 @@ describe('onboarding purchase intent', () => {
 
     await act(async () => finishRestore())
     expect(fetchLanguages).toHaveBeenCalledWith(expect.any(AbortSignal))
-    expect(screen.getByRole('button', { name: /en-GB/ })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /en-GB/ })).toBeInTheDocument()
     await completeGoals()
     expect(apiFetch).toHaveBeenCalledWith(
       '/api/auth/me',
@@ -161,7 +161,7 @@ describe('onboarding purchase intent', () => {
 
   it('restores a missing token before saving onboarding preferences', async () => {
     render(<OnboardingPage />)
-    await screen.findByRole('button', { name: /en-GB/ })
+    await screen.findByRole('radio', { name: /en-GB/ })
     useAuthStore.setState({ accessToken: null })
     restoreAccessToken.mockImplementationOnce(async () => {
       expect(apiFetch).not.toHaveBeenCalled()
@@ -214,7 +214,7 @@ describe('onboarding purchase intent', () => {
 
     await act(async () => fireEvent.click(retry))
     expect(screen.queryByRole('button', { name: 'retry' })).toBeNull()
-    expect(screen.getByRole('button', { name: /en-GB/ })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /en-GB/ })).toBeInTheDocument()
   })
 
   it('finishes a successful language retry and replaces an unavailable default language', async () => {
@@ -230,7 +230,7 @@ describe('onboarding purchase intent', () => {
 
     await act(async () => fireEvent.click(retry))
     expect(screen.queryByRole('button', { name: 'retry' })).toBeNull()
-    expect(screen.getByRole('button', { name: /fr-FR/ })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /fr-FR/ })).toBeInTheDocument()
     await completeGoals()
     expect(JSON.parse(apiFetch.mock.calls[0][1].body)).toEqual({
       target_language: 'fr-FR',
@@ -275,7 +275,7 @@ describe('onboarding purchase intent', () => {
       finishLanguages(true)
     })
     expect(next).toBeEnabled()
-    expect(screen.getByRole('button', { name: /fr-FR/ })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /fr-FR/ })).toBeInTheDocument()
     await completeGoals()
     expect(JSON.parse(apiFetch.mock.calls[0][1].body).target_language).toBe(
       'fr-FR'

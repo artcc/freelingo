@@ -259,9 +259,9 @@ function AdminReviewsContent() {
           <button
             type="button"
             onClick={clearFilters}
-            className="border-fl-border text-fl-label text-fl-muted-2 hover:text-fl-fg flex items-center justify-center gap-2 border px-4 py-2 font-mono tracking-widest uppercase"
+            className="fl-btn-secondary"
           >
-            <FilterX className="size-3.5" /> {t('clear')}
+            <FilterX className="size-4" aria-hidden="true" /> {t('clear')}
           </button>
         </div>
       </AdminPanel>
@@ -272,7 +272,7 @@ function AdminReviewsContent() {
           <button
             onClick={() => loadReviews(page, approvalFilter, ratingFilter)}
             disabled={loading}
-            className="ml-3 underline disabled:opacity-50"
+            className="fl-btn-text ml-3"
           >
             {tCommon('retry')}
           </button>
@@ -306,7 +306,10 @@ function AdminReviewsContent() {
               >
                 <div className="min-w-0 space-y-3">
                   <div className="flex flex-wrap items-center gap-2">
-                    <h2 className="text-fl-fg font-sans text-sm font-semibold tracking-tight">
+                    <h2
+                      id={`review-author-${review.id}`}
+                      className="text-fl-fg font-sans text-sm font-semibold tracking-tight"
+                    >
                       {review.user_display_name}
                     </h2>
                     <AdminBadge
@@ -340,10 +343,14 @@ function AdminReviewsContent() {
                     disabled={
                       loading || savingId !== null || deletingId !== null
                     }
-                    className="border-fl-border text-fl-label text-fl-muted-1 hover:text-fl-fg flex items-center gap-2 border px-3 py-2 font-mono tracking-widest uppercase disabled:opacity-60"
+                    className="fl-btn-secondary fl-btn-compact"
+                    aria-busy={savingId === review.id}
                   >
                     {savingId === review.id ? (
-                      <Loader2 className="size-3.5 animate-spin" />
+                      <Loader2
+                        className="size-4 animate-spin"
+                        aria-hidden="true"
+                      />
                     ) : null}
                     {review.is_approved ? t('unapprove') : t('approve')}
                   </button>
@@ -353,9 +360,11 @@ function AdminReviewsContent() {
                     disabled={
                       loading || savingId !== null || deletingId !== null
                     }
-                    className="border-fl-error/30 text-fl-error-fg text-fl-label hover:bg-fl-error/10 flex items-center gap-2 border px-3 py-2 font-mono tracking-widest uppercase disabled:opacity-60"
+                    className="fl-btn-danger-outline fl-btn-compact"
+                    aria-describedby={`review-author-${review.id}`}
                   >
-                    <Trash2 className="size-3.5" /> {t('delete')}
+                    <Trash2 className="size-4" aria-hidden="true" />{' '}
+                    {t('delete')}
                   </button>
                 </div>
               </article>

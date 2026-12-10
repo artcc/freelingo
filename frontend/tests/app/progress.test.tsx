@@ -143,7 +143,7 @@ describe('progress page', () => {
     ).not.toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(
-      screen.getByRole('button', { name: messages.plan.startAssessment })
+      screen.getByRole('link', { name: messages.plan.startAssessment })
     ).toBeInTheDocument()
   })
 

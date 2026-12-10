@@ -128,7 +128,7 @@ function deferred<T>() {
 function answerExercise() {
   for (let index = 0; index < 5; index += 1) {
     fireEvent.click(
-      screen.getByRole('button', { name: new RegExp(`Answer ${index}`) })
+      screen.getByRole('radio', { name: new RegExp(`Answer ${index}`) })
     )
   }
 }
@@ -391,6 +391,7 @@ describe.each([
   })
 
   it('keeps the full material available and offers question help only after submission', async () => {
+    localStorage.removeItem('freelingo:reviewPromptDismissed')
     useAuthStore.setState({
       user: {
         id: 1,
@@ -436,9 +437,16 @@ describe.each([
     if (feature === 'listening') {
       expect(screen.queryByText('A new passage.')).not.toBeInTheDocument()
     }
+    const alternative = screen.getByRole('radio', { name: /Other 0/ })
+    fireEvent.click(alternative)
+    expect(alternative).toBeChecked()
+    expect(screen.getByRole('button', { name: 'submit' })).toBeDisabled()
     answerExercise()
+    expect(alternative).not.toBeChecked()
+    expect(screen.getAllByRole('radio', { checked: true })).toHaveLength(5)
     fireEvent.click(screen.getByRole('button', { name: 'submit' }))
     await screen.findByText('resultsLabel')
+    fireEvent.click(await screen.findByRole('button', { name: 'closeLabel' }))
     expect(screen.getByText('A new passage.')).toBeVisible()
     expect(screen.getByText('A new passage.')).toHaveAttribute('lang', 'en-GB')
     if (feature === 'listening') {
@@ -486,7 +494,7 @@ describe.each([
           id="first-answer"
           onRender={() => {
             // Interact with the committed UI before its passive effects run.
-            const button = screen.queryByRole('button', { name: /Answer 0/ })
+            const button = screen.queryByRole('radio', { name: /Answer 0/ })
             if (!button || answered) return
             answered = true
             button.click()
@@ -885,8 +893,10 @@ describe.each([
     expect(
       screen.queryByRole('button', { name: 'history' })
     ).not.toBeInTheDocument()
-    fireEvent.click(screen.getByRole('button', { name: 'startAssessment' }))
-    expect(push).toHaveBeenCalledWith('/assessment')
+    expect(screen.getByRole('link', { name: 'startAssessment' })).toHaveAttribute(
+      'href',
+      '/assessment'
+    )
 
     act(() =>
       useLanguageStore.setState({ userLanguages: languages().languages })
@@ -1099,8 +1109,8 @@ describe.each([
         expect(screen.getByRole('button', { name: 'submit' })).toBeEnabled()
       }
       for (let index = 0; index < 5; index += 1) {
-        expect(screen.getByRole('button', { name: new RegExp(`Answer ${index}`) }))
-          .toHaveClass('border-fl-accent')
+        expect(screen.getByRole('radio', { name: new RegExp(`Answer ${index}`) }))
+          .toBeChecked()
       }
       expect(screen.getByRole('button', { name: 'history' })).toBeEnabled()
       expect(screen.queryByText('resultsLabel')).not.toBeInTheDocument()
@@ -1415,16 +1425,15 @@ describe.each([
       act(() => {
         switching = useLanguageStore.getState().switchLanguage('es-ES')
       })
-      const submittingLabel = feature === 'reading' ? '...' : 'checking'
       expect(
-        screen.getByRole('button', { name: submittingLabel })
+        screen.getByRole('button', { name: 'checking' })
       ).toBeDisabled()
       expect(attemptSignal?.aborted).not.toBe(true)
       if (timing === 'during') {
         await act(async () => attemptBody.resolve(result))
         expect(screen.queryByText('resultsLabel')).not.toBeInTheDocument()
         expect(
-          screen.getByRole('button', { name: submittingLabel })
+          screen.getByRole('button', { name: 'checking' })
         ).toBeDisabled()
       }
       await act(async () => {
@@ -1433,9 +1442,9 @@ describe.each([
       })
       if (timing === 'after') {
         expect(
-          screen.getByRole('button', { name: submittingLabel })
+          screen.getByRole('button', { name: 'checking' })
         ).toBeDisabled()
-        fireEvent.click(screen.getByRole('button', { name: submittingLabel }))
+        fireEvent.click(screen.getByRole('button', { name: 'checking' }))
         expect(persisted).toBe(1)
         await act(async () => attemptBody.resolve(result))
       }
@@ -1553,7 +1562,7 @@ describe.each([
       expect(screen.queryByText('errorSubmit')).not.toBeInTheDocument()
       expect(
         screen.getByRole('button', {
-          name: feature === 'reading' ? '...' : 'checking',
+          name: 'checking',
         })
       ).toBeDisabled()
       await act(async () => attempts[1].resolve(json(result)))
@@ -1752,7 +1761,7 @@ describe.each([
       }
       for (let index = 0; index < 5; index += 1) {
         fireEvent.click(
-          screen.getByRole('button', { name: new RegExp(`Answer ${index}`) })
+          screen.getByRole('radio', { name: new RegExp(`Answer ${index}`) })
         )
       }
       fireEvent.click(screen.getByRole('button', { name: 'submit' }))
@@ -1832,15 +1841,13 @@ describe.each([
           await screen.findByRole('button', { name: 'practiceAgain' })
         )
       }
-      fireEvent.click(screen.getByRole('button', { name: /Answer 0/ }))
+      fireEvent.click(screen.getByRole('radio', { name: /Answer 0/ }))
       let switching: Promise<boolean> = Promise.resolve(true)
       act(() => {
         switching = useLanguageStore.getState().switchLanguage('es-ES')
       })
       expect(useLanguageStore.getState().isSwitching).toBe(true)
-      expect(screen.getByRole('button', { name: /Answer 0/ })).toHaveClass(
-        'border-fl-accent'
-      )
+      expect(screen.getByRole('radio', { name: /Answer 0/ })).toBeChecked()
       expect(screen.queryByRole('status')).not.toBeInTheDocument()
       await act(async () => {
         rejectSwitch(json({ detail: 'Language not available' }, 422))
@@ -1848,12 +1855,10 @@ describe.each([
       })
       expect(useLanguageStore.getState().needsRefresh).toBe(false)
       expect(lookups()).toHaveLength(1)
-      expect(screen.getByRole('button', { name: /Answer 0/ })).toHaveClass(
-        'border-fl-accent'
-      )
+      expect(screen.getByRole('radio', { name: /Answer 0/ })).toBeChecked()
       for (let index = 1; index < 5; index += 1) {
         fireEvent.click(
-          screen.getByRole('button', { name: new RegExp(`Answer ${index}`) })
+          screen.getByRole('radio', { name: new RegExp(`Answer ${index}`) })
         )
       }
       fireEvent.click(screen.getByRole('button', { name: 'submit' }))

@@ -21,9 +21,6 @@ import {
   type GameMode,
 } from '@/lib/detective'
 
-const button =
-  'border-fl-border hover:border-fl-border-2 text-fl-fg border px-4 py-2 text-sm disabled:opacity-40'
-
 export function GameCatalog({
   gameType,
 }: {
@@ -299,7 +296,7 @@ export function GameCatalog({
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-6 font-sans">
-      <Link href="/games" className="text-fl-muted-2 text-sm">
+      <Link href="/games" className="fl-btn-text">
         ← {common('back')}
       </Link>
       <header className="border-fl-border bg-fl-surface space-y-3 border p-6">
@@ -319,7 +316,10 @@ export function GameCatalog({
       {error && (
         <div role="alert" className="text-fl-error-fg space-y-3">
           <p>{error}</p>
-          <button className={button} onClick={() => setRetry((n) => n + 1)}>
+          <button
+            className="fl-btn-secondary"
+            onClick={() => setRetry((n) => n + 1)}
+          >
             {common('retry')}
           </button>
         </div>
@@ -355,7 +355,7 @@ export function GameCatalog({
                   </p>
                 )}
                 <button
-                  className={button}
+                  className="fl-btn-primary"
                   disabled={
                     busy ||
                     paywall ||

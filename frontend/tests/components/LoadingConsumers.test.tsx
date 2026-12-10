@@ -1,4 +1,12 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import {
+  act,
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { UsageLimitsSection } from '@/components/settings/UsageLimitsSection'
 import { StudyLanguagesSection as MyLanguagesPage } from '@/components/settings/StudyLanguagesSection'
@@ -8,10 +16,15 @@ import { useAuthStore } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
 import { useLanguageStore } from '@/store/language'
 
-const mocks = vi.hoisted(() => ({ apiFetch: vi.fn(), subscription: vi.fn() }))
+const mocks = vi.hoisted(() => ({
+  apiFetch: vi.fn(),
+  subscription: vi.fn(),
+  push: vi.fn(),
+}))
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({}),
+  useRouter: () => ({ push: mocks.push }),
   usePathname: () => '/settings/studies',
+  useSearchParams: () => new URLSearchParams(window.location.search),
 }))
 vi.mock('@/lib/api', () => ({
   apiFetch: mocks.apiFetch,
@@ -144,6 +157,224 @@ describe('Usage limits loading', () => {
 })
 
 describe('Language settings loading', () => {
+  function seedLanguages() {
+    useLanguageStore.setState({
+      userLanguages: [
+        {
+          target_language: 'en-GB',
+          is_active: true,
+          plan: null,
+          progress: null,
+        },
+        {
+          target_language: 'es-ES',
+          is_active: false,
+          plan: null,
+          progress: null,
+        },
+      ],
+      availableLanguageCodes: ['en-GB', 'es-ES', 'fr-FR'],
+    })
+  }
+
+  it.each([true, false])(
+    'opens the linked add form only if a language is available (%s)',
+    async (available) => {
+      seedLanguages()
+      if (!available)
+        useLanguageStore.setState({ availableLanguageCodes: ['es-ES'] })
+      const lookup = deferred<boolean>()
+      const addLanguage = vi.fn()
+      useLanguageStore.setState({
+        fetchLanguages: () => lookup.promise,
+        addLanguage,
+      })
+      const previousUrl = window.location.href
+      try {
+        window.history.replaceState(
+          null,
+          '',
+          '/settings/studies?addLanguage=1#languages'
+        )
+        const view = render(<MyLanguagesPage />)
+        expect(screen.queryByRole('dialog')).toBeNull()
+        await act(async () => lookup.resolve(true))
+        if (available) {
+          const dialog = within(screen.getByRole('dialog'))
+          const french = dialog.getByRole('radio', { name: 'fr-FR' })
+          expect(french).not.toBeChecked()
+          fireEvent.click(french)
+          expect(french).toBeChecked()
+          fireEvent.click(dialog.getByRole('button', { name: 'cancel' }))
+
+          window.history.pushState(
+            null,
+            '',
+            '/settings/studies?addLanguage=1#languages'
+          )
+          view.rerender(<MyLanguagesPage />)
+          const reopened = within(await screen.findByRole('dialog'))
+          expect(
+            reopened.getByRole('radio', { name: 'fr-FR' })
+          ).not.toBeChecked()
+          fireEvent.click(reopened.getByRole('button', { name: 'cancel' }))
+        }
+        expect(screen.queryByRole('dialog')).toBeNull()
+        expect(window.location.search).toBe('')
+        expect(window.location.hash).toBe('#languages')
+        expect(addLanguage).not.toHaveBeenCalled()
+      } finally {
+        window.history.replaceState(null, '', previousUrl)
+      }
+    }
+  )
+
+  it('locks all mutations for stale snapshots but still allows refreshing', async () => {
+    seedLanguages()
+    render(<MyLanguagesPage />)
+    const remove = await screen.findByRole('button', {
+      name: /removeLanguage: es-ES/,
+    })
+    expect(screen.getByRole('link', { name: /viewDetails/ })).toHaveAttribute(
+      'href',
+      '/plan'
+    )
+    act(() => useLanguageStore.setState({ needsRefresh: true }))
+    expect(remove).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'switchTo' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /addLanguage/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'retry' })).toBeEnabled()
+    act(() =>
+      useLanguageStore.setState({ needsRefresh: false, isSwitching: true })
+    )
+    expect(remove).toBeDisabled()
+    expect(screen.getByRole('button', { name: /addLanguage/ })).toBeDisabled()
+  })
+
+  it('requires a destructive confirmation and prevents repeated deletion', async () => {
+    seedLanguages()
+    const deletion = deferred<boolean>()
+    const removeLanguage = vi.fn(() => deletion.promise)
+    useLanguageStore.setState({ removeLanguage })
+    render(<MyLanguagesPage />)
+    fireEvent.click(
+      await screen.findByRole('button', { name: /removeLanguage: es-ES/ })
+    )
+    const dialog = within(screen.getByRole('alertdialog'))
+    const confirm = dialog.getByRole('button', { name: 'removeConfirmButton' })
+    const cancel = dialog.getByRole('button', { name: 'cancel' })
+    await waitFor(() => expect(cancel).toHaveFocus())
+    expect(confirm).toHaveClass('fl-btn-danger')
+    expect(removeLanguage).not.toHaveBeenCalled()
+    fireEvent.click(confirm)
+    expect(confirm).toBeDisabled()
+    expect(cancel).toBeDisabled()
+    fireEvent.click(confirm)
+    expect(removeLanguage).toHaveBeenCalledExactlyOnceWith('es-ES')
+    await act(async () => deletion.resolve(true))
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+  })
+
+  it('locks the selected language and cancellation while adding, then opens Assessment even if reconciliation is pending', async () => {
+    seedLanguages()
+    const addition = deferred<boolean>()
+    const addLanguage = vi.fn(() => addition.promise)
+    useLanguageStore.setState({ addLanguage })
+    render(<MyLanguagesPage />)
+    fireEvent.click(await screen.findByRole('button', { name: /addLanguage/ }))
+    const dialog = within(screen.getByRole('dialog'))
+    const option = dialog.getByRole('radio', { name: 'fr-FR' })
+    fireEvent.click(option)
+    const confirm = dialog.getByRole('button', { name: 'addLanguage' })
+    fireEvent.click(confirm)
+    expect(option).toBeDisabled()
+    expect(confirm).toBeDisabled()
+    expect(dialog.getByRole('button', { name: 'cancel' })).toBeDisabled()
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    fireEvent.click(confirm)
+    expect(addLanguage).toHaveBeenCalledExactlyOnceWith('fr-FR')
+    await act(async () => {
+      useLanguageStore.setState({ needsRefresh: true })
+      addition.resolve(true)
+    })
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByRole('button', { name: /addLanguage/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'retry' })).toBeEnabled()
+    expect(mocks.push).toHaveBeenCalledWith('/assessment')
+  })
+
+  it('keeps the selection and allows another submission after a definite rejection', async () => {
+    seedLanguages()
+    const addLanguage = vi
+      .fn()
+      .mockResolvedValueOnce(false)
+      .mockResolvedValueOnce(true)
+    useLanguageStore.setState({ addLanguage })
+    render(<MyLanguagesPage />)
+    fireEvent.click(await screen.findByRole('button', { name: /addLanguage/ }))
+    const dialog = within(
+      screen.getByRole('dialog', { name: 'selectLanguage' })
+    )
+    const option = dialog.getByRole('radio', { name: 'fr-FR' })
+    fireEvent.click(option)
+    fireEvent.click(dialog.getByRole('button', { name: 'addLanguage' }))
+    expect(await dialog.findByRole('alert')).toHaveTextContent('errorMessage')
+    expect(option).toBeChecked()
+    expect(mocks.push).not.toHaveBeenCalled()
+    fireEvent.click(dialog.getByRole('button', { name: 'retry' }))
+    await waitFor(() => expect(mocks.push).toHaveBeenCalledWith('/assessment'))
+    expect(addLanguage.mock.calls).toEqual([['fr-FR'], ['fr-FR']])
+  })
+
+  it.each(['fr-FR', 'en-GB'])(
+    'retries an uncertain addition through GET and checks the recovered active language (%s)',
+    async (activeCode) => {
+      const { addLanguage, fetchLanguages } = useLanguageStore.getInitialState()
+      useLanguageStore.setState({ addLanguage, fetchLanguages })
+      const summary = (code: string) =>
+        json({
+          languages: [{ target_language: code, is_active: true }],
+          all_supported_languages: ['en-GB', 'fr-FR'],
+        })
+      mocks.apiFetch
+        .mockResolvedValueOnce(summary('en-GB'))
+        .mockRejectedValueOnce(new Error('lost POST response'))
+        .mockRejectedValueOnce(new Error('summary unavailable'))
+        .mockResolvedValueOnce(summary(activeCode))
+
+      render(<MyLanguagesPage />)
+      fireEvent.click(
+        await screen.findByRole('button', { name: /addLanguage/ })
+      )
+      const dialog = within(
+        screen.getByRole('dialog', { name: 'selectLanguage' })
+      )
+      const option = dialog.getByRole('radio', { name: 'fr-FR' })
+      fireEvent.click(option)
+      fireEvent.click(dialog.getByRole('button', { name: 'addLanguage' }))
+      expect(await dialog.findByRole('alert')).toHaveTextContent('errorMessage')
+      expect(option).toBeChecked()
+      expect(option).toBeDisabled()
+      expect(mocks.push).not.toHaveBeenCalled()
+      await act(async () => {
+        fireEvent.click(dialog.getByRole('button', { name: 'retry' }))
+      })
+      const methods = mocks.apiFetch.mock.calls.map(
+        ([, init]) => init.method ?? 'GET'
+      )
+      expect(methods).toEqual(['GET', 'POST', 'GET', 'GET'])
+      if (activeCode === 'fr-FR') {
+        expect(mocks.push).toHaveBeenCalledWith('/assessment')
+      } else {
+        expect(mocks.push).not.toHaveBeenCalled()
+        expect(dialog.getByRole('alert')).toBeVisible()
+        expect(option).toBeChecked()
+        expect(option).toBeEnabled()
+      }
+    }
+  )
+
   it('keeps the heading and navigation visible and distinguishes a failed read from an empty account', async () => {
     const fetchLanguages = vi
       .fn()

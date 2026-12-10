@@ -26,7 +26,7 @@ export function LessonVoicePracticeButton({
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="border-fl-border text-fl-fg hover:bg-fl-surface-2 inline-flex items-center justify-center gap-2 border px-4 py-3 font-sans text-sm transition-colors"
+        className="fl-btn-secondary"
       >
         <Mic className="size-4 shrink-0" aria-hidden="true" />
         {t('action')}

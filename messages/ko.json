@@ -407,6 +407,7 @@
     }
   },
   "common": {
+    "submissionUnknown": "결과를 확인할 수 없어요. 작업이 이미 완료되었을 수 있으니 반복하지 마세요.",
     "yes": "예",
     "no": "아니요",
     "loading": "불러오는 중...",
@@ -2309,7 +2310,7 @@
   },
   "whatsNew": {
     "title": "새로운 소식",
-    "version": "v1.14.40",
+    "version": "v1.14.45",
     "cta": "확인",
     "entry1": {
       "label": "FreeLingo에서 사용할 수 있는 언어가 늘었어요",

@@ -402,6 +402,43 @@ describe('chat memory stream', () => {
     }
   )
 
+  it('shows failed deletion inside the dialog and retries without switching chats', async () => {
+    const retry = deferred<Response>()
+    const remove = vi
+      .fn()
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockReturnValueOnce(retry.promise)
+    mocks.apiFetch.mockImplementation((path: string, options?: RequestInit) => {
+      if (options?.method === 'DELETE') return remove(path)
+      if (path === '/api/chat/conversations') {
+        const remaining = remove.mock.calls.length === 2 ? [conversations[0]] : conversations
+        return Promise.resolve(jsonResponse(remaining))
+      }
+      return Promise.resolve(historyResponse('Keep A'))
+    })
+    render(<ChatPage />)
+    const deleteB = await screen.findByRole('button', {
+      name: 'deleteTitle: Conversation B',
+    })
+    fireEvent.click(deleteB)
+    const dialog = within(screen.getByRole('alertdialog'))
+    const confirm = dialog.getByRole('button', { name: 'deleteConfirm' })
+    fireEvent.click(confirm)
+    expect(await dialog.findByRole('alert')).toHaveTextContent('errorMessage')
+    fireEvent.click(confirm)
+    expect(dialog.queryByRole('alert')).not.toBeInTheDocument()
+    expect(confirm).toBeDisabled()
+    fireEvent.click(confirm)
+    await act(async () => retry.resolve(new Response(null, { status: 204 })))
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+    expect(deleteB).not.toBeInTheDocument()
+    expect(screen.getByText('Keep A')).toBeVisible()
+    expect(remove.mock.calls).toEqual([
+      ['/api/chat/conversations/8'],
+      ['/api/chat/conversations/8'],
+    ])
+  })
+
   it('deleting A cancels its history and cannot override a newer B selection', async () => {
     const a = deferred<Response>()
     const deletion = deferred<Response>()
@@ -416,15 +453,22 @@ describe('chat memory stream', () => {
       return Promise.resolve(historyResponse('Keep B'))
     })
     render(<ChatPage />)
-    await screen.findByText('Conversation B')
-    fireEvent.click(screen.getAllByRole('button', { name: 'deleteConfirm' })[0])
+    const openB = await screen.findByRole('button', { name: 'Conversation B' })
+    const openA = screen.getByRole('button', { name: 'Conversation A' })
+    const deleteA = screen.getByRole('button', {
+      name: 'deleteTitle: Conversation A',
+    })
+    expect(openA).toHaveAttribute('aria-current', 'true')
+    expect(openA.parentElement).toBe(deleteA.parentElement)
+    fireEvent.click(deleteA)
     fireEvent.click(
       within(screen.getByRole('alertdialog')).getByRole('button', {
         name: 'deleteConfirm',
       })
     )
-    fireEvent.click(screen.getByText('Conversation B'))
+    fireEvent.click(openB)
     await screen.findByText('Keep B')
+    expect(openB).toHaveAttribute('aria-current', 'true')
     await act(async () => {
       deleted = true
       deletion.resolve(new Response(null, { status: 204 }))

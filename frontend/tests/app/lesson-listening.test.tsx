@@ -114,9 +114,9 @@ async function openLesson() {
   return view
 }
 
-async function click(name: string) {
+async function click(name: string, role: 'button' | 'radio' = 'button') {
   await act(async () => {
-    fireEvent.click(screen.getByRole('button', { name }))
+    fireEvent.click(screen.getByRole(role, { name }))
   })
 }
 
@@ -152,6 +152,14 @@ afterEach(() => {
 })
 
 describe('Lesson listening exercises', () => {
+  it('links to the study plan when the lesson cannot be loaded', async () => {
+    mocks.apiFetch.mockImplementation((url: string) =>
+      url === '/api/lessons/1' ? Promise.resolve(json({}, 503)) : request(url)
+    )
+    await openLesson()
+    expect(screen.getByRole('link', { name: 'backToPlan' })).toHaveAttribute('href', '/plan')
+  })
+
   it('completes a resource-owned lesson after a game invalidates language progress', async () => {
     saved = detail([exercise({ score: 1, user_answer: 'À midi', feedback: 'Bravo !' })])
     useProgressStore.setState({ completedToday: [] })
@@ -265,15 +273,14 @@ describe('Lesson listening exercises', () => {
     )
     expect(screen.getByText('À midi')).toHaveAttribute('lang', 'fr-FR')
     expect(screen.getByText('À minuit')).toHaveAttribute('lang', 'fr-FR')
+    expect(screen.getByRole('radiogroup', { name: 'Quand le train arrive-t-il ?' }))
+      .toContainElement(screen.getByRole('radio', { name: 'À midi' }))
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
     expect(
       screen.queryByText('Le train arrive à midi.')
     ).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'submitAnswer' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'À midi' })).toHaveAttribute(
-      'aria-pressed',
-      'false'
-    )
+    expect(screen.getByRole('radio', { name: 'À midi' })).not.toBeChecked()
     await click('listen')
     expect(mocks.apiFetch).toHaveBeenCalledWith(
       '/api/tts',
@@ -285,15 +292,10 @@ describe('Lesson listening exercises', () => {
         }),
       })
     )
-    await click('À midi')
-    expect(screen.getByRole('button', { name: 'À midi' })).toHaveAttribute(
-      'aria-pressed',
-      'true'
-    )
-    expect(screen.getByRole('button', { name: 'À minuit' })).toHaveAttribute(
-      'aria-pressed',
-      'false'
-    )
+    await click('À midi', 'radio')
+    expect(screen.getByRole('radio', { name: 'À midi' })).toBeChecked()
+    expect(screen.getByRole('radio', { name: 'À minuit' })).not.toBeChecked()
+    expect(mocks.apiFetch.mock.calls.some(([url]) => url.endsWith('/answer'))).toBe(false)
     await click('submitAnswer')
     expect(mocks.apiFetch).toHaveBeenCalledWith(
       '/api/lessons/exercises/10/answer',
@@ -306,7 +308,7 @@ describe('Lesson listening exercises', () => {
       'fr-FR'
     )
     expect(screen.getByText('100%')).toBeVisible()
-    expect(screen.getByRole('button', { name: /À midi/ })).toBeDisabled()
+    expect(screen.getByRole('radio', { name: /À midi/ })).toBeDisabled()
   })
 
   it.each([409, 422, 503])(
@@ -318,7 +320,7 @@ describe('Lesson listening exercises', () => {
           : request(url)
       )
       await openLesson()
-      await click('À midi')
+      await click('À midi', 'radio')
       await click('submitAnswer')
       expect(screen.getByText('title')).toBeVisible()
       expect(screen.queryByText(/\d+%/)).not.toBeInTheDocument()
@@ -329,7 +331,7 @@ describe('Lesson listening exercises', () => {
       expect(
         screen.getByRole('button', { name: 'regenerateExercise' })
       ).toBeEnabled()
-      expect(screen.getByRole('button', { name: 'À minuit' })).toBeEnabled()
+      expect(screen.getByRole('radio', { name: 'À minuit' })).toBeEnabled()
     }
   )
 
@@ -345,7 +347,7 @@ describe('Lesson listening exercises', () => {
         body: JSON.stringify({ text, study_plan_id: 42 }),
       })
     )
-    await click('À midi')
+    await click('À midi', 'radio')
     await click('submitAnswer')
     expect(screen.getByText('100%')).toBeVisible()
   })
@@ -356,10 +358,10 @@ describe('Lesson listening exercises', () => {
       url.endsWith('/answer') ? pending.promise : request(url)
     )
     await openLesson()
-    await click('À midi')
+    await click('À midi', 'radio')
     await click('submitAnswer')
     expect(screen.getByRole('button', { name: 'checking' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'À minuit' })).toBeDisabled()
+    expect(screen.getByRole('radio', { name: 'À minuit' })).toBeDisabled()
     expect(
       screen.getByRole('button', { name: 'regenerateExercise' })
     ).toBeDisabled()
@@ -394,7 +396,7 @@ describe('Lesson listening exercises', () => {
         screen.getByRole('button', { name: 'regenerateExercise' })
       ).toBeEnabled()
       expect(
-        screen.queryByRole('button', { name: 'À midi' })
+        screen.queryByRole('radio', { name: 'À midi' })
       ).not.toBeInTheDocument()
       expect(
         mocks.apiFetch.mock.calls.some(([url]) => url.endsWith('/answer'))
@@ -419,13 +421,13 @@ describe('Lesson listening exercises', () => {
     saved = detail()
     await act(async () => pending.resolve(json(saved.exercises[0])))
     expect(screen.queryByText('listeningIncomplete')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'À midi' })).toBeEnabled()
+    expect(screen.getByRole('radio', { name: 'À midi' })).toBeEnabled()
     await click('listen')
     view.unmount()
     expect(audios[0].pause).toHaveBeenCalled()
     await openLesson()
     expect(screen.getByRole('button', { name: 'listen' })).toBeEnabled()
-    expect(screen.getByRole('button', { name: 'À midi' })).toBeEnabled()
+    expect(screen.getByRole('radio', { name: 'À midi' })).toBeEnabled()
     expect(
       mocks.apiFetch.mock.calls.filter(([url]) => url.endsWith('/regenerate'))
     ).toHaveLength(1)
@@ -446,15 +448,15 @@ describe('Lesson listening exercises', () => {
     await openLesson()
     expect(screen.getByText('listeningIncomplete')).toBeVisible()
     expect(
-      screen.queryByRole('button', { name: 'À midi' })
+      screen.queryByRole('radio', { name: 'À midi' })
     ).not.toBeInTheDocument()
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'submitAnswer' })).toBeDisabled()
     await click('regenerateExercise')
     expect(screen.queryByText('listeningIncomplete')).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'À midi' })).toBeEnabled()
+    expect(screen.getByRole('radio', { name: 'À midi' })).toBeEnabled()
     expect(screen.getByRole('button', { name: 'listen' })).toBeEnabled()
-    await click('À midi')
+    await click('À midi', 'radio')
     await click('submitAnswer')
     expect(screen.getByText('100%')).toBeVisible()
   })
@@ -472,7 +474,7 @@ describe('Lesson listening exercises', () => {
     expect(
       screen.queryByRole('button', { name: 'listen' })
     ).not.toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'À midi' })).toBeDisabled()
+    expect(screen.getByRole('radio', { name: 'À midi' })).toBeDisabled()
     await act(async () =>
       pending.resolve(
         json(exercise({ listening_text: 'Le train arrive demain.' }))
@@ -503,12 +505,12 @@ describe('Lesson listening exercises', () => {
     expect(screen.getByText('regenerateError')).toBeVisible()
     expect(screen.getByRole('button', { name: 'submitAnswer' })).toBeDisabled()
     expect(
-      screen.queryByRole('button', { name: 'À midi' })
+      screen.queryByRole('radio', { name: 'À midi' })
     ).not.toBeInTheDocument()
     await click('regenerateExercise')
     expect(screen.queryByText('regenerateError')).not.toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'listen' })).toBeEnabled()
-    expect(screen.getByRole('button', { name: 'À midi' })).toBeEnabled()
+    expect(screen.getByRole('radio', { name: 'À midi' })).toBeEnabled()
   })
 
   it('keeps a completed legacy exercise read-only and preserves its answer and score', async () => {
@@ -575,7 +577,7 @@ describe('Lesson listening exercises', () => {
             requested === url ? pending.promise : request(requested)
           )
           const view = await openLesson()
-          if (operation === 'answer') await click('À midi')
+          if (operation === 'answer') await click('À midi', 'radio')
           await click(
             operation === 'answer' ? 'submitAnswer' : 'regenerateExercise'
           )
@@ -614,7 +616,7 @@ describe('Lesson listening exercises', () => {
           expect(
             screen.getByRole('button', { name: 'regenerateExercise' })
           ).toBeEnabled()
-          expect(screen.getByRole('button', { name: 'À midi' })).toBeEnabled()
+          expect(screen.getByRole('radio', { name: 'À midi' })).toBeEnabled()
         }
       )
     }

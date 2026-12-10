@@ -175,15 +175,22 @@ The community page uses local state and provides:
 - feature and bug tabs;
 - status filtering and vote/date sorting;
 - modal creation;
+- feedback creation preserves its draft on failure. After a timeout, lost response, or server error
+  with an unknown outcome, it warns against repeating the submission and offers only dismissal;
 - deterministic pagination;
-- inline feature voting;
+- independently focusable controls for opening an entry, voting on a feature, and deleting an entry;
 - detail with description and flat comments;
-- confirmed entry and comment deletion where the UI exposes permission;
+- confirmed entry and comment deletion where the UI exposes permission. In the community and
+  moderation lists, a failed entry deletion keeps the confirmation open with an inline error and
+  allows a manual retry. In an open detail, a 404 during deletion is reconciled against the current
+  entry: a missing entry returns to the list, and a missing comment refreshes the thread. A list
+  refresh failure after a successful deletion is reported separately;
 - red unread labels beside entry status;
 - the shared `AdminAuthorBadge` for live administrator roles.
 
 There is no community search control even though the API supports `q`. The detail view reuses the
-selected list item and loads comments separately rather than requesting the detail endpoint.
+selected list item and normally loads comments separately rather than requesting the detail
+endpoint. It reads the detail endpoint to reconcile a 404 during deletion.
 
 The frontend has no dedicated Feedback store. It uses authenticated `apiFetch` and component-local
 state. Community and administrative list loads are cancellable and reject obsolete responses,

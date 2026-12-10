@@ -29,7 +29,6 @@ vi.mock('next/link', () => ({
     <a {...props} />
   ),
 }))
-vi.mock('@/hooks/useLogout', () => ({ useLogout: () => vi.fn() }))
 vi.mock('@/components/settings/ProfileSection', () => ({
   ProfileSection: () => null,
 }))
@@ -118,6 +117,30 @@ const rejections = [
   [503, 'billing_verification_unavailable', 'verificationUnavailable'],
   [500, 'private provider error', 'failed'],
 ] as const
+
+it('keeps the settings logout confirmation open and retryable after a network failure', async () => {
+  const retry = deferred<Response>()
+  apiFetch
+    .mockRejectedValueOnce(new Error('offline'))
+    .mockReturnValueOnce(retry.promise)
+  render(<SettingsPage />)
+  fireEvent.click(screen.getByRole('button', { name: 'logout' }))
+  const dialog = within(screen.getByRole('alertdialog'))
+  const confirm = dialog.getByRole('button', { name: 'logout' })
+  fireEvent.click(confirm)
+  expect(await dialog.findByRole('alert')).toHaveTextContent('errorMessage')
+  expect(useAuthStore.getState().accessToken).toBe('original-token')
+  fireEvent.click(confirm)
+  fireEvent.click(confirm)
+  fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' })
+  expect(confirm).toHaveAttribute('aria-busy', 'true')
+  expect(dialog.getByRole('button', { name: 'cancel' })).toBeDisabled()
+  expect(dialog.queryByRole('alert')).not.toBeInTheDocument()
+  expect(apiFetch).toHaveBeenCalledTimes(2)
+  expect(push).not.toHaveBeenCalled()
+  await act(async () => retry.resolve(new Response(null, { status: 204 })))
+  expect(push).toHaveBeenCalledExactlyOnceWith('/login')
+})
 
 describe('settings account deletion', () => {
   it.each(rejections)(

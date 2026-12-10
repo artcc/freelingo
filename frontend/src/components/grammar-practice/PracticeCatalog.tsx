@@ -30,7 +30,6 @@ import {
 } from '@/lib/grammar-practice'
 import {
   PracticeScope,
-  practiceButton,
   practiceScope,
   canActInPractice,
   settlePractice,
@@ -72,7 +71,7 @@ export function PracticeCatalog({ topicId }: { topicId?: string }) {
       <div role="alert" className="space-y-3 p-6">
         <p>{common('errorMessage')}</p>
         <button
-          className={practiceButton}
+          className="fl-btn-secondary"
           onClick={() => setRecoveryAttempt((n) => n + 1)}
         >
           {common('retry')}
@@ -322,6 +321,7 @@ function Catalog({
   }
 
   const history = data && 'topic' in data ? data : null
+  const activeSession = conflictingSession ?? history?.topic.active_session_id
   const library = data && 'topics' in data ? data : null
   const unlimited =
     !stripeEnabled || isSubscribed(user, stripeEnabled) || freemiumTrialActive
@@ -336,10 +336,7 @@ function Catalog({
   return (
     <div className="mx-auto max-w-4xl space-y-6 px-4 py-6 font-sans md:px-8">
       {topicId && (
-        <Link
-          href="/grammar-practice"
-          className="text-fl-muted-2 hover:text-fl-fg inline-flex text-sm transition-colors"
-        >
+        <Link href="/grammar-practice" className="fl-btn-text">
           ← {t('back')}
         </Link>
       )}
@@ -371,7 +368,7 @@ function Catalog({
           <p className="text-fl-error-fg text-sm">{error}</p>
           <button
             disabled={clock < retryAt || busy}
-            className={practiceButton}
+            className="fl-btn-secondary"
             onClick={() => {
               if (!canActInPractice(scope)) return
               if (needsReconciliation) reconcileContext()
@@ -388,13 +385,13 @@ function Catalog({
           <p className="text-fl-muted-2 text-sm">{t('recoveryError')}</p>
           <div className="flex flex-wrap gap-3">
             <Link
-              className={practiceButton}
+              className="fl-btn-primary"
               href={`/grammar-practice/sessions/${pending.payload.request_id}`}
             >
               {t('recover')}
             </Link>
             <button
-              className={practiceButton}
+              className="fl-btn-secondary"
               disabled={busy || clock < retryAt}
               onClick={() => void start(pending)}
             >
@@ -410,7 +407,7 @@ function Catalog({
           {!data.study_plan_id && (
             <div className="border-fl-border bg-fl-surface flex flex-wrap items-center justify-between gap-4 border p-4">
               <p className="text-fl-muted-2 text-sm">{t('noPlan')}</p>
-              <Link href="/assessment" className={practiceButton}>
+              <Link href="/assessment" className="fl-btn-primary">
                 {t('assessment')}
               </Link>
             </div>
@@ -420,12 +417,12 @@ function Catalog({
               {library.total === 0 ? (
                 <div className="border-fl-border bg-fl-surface space-y-4 border px-6 py-10 text-center">
                   <p className="text-fl-muted-2 text-sm">{t('empty')}</p>
-                  <Link href="/grammar" className={practiceButton}>
+                  <Link href="/grammar" className="fl-btn-primary">
                     {t('explore')}
                   </Link>
                 </div>
               ) : (
-                <Link href="/grammar" className={practiceButton}>
+                <Link href="/grammar" className="fl-btn-secondary">
                   {t('explore')}
                 </Link>
               )}
@@ -454,25 +451,27 @@ function Catalog({
                 {languageReady && history.target_language === language ? (
                   <Link
                     href={`/grammar/${history.topic.slug}`}
-                    className={practiceButton}
+                    className="fl-btn-secondary"
                   >
                     {t('theory')}
                   </Link>
                 ) : (
-                  <button className={practiceButton} disabled>
+                  <button className="fl-btn-secondary" disabled>
                     {t('theory')}
                   </button>
                 )}
-                {(conflictingSession || history.topic.active_session_id) && (
+                {activeSession && (
                   <Link
-                    className={practiceButton}
-                    href={`/grammar-practice/sessions/${conflictingSession ?? history.topic.active_session_id}`}
+                    className="fl-btn-primary"
+                    href={`/grammar-practice/sessions/${activeSession}`}
                   >
                     {t('continue')}
                   </Link>
                 )}
                 <button
-                  className={practiceButton}
+                  className={
+                    activeSession ? 'fl-btn-secondary' : 'fl-btn-primary'
+                  }
                   disabled={
                     busy ||
                     !!pending ||
@@ -531,7 +530,7 @@ function Catalog({
           />
           {blocked && (
             <button
-              className={practiceButton}
+              className="fl-btn-secondary"
               onClick={() => setRetry((n) => n + 1)}
             >
               {common('retry')}

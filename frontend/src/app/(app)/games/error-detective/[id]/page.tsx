@@ -19,7 +19,7 @@ import { useFreemiumStore } from '@/store/freemium'
 import { useAuthStore } from '@/store/auth'
 import { PremiumResultOffer } from '@/components/billing/PremiumResultOffer'
 
-const button =
+const optionClass =
   'border-fl-border hover:border-fl-border-2 text-fl-fg border px-4 py-2 text-sm disabled:opacity-40'
 
 export default function DetectiveSessionPage() {
@@ -197,7 +197,7 @@ function DetectiveSessionContent() {
   const challenge = session?.challenges[index]
   return (
     <div className="mx-auto max-w-4xl space-y-6 p-6 font-sans">
-      <Link href="/games/error-detective" className="text-fl-muted-2 text-sm">
+      <Link href="/games/error-detective" className="fl-btn-text">
         ← {common('back')}
       </Link>
       <header className="border-fl-border bg-fl-surface space-y-2 border p-6">
@@ -213,7 +213,7 @@ function DetectiveSessionContent() {
         <div role="alert" className="space-y-3">
           <p>{common('errorMessage')}</p>
           <button
-            className={button}
+            className="fl-btn-secondary"
             onClick={() => {
               setBusy(false)
               setRetry((n) => n + 1)
@@ -232,7 +232,7 @@ function DetectiveSessionContent() {
       {session?.status === 'failed' && (
         <div role="alert" className="space-y-4">
           <p>{t('failedDescription')}</p>
-          <Link href="/games/error-detective" className={button}>
+          <Link href="/games/error-detective" className="fl-btn-secondary">
             {common('back')}
           </Link>
         </div>
@@ -259,7 +259,7 @@ function DetectiveSessionContent() {
               {challenge.fragments.map((fragment, i) => (
                 <button
                   key={i}
-                  className={button}
+                  className={optionClass}
                   disabled={busy || error}
                   onClick={() => void submit('detect', i)}
                 >
@@ -305,7 +305,7 @@ function DetectiveSessionContent() {
                   {challenge.options?.map((option, i) => (
                     <button
                       key={i}
-                      className={button}
+                      className={optionClass}
                       disabled={busy || error}
                       onClick={() => void submit('correct', i)}
                     >
@@ -324,7 +324,7 @@ function DetectiveSessionContent() {
             <div aria-live="polite">
               {feedback(challenge)}
               <button
-                className={`${button} mt-5`}
+                className="fl-btn-primary mt-5"
                 onClick={() => setIndex(index + 1)}
               >
                 {common('next')}
@@ -333,7 +333,7 @@ function DetectiveSessionContent() {
           )}
           <p className="text-fl-muted-2 text-xs">{t('saved')}</p>
           <button
-            className={button}
+            className="fl-btn-secondary"
             disabled={busy || error}
             onClick={() => setAbandon(true)}
           >
@@ -376,10 +376,10 @@ function DetectiveSessionContent() {
             ))}
           <p className="text-fl-muted-2 text-sm">{t('xpRules')}</p>
           <div className="flex flex-wrap gap-3">
-            <Link className={button} href="/games/error-detective">
+            <Link className="fl-btn-primary" href="/games/error-detective">
               {t('playAgain')}
             </Link>
-            <Link className={button} href="/plan">
+            <Link className="fl-btn-secondary" href="/plan">
               {t('plan')}
             </Link>
           </div>
@@ -388,6 +388,7 @@ function DetectiveSessionContent() {
       )}
       <ConfirmDialog
         open={abandon}
+        danger
         title={t('abandon')}
         message={t('abandonDescription')}
         confirmLabel={t('abandon')}
