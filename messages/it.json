@@ -407,6 +407,7 @@
     }
   },
   "common": {
+    "submissionUnknown": "Non è stato possibile confermare il risultato. L’azione potrebbe essere già stata completata: non ripeterla.",
     "yes": "Sì",
     "no": "No",
     "loading": "Caricamento...",

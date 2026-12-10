@@ -109,7 +109,10 @@ export function ConversationSection({ title }: { title?: string } = {}) {
           </legend>
           <div className="flex gap-2">
             {([900, 1800] as const).map((val) => (
-              <label key={val} className="fl-btn-secondary flex-1">
+              <label
+                key={val}
+                className="fl-btn-secondary flex-1 has-[:disabled]:pointer-events-none has-[:disabled]:opacity-50"
+              >
                 <input
                   type="radio"
                   name="conversation-max-duration"
@@ -131,7 +134,10 @@ export function ConversationSection({ title }: { title?: string } = {}) {
           </legend>
           <div className="flex gap-2">
             {([60, 180, 300] as const).map((val) => (
-              <label key={val} className="fl-btn-secondary flex-1">
+              <label
+                key={val}
+                className="fl-btn-secondary flex-1 has-[:disabled]:pointer-events-none has-[:disabled]:opacity-50"
+              >
                 <input
                   type="radio"
                   name="conversation-inactivity-timeout"
@@ -153,7 +159,10 @@ export function ConversationSection({ title }: { title?: string } = {}) {
           </legend>
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {SPEECH_PAUSE_OPTIONS.map((val) => (
-              <label key={val} className="fl-btn-secondary">
+              <label
+                key={val}
+                className="fl-btn-secondary has-[:disabled]:pointer-events-none has-[:disabled]:opacity-50"
+              >
                 <input
                   type="radio"
                   name="conversation-speech-pause"

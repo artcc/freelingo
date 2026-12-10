@@ -11,6 +11,11 @@ const { mockCreateReview, mockFetchMyReview } = vi.hoisted(() => ({
 }))
 
 vi.mock('@/lib/reviews', () => ({
+  ReviewApiError: class ReviewApiError extends Error {
+    constructor(readonly status: number) {
+      super(`reviews_api_error_${status}`)
+    }
+  },
   createReview: mockCreateReview,
   fetchMyReview: mockFetchMyReview,
 }))
@@ -71,7 +76,9 @@ describe('ReviewPrompt', () => {
     await screen.findByText('Rating required')
     fireEvent.click(screen.getByLabelText('5 out of 5 stars'))
     await waitFor(() =>
-      expect(screen.getByRole('radio', { name: '5 out of 5 stars' })).toBeChecked()
+      expect(
+        screen.getByRole('radio', { name: '5 out of 5 stars' })
+      ).toBeChecked()
     )
     fireEvent.click(screen.getByText('Submit'))
     await waitFor(() =>
@@ -98,13 +105,17 @@ describe('ReviewPrompt', () => {
     await screen.findByText('Rating required')
     fireEvent.click(screen.getByLabelText('4 out of 5 stars'))
     await waitFor(() =>
-      expect(screen.getByRole('radio', { name: '4 out of 5 stars' })).toBeChecked()
+      expect(
+        screen.getByRole('radio', { name: '4 out of 5 stars' })
+      ).toBeChecked()
     )
     fireEvent.change(screen.getByLabelText('Comment optional'), {
       target: { value: 'Helpful app' },
     })
     await waitFor(() =>
-      expect(screen.getByLabelText('Comment optional')).toHaveValue('Helpful app')
+      expect(screen.getByLabelText('Comment optional')).toHaveValue(
+        'Helpful app'
+      )
     )
     fireEvent.click(screen.getByText('Submit'))
     await waitFor(() =>
@@ -135,6 +146,31 @@ describe('ReviewPrompt', () => {
     )
   })
 
+  it('reconciles an ambiguous submission that was already saved without posting twice', async () => {
+    const onClose = vi.fn()
+    const onSubmitted = vi.fn()
+    mockFetchMyReview
+      .mockResolvedValueOnce({ has_review: false, review: null })
+      .mockResolvedValueOnce({
+        has_review: true,
+        review: { id: 8, rating: 5 },
+      })
+    mockCreateReview.mockRejectedValueOnce(new Error('response lost'))
+    render(<ReviewPrompt open onClose={onClose} onSubmitted={onSubmitted} />)
+    fireEvent.click(
+      await screen.findByRole('radio', { name: '5 out of 5 stars' })
+    )
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }))
+
+    await waitFor(() => expect(mockCreateReview).toHaveBeenCalledOnce())
+    await waitFor(() => expect(mockFetchMyReview).toHaveBeenCalledTimes(2))
+    await waitFor(() => expect(onClose).toHaveBeenCalledOnce())
+    expect(mockCreateReview).toHaveBeenCalledOnce()
+    expect(mockFetchMyReview).toHaveBeenCalledTimes(2)
+    expect(onSubmitted).not.toHaveBeenCalled()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  })
+
   it('does not submit when review status check fails', async () => {
     mockFetchMyReview.mockRejectedValue(new Error('network error'))
     render(<ReviewPrompt open onClose={() => {}} />)
@@ -157,7 +193,9 @@ describe('ReviewPrompt', () => {
     const onSubmitted = vi.fn()
     render(<ReviewPrompt open onClose={onClose} onSubmitted={onSubmitted} />)
     const radio = await screen.findByRole('radio', { name: '4 out of 5 stars' })
-    expect(screen.getByRole('dialog', { name: 'title' })).toContainElement(radio)
+    expect(screen.getByRole('dialog', { name: 'title' })).toContainElement(
+      radio
+    )
     fireEvent.click(radio)
     const comment = screen.getByLabelText('Comment optional')
     fireEvent.change(comment, { target: { value: 'Keep my draft' } })

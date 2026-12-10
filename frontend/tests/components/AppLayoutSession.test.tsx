@@ -71,7 +71,7 @@ afterEach(() => {
 })
 
 describe('authenticated shell account actions', () => {
-  const post = vi.fn<() => Promise<Response>>()
+  const post = vi.fn<(signal?: AbortSignal | null) => Promise<Response>>()
 
   beforeEach(() => {
     post.mockReset()
@@ -83,7 +83,7 @@ describe('authenticated shell account actions', () => {
         options?.method === 'POST' &&
         (url === '/api/auth/resend-verification' || url === '/api/auth/logout')
       ) {
-        return post()
+        return post(options.signal)
       }
       if (url === '/api/feedback/unread-summary')
         return json({ unread_count: 0 })
@@ -136,6 +136,42 @@ describe('authenticated shell account actions', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     expect(post).toHaveBeenCalledTimes(3)
   })
+
+  it.each(['logout', 'resendVerification'])(
+    'unlocks %s when its request times out without a response',
+    async (name) => {
+      render(<AppLayout>Content</AppLayout>)
+      const trigger = await screen.findByRole('button', { name })
+      if (name === 'logout') fireEvent.click(trigger)
+      const button = screen.getByRole('button', { name })
+      const deadline = new AbortController()
+      post.mockImplementationOnce(
+        (signal) =>
+          new Promise((_, reject) => {
+            signal?.addEventListener('abort', () => reject(signal.reason), {
+              once: true,
+            })
+          })
+      )
+      const timeout = vi
+        .spyOn(AbortSignal, 'timeout')
+        .mockReturnValueOnce(deadline.signal)
+      try {
+        fireEvent.click(button)
+        expect(button).toBeDisabled()
+        expect(timeout).toHaveBeenCalledWith(20_000)
+        await act(async () =>
+          deadline.abort(new DOMException('Timed out', 'TimeoutError'))
+        )
+        expect(screen.getByRole('alert')).toHaveTextContent('errorMessage')
+        expect(button).toBeEnabled()
+        expect(post).toHaveBeenCalledTimes(1)
+        expect(useAuthStore.getState().accessToken).toBe('original-token')
+      } finally {
+        timeout.mockRestore()
+      }
+    }
+  )
 
   it('does not publish an earlier account’s resend result over a new request', async () => {
     const first = Promise.withResolvers<Response>()

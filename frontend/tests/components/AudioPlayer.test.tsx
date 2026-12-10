@@ -120,7 +120,10 @@ describe('AudioPlayer', () => {
 
   it('applies sm size class by default', () => {
     render(<AudioPlayer text="Hello" />)
-    expect(screen.getByRole('button')).toHaveClass('fl-btn-icon', 'fl-btn-compact')
+    expect(screen.getByRole('button')).toHaveClass(
+      'fl-btn-icon',
+      'fl-btn-compact'
+    )
   })
 
   it('applies md size class when size=md', () => {
@@ -437,17 +440,21 @@ describe('AudioPlayer', () => {
 
   // ───────────── LOADING ─────────────
 
-  it('disables the named loading control while fetching', async () => {
+  it('marks the named loading control busy without removing it from focus order', async () => {
     fetchMock.mockImplementationOnce(() => new Promise<Response>(() => {}))
 
     render(<AudioPlayer text="Hello" />)
-    fireEvent.click(screen.getByRole('button'))
+    const play = screen.getByRole('button')
+    play.focus()
+    fireEvent.click(play)
 
     await waitFor(() => {
       expect(screen.getByText(LOADING)).toBeDefined()
       const loading = screen.getByRole('button', { name: 'loading' })
-      expect(loading).toBeDisabled()
+      expect(loading).toHaveAttribute('aria-disabled', 'true')
       expect(loading).toHaveAttribute('aria-busy', 'true')
+      expect(loading).toBeEnabled()
+      expect(loading).toHaveFocus()
     })
   })
 
@@ -707,7 +714,9 @@ describe('AudioPlayer', () => {
       await act(async () => vi.advanceTimersByTimeAsync(10_000))
       expect(signal.aborted).toBe(false)
       expect(screen.getByText(LOADING)).toBeDefined()
-      await act(async () => transfer(new Blob(['audio'], { type: 'audio/wav' })))
+      await act(async () =>
+        transfer(new Blob(['audio'], { type: 'audio/wav' }))
+      )
       expect(screen.getByText(PAUSE)).toBeDefined()
       await act(async () => vi.advanceTimersByTimeAsync(20_000))
       expect(signal.aborted).toBe(false)

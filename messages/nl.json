@@ -407,6 +407,7 @@
     }
   },
   "common": {
+    "submissionUnknown": "We konden het resultaat niet bevestigen. De actie is mogelijk al uitgevoerd; herhaal deze daarom niet.",
     "yes": "Ja",
     "no": "Nee",
     "loading": "Laden...",

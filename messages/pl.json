@@ -407,6 +407,7 @@
     }
   },
   "common": {
+    "submissionUnknown": "Nie udało się potwierdzić wyniku. Działanie mogło już zostać wykonane, dlatego go nie powtarzaj.",
     "yes": "Tak",
     "no": "Nie",
     "loading": "Ładowanie...",

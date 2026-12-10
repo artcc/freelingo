@@ -5,6 +5,7 @@ import { useTranslations } from 'next-intl'
 import { Loader2, Star, X } from 'lucide-react'
 import { Modal, ModalClose, ModalTitle } from '@/components/ui/modal'
 import {
+  ReviewApiError,
   createReview,
   fetchMyReview,
   type CreateReviewInput,
@@ -57,15 +58,17 @@ interface ReviewFormProps {
   inModal?: boolean
   initialReview?: ReviewAdmin | null
   submitLabel?: string
+  submitError?: string
   cancelLabel?: string
   onCancel?: () => void
-  onSubmit: (data: CreateReviewInput) => Promise<ReviewAdmin>
+  onSubmit: (data: CreateReviewInput) => Promise<ReviewAdmin | void>
 }
 
 export function ReviewForm({
   inModal = false,
   initialReview,
   submitLabel,
+  submitError,
   cancelLabel,
   onCancel,
   onSubmit,
@@ -168,9 +171,9 @@ export function ReviewForm({
           />
         </div>
 
-        {error && (
+        {!submitting && (error || submitError) && (
           <p role="alert" className="text-fl-error-fg font-mono text-xs">
-            {error}
+            {error || submitError}
           </p>
         )}
       </div>
@@ -218,8 +221,9 @@ function OpenReviewPrompt({
   onSubmitted,
 }: Omit<ReviewPromptProps, 'open'>) {
   const t = useTranslations('reviewPrompt')
+  const tCommon = useTranslations('common')
   const [status, setStatus] = useState<
-    'checking' | 'existing' | 'ready' | 'error'
+    'checking' | 'existing' | 'ready' | 'error' | 'unconfirmed' | 'notSaved'
   >('checking')
   const [submitting, setSubmitting] = useState(false)
   const lifetime = useRef<AbortController | null>(null)
@@ -248,18 +252,55 @@ function OpenReviewPrompt({
     onClose()
   }
 
+  async function reconcileReview(lifetimeSignal: AbortSignal) {
+    const signal = reviewRequestSignal(lifetimeSignal)
+    let hasReview: boolean
+    try {
+      const current = await fetchMyReview(signal)
+      signal.throwIfAborted()
+      hasReview = current.has_review
+    } catch {
+      if (!lifetimeSignal.aborted) setStatus('unconfirmed')
+      return
+    }
+
+    // Another tab can create the review. Only the POST can attest to this submission.
+    setStatus(hasReview ? 'existing' : 'notSaved')
+    if (hasReview) onClose()
+  }
+
   async function handleSubmit(data: CreateReviewInput) {
-    const controller = lifetime.current!
+    const lifetimeSignal = lifetime.current!.signal
     setSubmitting(true)
     try {
-      const signal = reviewRequestSignal(controller.signal)
-      const review = await createReview(data, signal)
-      signal.throwIfAborted()
+      if (status === 'unconfirmed') {
+        await reconcileReview(lifetimeSignal)
+        return
+      }
+
+      const signal = reviewRequestSignal(lifetimeSignal)
+      let review: ReviewAdmin
+      try {
+        review = await createReview(data, signal)
+        signal.throwIfAborted()
+      } catch (error) {
+        if (lifetimeSignal.aborted) return
+        if (
+          error instanceof ReviewApiError &&
+          error.status >= 400 &&
+          error.status < 500 &&
+          error.status !== 408 &&
+          error.status !== 409
+        ) {
+          throw error
+        }
+        await reconcileReview(lifetimeSignal)
+        return
+      }
       onSubmitted?.(review)
       onClose()
-      return review
     } finally {
-      if (!controller.signal.aborted) setSubmitting(false)
+      if (!lifetimeSignal.aborted) setSubmitting(false)
     }
   }
 
@@ -302,7 +343,18 @@ function OpenReviewPrompt({
           </p>
         </div>
       ) : (
-        <ReviewForm inModal onSubmit={handleSubmit} />
+        <ReviewForm
+          inModal
+          onSubmit={handleSubmit}
+          submitLabel={status === 'unconfirmed' ? tCommon('retry') : undefined}
+          submitError={
+            status === 'unconfirmed'
+              ? t('statusError')
+              : status === 'notSaved'
+                ? t('saveError')
+                : undefined
+          }
+        />
       )}
     </Modal>
   )

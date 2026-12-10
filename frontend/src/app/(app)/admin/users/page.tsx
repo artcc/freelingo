@@ -152,6 +152,7 @@ export default function AdminUsersPage() {
   const [createSaving, setCreateSaving] = useState(false)
   const createInFlight = useRef(false)
   const [createError, setCreateError] = useState('')
+  const [createUnconfirmed, setCreateUnconfirmed] = useState(false)
   const [actionBusy, setActionBusy] = useState<string | null>(null)
   const [deletePending, setDeletePending] = useState<AdminUserItem | null>(null)
   const [deleteError, setDeleteError] = useState('')
@@ -375,12 +376,13 @@ export default function AdminUsersPage() {
 
   function openCreateUser() {
     setCreateError('')
+    setCreateUnconfirmed(false)
     setShowCreate(true)
   }
 
   async function createUser(e: React.FormEvent) {
     e.preventDefault()
-    if (createInFlight.current) return
+    if (createInFlight.current || createUnconfirmed) return
     setCreateError('')
     if (!/^[a-zA-Z0-9._\s-]+$/.test(form.username)) {
       setCreateError(t('invalidUsernameChars'))
@@ -389,15 +391,45 @@ export default function AdminUsersPage() {
     createInFlight.current = true
     createTitle.current?.focus()
     setCreateSaving(true)
+    let submissionUnconfirmed = false
     try {
       const sanitizedUsername = form.username.replace(/\s+/g, '_').toLowerCase()
-      const res = await apiFetch('/api/admin/users', {
-        method: 'POST',
-        signal: AbortSignal.timeout(20_000),
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...form, username: sanitizedUsername }),
-      })
+      let res: Response
+      try {
+        res = await apiFetch('/api/admin/users', {
+          method: 'POST',
+          signal: AbortSignal.timeout(20_000),
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ...form, username: sanitizedUsername }),
+        })
+      } catch (error) {
+        // A lost response can follow a committed account; refresh so the list shows its real state.
+        submissionUnconfirmed = true
+        setCreateUnconfirmed(true)
+        setCreateError(tCommon('submissionUnknown'))
+        void loadUsers(
+          page,
+          searchTerm,
+          activeSubscriptionFilter,
+          roleFilter,
+          activeFilter
+        )
+        throw error
+      }
       if (!res.ok) {
+        if (res.status >= 500 || res.status === 408) {
+          submissionUnconfirmed = true
+          setCreateUnconfirmed(true)
+          setCreateError(tCommon('submissionUnknown'))
+          void loadUsers(
+            page,
+            searchTerm,
+            activeSubscriptionFilter,
+            roleFilter,
+            activeFilter
+          )
+          return
+        }
         const data = await res.json().catch(() => ({}))
         throw new Error(
           data.detail === 'Username already taken'
@@ -427,11 +459,12 @@ export default function AdminUsersPage() {
       )
     } catch (err) {
       const knownErrors = [tRegister('usernameTaken'), tRegister('emailTaken')]
-      setCreateError(
-        err instanceof Error && knownErrors.includes(err.message)
+      const message = submissionUnconfirmed
+        ? tCommon('submissionUnknown')
+        : err instanceof Error && knownErrors.includes(err.message)
           ? err.message
           : t('createUserError')
-      )
+      setCreateError(message)
     } finally {
       createInFlight.current = false
       setCreateSaving(false)
@@ -443,6 +476,7 @@ export default function AdminUsersPage() {
     try {
       const res = await apiFetch(`/api/admin/users/${user.id}`, {
         method: 'PATCH',
+        signal: AbortSignal.timeout(20_000),
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ is_active: !user.is_active }),
       })
@@ -454,7 +488,7 @@ export default function AdminUsersPage() {
         )
       )
       refreshMetrics()
-      await loadUsers(
+      void loadUsers(
         page,
         searchTerm,
         activeSubscriptionFilter,
@@ -1124,7 +1158,7 @@ export default function AdminUsersPage() {
                 ref={key === 'username' ? usernameInput : undefined}
                 type={type}
                 required={required}
-                disabled={createSaving}
+                disabled={createSaving || createUnconfirmed}
                 value={form[key as keyof typeof form]}
                 onChange={(e) => setForm({ ...form, [key]: e.target.value })}
                 autoCorrect={
@@ -1145,7 +1179,7 @@ export default function AdminUsersPage() {
               {t('fieldNativeLanguage')}
             </span>
             <select
-              disabled={createSaving}
+              disabled={createSaving || createUnconfirmed}
               value={form.native_language}
               onChange={(e) =>
                 setForm({ ...form, native_language: e.target.value })
@@ -1166,7 +1200,7 @@ export default function AdminUsersPage() {
               {t('fieldTargetLanguage')}
             </span>
             <select
-              disabled={createSaving}
+              disabled={createSaving || createUnconfirmed}
               value={form.target_language}
               onChange={(e) =>
                 setForm({ ...form, target_language: e.target.value })
@@ -1185,7 +1219,7 @@ export default function AdminUsersPage() {
               {t('fieldRole')}
             </span>
             <select
-              disabled={createSaving}
+              disabled={createSaving || createUnconfirmed}
               value={form.role}
               onChange={(e) => setForm({ ...form, role: e.target.value })}
               className={inputCls + ' appearance-none'}
@@ -1202,18 +1236,20 @@ export default function AdminUsersPage() {
           <ModalClose disabled={createSaving} className="fl-btn-secondary">
             {tCommon('cancel')}
           </ModalClose>
-          <button
-            type="submit"
-            form="admin-create-user-form"
-            disabled={createSaving}
-            aria-busy={createSaving}
-            className="fl-btn-primary"
-          >
-            {createSaving && (
-              <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
-            )}
-            {t('submitCreate')}
-          </button>
+          {!createUnconfirmed && (
+            <button
+              type="submit"
+              form="admin-create-user-form"
+              disabled={createSaving}
+              aria-busy={createSaving}
+              className="fl-btn-primary"
+            >
+              {createSaving && (
+                <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+              )}
+              {t('submitCreate')}
+            </button>
+          )}
         </footer>
       </Modal>
 

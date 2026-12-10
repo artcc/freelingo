@@ -146,6 +146,12 @@ Closing the error state also counts. A storage write failure does not prevent di
 The prompt uses the [shared form modal](modals.instructions.md). Escape or Cancel dismisses an idle
 prompt; a backdrop press does not. Submitting locks dismissal until the request settles.
 
+If review creation has an unknown outcome or returns `409 review_already_exists`, the prompt reads
+`GET /api/reviews/me` before offering another POST. If that read finds a review, the prompt closes
+without reporting the result as a submission made by this attempt. If the read fails, Retry repeats
+the read only; a mutating retry is available only after a successful read confirms that no review
+exists.
+
 ## Prompt triggers
 
 The application may ask after these successful moments:

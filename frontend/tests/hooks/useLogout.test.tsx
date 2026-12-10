@@ -26,25 +26,27 @@ describe('useLogout', () => {
     vi.clearAllMocks()
   })
 
-  it.each([204, 503])('completes local logout after HTTP %s', async (status) => {
-    useAuthStore.getState().startSession('original-token')
-    const { apiFetch } = await import('@/lib/api')
-    vi.mocked(apiFetch).mockResolvedValueOnce(
-      new Response(null, { status })
-    )
+  it.each([204, 503])(
+    'completes local logout after HTTP %s',
+    async (status) => {
+      useAuthStore.getState().startSession('original-token')
+      const { apiFetch } = await import('@/lib/api')
+      vi.mocked(apiFetch).mockResolvedValueOnce(new Response(null, { status }))
 
-    const { useLogout } = await import('@/hooks/useLogout')
-    const { result } = renderHook(() => useLogout())
+      const { useLogout } = await import('@/hooks/useLogout')
+      const { result } = renderHook(() => useLogout())
 
-    act(() => result.current.show())
-    await act(() => result.current.confirm())
+      act(() => result.current.show())
+      await act(() => result.current.confirm())
 
-    expect(apiFetch).toHaveBeenCalledWith('/api/auth/logout', {
-      method: 'POST',
-    })
-    expect(mockPush).toHaveBeenCalledWith('/login')
-    expect(useAuthStore.getState().accessToken).toBeNull()
-  })
+      expect(apiFetch).toHaveBeenCalledWith('/api/auth/logout', {
+        method: 'POST',
+        signal: expect.any(AbortSignal),
+      })
+      expect(mockPush).toHaveBeenCalledWith('/login')
+      expect(useAuthStore.getState().accessToken).toBeNull()
+    }
+  )
 
   it('does not close a replacement session when an earlier logout completes', async () => {
     const { apiFetch } = await import('@/lib/api')
@@ -65,5 +67,28 @@ describe('useLogout', () => {
     await act(async () => resolve(new Response(null, { status: 204 })))
     expect(mockPush).not.toHaveBeenCalled()
     expect(useAuthStore.getState().accessToken).toBe('new-session')
+  })
+
+  it('clears the in-memory session if browser storage cannot be updated', async () => {
+    useAuthStore.getState().startSession('original-token')
+    const { apiFetch } = await import('@/lib/api')
+    vi.mocked(apiFetch).mockResolvedValueOnce(
+      new Response(null, { status: 204 })
+    )
+    const removeItem = vi
+      .spyOn(window.localStorage, 'removeItem')
+      .mockImplementation(() => {
+        throw new DOMException('Storage unavailable', 'SecurityError')
+      })
+    try {
+      const { useLogout } = await import('@/hooks/useLogout')
+      const { result } = renderHook(() => useLogout())
+      act(() => result.current.show())
+      await act(() => result.current.confirm())
+      expect(useAuthStore.getState().accessToken).toBeNull()
+      expect(mockPush).toHaveBeenCalledWith('/login')
+    } finally {
+      removeItem.mockRestore()
+    }
   })
 })

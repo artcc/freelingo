@@ -353,7 +353,6 @@ function FlashcardsContent({
               setShowGenerate(!showGenerate)
             }}
             aria-expanded={showGenerate}
-            aria-label={`+ ${t('generateBtn')}`}
             aria-controls="flashcard-generate-panel"
             className="fl-btn-secondary"
           >

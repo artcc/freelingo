@@ -10,7 +10,7 @@ interface ContactFormModalProps {
   onClose: () => void
 }
 
-type Status = 'idle' | 'loading' | 'success' | 'error'
+type Status = 'idle' | 'loading' | 'success' | 'error' | 'unknown'
 
 export function ContactFormModal({ open, onClose }: ContactFormModalProps) {
   return open ? <ContactForm onClose={onClose} /> : null
@@ -39,7 +39,7 @@ function ContactForm({ onClose }: Pick<ContactFormModalProps, 'onClose'>) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (request.current) return
+    if (request.current || status === 'unknown') return
     const controller = new AbortController()
     request.current = controller
     setStatus('loading')
@@ -55,9 +55,12 @@ function ContactForm({ onClose }: Pick<ContactFormModalProps, 'onClose'>) {
         signal,
       })
       signal.throwIfAborted()
-      setStatus(res.status === 204 ? 'success' : 'error')
+      if (res.status === 204) setStatus('success')
+      else if (res.ok || res.status === 408 || res.status >= 500)
+        setStatus('unknown')
+      else setStatus('error')
     } catch {
-      if (!controller.signal.aborted) setStatus('error')
+      if (!controller.signal.aborted) setStatus('unknown')
     } finally {
       request.current = null
     }
@@ -112,6 +115,7 @@ function ContactForm({ onClose }: Pick<ContactFormModalProps, 'onClose'>) {
                 type="email"
                 required
                 value={email}
+                readOnly={status === 'unknown'}
                 onChange={(e) => setEmail(e.target.value)}
                 disabled={isLoading}
                 className="border-fl-border bg-fl-bg text-fl-fg placeholder:text-fl-muted-3 focus:border-fl-border-2 border px-3 py-2 font-mono text-xs transition-colors focus:outline-none disabled:opacity-50"
@@ -131,6 +135,7 @@ function ContactForm({ onClose }: Pick<ContactFormModalProps, 'onClose'>) {
                 required
                 maxLength={200}
                 value={subject}
+                readOnly={status === 'unknown'}
                 onChange={(e) => setSubject(e.target.value)}
                 disabled={isLoading}
                 className="border-fl-border bg-fl-bg text-fl-fg placeholder:text-fl-muted-3 focus:border-fl-border-2 border px-3 py-2 font-mono text-xs transition-colors focus:outline-none disabled:opacity-50"
@@ -150,18 +155,21 @@ function ContactForm({ onClose }: Pick<ContactFormModalProps, 'onClose'>) {
                 maxLength={5000}
                 rows={5}
                 value={description}
+                readOnly={status === 'unknown'}
                 onChange={(e) => setDescription(e.target.value)}
                 disabled={isLoading}
                 className="border-fl-border bg-fl-bg text-fl-fg placeholder:text-fl-muted-3 focus:border-fl-border-2 min-h-[98px] resize-y border px-3 py-2 font-mono text-xs transition-colors focus:outline-none disabled:opacity-50"
                 placeholder={t('placeholderDescription')}
               />
             </div>
-            {status === 'error' && (
+            {(status === 'error' || status === 'unknown') && (
               <p
                 role="alert"
                 className="text-fl-error-fg font-mono text-xs leading-relaxed"
               >
-                {t('errorGeneric')}
+                {status === 'unknown'
+                  ? tCommon('submissionUnknown')
+                  : t('errorGeneric')}
               </p>
             )}
           </div>
@@ -171,23 +179,25 @@ function ContactForm({ onClose }: Pick<ContactFormModalProps, 'onClose'>) {
               disabled={isLoading}
               className="fl-btn-secondary flex-1"
             >
-              {tCommon('cancel')}
+              {status === 'unknown' ? tCommon('close') : tCommon('cancel')}
             </ModalClose>
-            <button
-              type="submit"
-              disabled={isLoading}
-              aria-busy={isLoading}
-              className="fl-btn-primary flex-1"
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="mr-2 inline h-4 w-4 animate-spin" />
-                  {t('sending')}
-                </>
-              ) : (
-                t('send')
-              )}
-            </button>
+            {status !== 'unknown' && (
+              <button
+                type="submit"
+                disabled={isLoading}
+                aria-busy={isLoading}
+                className="fl-btn-primary flex-1"
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="mr-2 inline h-4 w-4 animate-spin" />
+                    {t('sending')}
+                  </>
+                ) : (
+                  t('send')
+                )}
+              </button>
+            )}
           </div>
         </form>
       )}

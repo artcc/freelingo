@@ -21,7 +21,7 @@ function fillContactForm() {
 }
 
 describe('ContactFormModal', () => {
-  it('prevents duplicate submissions and keeps the draft after an error', async () => {
+  it('prevents duplicate submissions and allows retry after an explicit rejection', async () => {
     const pending = Promise.withResolvers<Response>()
     const post = vi
       .spyOn(globalThis, 'fetch')
@@ -35,13 +35,35 @@ describe('ContactFormModal', () => {
     expect(post).toHaveBeenCalledTimes(1)
     expect(dialog.getByRole('button', { name: 'close' })).toBeDisabled()
     expect(dialog.getByRole('button', { name: 'cancel' })).toBeDisabled()
-    await act(async () => pending.resolve(new Response(null, { status: 502 })))
+    await act(async () => pending.resolve(new Response(null, { status: 400 })))
     expect(dialog.getByRole('alert')).toHaveTextContent('errorGeneric')
     expect(dialog.getByLabelText('labelDescription')).toHaveValue('My message')
     post.mockResolvedValueOnce(new Response(null, { status: 204 }))
     fireEvent.click(send)
     expect(await dialog.findByRole('status')).toHaveTextContent('sent')
     expect(onClose).not.toHaveBeenCalled()
+  })
+
+  it('does not offer a duplicate send when the result is unknown', async () => {
+    const pending = Promise.withResolvers<Response>()
+    const post = vi
+      .spyOn(globalThis, 'fetch')
+      .mockReturnValueOnce(pending.promise)
+    render(<ContactFormModal open onClose={() => {}} />)
+    const dialog = fillContactForm()
+    fireEvent.click(dialog.getByRole('button', { name: 'send' }))
+    await act(async () => pending.resolve(new Response(null, { status: 502 })))
+
+    expect(dialog.getByRole('alert')).toHaveTextContent('submissionUnknown')
+    expect(dialog.getByLabelText('labelDescription')).toHaveValue('My message')
+    expect(dialog.getByLabelText('labelDescription')).toHaveAttribute(
+      'readonly'
+    )
+    expect(dialog.queryByRole('button', { name: 'send' })).toBeNull()
+    expect(
+      dialog.getAllByRole('button', { name: 'close' }).at(-1)
+    ).toBeEnabled()
+    expect(post).toHaveBeenCalledOnce()
   })
 
   it('discards a late success after an external close and reopen', async () => {

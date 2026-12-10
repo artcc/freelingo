@@ -85,10 +85,12 @@ describe('dashboard end-of-plan next step', () => {
     useLanguageStore.setState({ isSwitching: false, needsRefresh: false })
   })
 
-  it('only reloads the day after a successful manual skip', async () => {
-    mockToday(todayPayload({
-      lessons: [{ id: 5, title: 'Lesson A', lesson_type: 'grammar' }],
-    }))
+  it('reports a failed skip only after reloading an unchanged plan', async () => {
+    mockToday(
+      todayPayload({
+        lessons: [{ id: 5, title: 'Lesson A', lesson_type: 'grammar' }],
+      })
+    )
     render(<DashboardPage />)
     const skip = await screen.findByRole('button', { name: 'skipDay' })
     mockApiFetch.mockResolvedValueOnce(jsonResponse({}, 503))
@@ -97,7 +99,7 @@ describe('dashboard end-of-plan next step', () => {
     const requests = (url: string) =>
       mockApiFetch.mock.calls.filter(([path]) => path === url)
     expect(requests('/api/study-plan/skip-day')).toHaveLength(1)
-    expect(requests('/api/study-plan/today')).toHaveLength(1)
+    expect(requests('/api/study-plan/today')).toHaveLength(2)
 
     const retry = Promise.withResolvers<Response>()
     mockApiFetch.mockReturnValueOnce(retry.promise)
@@ -111,15 +113,57 @@ describe('dashboard end-of-plan next step', () => {
     await act(async () => retry.resolve(jsonResponse({})))
     await waitFor(() => expect(skip).toBeEnabled())
     expect(requests('/api/study-plan/skip-day')).toHaveLength(2)
-    expect(requests('/api/study-plan/today')).toHaveLength(2)
+    expect(requests('/api/study-plan/today')).toHaveLength(3)
+  })
+
+  it('recognizes a skip committed before a failed response', async () => {
+    mockToday(
+      todayPayload({
+        lessons: [{ id: 5, title: 'Lesson A', lesson_type: 'grammar' }],
+      })
+    )
+    render(<DashboardPage />)
+    const skip = await screen.findByRole('button', { name: 'skipDay' })
+    let serverDay = 0
+    mockApiFetch.mockImplementation((url: string) => {
+      if (url === '/api/progress/summary')
+        return Promise.resolve(jsonResponse({}))
+      if (url === '/api/study-plan/today')
+        return Promise.resolve(
+          jsonResponse(
+            todayPayload({
+              lessons: [{ id: 5, title: 'Lesson A', lesson_type: 'grammar' }],
+              progress_day: serverDay,
+            })
+          )
+        )
+      if (url === '/api/study-plan/skip-day') {
+        serverDay = 1
+        return Promise.resolve(jsonResponse({}, 503))
+      }
+      return Promise.resolve(jsonResponse({}, 404))
+    })
+
+    fireEvent.click(skip)
+
+    expect(await screen.findByText('2 / 16')).toBeVisible()
+    expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+    expect(skip).toBeEnabled()
+    expect(
+      mockApiFetch.mock.calls.filter(
+        ([url]) => url === '/api/study-plan/skip-day'
+      )
+    ).toHaveLength(1)
   })
 
   it.each(['isSwitching', 'needsRefresh'] as const)(
     'blocks skipping as soon as the language context reports %s',
     async (flag) => {
-      mockToday(todayPayload({
-        lessons: [{ id: 5, title: 'Lesson A', lesson_type: 'grammar' }],
-      }))
+      mockToday(
+        todayPayload({
+          lessons: [{ id: 5, title: 'Lesson A', lesson_type: 'grammar' }],
+        })
+      )
       render(<DashboardPage />)
       const skip = await screen.findByRole('button', { name: 'skipDay' })
       act(() => {

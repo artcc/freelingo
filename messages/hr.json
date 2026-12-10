@@ -407,6 +407,7 @@
     }
   },
   "common": {
+    "submissionUnknown": "Nismo mogli potvrditi rezultat. Radnja je možda već dovršena, stoga je nemoj ponavljati.",
     "yes": "Da",
     "no": "Ne",
     "loading": "Učitavanje...",

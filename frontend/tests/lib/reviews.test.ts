@@ -34,7 +34,10 @@ describe('reviews API client', () => {
       has_review: false,
       review: null,
     })
-    expect(mockApiFetch).toHaveBeenCalledWith('/api/reviews/me', { signal })
+    expect(mockApiFetch).toHaveBeenCalledWith('/api/reviews/me', {
+      signal,
+      cache: 'no-store',
+    })
   })
 
   it('creates a review', async () => {

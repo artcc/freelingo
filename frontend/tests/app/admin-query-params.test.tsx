@@ -217,7 +217,7 @@ describe('admin page query params', () => {
     }
   })
 
-  it('locks creation during POST, recovers after failure and restores focus on success', async () => {
+  it('does not repeat account creation when a failed response has an unknown outcome', async () => {
     const pending = Promise.withResolvers<Response>()
     const listRefresh = Promise.withResolvers<Response>()
     const create = vi
@@ -229,7 +229,7 @@ describe('admin page query params', () => {
         if (options?.method === 'POST') return create()
         if (
           url.startsWith('/api/admin/users?') &&
-          create.mock.calls.length === 2
+          create.mock.calls.length === 1
         ) {
           return listRefresh.promise
         }
@@ -256,7 +256,9 @@ describe('admin page query params', () => {
     })
     const submit = dialog.getByRole('button', { name: 'submitCreate' })
     const deadline = new AbortController()
-    const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(deadline.signal)
+    const timeout = vi
+      .spyOn(AbortSignal, 'timeout')
+      .mockReturnValueOnce(deadline.signal)
     fireEvent.click(submit)
     expect(timeout).toHaveBeenCalledWith(20_000)
     expect(mockApiFetch).toHaveBeenCalledWith(
@@ -273,17 +275,17 @@ describe('admin page query params', () => {
     expect(create).toHaveBeenCalledTimes(1)
 
     await act(async () => pending.resolve(jsonResponse({}, 500)))
-    expect(dialog.getByRole('alert')).toHaveTextContent('createUserError')
-    expect(screen.getAllByText('createUserError')).toHaveLength(1)
-    expect(username).toBeEnabled()
+    expect(dialog.getByRole('alert')).toHaveTextContent('submissionUnknown')
+    expect(username).toBeDisabled()
     expect(username).toHaveValue('ada')
-    fireEvent.click(submit)
-    await waitFor(() => expect(modal).not.toBeInTheDocument())
-    expect(create).toHaveBeenCalledTimes(2)
-    await waitFor(() => expect(trigger).toHaveFocus())
+    expect(dialog.queryByRole('button', { name: 'submitCreate' })).toBeNull()
+    expect(create).toHaveBeenCalledTimes(1)
     await act(async () =>
       listRefresh.resolve(jsonResponse({ items: [], total: 0 }))
     )
+    fireEvent.click(dialog.getAllByRole('button', { name: 'cancel' }).at(-1)!)
+    await waitFor(() => expect(modal).not.toBeInTheDocument())
+    await waitFor(() => expect(trigger).toHaveFocus())
   })
 
   it('returns focus to Create User after dismissing a directly opened form', async () => {
@@ -313,31 +315,33 @@ describe('admin page query params', () => {
   it('recovers after a failed deactivation and closes the retried confirmation before the list refresh settles', async () => {
     navigationState.pathname = '/admin/users'
     const pending = Promise.withResolvers<Response>()
-    mockApiFetch.mockImplementation(async (url: string, options?: RequestInit) => {
-      if (options?.method === 'PATCH') return pending.promise
-      if (url === '/api/admin/stats') {
+    mockApiFetch.mockImplementation(
+      async (url: string, options?: RequestInit) => {
+        if (options?.method === 'PATCH') return pending.promise
+        if (url === '/api/admin/stats') {
+          return jsonResponse({
+            users_total: 1,
+            users_active: 1,
+            subscriptions_active: 0,
+          })
+        }
         return jsonResponse({
-          users_total: 1,
-          users_active: 1,
-          subscriptions_active: 0,
+          items: [
+            {
+              id: 2,
+              username: 'ada',
+              display_name: 'Ada',
+              email: 'ada@example.com',
+              role: 'user',
+              native_language: 'en',
+              is_active: true,
+              subscription_status: 'none',
+            },
+          ],
+          total: 1,
         })
       }
-      return jsonResponse({
-        items: [
-          {
-            id: 2,
-            username: 'ada',
-            display_name: 'Ada',
-            email: 'ada@example.com',
-            role: 'user',
-            native_language: 'en',
-            is_active: true,
-            subscription_status: 'none',
-          },
-        ],
-        total: 1,
-      })
-    })
+    )
     render(<AdminUsersPage />)
     const [trigger] = await screen.findAllByRole('button', {
       name: 'deactivate',
@@ -360,15 +364,17 @@ describe('admin page query params', () => {
     expect(trigger).toBeEnabled()
 
     const refresh = Promise.withResolvers<Response>()
-    mockApiFetch.mockImplementation(async (url: string, options?: RequestInit) => {
-      if (options?.method === 'PATCH') return jsonResponse({})
-      if (url.startsWith('/api/admin/users?')) return refresh.promise
-      return jsonResponse({
-        users_total: 1,
-        users_active: 0,
-        subscriptions_active: 0,
-      })
-    })
+    mockApiFetch.mockImplementation(
+      async (url: string, options?: RequestInit) => {
+        if (options?.method === 'PATCH') return jsonResponse({})
+        if (url.startsWith('/api/admin/users?')) return refresh.promise
+        return jsonResponse({
+          users_total: 1,
+          users_active: 0,
+          subscriptions_active: 0,
+        })
+      }
+    )
     fireEvent.click(trigger)
     fireEvent.click(
       within(screen.getByRole('alertdialog')).getByRole('button', {
@@ -381,6 +387,156 @@ describe('admin page query params', () => {
     expect(screen.getByText('usersLoadError')).toBeVisible()
     expect(trigger).toHaveAccessibleName('activate')
     expect(trigger).toBeEnabled()
+  })
+
+  it('unlocks the active-user confirmation after its request deadline', async () => {
+    navigationState.pathname = '/admin/users'
+    const pending = Promise.withResolvers<Response>()
+    const deadline = new AbortController()
+    const calls: Array<[string, RequestInit | undefined]> = []
+    const user = {
+      id: 2,
+      username: 'ada',
+      display_name: 'Ada',
+      email: 'ada@example.com',
+      role: 'user',
+      native_language: 'en',
+      is_active: true,
+      subscription_status: 'none',
+    }
+    mockApiFetch.mockImplementation(
+      async (url: string, options?: RequestInit) => {
+        calls.push([url, options])
+        if (options?.method === 'PATCH')
+          return calls.filter(([, request]) => request?.method === 'PATCH')
+            .length === 1
+            ? pending.promise
+            : jsonResponse({})
+        if (url === '/api/admin/stats') {
+          return jsonResponse({
+            users_total: 1,
+            users_active: 1,
+            subscriptions_active: 0,
+          })
+        }
+        if (url.startsWith('/api/admin/users?'))
+          return jsonResponse({ items: [user], total: 1 })
+        return jsonResponse({})
+      }
+    )
+    const timeout = vi
+      .spyOn(AbortSignal, 'timeout')
+      .mockReturnValueOnce(deadline.signal)
+    try {
+      render(<AdminUsersPage />)
+      const [trigger] = await screen.findAllByRole('button', {
+        name: 'deactivate',
+      })
+      fireEvent.click(trigger)
+      const dialog = within(screen.getByRole('alertdialog'))
+      const confirm = dialog.getByRole('button', { name: 'deactivate' })
+      fireEvent.click(confirm)
+      expect(timeout).toHaveBeenCalledWith(20_000)
+      expect(confirm).toBeDisabled()
+
+      await act(async () => {
+        deadline.abort(new DOMException('Timed out', 'TimeoutError'))
+        pending.reject(deadline.signal.reason)
+      })
+      expect(await screen.findByText('updateUserError')).toBeVisible()
+      expect(screen.queryByRole('alertdialog')).toBeNull()
+      expect(trigger).toBeEnabled()
+
+      fireEvent.click(trigger)
+      fireEvent.click(
+        within(screen.getByRole('alertdialog')).getByRole('button', {
+          name: 'deactivate',
+        })
+      )
+      await waitFor(() => expect(screen.queryByRole('alertdialog')).toBeNull())
+      expect(
+        calls
+          .filter(([, request]) => request?.method === 'PATCH')
+          .map(([, request]) => JSON.parse(String(request?.body)))
+      ).toEqual([{ is_active: false }, { is_active: false }])
+    } finally {
+      timeout.mockRestore()
+    }
+  })
+
+  it('unlocks admin actions when a newer filtered list finishes before the post-activation refresh', async () => {
+    navigationState.pathname = '/admin/users'
+    const patch = Promise.withResolvers<Response>()
+    const staleRefresh = Promise.withResolvers<Response>()
+    const filteredRefresh = Promise.withResolvers<Response>()
+    let patchStarted = false
+    let staleRefreshCalls = 0
+    let filteredRefreshCalls = 0
+    const users = [
+      {
+        id: 2,
+        username: 'ada',
+        display_name: 'Ada',
+        email: 'ada@example.com',
+        role: 'user',
+        native_language: 'en',
+        is_active: true,
+        subscription_status: 'none',
+      },
+    ]
+    mockApiFetch.mockImplementation(
+      async (url: string, options?: RequestInit) => {
+        if (options?.method === 'PATCH') {
+          patchStarted = true
+          return patch.promise
+        }
+        if (url === '/api/admin/stats') {
+          return jsonResponse({
+            users_total: 1,
+            users_active: 1,
+            subscriptions_active: 0,
+          })
+        }
+        if (url.startsWith('/api/admin/users?')) {
+          if (url.includes('is_active=false')) {
+            filteredRefreshCalls += 1
+            return filteredRefresh.promise
+          }
+          if (!patchStarted) return jsonResponse({ items: users, total: 1 })
+          staleRefreshCalls += 1
+          return staleRefresh.promise
+        }
+        return jsonResponse({})
+      }
+    )
+    render(<AdminUsersPage />)
+    const [deactivate] = await screen.findAllByRole('button', {
+      name: 'deactivate',
+    })
+    fireEvent.click(deactivate)
+    fireEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', {
+        name: 'deactivate',
+      })
+    )
+    await act(async () => patch.resolve(jsonResponse({})))
+    await waitFor(() => expect(staleRefreshCalls).toBe(1))
+
+    fireEvent.change(screen.getByLabelText('statusFilter'), {
+      target: { value: 'false' },
+    })
+    await waitFor(() => expect(filteredRefreshCalls).toBe(1))
+    await act(async () =>
+      filteredRefresh.resolve(jsonResponse({ items: [], total: 0 }))
+    )
+    expect(await screen.findByText('noUsers')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'inviteBtn' })).toBeEnabled()
+
+    await act(async () =>
+      staleRefresh.resolve(jsonResponse({ items: users, total: 1 }))
+    )
+    expect(screen.queryByText('Ada')).toBeNull()
+    expect(screen.getByRole('button', { name: 'inviteBtn' })).toBeEnabled()
   })
 
   it('ignores stale unfiltered responses when Stripe config enables a URL filter', async () => {

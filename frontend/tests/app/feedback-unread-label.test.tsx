@@ -140,7 +140,9 @@ describe('FeedbackPage unread labels', () => {
       .mockResolvedValueOnce(jsonResponse({}))
       .mockResolvedValueOnce(jsonResponse({ items: [] }))
     fireEvent.click(open)
-    expect(screen.getByRole('heading', { name: ownedEntry.title })).toBeVisible()
+    expect(
+      screen.getByRole('heading', { name: ownedEntry.title })
+    ).toBeVisible()
     mockApiFetch.mockResolvedValueOnce(jsonResponse({}, 503))
     fireEvent.click(screen.getByRole('button', { name: deleteName }))
     const dialog = screen.getByRole('alertdialog')
@@ -165,7 +167,9 @@ describe('FeedbackPage unread labels', () => {
           finish = resolve
         })
       )
-      .mockResolvedValueOnce(jsonResponse({ ...ownedList, items: [], total: 0 }))
+      .mockResolvedValueOnce(
+        jsonResponse({ ...ownedList, items: [], total: 0 })
+      )
     render(<FeedbackPage />)
     fireEvent.click(await screen.findByRole('button', { name: deleteName }))
     const dialog = within(screen.getByRole('alertdialog'))
@@ -187,5 +191,97 @@ describe('FeedbackPage unread labels', () => {
       ([url, opts]) => url === '/api/feedback/10' && opts?.method === 'DELETE'
     )
     expect(deletions).toHaveLength(2)
+  })
+
+  it('reconciles an already deleted comment from the entry detail', async () => {
+    const comment = {
+      id: 22,
+      entry_id: ownedEntry.id,
+      author: { id: 1, username: 'student', display_name: 'Student' },
+      body: 'An old note',
+      created_at: '2026-07-04T10:00:00',
+    }
+    mockApiFetch.mockImplementation(
+      async (url: string, options?: RequestInit) => {
+        if (url.startsWith('/api/feedback?'))
+          return jsonResponse({
+            ...ownedList,
+            items: [{ ...ownedEntry, comment_count: 1 }],
+          })
+        if (url === '/api/feedback/10/read') return jsonResponse({})
+        if (url === '/api/feedback/10/comments')
+          return jsonResponse({ items: [comment] })
+        if (
+          url === '/api/feedback/10/comments/22' &&
+          options?.method === 'DELETE'
+        )
+          return jsonResponse({}, 404)
+        if (url === '/api/feedback/10')
+          return jsonResponse({ ...ownedEntry, comment_count: 0, comments: [] })
+        return jsonResponse({}, 404)
+      }
+    )
+
+    render(<FeedbackPage />)
+    fireEvent.click(
+      await screen.findByRole('button', { name: ownedEntry.title })
+    )
+    expect(await screen.findByText('An old note')).toBeVisible()
+    fireEvent.click(
+      screen.getByRole('button', {
+        name: 'deleteCommentConfirmTitle: Student',
+      })
+    )
+    fireEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', {
+        name: 'deleteCommentConfirm',
+      })
+    )
+
+    await waitFor(() => {
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+      expect(screen.queryByText('An old note')).not.toBeInTheDocument()
+    })
+  })
+
+  it('returns to the list when the entry was already deleted elsewhere', async () => {
+    let initialListReturned = false
+    mockApiFetch.mockImplementation(
+      async (url: string, options?: RequestInit) => {
+        if (url.startsWith('/api/feedback?')) {
+          if (!initialListReturned) {
+            initialListReturned = true
+            return jsonResponse(ownedList)
+          }
+          return jsonResponse({ ...ownedList, items: [], total: 0 })
+        }
+        if (url === '/api/feedback/10/read') return jsonResponse({})
+        if (url === '/api/feedback/10/comments')
+          return jsonResponse({ items: [] })
+        if (url === '/api/feedback/10' && options?.method === 'DELETE')
+          return jsonResponse({}, 404)
+        if (url === '/api/feedback/10') return jsonResponse({}, 404)
+        return jsonResponse({}, 404)
+      }
+    )
+
+    render(<FeedbackPage />)
+    fireEvent.click(
+      await screen.findByRole('button', { name: ownedEntry.title })
+    )
+    await screen.findByRole('heading', { name: ownedEntry.title })
+    fireEvent.click(screen.getByRole('button', { name: deleteName }))
+    fireEvent.click(
+      within(screen.getByRole('alertdialog')).getByRole('button', {
+        name: 'deleteEntryConfirm',
+      })
+    )
+
+    await waitFor(() => {
+      expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('heading', { name: ownedEntry.title })
+      ).toBeNull()
+    })
   })
 })

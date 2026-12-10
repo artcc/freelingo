@@ -90,6 +90,9 @@ an earlier session raises an abort error rather than renewing, retrying under, o
 session. These checks protect client state; backend authentication and refresh-cookie rotation remain
 authoritative.
 
+Logout's removal of the browser-local onboarding-tour flag is best-effort. A storage exception must
+not prevent clearing the in-memory session or advancing its session version.
+
 Voice startup also uses the shared renewal request if the access token is about to expire.
 The client uses `exp` only to schedule that renewal; the WebSocket still verifies the token.
 A transient proactive renewal failure or a 30-second wait ends the voice attempt without logging

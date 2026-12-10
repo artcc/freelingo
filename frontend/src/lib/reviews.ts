@@ -20,9 +20,15 @@ export interface AdminReviewFilters {
   limit?: number
 }
 
+export class ReviewApiError extends Error {
+  constructor(readonly status: number) {
+    super(`reviews_api_error_${status}`)
+  }
+}
+
 async function parseOrThrow<T>(res: Response): Promise<T> {
   if (!res.ok) {
-    throw new Error(`reviews_api_error_${res.status}`)
+    throw new ReviewApiError(res.status)
   }
   return res.json() as Promise<T>
 }
@@ -30,8 +36,15 @@ async function parseOrThrow<T>(res: Response): Promise<T> {
 export async function fetchMyReview(
   signal?: AbortSignal
 ): Promise<ReviewMeResponse> {
-  const res = await apiFetch('/api/reviews/me', { signal })
-  return parseOrThrow<ReviewMeResponse>(res)
+  const res = await apiFetch('/api/reviews/me', { signal, cache: 'no-store' })
+  const data = await parseOrThrow<ReviewMeResponse>(res)
+  if (
+    typeof data?.has_review !== 'boolean' ||
+    (data.has_review ? !data.review : data.review !== null)
+  ) {
+    throw new Error('Invalid review status')
+  }
+  return data
 }
 
 export async function createReview(

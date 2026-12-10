@@ -407,6 +407,7 @@
     }
   },
   "common": {
+    "submissionUnknown": "Emme voineet vahvistaa tulosta. Toiminto on saattanut jo valmistua, joten älä toista sitä.",
     "yes": "Kyllä",
     "no": "Ei",
     "loading": "Ladataan...",

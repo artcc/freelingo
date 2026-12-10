@@ -407,6 +407,7 @@
     }
   },
   "common": {
+    "submissionUnknown": "We couldn’t confirm the result. The action may have succeeded, so please don’t repeat it.",
     "yes": "Yes",
     "no": "No",
     "loading": "Loading...",

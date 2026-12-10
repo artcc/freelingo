@@ -188,6 +188,7 @@ function StudyLanguages({ sessionVersion }: { sessionVersion: number }) {
     window.history.replaceState(null, '', url.pathname + url.search + url.hash)
     if (hasAddableLanguages) {
       setAddError(null)
+      setAddingCode('')
       setAddModalOpen(true)
     }
   }, [addRequested, blocked, hasAddableLanguages])

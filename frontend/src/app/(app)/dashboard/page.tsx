@@ -85,17 +85,23 @@ export default function DashboardPage() {
   const skipPending = useRef(false)
   const [skipError, setSkipError] = useState(false)
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (): Promise<number | null> => {
     const sequence = ++loadSequence.current
     try {
       const [progRes, planRes] = await Promise.all([
         apiFetch('/api/progress/summary'),
         apiFetch('/api/study-plan/today'),
       ])
-      if (sequence !== loadSequence.current) return
+      if (sequence !== loadSequence.current) return null
+      if (
+        (!progRes.ok && progRes.status !== 404) ||
+        (!planRes.ok && planRes.status !== 404)
+      ) {
+        throw new Error('Dashboard data could not be refreshed')
+      }
       const prog = progRes.ok ? await progRes.json() : null
       const plan = planRes.ok ? await planRes.json() : null
-      if (sequence !== loadSequence.current) return
+      if (sequence !== loadSequence.current) return null
       if (progRes.ok) {
         setProgress({
           streak: prog.current_streak ?? 0,
@@ -127,7 +133,8 @@ export default function DashboardPage() {
         setCefrLevel(plan.cefr_level ?? null)
         setPlanId(plan.plan_id ?? null)
         setCompletion(plan.completion ?? null)
-        setProgressDay(plan.progress_day ?? 0)
+        const currentProgressDay = plan.progress_day ?? 0
+        setProgressDay(currentProgressDay)
         setTotalDays(plan.total_days ?? 0)
         setPendingCount(plan.pending_count ?? 0)
         setTodayLessons(
@@ -153,8 +160,10 @@ export default function DashboardPage() {
         setTodayLessons([])
         setHasPlan(false)
       }
+      return planRes.ok ? (plan.progress_day ?? 0) : null
     } catch {
       if (sequence === loadSequence.current) setLoadError(true)
+      return null
     } finally {
       if (sequence === loadSequence.current) setLoading(false)
     }
@@ -181,19 +190,26 @@ export default function DashboardPage() {
     )
       return
     const sequence = loadSequence.current
+    const previousDay = progressDay
     skipPending.current = true
     setSkipping(true)
     setSkipError(false)
+    let skipped = false
     try {
-      const res = await apiFetch('/api/study-plan/skip-day', { method: 'POST' })
-      if (sequence !== loadSequence.current) return
-      if (!res.ok) {
-        setSkipError(true)
-        return
+      try {
+        const res = await apiFetch('/api/study-plan/skip-day', {
+          method: 'POST',
+        })
+        skipped = res.ok
+      } catch {
+        // A lost response can follow a committed skip; the reload shows the stored day.
       }
-      await loadData()
-    } catch {
-      if (sequence === loadSequence.current) setSkipError(true)
+      if (sequence !== loadSequence.current) return
+      // Reload even after a failed response, so a committed skip is never retried on the old day.
+      const currentDay = await loadData()
+      if (currentDay !== null) {
+        setSkipError(!skipped && currentDay <= previousDay)
+      }
     } finally {
       skipPending.current = false
       setSkipping(false)

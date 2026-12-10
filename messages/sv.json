@@ -407,6 +407,7 @@
     }
   },
   "common": {
+    "submissionUnknown": "Vi kunde inte bekräfta resultatet. Åtgärden kan redan ha slutförts, så upprepa den inte.",
     "yes": "Ja",
     "no": "Nej",
     "loading": "Laddar...",

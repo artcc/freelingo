@@ -36,7 +36,10 @@ export function useLogout() {
     pending.current = true
     setStatus('pending')
     try {
-      await apiFetch('/api/auth/logout', { method: 'POST' })
+      await apiFetch('/api/auth/logout', {
+        method: 'POST',
+        signal: AbortSignal.timeout(20_000),
+      })
     } catch {
       if (isCurrent()) {
         pending.current = false

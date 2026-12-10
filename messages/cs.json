@@ -407,6 +407,7 @@
     }
   },
   "common": {
+    "submissionUnknown": "Výsledek se nepodařilo potvrdit. Akce už mohla být dokončena, proto ji neopakujte.",
     "yes": "Ano",
     "no": "Ne",
     "loading": "Načítání...",

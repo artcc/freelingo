@@ -299,7 +299,7 @@ export function AudioPlayer({
     <button
       type="button"
       onClick={handleClick}
-      disabled={state === 'loading'}
+      aria-disabled={state === 'loading'}
       title={title}
       aria-label={
         state === 'playing'

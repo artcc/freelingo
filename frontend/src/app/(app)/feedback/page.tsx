@@ -101,8 +101,10 @@ function CreateModal({ type, onClose, onCreated }: CreateModalProps) {
   const request = useRef<AbortController | null>(null)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
-  const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState('')
+  const [status, setStatus] = useState<
+    'idle' | 'submitting' | 'rejected' | 'unknown'
+  >('idle')
+  const submitting = status === 'submitting'
 
   const inputCls =
     'w-full bg-fl-bg border border-fl-border px-4 py-3 font-mono text-xs text-fl-fg placeholder:text-fl-muted-4 focus:outline-none focus:border-fl-border-2 transition-colors resize-none'
@@ -111,11 +113,10 @@ function CreateModal({ type, onClose, onCreated }: CreateModalProps) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    if (request.current) return
+    if (request.current || status === 'unknown') return
     const controller = new AbortController()
     request.current = controller
-    setError('')
-    setSubmitting(true)
+    setStatus('submitting')
     try {
       const signal = AbortSignal.any([
         controller.signal,
@@ -132,14 +133,20 @@ function CreateModal({ type, onClose, onCreated }: CreateModalProps) {
         }),
       })
       signal.throwIfAborted()
-      if (!res.ok) throw new Error()
-      onCreated()
+      if (!res.ok) {
+        setStatus(
+          res.status === 408 || res.status >= 500 ? 'unknown' : 'rejected'
+        )
+        return
+      }
     } catch {
-      if (!controller.signal.aborted) setError(t('errorSubmit'))
+      if (!controller.signal.aborted) setStatus('unknown')
+      return
     } finally {
       request.current = null
-      if (!controller.signal.aborted) setSubmitting(false)
     }
+    setStatus('idle')
+    onCreated()
   }
 
   useEffect(() => () => request.current?.abort(), [])
@@ -173,12 +180,14 @@ function CreateModal({ type, onClose, onCreated }: CreateModalProps) {
       </div>
       <form onSubmit={handleSubmit} className="flex min-h-0 flex-col">
         <div className="fl-modal-body space-y-3 p-6">
-          {error && (
+          {(status === 'rejected' || status === 'unknown') && (
             <div
               role="alert"
               className="border-fl-error/40 text-fl-error border px-4 py-3 font-mono text-xs"
             >
-              ✕ {error}
+              {status === 'unknown'
+                ? tCommon('submissionUnknown')
+                : t('errorSubmit')}
             </div>
           )}
           <div>
@@ -194,6 +203,7 @@ function CreateModal({ type, onClose, onCreated }: CreateModalProps) {
               type="text"
               required
               disabled={submitting}
+              readOnly={status === 'unknown'}
               maxLength={200}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -216,6 +226,7 @@ function CreateModal({ type, onClose, onCreated }: CreateModalProps) {
               id={`${formId}-description`}
               required
               disabled={submitting}
+              readOnly={status === 'unknown'}
               maxLength={5000}
               rows={5}
               value={description}
@@ -231,16 +242,18 @@ function CreateModal({ type, onClose, onCreated }: CreateModalProps) {
         </div>
         <div className="flex shrink-0 gap-2 px-6 pb-6">
           <ModalClose disabled={submitting} className="fl-btn-secondary flex-1">
-            {t('cancel')}
+            {status === 'unknown' ? tCommon('close') : t('cancel')}
           </ModalClose>
-          <button
-            type="submit"
-            disabled={submitting}
-            aria-busy={submitting}
-            className="fl-btn-primary flex-1"
-          >
-            {submitting ? t('submitting') : t('submit')}
-          </button>
+          {status !== 'unknown' && (
+            <button
+              type="submit"
+              disabled={submitting}
+              aria-busy={submitting}
+              className="fl-btn-primary flex-1"
+            >
+              {submitting ? t('submitting') : t('submit')}
+            </button>
+          )}
         </div>
       </form>
     </Modal>
@@ -358,6 +371,30 @@ function DetailView({
         commentId !== undefined ? `${url}/comments/${commentId}` : url,
         { method: 'DELETE' }
       )
+      if (res.status === 404) {
+        const current = await apiFetch(url)
+        if (current.status === 404) {
+          setDeleteEntryPending(false)
+          setDeletePendingComment(null)
+          onEntryDeleted(entry.id)
+          onBack()
+          return
+        }
+        if (!current.ok) throw new Error()
+        const latest = (await current.json()) as FeedbackEntry & {
+          comments: FeedbackComment[]
+        }
+        if (
+          commentId !== undefined &&
+          !latest.comments.some((comment) => comment.id === commentId)
+        ) {
+          setEntry(latest)
+          setComments(latest.comments)
+          setDeletePendingComment(null)
+          return
+        }
+        throw new Error()
+      }
       if (!res.ok) throw new Error()
       if (commentId !== undefined) {
         setComments((prev) => prev.filter((c) => c.id !== commentId))

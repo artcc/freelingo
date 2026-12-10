@@ -407,6 +407,7 @@
     }
   },
   "common": {
+    "submissionUnknown": "Vi kunne ikke bekræfte resultatet. Handlingen kan allerede være gennemført, så gentag den ikke.",
     "yes": "Ja",
     "no": "Nej",
     "loading": "Indlæser...",

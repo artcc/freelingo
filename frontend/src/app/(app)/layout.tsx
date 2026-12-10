@@ -81,7 +81,10 @@ function VerificationBanner() {
     try {
       const res = await apiFetch('/api/auth/resend-verification', {
         method: 'POST',
-        signal: controller.signal,
+        signal: AbortSignal.any([
+          controller.signal,
+          AbortSignal.timeout(20_000),
+        ]),
       })
       if (!controller.signal.aborted) setStatus(res.ok ? 'sent' : 'error')
     } catch {

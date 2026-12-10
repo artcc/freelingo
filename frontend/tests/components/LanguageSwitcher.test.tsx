@@ -114,13 +114,47 @@ describe('LanguageSwitcher', () => {
     expect(screen.getByRole('status')).toHaveClass('motion-reduce:animate-none')
   })
 
-  it('only retries the lookup when another operation leaves the snapshot stale', async () => {
+  it('reconciles a stale snapshot without reporting an error', async () => {
     const fetchLanguages = vi.fn().mockResolvedValue(true)
     seedStore({ needsRefresh: true, fetchLanguages })
     render(<LanguageSwitcher />)
-    fireEvent.click(await screen.findByRole('button', { name: 'retry' }))
     await waitFor(() => expect(fetchLanguages).toHaveBeenCalledTimes(2))
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(screen.queryByRole('button', { name: 'retry' })).toBeNull()
     expect(useLanguageStore.getState().switchLanguage).not.toHaveBeenCalled()
+  })
+
+  it('reports a failed reconciliation and retries the lookup', async () => {
+    const fetchLanguages = vi
+      .fn()
+      .mockResolvedValueOnce(true)
+      .mockResolvedValueOnce(false)
+      .mockResolvedValueOnce(true)
+    seedStore({ needsRefresh: true, fetchLanguages })
+    render(<LanguageSwitcher />)
+    fireEvent.click(await screen.findByRole('button', { name: 'retry' }))
+    await waitFor(() => expect(fetchLanguages).toHaveBeenCalledTimes(3))
+    expect(useLanguageStore.getState().switchLanguage).not.toHaveBeenCalled()
+  })
+
+  it('uses a fresh summary loaded by another consumer after its own lookup failed', async () => {
+    const fetchLanguages = vi.fn().mockResolvedValue(false)
+    seedStore({
+      availableLanguageCodes: [],
+      fetchLanguages,
+    })
+    render(<LanguageSwitcher />)
+    await waitFor(() => expect(fetchLanguages).toHaveBeenCalledOnce())
+    expect(screen.getByRole('button')).toBeDisabled()
+
+    act(() => {
+      useLanguageStore.setState({
+        availableLanguageCodes: ['en-US', 'es-ES'],
+      })
+    })
+    expect(screen.getByRole('button')).toBeEnabled()
+    fireEvent.click(screen.getByRole('button'))
+    expect(screen.getByRole('link', { name: 'addLanguage' })).toBeVisible()
   })
 
   it('shows an initial lookup failure and retries without treating it as an empty account', async () => {
@@ -311,8 +345,12 @@ describe('LanguageSwitcher', () => {
     fireEvent.click(button)
 
     expect(button).toHaveAttribute('aria-expanded', 'true')
-    expect(await screen.findByRole('link', { name: 'addLanguage' })).toBeVisible()
-    expect(screen.getByRole('button', { name: /es-ES/, pressed: false })).toBeVisible()
+    expect(
+      await screen.findByRole('link', { name: 'addLanguage' })
+    ).toBeVisible()
+    expect(
+      screen.getByRole('button', { name: /es-ES/, pressed: false })
+    ).toBeVisible()
     const active = screen.getByRole('button', { pressed: true })
     fireEvent.keyDown(active, { key: 'Escape' })
     expect(button).toHaveFocus()
@@ -534,7 +572,9 @@ describe('LanguageSwitcher', () => {
     })
 
     render(<LanguageSwitcher />)
-    expect(screen.getByRole('button', { name: 'loading', busy: true })).toBeDisabled()
+    expect(
+      screen.getByRole('button', { name: 'loading', busy: true })
+    ).toBeDisabled()
   })
 
   it('calls fetchLanguages on mount', () => {

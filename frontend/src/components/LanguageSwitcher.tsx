@@ -49,6 +49,16 @@ export default function LanguageSwitcher({
   }, [fetchLanguages, attempt, sessionVersion])
 
   useEffect(() => {
+    if (!needsRefresh || isSwitching) return
+    const controller = new AbortController()
+    setLoadState('loading')
+    void fetchLanguages(controller.signal).then((ok) => {
+      if (!controller.signal.aborted) setLoadState(ok ? 'ready' : 'error')
+    })
+    return () => controller.abort()
+  }, [needsRefresh, isSwitching, fetchLanguages])
+
+  useEffect(() => {
     function handleClick(e: MouseEvent) {
       if (ref.current && !ref.current.contains(e.target as Node)) {
         setOpen(false)
@@ -99,10 +109,7 @@ export default function LanguageSwitcher({
     [tCommon]
   )
 
-  if (
-    (needsRefresh && !isSwitching && loadState !== 'loading') ||
-    (loadState === 'error' && (!activeLanguage || needsRefresh))
-  ) {
+  if (loadState === 'error' && (!activeLanguage || needsRefresh)) {
     return (
       <div className="space-y-2 px-5 py-2.5">
         <p role="alert" className="text-fl-error-fg text-xs">
@@ -133,7 +140,6 @@ export default function LanguageSwitcher({
   }
 
   const canAdd =
-    loadState === 'ready' &&
     !isSwitching &&
     !needsRefresh &&
     getAddableLanguageCodes(availableCodes, userLanguages).length > 0
