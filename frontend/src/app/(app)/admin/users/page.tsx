@@ -24,6 +24,12 @@ import {
 import { AdminNav } from '@/components/admin/AdminNav'
 import { AdminMetric, AdminPageHeader } from '@/components/admin/AdminShell'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import {
+  Modal,
+  ModalClose,
+  ModalDescription,
+  ModalTitle,
+} from '@/components/ui/modal'
 import { PageLoading } from '@/components/ui/page-loading'
 import { Pagination } from '@/components/ui/pagination'
 import { apiFetch } from '@/lib/api'
@@ -129,6 +135,7 @@ export default function AdminUsersPage() {
   const loading = listState !== 'idle'
   const [showCreate, setShowCreate] = useState(false)
   const createTrigger = useRef<HTMLButtonElement>(null)
+  const usernameInput = useRef<HTMLInputElement>(null)
   const createTitle = useRef<HTMLHeadingElement>(null)
   const [inviteUrl, setInviteUrl] = useState('')
   const [inviteCopied, setInviteCopied] = useState(false)
@@ -143,6 +150,8 @@ export default function AdminUsersPage() {
   })
   const [error, setError] = useState('')
   const [createSaving, setCreateSaving] = useState(false)
+  const createInFlight = useRef(false)
+  const [createError, setCreateError] = useState('')
   const [actionBusy, setActionBusy] = useState<string | null>(null)
   const [deletePending, setDeletePending] = useState<AdminUserItem | null>(null)
   const [deleteError, setDeleteError] = useState('')
@@ -216,17 +225,6 @@ export default function AdminUsersPage() {
   useEffect(() => {
     if (window.location.search.includes('create=1')) {
       setShowCreate(true)
-    }
-  }, [])
-
-  const mountCreateDialog = useCallback((dialog: HTMLDialogElement | null) => {
-    if (!dialog) return
-    const opener = createTrigger.current
-    dialog.showModal()
-    dialog.querySelector<HTMLInputElement>('input')?.focus()
-    return () => {
-      dialog.close()
-      opener?.focus()
     }
   }, [])
 
@@ -376,24 +374,26 @@ export default function AdminUsersPage() {
   }
 
   function openCreateUser() {
-    setError('')
+    setCreateError('')
     setShowCreate(true)
   }
 
   async function createUser(e: React.FormEvent) {
     e.preventDefault()
-    if (createSaving) return
-    setError('')
+    if (createInFlight.current) return
+    setCreateError('')
     if (!/^[a-zA-Z0-9._\s-]+$/.test(form.username)) {
-      setError(t('invalidUsernameChars'))
+      setCreateError(t('invalidUsernameChars'))
       return
     }
+    createInFlight.current = true
     createTitle.current?.focus()
     setCreateSaving(true)
     try {
       const sanitizedUsername = form.username.replace(/\s+/g, '_').toLowerCase()
       const res = await apiFetch('/api/admin/users', {
         method: 'POST',
+        signal: AbortSignal.timeout(20_000),
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...form, username: sanitizedUsername }),
       })
@@ -427,12 +427,13 @@ export default function AdminUsersPage() {
       )
     } catch (err) {
       const knownErrors = [tRegister('usernameTaken'), tRegister('emailTaken')]
-      setError(
+      setCreateError(
         err instanceof Error && knownErrors.includes(err.message)
           ? err.message
           : t('createUserError')
       )
     } finally {
+      createInFlight.current = false
       setCreateSaving(false)
     }
   }
@@ -1044,214 +1045,177 @@ export default function AdminUsersPage() {
         nextLabel={t('nextPage')}
       />
 
-      {showCreate && (
-        <dialog
-          ref={mountCreateDialog}
-          aria-labelledby="admin-create-user-title"
-          aria-describedby="admin-create-user-description"
-          className="fixed inset-0 m-0 h-full max-h-none w-full max-w-none items-center justify-center bg-transparent p-4 backdrop:bg-black/70 backdrop:backdrop-blur-sm open:flex"
-          onCancel={(event) => {
-            event.preventDefault()
-            if (!createSaving) setShowCreate(false)
-          }}
-          onClick={(event) => {
-            if (event.target === event.currentTarget && !createSaving) {
-              setShowCreate(false)
-            }
-          }}
+      <Modal
+        open={showCreate}
+        onClose={() => setShowCreate(false)}
+        size="form"
+        busy={createSaving}
+        initialFocus={usernameInput}
+        finalFocus={createTrigger}
+        dismissOnBackdrop
+      >
+        <header className="border-fl-border flex shrink-0 items-center gap-2 border-b px-5 py-2">
+          <UserPlus
+            className="text-fl-muted-2 size-4 shrink-0"
+            aria-hidden="true"
+          />
+          <ModalTitle
+            ref={createTitle}
+            tabIndex={-1}
+            className="text-fl-fg flex-1 font-mono text-sm tracking-widest uppercase"
+          >
+            {t('createUser')}
+          </ModalTitle>
+          <ModalClose
+            disabled={createSaving}
+            className="fl-btn-icon"
+            aria-label={tCommon('cancel')}
+          >
+            <X className="size-4" aria-hidden="true" />
+          </ModalClose>
+        </header>
+        <form
+          id="admin-create-user-form"
+          onSubmit={createUser}
+          className="fl-modal-body space-y-4 px-5 py-4"
         >
-          <div className="border-fl-border bg-fl-surface text-fl-fg max-h-[calc(100vh-2rem)] w-full max-w-md overflow-y-auto border shadow-2xl">
-            <div className="border-fl-border flex items-start justify-between gap-4 border-b px-6 py-5">
-              <div>
-                <div className="flex items-center gap-2">
-                  <UserPlus
-                    className="text-fl-muted-2 size-4"
-                    aria-hidden="true"
-                  />
-                  <h2
-                    ref={createTitle}
-                    tabIndex={-1}
-                    id="admin-create-user-title"
-                    className="text-fl-fg font-mono text-sm tracking-widest uppercase"
-                  >
-                    {t('createUser')}
-                  </h2>
-                </div>
-                <p
-                  id="admin-create-user-description"
-                  className="text-fl-muted-2 mt-2 font-mono text-xs"
-                >
-                  {t('createUserSheetDesc')}
-                </p>
-              </div>
-              <button
-                type="button"
-                disabled={createSaving}
-                onClick={() => setShowCreate(false)}
-                className="fl-btn-icon"
-                aria-label={tCommon('cancel')}
-              >
-                <X className="size-4" aria-hidden="true" />
-              </button>
-            </div>
-
-            <form
-              id="admin-create-user-form"
-              onSubmit={createUser}
-              className="space-y-4 px-6 py-5"
+          <ModalDescription className="text-fl-muted-2 font-mono text-xs">
+            {t('createUserSheetDesc')}
+          </ModalDescription>
+          {createError && (
+            <div
+              role="alert"
+              className="border-fl-error/40 text-fl-error border px-4 py-3 font-mono text-xs"
             >
-              {error && (
-                <div
-                  role="alert"
-                  className="border-fl-error/40 text-fl-error border px-4 py-3 font-mono text-xs"
-                >
-                  {error}
-                </div>
-              )}
-              {[
-                {
-                  key: 'username',
-                  label: t('fieldUsername'),
-                  required: true,
-                  type: 'text',
-                },
-                {
-                  key: 'email',
-                  label: t('fieldEmail'),
-                  required: true,
-                  type: 'email',
-                },
-                {
-                  key: 'password',
-                  label: t('fieldPassword'),
-                  required: true,
-                  type: 'password',
-                },
-                {
-                  key: 'display_name',
-                  label: t('fieldDisplayName'),
-                  required: true,
-                  type: 'text',
-                },
-              ].map(({ key, label, required, type }) => (
-                <label key={key} className="block">
-                  <span className="text-fl-muted-3 mb-1 block font-mono text-xs tracking-widest uppercase">
-                    {label}
-                  </span>
-                  <input
-                    type={type}
-                    required={required}
-                    disabled={createSaving}
-                    value={form[key as keyof typeof form]}
-                    onChange={(e) =>
-                      setForm({ ...form, [key]: e.target.value })
-                    }
-                    autoCorrect={
-                      type === 'email' || type === 'password'
-                        ? 'off'
-                        : undefined
-                    }
-                    autoCapitalize={
-                      type === 'email' || type === 'password'
-                        ? 'none'
-                        : undefined
-                    }
-                    spellCheck={
-                      type === 'email' || type === 'password'
-                        ? false
-                        : undefined
-                    }
-                    className={inputCls}
-                  />
-                </label>
-              ))}
-              <label className="block">
-                <span className="text-fl-muted-3 mb-1 block font-mono text-xs tracking-widest uppercase">
-                  {t('fieldNativeLanguage')}
-                </span>
-                <select
-                  disabled={createSaving}
-                  value={form.native_language}
-                  onChange={(e) =>
-                    setForm({ ...form, native_language: e.target.value })
-                  }
-                  className={inputCls + ' appearance-none'}
-                >
-                  {[...NATIVE_LANGUAGES]
-                    .sort((a, b) => tLang(a).localeCompare(tLang(b), locale))
-                    .map((code) => (
-                      <option key={code} value={code}>
-                        {tLang(code)}
-                      </option>
-                    ))}
-                </select>
-              </label>
-              <label className="block">
-                <span className="text-fl-muted-3 mb-1 block font-mono text-xs tracking-widest uppercase">
-                  {t('fieldTargetLanguage')}
-                </span>
-                <select
-                  disabled={createSaving}
-                  value={form.target_language}
-                  onChange={(e) =>
-                    setForm({ ...form, target_language: e.target.value })
-                  }
-                  className={inputCls + ' appearance-none'}
-                >
-                  {targetLanguageOptions.map((lang) => (
-                    <option key={lang.code} value={lang.code}>
-                      {tTarget(lang.code)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="block">
-                <span className="text-fl-muted-3 mb-1 block font-mono text-xs tracking-widest uppercase">
-                  {t('fieldRole')}
-                </span>
-                <select
-                  disabled={createSaving}
-                  value={form.role}
-                  onChange={(e) => setForm({ ...form, role: e.target.value })}
-                  className={inputCls + ' appearance-none'}
-                >
-                  {roleOptions.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </form>
-
-            <div className="border-fl-border grid grid-cols-2 gap-2 border-t px-6 py-5">
-              <button
-                type="button"
-                disabled={createSaving}
-                onClick={() => setShowCreate(false)}
-                className="fl-btn-secondary"
-              >
-                {tCommon('cancel')}
-              </button>
-              <button
-                type="submit"
-                form="admin-create-user-form"
-                disabled={createSaving}
-                aria-busy={createSaving}
-                className="fl-btn-primary"
-              >
-                {createSaving && (
-                  <Loader2
-                    className="size-3.5 animate-spin"
-                    aria-hidden="true"
-                  />
-                )}
-                {t('submitCreate')}
-              </button>
+              {createError}
             </div>
-          </div>
-        </dialog>
-      )}
+          )}
+          {[
+            {
+              key: 'username',
+              label: t('fieldUsername'),
+              required: true,
+              type: 'text',
+            },
+            {
+              key: 'email',
+              label: t('fieldEmail'),
+              required: true,
+              type: 'email',
+            },
+            {
+              key: 'password',
+              label: t('fieldPassword'),
+              required: true,
+              type: 'password',
+            },
+            {
+              key: 'display_name',
+              label: t('fieldDisplayName'),
+              required: true,
+              type: 'text',
+            },
+          ].map(({ key, label, required, type }) => (
+            <label key={key} className="block">
+              <span className="text-fl-muted-3 mb-1 block font-mono text-xs tracking-widest uppercase">
+                {label}
+              </span>
+              <input
+                ref={key === 'username' ? usernameInput : undefined}
+                type={type}
+                required={required}
+                disabled={createSaving}
+                value={form[key as keyof typeof form]}
+                onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+                autoCorrect={
+                  type === 'email' || type === 'password' ? 'off' : undefined
+                }
+                autoCapitalize={
+                  type === 'email' || type === 'password' ? 'none' : undefined
+                }
+                spellCheck={
+                  type === 'email' || type === 'password' ? false : undefined
+                }
+                className={inputCls}
+              />
+            </label>
+          ))}
+          <label className="block">
+            <span className="text-fl-muted-3 mb-1 block font-mono text-xs tracking-widest uppercase">
+              {t('fieldNativeLanguage')}
+            </span>
+            <select
+              disabled={createSaving}
+              value={form.native_language}
+              onChange={(e) =>
+                setForm({ ...form, native_language: e.target.value })
+              }
+              className={inputCls + ' appearance-none'}
+            >
+              {[...NATIVE_LANGUAGES]
+                .sort((a, b) => tLang(a).localeCompare(tLang(b), locale))
+                .map((code) => (
+                  <option key={code} value={code}>
+                    {tLang(code)}
+                  </option>
+                ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="text-fl-muted-3 mb-1 block font-mono text-xs tracking-widest uppercase">
+              {t('fieldTargetLanguage')}
+            </span>
+            <select
+              disabled={createSaving}
+              value={form.target_language}
+              onChange={(e) =>
+                setForm({ ...form, target_language: e.target.value })
+              }
+              className={inputCls + ' appearance-none'}
+            >
+              {targetLanguageOptions.map((lang) => (
+                <option key={lang.code} value={lang.code}>
+                  {tTarget(lang.code)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block">
+            <span className="text-fl-muted-3 mb-1 block font-mono text-xs tracking-widest uppercase">
+              {t('fieldRole')}
+            </span>
+            <select
+              disabled={createSaving}
+              value={form.role}
+              onChange={(e) => setForm({ ...form, role: e.target.value })}
+              className={inputCls + ' appearance-none'}
+            >
+              {roleOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </form>
+        <footer className="border-fl-border grid shrink-0 grid-cols-2 gap-2 border-t px-5 py-3">
+          <ModalClose disabled={createSaving} className="fl-btn-secondary">
+            {tCommon('cancel')}
+          </ModalClose>
+          <button
+            type="submit"
+            form="admin-create-user-form"
+            disabled={createSaving}
+            aria-busy={createSaving}
+            className="fl-btn-primary"
+          >
+            {createSaving && (
+              <Loader2 className="size-3.5 animate-spin" aria-hidden="true" />
+            )}
+            {t('submitCreate')}
+          </button>
+        </footer>
+      </Modal>
 
       <ConfirmDialog
         open={activePending !== null}

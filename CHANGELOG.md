@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Changed
 
 - Use a consistent hierarchy for in-app actions, commercial calls to action and destructive confirmations, with clearer labels and larger touch targets.
+- Size dialogs by task and keep their actions reachable on short screens. Contact, feedback, and review forms retain the draft and show submission errors inside the dialog.
 
 ### Fixed
 

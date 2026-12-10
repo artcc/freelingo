@@ -13,6 +13,7 @@ import {
 } from '@/lib/target-languages'
 import TargetLanguageSelector from '@/components/TargetLanguageSelector'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { Modal, ModalClose, ModalTitle } from '@/components/ui/modal'
 import { PageLoading } from '@/components/ui/page-loading'
 import type { UserLanguageInfo } from '@/store/language'
 
@@ -36,8 +37,12 @@ function StudyLanguages({ sessionVersion }: { sessionVersion: number }) {
   const removeLanguage = useLanguageStore((s) => s.removeLanguage)
   const mounted = useRef(false)
   const mutating = useRef(false)
+  const addTitleRef = useRef<HTMLHeadingElement>(null)
 
   const [addModalOpen, setAddModalOpen] = useState(false)
+  const [addError, setAddError] = useState<'rejected' | 'unconfirmed' | null>(
+    null
+  )
   const [deleteTarget, setDeleteTarget] = useState<UserLanguageInfo | null>(
     null
   )
@@ -50,7 +55,8 @@ function StudyLanguages({ sessionVersion }: { sessionVersion: number }) {
   const [failed, setFailed] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const busy = adding || deleting || switchingCode !== null
-  const blocked = busy || needsRefresh || isSwitching || loading || failed
+  const unavailable = busy || isSwitching || loading || failed
+  const blocked = unavailable || needsRefresh
 
   const load = useCallback(() => setAttempt((value) => value + 1), [])
 
@@ -80,13 +86,13 @@ function StudyLanguages({ sessionVersion }: { sessionVersion: number }) {
     return () => controller.abort()
   }, [fetchLanguages, attempt, sessionVersion])
 
-  function beginMutation() {
+  function beginMutation(allowStaleSummary = false) {
     const snapshot = useLanguageStore.getState()
     if (
       !isCurrent() ||
-      blocked ||
+      unavailable ||
       mutating.current ||
-      snapshot.needsRefresh ||
+      (!allowStaleSummary && snapshot.needsRefresh) ||
       snapshot.isSwitching
     )
       return false
@@ -134,20 +140,37 @@ function StudyLanguages({ sessionVersion }: { sessionVersion: number }) {
   }
 
   async function handleAdd() {
-    if (!unusedCodes.includes(addingCode) || !beginMutation()) return
+    const reconcile = addError === 'unconfirmed'
+    if (
+      (!reconcile && !unusedCodes.includes(addingCode)) ||
+      !beginMutation(reconcile)
+    )
+      return
     setAdding(true)
     setToast('')
-    const ok = await addLanguage(addingCode)
+    // A lost response can follow a committed addition. Retry the summary only.
+    const ok = reconcile
+      ? await fetchLanguages()
+      : await addLanguage(addingCode)
     mutating.current = false
     if (!isCurrent()) return
     setAdding(false)
-    setAddModalOpen(false)
-    setAddingCode('')
-    if (!ok) {
-      setToast(tCommon('errorMessage'))
+    const snapshot = useLanguageStore.getState()
+    if (
+      !ok ||
+      (reconcile &&
+        (snapshot.needsRefresh ||
+          snapshot.isSwitching ||
+          snapshot.activeLanguage?.code !== addingCode))
+    ) {
+      const needsSummary = snapshot.needsRefresh || (reconcile && !ok)
+      setAddError(needsSummary ? 'unconfirmed' : 'rejected')
       return
     }
-    router.push(`/assessment`)
+    setAddModalOpen(false)
+    setAddingCode('')
+    setAddError(null)
+    router.push('/assessment')
   }
 
   const availableLanguageCodes = useLanguageStore(
@@ -170,14 +193,15 @@ function StudyLanguages({ sessionVersion }: { sessionVersion: number }) {
 
   useEffect(() => {
     if (busy) return
-    if (needsRefresh || isSwitching || failed) {
-      setDeleteTarget(null)
-      setAddModalOpen(false)
-      setAddingCode('')
-    } else if (!canRemove) {
+    if (!canRemove || needsRefresh || isSwitching || failed) {
       setDeleteTarget(null)
     }
-  }, [busy, needsRefresh, isSwitching, failed, canRemove])
+    if (isSwitching || failed || (needsRefresh && addError !== 'unconfirmed')) {
+      setAddModalOpen(false)
+      setAddingCode('')
+      setAddError(null)
+    }
+  }, [busy, needsRefresh, isSwitching, failed, canRemove, addError])
 
   return (
     <>
@@ -201,7 +225,10 @@ function StudyLanguages({ sessionVersion }: { sessionVersion: number }) {
       {!loading && !failed && unusedCodes.length > 0 && (
         <div className="flex justify-end">
           <button
-            onClick={() => setAddModalOpen(true)}
+            onClick={() => {
+              setAddError(null)
+              setAddModalOpen(true)
+            }}
             disabled={blocked}
             className="fl-btn-primary"
           >
@@ -338,43 +365,62 @@ function StudyLanguages({ sessionVersion }: { sessionVersion: number }) {
       )}
 
       {/* Add language modal */}
-      {addModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40">
-          <div
-            role="dialog"
-            aria-label={t('selectLanguage')}
-            className="bg-fl-bg border-fl-border max-h-[90dvh] w-full max-w-lg overflow-y-auto border p-6 shadow-xl"
+      <Modal
+        open={addModalOpen}
+        onClose={() => setAddModalOpen(false)}
+        size="list"
+        initialFocus={addTitleRef}
+        busy={adding}
+      >
+        <header className="border-fl-border shrink-0 border-b p-5 sm:p-6">
+          <ModalTitle
+            ref={addTitleRef}
+            tabIndex={-1}
+            className="text-fl-fg text-xl font-semibold outline-none"
           >
-            <h2 className="text-fl-fg mb-4 font-mono text-sm font-bold tracking-widest uppercase">
-              {t('selectLanguage')}
-            </h2>
-            <fieldset disabled={blocked} aria-label={t('selectLanguage')}>
-              <TargetLanguageSelector
-                value={addingCode}
-                onChange={setAddingCode}
-                availableCodes={unusedCodes}
-              />
-            </fieldset>
-            <div className="mt-5 flex justify-end gap-2">
-              <button
-                onClick={() => setAddModalOpen(false)}
-                disabled={adding}
-                className="fl-btn-secondary"
-              >
-                {tCommon('cancel')}
-              </button>
-              <button
-                onClick={handleAdd}
-                disabled={blocked || !unusedCodes.includes(addingCode)}
-                aria-busy={adding}
-                className="fl-btn-primary"
-              >
-                {t('addLanguage')}
-              </button>
-            </div>
-          </div>
+            {t('selectLanguage')}
+          </ModalTitle>
+        </header>
+        <div className="fl-modal-body p-5 sm:p-6">
+          <fieldset
+            disabled={blocked || addError === 'unconfirmed'}
+            aria-label={t('selectLanguage')}
+          >
+            <TargetLanguageSelector
+              value={addingCode}
+              onChange={(code) => {
+                setAddingCode(code)
+                setAddError(null)
+              }}
+              availableCodes={unusedCodes}
+            />
+          </fieldset>
         </div>
-      )}
+        <footer className="border-fl-border shrink-0 space-y-3 border-t px-5 py-4 sm:px-6">
+          {addError && (
+            <p role="alert" className="text-fl-error-fg text-sm">
+              {tCommon('errorMessage')}
+            </p>
+          )}
+          <div className="flex flex-wrap justify-end gap-2">
+            <ModalClose disabled={adding} className="fl-btn-secondary">
+              {tCommon('cancel')}
+            </ModalClose>
+            <button
+              onClick={handleAdd}
+              disabled={
+                addError === 'unconfirmed'
+                  ? unavailable
+                  : blocked || !unusedCodes.includes(addingCode)
+              }
+              aria-busy={adding}
+              className="fl-btn-primary"
+            >
+              {addError ? tCommon('retry') : t('addLanguage')}
+            </button>
+          </div>
+        </footer>
+      </Modal>
 
       {/* Delete confirmation */}
       <ConfirmDialog

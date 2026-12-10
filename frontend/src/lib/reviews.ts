@@ -27,18 +27,22 @@ async function parseOrThrow<T>(res: Response): Promise<T> {
   return res.json() as Promise<T>
 }
 
-export async function fetchMyReview(): Promise<ReviewMeResponse> {
-  const res = await apiFetch('/api/reviews/me')
+export async function fetchMyReview(
+  signal?: AbortSignal
+): Promise<ReviewMeResponse> {
+  const res = await apiFetch('/api/reviews/me', { signal })
   return parseOrThrow<ReviewMeResponse>(res)
 }
 
 export async function createReview(
-  data: CreateReviewInput
+  data: CreateReviewInput,
+  signal?: AbortSignal
 ): Promise<ReviewAdmin> {
   const res = await apiFetch('/api/reviews', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
+    signal,
   })
   return parseOrThrow<ReviewAdmin>(res)
 }

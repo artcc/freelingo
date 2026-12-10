@@ -1,9 +1,14 @@
 'use client'
 
-import { useEffect, useEffectEvent, useId, useState } from 'react'
+import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Loader2, Star, X } from 'lucide-react'
-import { createReview, fetchMyReview } from '@/lib/reviews'
+import { Modal, ModalClose, ModalTitle } from '@/components/ui/modal'
+import {
+  createReview,
+  fetchMyReview,
+  type CreateReviewInput,
+} from '@/lib/reviews'
 import type { ReviewAdmin } from '@/types/api'
 
 const DISMISS_KEY = 'freelingo:reviewPromptDismissed'
@@ -32,10 +37,14 @@ export function getReviewPromptDismissal(): {
 export function recordReviewPromptDismissal(): void {
   if (typeof window === 'undefined') return
   const current = getReviewPromptDismissal()
-  window.localStorage.setItem(
-    DISMISS_KEY,
-    JSON.stringify({ count: current.count + 1, lastDismissedAt: Date.now() })
-  )
+  try {
+    window.localStorage.setItem(
+      DISMISS_KEY,
+      JSON.stringify({ count: current.count + 1, lastDismissedAt: Date.now() })
+    )
+  } catch {
+    // Dismissal is still available when the browser denies storage writes.
+  }
 }
 
 interface ReviewPromptProps {
@@ -45,14 +54,16 @@ interface ReviewPromptProps {
 }
 
 interface ReviewFormProps {
+  inModal?: boolean
   initialReview?: ReviewAdmin | null
   submitLabel?: string
   cancelLabel?: string
   onCancel?: () => void
-  onSubmit: (data: { rating: number; comment?: string }) => Promise<ReviewAdmin>
+  onSubmit: (data: CreateReviewInput) => Promise<ReviewAdmin>
 }
 
 export function ReviewForm({
+  inModal = false,
   initialReview,
   submitLabel,
   cancelLabel,
@@ -62,6 +73,8 @@ export function ReviewForm({
   const t = useTranslations('reviewPrompt')
   const tStars = useTranslations('landingReviews')
   const ratingGroup = useId()
+  const firstRating = useRef<HTMLInputElement>(null)
+  const pending = useRef(false)
   const [rating, setRating] = useState(initialReview?.rating ?? 0)
   const [comment, setComment] = useState(initialReview?.comment ?? '')
   const [submitting, setSubmitting] = useState(false)
@@ -72,11 +85,15 @@ export function ReviewForm({
     setComment(initialReview?.comment ?? '')
   }, [initialReview])
 
-  async function handleSubmit() {
+  async function handleSubmit(event: React.FormEvent) {
+    event.preventDefault()
+    if (pending.current) return
     if (!rating) {
       setError(t('ratingRequiredError'))
+      firstRating.current?.focus()
       return
     }
+    pending.current = true
     setSubmitting(true)
     setError('')
     try {
@@ -84,13 +101,17 @@ export function ReviewForm({
     } catch {
       setError(t('saveError'))
     } finally {
+      pending.current = false
       setSubmitting(false)
     }
   }
 
   return (
-    <>
-      <div className="space-y-5 px-5 py-5">
+    <form
+      onSubmit={handleSubmit}
+      className={inModal ? 'flex min-h-0 flex-col' : undefined}
+    >
+      <div className={`${inModal ? 'fl-modal-body' : ''}space-y-5 px-5 py-5`}>
         <div>
           <p className="text-fl-label text-fl-muted-2 mb-3 font-mono tracking-widest uppercase">
             {t('ratingLabel')}
@@ -110,8 +131,10 @@ export function ReviewForm({
                 }`}
               >
                 <input
+                  ref={value === 1 ? firstRating : undefined}
                   type="radio"
                   name={ratingGroup}
+                  disabled={submitting}
                   checked={rating === value}
                   onChange={() => setRating(value)}
                   aria-label={tStars('starsLabel', { rating: value })}
@@ -128,13 +151,14 @@ export function ReviewForm({
 
         <div>
           <label
-            htmlFor="review-comment"
+            htmlFor={`${ratingGroup}-comment`}
             className="text-fl-muted-2 mb-2 block font-mono text-xs tracking-widest uppercase"
           >
             {t('commentLabel')}
           </label>
           <textarea
-            id="review-comment"
+            id={`${ratingGroup}-comment`}
+            disabled={submitting}
             value={comment}
             onChange={(event) => setComment(event.target.value)}
             maxLength={2000}
@@ -144,125 +168,142 @@ export function ReviewForm({
           />
         </div>
 
-        {error && <p className="text-fl-error-fg font-mono text-xs">{error}</p>}
+        {error && (
+          <p role="alert" className="text-fl-error-fg font-mono text-xs">
+            {error}
+          </p>
+        )}
       </div>
 
-      <div className="flex gap-2 px-5 pb-5">
-        {onCancel && (
-          <button
-            type="button"
-            onClick={onCancel}
-            className="fl-btn-secondary flex-1"
-          >
+      <div className="flex shrink-0 gap-2 px-5 pb-5">
+        {inModal ? (
+          <ModalClose disabled={submitting} className="fl-btn-secondary flex-1">
             {cancelLabel ?? t('cancel')}
-          </button>
+          </ModalClose>
+        ) : (
+          onCancel && (
+            <button
+              type="button"
+              onClick={onCancel}
+              className="fl-btn-secondary flex-1"
+            >
+              {cancelLabel ?? t('cancel')}
+            </button>
+          )
         )}
         <button
-          type="button"
-          onClick={handleSubmit}
+          type="submit"
           disabled={submitting}
+          aria-busy={submitting}
           className="fl-btn-primary flex-1"
         >
           {submitting && <Loader2 className="size-3.5 animate-spin" />}
           {submitLabel ?? t('submit')}
         </button>
       </div>
-    </>
+    </form>
   )
 }
 
-export function ReviewPrompt({
-  open,
+function reviewRequestSignal(lifetime: AbortSignal) {
+  return AbortSignal.any([lifetime, AbortSignal.timeout(20_000)])
+}
+
+export function ReviewPrompt({ open, ...props }: ReviewPromptProps) {
+  return open ? <OpenReviewPrompt {...props} /> : null
+}
+
+function OpenReviewPrompt({
   onClose,
   onSubmitted,
-}: ReviewPromptProps) {
+}: Omit<ReviewPromptProps, 'open'>) {
   const t = useTranslations('reviewPrompt')
-  const [checking, setChecking] = useState(true)
-  const [hasReview, setHasReview] = useState(false)
-  const [error, setError] = useState('')
-  const [statusCheckFailed, setStatusCheckFailed] = useState(false)
+  const [status, setStatus] = useState<
+    'checking' | 'existing' | 'ready' | 'error'
+  >('checking')
+  const [submitting, setSubmitting] = useState(false)
+  const lifetime = useRef<AbortController | null>(null)
   const closeExistingReview = useEffectEvent(() => onClose())
 
   useEffect(() => {
-    if (!open) {
-      setChecking(true)
-      setHasReview(false)
-      return
-    }
-    let cancelled = false
-    setChecking(true)
-    setError('')
-    setStatusCheckFailed(false)
-    fetchMyReview()
+    const controller = new AbortController()
+    lifetime.current = controller
+    const signal = reviewRequestSignal(controller.signal)
+    fetchMyReview(signal)
       .then((data) => {
-        if (cancelled) return
-        setHasReview(data.has_review)
+        signal.throwIfAborted()
+        setStatus(data.has_review ? 'existing' : 'ready')
         if (data.has_review) closeExistingReview()
       })
       .catch(() => {
-        if (cancelled) return
-        setStatusCheckFailed(true)
-        setError(t('statusError'))
+        if (!controller.signal.aborted) setStatus('error')
       })
-      .finally(() => {
-        if (!cancelled) setChecking(false)
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [open, t])
+    return () => controller.abort()
+  }, [])
 
-  if (!open || hasReview) return null
+  if (status === 'existing') return null
 
   function handleCancel() {
     recordReviewPromptDismissal()
     onClose()
   }
 
-  return (
-    <div className="fixed inset-0 z-[180] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-      <div className="border-fl-border bg-fl-surface w-full max-w-md border shadow-2xl">
-        <div className="border-fl-border flex items-center justify-between border-b px-5 py-4">
-          <div>
-            <p className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
-              {t('eyebrow')}
-            </p>
-            <h2 className="text-fl-fg mt-1 font-sans text-lg font-semibold tracking-tight">
-              {t('title')}
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={handleCancel}
-            className="fl-btn-icon"
-            aria-label={t('closeLabel')}
-          >
-            <X className="size-4" />
-          </button>
-        </div>
+  async function handleSubmit(data: CreateReviewInput) {
+    const controller = lifetime.current!
+    setSubmitting(true)
+    try {
+      const signal = reviewRequestSignal(controller.signal)
+      const review = await createReview(data, signal)
+      signal.throwIfAborted()
+      onSubmitted?.(review)
+      onClose()
+      return review
+    } finally {
+      if (!controller.signal.aborted) setSubmitting(false)
+    }
+  }
 
-        {checking ? (
-          <div className="px-5 py-5">
-            <div className="text-fl-muted-2 flex items-center gap-2 font-mono text-xs">
-              <Loader2 className="size-4 animate-spin" /> {t('checking')}
-            </div>
-          </div>
-        ) : statusCheckFailed ? (
-          <div className="px-5 py-5">
-            <p className="text-fl-error-fg font-mono text-xs">{error}</p>
-          </div>
-        ) : (
-          <ReviewForm
-            onCancel={handleCancel}
-            onSubmit={async (data) => {
-              const review = await createReview(data)
-              onSubmitted?.(review)
-              onClose()
-              return review
-            }}
-          />
-        )}
+  return (
+    <Modal
+      open
+      onClose={handleCancel}
+      size="form"
+      busy={submitting}
+      dismissOnBackdrop={false}
+    >
+      <div className="border-fl-border flex shrink-0 items-center justify-between border-b px-5 py-4">
+        <div>
+          <p className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+            {t('eyebrow')}
+          </p>
+          <ModalTitle className="text-fl-fg mt-1 font-sans text-lg font-semibold tracking-tight">
+            {t('title')}
+          </ModalTitle>
+        </div>
+        <ModalClose
+          disabled={submitting}
+          className="fl-btn-icon"
+          aria-label={t('closeLabel')}
+        >
+          <X className="size-4" />
+        </ModalClose>
       </div>
-    </div>
+
+      {status === 'checking' ? (
+        <div role="status" className="fl-modal-body px-5 py-5">
+          <div className="text-fl-muted-2 flex items-center gap-2 font-mono text-xs">
+            <Loader2 className="size-4 animate-spin" /> {t('checking')}
+          </div>
+        </div>
+      ) : status === 'error' ? (
+        <div className="fl-modal-body px-5 py-5">
+          <p role="alert" className="text-fl-error-fg font-mono text-xs">
+            {t('statusError')}
+          </p>
+        </div>
+      ) : (
+        <ReviewForm inModal onSubmit={handleSubmit} />
+      )}
+    </Modal>
   )
 }

@@ -41,26 +41,17 @@ const campaign = {
   },
 }
 const campaignPath = `${prefix}/campaigns/${campaign.id}`
-const methods = Object.getOwnPropertyDescriptors(HTMLDialogElement.prototype)
 
 beforeEach(() => {
   fetchMarketing.mockReset()
   sessionStorage.clear()
   useAuthStore.setState({ user: admin, sessionVersion: 1 })
-  Object.defineProperties(HTMLDialogElement.prototype, {
-    showModal: { configurable: true, value: function (this: HTMLDialogElement) { this.open = true } },
-    close: { configurable: true, value: function (this: HTMLDialogElement) { this.open = false } },
-  })
 })
 
 afterEach(() => {
   cleanup()
   vi.useRealTimers()
   useAuthStore.setState(useAuthStore.getInitialState())
-  for (const name of ['showModal', 'close']) {
-    if (methods[name]) Object.defineProperty(HTMLDialogElement.prototype, name, methods[name])
-    else Reflect.deleteProperty(HTMLDialogElement.prototype, name)
-  }
 })
 
 function show() {
@@ -77,6 +68,13 @@ function audience(enabled = true) {
 
 function button(name: string) {
   return screen.getByRole('button', { name })
+}
+
+async function closeDelivery() {
+  fireEvent.click(button(panel.close))
+  await waitFor(() =>
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+  )
 }
 
 function input(label: string, value: string) {
@@ -220,16 +218,28 @@ describe('admin marketing', () => {
       JSON.parse(String(callsTo(`${campaignPath}/send`)[0][1]?.body))
     ).toEqual({ locales: ['es'] })
     expect(all).toBeDisabled()
-    current = complete
+    expect(button(panel.close)).toBeDisabled()
+    fireEvent.keyDown(dialog, { key: 'Escape' })
+    expect(dialog).toBeVisible()
+    current = { ...campaign, running: true }
     await act(async () => finishing.resolve(Response.json(current)))
+    expect(all).toBeDisabled()
+    expect(button(panel.close)).toBeEnabled()
+    fireEvent.keyDown(dialog, { key: 'Escape' })
+    await waitFor(() => expect(dialog).not.toBeInTheDocument())
+    const reopen = button(panel.openSend)
+    await waitFor(() => expect(reopen).toHaveFocus())
+    current = complete
+    fireEvent.click(reopen)
+    dialog = await screen.findByRole('dialog', { name: panel.modalTitle })
+    expect(callsTo(`${campaignPath}/send`)).toHaveLength(1)
     expect(
-      within(dialog).getByText(
+      await within(dialog).findByText(
         formatPanel('progress', { accepted: 1, failed: 1, total: 2 })
       )
     ).toBeVisible()
     expect(within(dialog).getByLabelText(en.languages.es)).toBeDisabled()
-    fireEvent.click(button(panel.close))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    await closeDelivery()
     expect(screen.getByDisplayValue('Edited')).toHaveAttribute('readonly')
     expect(
       screen.queryByRole('button', { name: panel.backToDraft })
@@ -251,44 +261,68 @@ describe('admin marketing', () => {
     )
     expect(within(dialog).getByLabelText(en.languages.es)).toBeDisabled()
     expect(callsTo(`${prefix}/campaigns`)).toHaveLength(1)
-    fireEvent.click(button(panel.close))
+    await closeDelivery()
     fireEvent.click(button(panel.newCampaign))
     expect(screen.getByLabelText(panel.body)).toHaveValue('')
     expect(sessionStorage.length).toBe(0)
   })
 
-  it.each(['conflict', 'lost response', 'gateway timeout'])(
+  it.each(['conflict', 'lost response', 'gateway timeout', 'client timeout'])(
     'reconciles a %s on the same campaign without replaying the send',
     async (failure) => {
       const running = { ...campaign, running: true }
       let status = campaign
+      const deadline = new AbortController()
       sessionStorage.setItem(`admin-marketing:${admin.id}`, campaign.id)
-      fetchMarketing.mockImplementation(async (url) => {
+      fetchMarketing.mockImplementation(async (url, options) => {
         if (url === `${prefix}/audience`) return audience()
-        if (url === campaignPath) return Response.json(status)
+        if (url === campaignPath) {
+          options?.signal?.throwIfAborted()
+          return Response.json(status)
+        }
         if (url === `${campaignPath}/send`) {
           status = running
           if (failure === 'conflict') return new Response(null, { status: 409 })
           if (failure === 'gateway timeout')
             return new Response(null, { status: 504 })
+          if (failure === 'client timeout') {
+            const signal = options?.signal
+            if (!signal) throw new Error('Missing send signal')
+            return new Promise<Response>((_, reject) => {
+              signal.addEventListener('abort', () => reject(signal.reason), {
+                once: true,
+              })
+            })
+          }
           throw new TypeError('Network error')
         }
         throw new Error('Unexpected request')
       })
       show()
-      fireEvent.click(
-        await screen.findByRole('button', { name: panel.openSend })
-      )
+      const reopen = await screen.findByRole('button', { name: panel.openSend })
+      const newCampaign = button(panel.newCampaign)
+      fireEvent.click(reopen)
       const checkbox = await screen.findByLabelText(en.languages.en)
       await waitFor(() => expect(checkbox).toBeEnabled())
       fireEvent.click(checkbox)
       vi.useFakeTimers()
+      const timeout = vi
+        .spyOn(AbortSignal, 'timeout')
+        .mockReturnValueOnce(deadline.signal)
       await act(async () => {
         fireEvent.click(button(formatPanel('confirmSend', { count: 3 })))
       })
+      if (failure === 'client timeout') {
+        expect(timeout).toHaveBeenCalledWith(20_000)
+        expect(button(panel.close)).toBeDisabled()
+        await act(async () =>
+          deadline.abort(new DOMException('Timed out', 'TimeoutError'))
+        )
+        expect(button(panel.close)).toBeEnabled()
+      }
       expect(screen.getByRole('alert')).toBeVisible()
       expect(checkbox).toBeDisabled()
-      expect(button(panel.newCampaign)).toBeDisabled()
+      expect(newCampaign).toBeDisabled()
       status = {
         ...campaign,
         lots: {
@@ -349,7 +383,7 @@ describe('admin marketing', () => {
     input(panel.translations, 'cs')
     fireEvent.click(button(panel.openSend))
     await screen.findByText(panel.empty)
-    fireEvent.click(button(panel.close))
+    await closeDelivery()
     expect(screen.getByDisplayValue('Subject cs')).toHaveAttribute('readonly')
     expect(screen.getByDisplayValue('Body es')).toHaveAttribute('readonly')
     fireEvent.click(button(panel.preview))
@@ -360,7 +394,7 @@ describe('admin marketing', () => {
     fireEvent.click(button(panel.openSend))
     await screen.findByRole('dialog')
     expect(prepared).toBe(1)
-    fireEvent.click(button(panel.close))
+    await closeDelivery()
     await waitFor(() => expect(button(panel.backToDraft)).toBeEnabled())
     expect(
       screen.queryByRole('button', { name: panel.newCampaign })
@@ -386,7 +420,7 @@ describe('admin marketing', () => {
       campaign.id
     )
     expect(screen.getByLabelText(en.languages.en)).toBeEnabled()
-    fireEvent.click(button(panel.close))
+    await closeDelivery()
     expect(await screen.findByText(/5 \/ 9/)).toBeVisible()
     expect(callsTo(`${prefix}/audience`)).toHaveLength(3)
     expect(callsTo(`${prefix}/translate`)).toHaveLength(1)
@@ -418,14 +452,14 @@ describe('admin marketing', () => {
     })
     fireEvent.click(button(panel.openSend))
     await screen.findByRole('dialog')
-    fireEvent.click(button(panel.close))
+    await closeDelivery()
     fireEvent.click(button(panel.openSend))
     expect(screen.getByLabelText(en.languages.en)).toBeDisabled()
     await act(async () =>
       revalidation.resolve(new Response(null, { status: 404 }))
     )
     expect(screen.getByLabelText(en.languages.en)).toBeDisabled()
-    fireEvent.click(button(panel.close))
+    await closeDelivery()
     fireEvent.click(button(panel.backToDraft))
     expect(sessionStorage.getItem(`admin-marketing:${admin.id}`)).toBeNull()
     expect(screen.getByDisplayValue('Edited')).not.toHaveAttribute('readonly')
@@ -476,7 +510,7 @@ describe('admin marketing', () => {
     const dialog = await screen.findByRole('dialog')
     fireEvent.click(within(dialog).getByLabelText(en.languages.en))
     expect(button(formatPanel('confirmSend', { count: 3 }))).toBeEnabled()
-    fireEvent.click(button(panel.close))
+    await closeDelivery()
     expect(await screen.findByRole('alert')).toBeVisible()
     expect(screen.getByText(/5 \/ 9/)).toBeVisible()
     fireEvent.click(button(en.common.retry))
@@ -512,7 +546,7 @@ describe('admin marketing', () => {
       input(panel.translations, 'cs')
       fireEvent.click(button(panel.openSend))
       await screen.findByRole('dialog')
-      fireEvent.click(button(panel.close))
+      await closeDelivery()
       fireEvent.click(button(panel.backToDraft))
       await screen.findByRole('alert')
       expect(button(panel.backToDraft)).toBeDisabled()

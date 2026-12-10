@@ -391,6 +391,7 @@ describe.each([
   })
 
   it('keeps the full material available and offers question help only after submission', async () => {
+    localStorage.removeItem('freelingo:reviewPromptDismissed')
     useAuthStore.setState({
       user: {
         id: 1,
@@ -445,6 +446,7 @@ describe.each([
     expect(screen.getAllByRole('radio', { checked: true })).toHaveLength(5)
     fireEvent.click(screen.getByRole('button', { name: 'submit' }))
     await screen.findByText('resultsLabel')
+    fireEvent.click(await screen.findByRole('button', { name: 'closeLabel' }))
     expect(screen.getByText('A new passage.')).toBeVisible()
     expect(screen.getByText('A new passage.')).toHaveAttribute('lang', 'en-GB')
     if (feature === 'listening') {

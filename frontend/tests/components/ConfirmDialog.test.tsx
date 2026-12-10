@@ -1,10 +1,16 @@
 import React, { useState } from 'react'
-import { fireEvent, render, screen, within } from '@testing-library/react'
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { NextIntlClientProvider } from 'next-intl'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 
-it('keeps focus and destructive confirmation separate from the surrounding form', () => {
+it('keeps focus and destructive confirmation separate from the surrounding form', async () => {
   const onSubmit = vi.fn()
   const onConfirm = vi.fn()
 
@@ -43,10 +49,12 @@ it('keeps focus and destructive confirmation separate from the surrounding form'
   const opener = screen.getByRole('button', { name: 'Remove language' })
   opener.focus()
   fireEvent.click(opener)
-  const dialog = within(screen.getByRole('alertdialog'))
+  const popup = screen.getByRole('alertdialog', { name: 'Remove language?' })
+  expect(popup).toHaveAccessibleDescription('This deletes your progress.')
+  const dialog = within(popup)
   const cancel = dialog.getByRole('button', { name: 'Cancel' })
   const confirm = dialog.getByRole('button', { name: 'Delete language' })
-  expect(cancel).toHaveFocus()
+  await waitFor(() => expect(cancel).toHaveFocus())
   expect(confirm).toHaveClass('fl-btn-danger')
   fireEvent.click(confirm)
   expect(onConfirm).toHaveBeenCalledOnce()
@@ -55,12 +63,12 @@ it('keeps focus and destructive confirmation separate from the surrounding form'
   view.rerender(<Form confirming />)
   expect(confirm).toBeDisabled()
   expect(cancel).toBeDisabled()
-  fireEvent.keyDown(window, { key: 'Escape' })
+  fireEvent.keyDown(popup, { key: 'Escape' })
   expect(screen.getByRole('alertdialog')).toBeInTheDocument()
 
   view.rerender(<Form confirming={false} />)
   fireEvent.click(cancel)
   expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
-  expect(opener).toHaveFocus()
+  await waitFor(() => expect(opener).toHaveFocus())
   expect(onSubmit).not.toHaveBeenCalled()
 })

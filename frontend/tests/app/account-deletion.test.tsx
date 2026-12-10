@@ -132,7 +132,7 @@ it('keeps the settings logout confirmation open and retryable after a network fa
   expect(useAuthStore.getState().accessToken).toBe('original-token')
   fireEvent.click(confirm)
   fireEvent.click(confirm)
-  fireEvent.keyDown(window, { key: 'Escape' })
+  fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' })
   expect(confirm).toHaveAttribute('aria-busy', 'true')
   expect(dialog.getByRole('button', { name: 'cancel' })).toBeDisabled()
   expect(dialog.queryByRole('alert')).not.toBeInTheDocument()

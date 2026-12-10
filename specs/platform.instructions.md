@@ -296,7 +296,7 @@ the growing catalog, not an exhaustive list. Games have no blanket Premium marke
 - Audio starts only from the button beside the current paragraph. It never autoplays the next screen.
   Navigation, dismissal, and unmount stop playback and cancel pending browser requests. Failure leaves
   the text and navigation available and permits retry.
-- The native modal dialog traps focus, closes on Escape, restores focus, and locks background scroll.
+- The tour uses the [shared modal](modals.instructions.md) and focuses the new step's title when navigating.
   The character is decorative. A spinner covers 3D loading; reduced motion or renderer/model-loading
   failure uses static artwork.
 - Completion and skipping write the browser-local `fl_tour_done_v2` flag, centralized as

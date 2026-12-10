@@ -259,6 +259,7 @@ describe.each(surfaces)(
       )
       render(<Page />)
       await screen.findAllByText('Current row')
+      const currentFilter = filter()
       fireEvent.click(
         screen.getAllByRole('button', {
           name: /^(delete|deleteEntry|deleteEntryConfirmTitle: Current row)$/,
@@ -269,7 +270,8 @@ describe.each(surfaces)(
           name: /^(delete|deleteEntryConfirm)$/,
         })
       )
-      fireEvent.change(filter(), { target: { value } })
+      // Simulate a query change during the DELETE, independently of modal navigation.
+      fireEvent.change(currentFilter, { target: { value } })
       await waitFor(() =>
         expect(screen.queryByRole('status')).not.toBeInTheDocument()
       )

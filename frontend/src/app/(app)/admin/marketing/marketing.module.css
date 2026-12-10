@@ -13,18 +13,3 @@
   background: var(--fl-bg);
   color: var(--fl-fg);
 }
-
-.dialog {
-  width: min(37rem, calc(100% - 2rem));
-  max-height: 85dvh;
-  margin: auto;
-  overflow: auto;
-  overscroll-behavior: contain;
-  border: 1px solid var(--fl-border);
-  background: var(--fl-surface);
-  color: var(--fl-fg);
-}
-
-.dialog::backdrop {
-  background: rgb(0 0 0 / 70%);
-}

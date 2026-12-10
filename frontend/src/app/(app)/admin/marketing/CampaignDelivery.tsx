@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useTranslations } from 'next-intl'
 
+import { Modal, ModalClose, ModalTitle } from '@/components/ui/modal'
 import { NATIVE_LANGUAGES } from '@/lib/locales'
 import {
   MarketingRequestError,
@@ -9,7 +10,6 @@ import {
   type Language,
   type RequestMarketing,
 } from './marketing'
-import styles from './marketing.module.css'
 
 function untouched(campaign: Campaign | null) {
   return (
@@ -51,22 +51,11 @@ export function CampaignDelivery({
   const lock = useRef(false)
   const discardUncertain = useRef(false)
   const confirmDiscard = useEffectEvent(onDiscarded)
-  const dialogRef = useRef<HTMLDialogElement>(null)
   const openButton = useRef<HTMLButtonElement>(null)
+  const titleRef = useRef<HTMLHeadingElement>(null)
   const path = `/campaigns/${encodeURIComponent(id)}`
   const sending = action === 'send'
   const readError = sync === 'error' || sync === 'expired'
-
-  useEffect(() => {
-    if (!open) return
-    const dialog = dialogRef.current
-    const opener = openButton.current
-    dialog?.showModal()
-    return () => {
-      dialog?.close()
-      opener?.focus()
-    }
-  }, [open])
 
   useEffect(() => {
     if (initial && !initial.running && refresh === 0 && !sending) return
@@ -133,6 +122,7 @@ export function CampaignDelivery({
   async function send() {
     if (lock.current || blocked || !count) return
     lock.current = true
+    titleRef.current?.focus()
     setAction('send')
     setActionError(null)
     setSelected([])
@@ -220,121 +210,122 @@ export function CampaignDelivery({
           {t('error')}
         </p>
       )}
-      {open && (
-        <dialog
-          ref={dialogRef}
-          className={styles.dialog}
-          aria-labelledby="campaign-title"
-          onCancel={(event) => {
-            event.preventDefault()
-            setOpen(false)
-          }}
-        >
-          <div className="space-y-4 p-5">
-            <header className="flex items-center justify-between gap-4">
-              <h2
-                id="campaign-title"
-                className="text-fl-label text-fl-muted-2 tracking-widest uppercase"
-              >
-                {t('modalTitle')}
-              </h2>
-              <button className="fl-btn-text" onClick={() => setOpen(false)}>
-                {t('close')}
-              </button>
-            </header>
-            {(readError || actionError) && (
-              <p role="alert" className="text-fl-error-fg text-xs">
-                {t('error')}
-              </p>
-            )}
-            <div role="status" className="text-fl-muted-1 text-xs">
-              {sync === 'loading' && <p>{t('loading')}</p>}
-              {(sending || campaign?.running) && <p>{t('sending')}</p>}
-              {campaign?.stopped && <p>{t('stopped')}</p>}
-            </div>
-            {campaign && !lots.length && <p>{t('empty')}</p>}
-            {lots.length > 0 && (
-              <>
-                <label className="flex items-center gap-3 font-semibold">
-                  <input
-                    type="checkbox"
-                    disabled={blocked || !pending.length}
-                    checked={
-                      pending.length > 0 && selection.length === pending.length
-                    }
-                    ref={(element) => {
-                      if (element) {
-                        element.indeterminate =
-                          selection.length > 0 &&
-                          selection.length < pending.length
-                      }
-                    }}
-                    onChange={(e) =>
-                      setSelected(
-                        e.target.checked ? pending.map((lot) => lot.code) : []
-                      )
-                    }
-                  />
-                  {t('selectAll')}
-                </label>
-                <ul className="divide-fl-border border-fl-border divide-y border-y">
-                  {lots.map((lot) => {
-                    const { code } = lot
-                    return (
-                      <li key={code} className="py-2">
-                        <label className="flex items-center gap-3">
-                          <input
-                            type="checkbox"
-                            aria-label={languageName(code)}
-                            aria-describedby={`status-${code} progress-${code}`}
-                            checked={selection.includes(lot)}
-                            disabled={blocked || !pending.includes(lot)}
-                            onChange={(e) => {
-                              const checked = e.target.checked
-                              setSelected((previous) =>
-                                checked
-                                  ? [...previous, code]
-                                  : previous.filter((item) => item !== code)
-                              )
-                            }}
-                          />
-                          <span className="min-w-0 flex-1">
-                            {languageName(code)}
-                          </span>
-                          <span
-                            id={`status-${code}`}
-                            className="text-fl-label text-fl-muted-2 tracking-widest uppercase"
-                          >
-                            {t(lot.status)}
-                          </span>
-                        </label>
-                        <p
-                          id={`progress-${code}`}
-                          className="text-fl-muted-1 ms-6 text-xs tabular-nums"
-                        >
-                          {t('progress', {
-                            accepted: lot.accepted,
-                            failed: lot.failed,
-                            total: lot.total,
-                          })}
-                        </p>
-                      </li>
-                    )
-                  })}
-                </ul>
-              </>
-            )}
-            <button
-              className="fl-btn-primary"
-              aria-busy={sending}
-              disabled={blocked || !count}
-              onClick={send}
-            >
-              {t('confirmSend', { count })}
-            </button>
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        size="list"
+        busy={sending}
+        initialFocus={titleRef}
+        finalFocus={openButton}
+        dismissOnBackdrop={false}
+      >
+        <header className="border-fl-border flex shrink-0 items-center justify-between gap-4 border-b px-5 py-2">
+          <ModalTitle
+            ref={titleRef}
+            tabIndex={-1}
+            className="text-fl-label text-fl-muted-2 tracking-widest uppercase"
+          >
+            {t('modalTitle')}
+          </ModalTitle>
+          <ModalClose disabled={sending} className="fl-btn-text">
+            {t('close')}
+          </ModalClose>
+        </header>
+        <div className="fl-modal-body space-y-4 px-5 py-4 font-sans text-sm">
+          {(readError || actionError) && (
+            <p role="alert" className="text-fl-error-fg text-xs">
+              {t('error')}
+            </p>
+          )}
+          <div role="status" className="text-fl-muted-1 text-xs">
+            {sync === 'loading' && <p>{t('loading')}</p>}
+            {(sending || campaign?.running) && <p>{t('sending')}</p>}
+            {campaign?.stopped && <p>{t('stopped')}</p>}
           </div>
-        </dialog>
-      )}
+          {campaign && !lots.length && <p>{t('empty')}</p>}
+          {lots.length > 0 && (
+            <>
+              <label className="flex items-center gap-3 font-semibold">
+                <input
+                  type="checkbox"
+                  disabled={blocked || !pending.length}
+                  checked={
+                    pending.length > 0 && selection.length === pending.length
+                  }
+                  ref={(element) => {
+                    if (element) {
+                      element.indeterminate =
+                        selection.length > 0 &&
+                        selection.length < pending.length
+                    }
+                  }}
+                  onChange={(e) =>
+                    setSelected(
+                      e.target.checked ? pending.map((lot) => lot.code) : []
+                    )
+                  }
+                />
+                {t('selectAll')}
+              </label>
+              <ul className="divide-fl-border border-fl-border divide-y border-y">
+                {lots.map((lot) => {
+                  const { code } = lot
+                  return (
+                    <li key={code} className="py-2">
+                      <label className="flex items-center gap-3">
+                        <input
+                          type="checkbox"
+                          aria-label={languageName(code)}
+                          aria-describedby={`status-${code} progress-${code}`}
+                          checked={selection.includes(lot)}
+                          disabled={blocked || !pending.includes(lot)}
+                          onChange={(e) => {
+                            const checked = e.target.checked
+                            setSelected((previous) =>
+                              checked
+                                ? [...previous, code]
+                                : previous.filter((item) => item !== code)
+                            )
+                          }}
+                        />
+                        <span className="min-w-0 flex-1">
+                          {languageName(code)}
+                        </span>
+                        <span
+                          id={`status-${code}`}
+                          className="text-fl-label text-fl-muted-2 tracking-widest uppercase"
+                        >
+                          {t(lot.status)}
+                        </span>
+                      </label>
+                      <p
+                        id={`progress-${code}`}
+                        className="text-fl-muted-1 ms-6 text-xs tabular-nums"
+                      >
+                        {t('progress', {
+                          accepted: lot.accepted,
+                          failed: lot.failed,
+                          total: lot.total,
+                        })}
+                      </p>
+                    </li>
+                  )
+                })}
+              </ul>
+            </>
+          )}
+        </div>
+        <footer className="border-fl-border flex shrink-0 justify-end border-t px-5 py-3">
+          <button
+            className="fl-btn-primary"
+            aria-busy={sending}
+            disabled={blocked || !count}
+            onClick={send}
+          >
+            {t('confirmSend', { count })}
+          </button>
+        </footer>
+      </Modal>
     </div>
   )
 }

@@ -142,9 +142,9 @@ Closing or cancelling never creates a review. It records client-only dismissal s
 - global to the browser origin, not user, language, or trigger;
 - malformed or absent data falls back to no dismissals.
 
-Closing the error state also counts. Read access to local storage is guarded; a storage write failure
-can currently prevent the close callback. The prompt does not provide explicit dialog semantics,
-Escape handling, or backdrop-close behavior.
+Closing the error state also counts. A storage write failure does not prevent dismissal.
+The prompt uses the [shared form modal](modals.instructions.md). Escape or Cancel dismisses an idle
+prompt; a backdrop press does not. Submitting locks dismissal until the request settles.
 
 ## Prompt triggers
 

@@ -196,6 +196,10 @@
 }
 
 @layer components {
+  .fl-modal-body {
+    @apply min-h-0 overflow-y-auto overscroll-contain;
+  }
+
   .fl-btn-primary,
   .fl-btn-brand,
   .fl-btn-secondary,

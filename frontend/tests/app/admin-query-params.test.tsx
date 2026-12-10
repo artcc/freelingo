@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   act,
   fireEvent,
@@ -52,34 +52,6 @@ function jsonResponse(data: unknown, status = 200) {
 }
 
 describe('admin page query params', () => {
-  const dialogMethods = Object.getOwnPropertyDescriptors(
-    HTMLDialogElement.prototype
-  )
-  beforeAll(() => {
-    Object.defineProperties(HTMLDialogElement.prototype, {
-      showModal: {
-        configurable: true,
-        value(this: HTMLDialogElement) {
-          this.open = true
-        },
-      },
-      close: {
-        configurable: true,
-        value(this: HTMLDialogElement) {
-          this.open = false
-        },
-      },
-    })
-  })
-  afterAll(() => {
-    for (const name of ['showModal', 'close'] as const) {
-      const original = dialogMethods[name]
-      if (original)
-        Object.defineProperty(HTMLDialogElement.prototype, name, original)
-      else Reflect.deleteProperty(HTMLDialogElement.prototype, name)
-    }
-  })
-
   beforeEach(() => {
     mockApiFetch.mockReset()
     for (const key of Array.from(mockSearchParams.keys())) {
@@ -247,23 +219,31 @@ describe('admin page query params', () => {
 
   it('locks creation during POST, recovers after failure and restores focus on success', async () => {
     const pending = Promise.withResolvers<Response>()
+    const listRefresh = Promise.withResolvers<Response>()
     const create = vi
       .fn()
       .mockReturnValueOnce(pending.promise)
       .mockResolvedValueOnce(jsonResponse({}, 201))
     mockApiFetch.mockImplementation(
-      async (_url: string, options?: RequestInit) =>
-        options?.method === 'POST'
-          ? create()
-          : jsonResponse({ items: [], total: 0 })
+      async (url: string, options?: RequestInit) => {
+        if (options?.method === 'POST') return create()
+        if (
+          url.startsWith('/api/admin/users?') &&
+          create.mock.calls.length === 2
+        ) {
+          return listRefresh.promise
+        }
+        return jsonResponse({ items: [], total: 0 })
+      }
     )
     render(<AdminUsersPage />)
     const trigger = await screen.findByRole('button', { name: 'createUserBtn' })
     fireEvent.click(trigger)
-    const modal = screen.getByRole('dialog', { name: 'createUser' })
+    const modal = await screen.findByRole('dialog', { name: 'createUser' })
+    expect(modal).toHaveAccessibleDescription('createUserSheetDesc')
     const dialog = within(modal)
     const username = dialog.getByLabelText('fieldUsername')
-    expect(username).toHaveFocus()
+    await waitFor(() => expect(username).toHaveFocus())
     fireEvent.change(username, { target: { value: 'ada' } })
     fireEvent.change(dialog.getByLabelText('fieldEmail'), {
       target: { value: 'ada@example.com' },
@@ -275,25 +255,59 @@ describe('admin page query params', () => {
       target: { value: 'Ada' },
     })
     const submit = dialog.getByRole('button', { name: 'submitCreate' })
+    const deadline = new AbortController()
+    const timeout = vi.spyOn(AbortSignal, 'timeout').mockReturnValueOnce(deadline.signal)
     fireEvent.click(submit)
+    expect(timeout).toHaveBeenCalledWith(20_000)
+    expect(mockApiFetch).toHaveBeenCalledWith(
+      '/api/admin/users',
+      expect.objectContaining({ signal: deadline.signal })
+    )
     expect(dialog.getByRole('heading', { name: 'createUser' })).toHaveFocus()
     for (const control of modal.querySelectorAll('input, select, button')) {
       expect(control).toBeDisabled()
     }
     fireEvent.click(submit)
-    fireEvent.click(modal)
-    fireEvent(modal, new Event('cancel', { cancelable: true }))
+    fireEvent.keyDown(modal, { key: 'Escape' })
     expect(modal).toBeVisible()
     expect(create).toHaveBeenCalledTimes(1)
 
     await act(async () => pending.resolve(jsonResponse({}, 500)))
     expect(dialog.getByRole('alert')).toHaveTextContent('createUserError')
+    expect(screen.getAllByText('createUserError')).toHaveLength(1)
     expect(username).toBeEnabled()
     expect(username).toHaveValue('ada')
     fireEvent.click(submit)
     await waitFor(() => expect(modal).not.toBeInTheDocument())
     expect(create).toHaveBeenCalledTimes(2)
-    expect(trigger).toHaveFocus()
+    await waitFor(() => expect(trigger).toHaveFocus())
+    await act(async () =>
+      listRefresh.resolve(jsonResponse({ items: [], total: 0 }))
+    )
+  })
+
+  it('returns focus to Create User after dismissing a directly opened form', async () => {
+    const previousUrl = window.location.href
+    window.history.replaceState(null, '', '/admin/users?create=1')
+    try {
+      mockApiFetch.mockImplementation(async () =>
+        jsonResponse({ items: [], total: 0 })
+      )
+      render(<AdminUsersPage />)
+      const dialog = await screen.findByRole('dialog', { name: 'createUser' })
+      await waitFor(() =>
+        expect(within(dialog).getByLabelText('fieldUsername')).toHaveFocus()
+      )
+      fireEvent.keyDown(dialog, { key: 'Escape' })
+      await waitFor(() => expect(dialog).not.toBeInTheDocument())
+      await waitFor(() =>
+        expect(
+          screen.getByRole('button', { name: 'createUserBtn' })
+        ).toHaveFocus()
+      )
+    } finally {
+      window.history.replaceState(null, '', previousUrl)
+    }
   })
 
   it('recovers after a failed deactivation and closes the retried confirmation before the list refresh settles', async () => {

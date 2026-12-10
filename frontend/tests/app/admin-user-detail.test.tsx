@@ -142,7 +142,7 @@ describe('AdminUserStatsPage', () => {
       fireEvent.click(confirm)
       expect(confirm).toBeDisabled()
       expect(dialog.getByRole('button', { name: 'cancel' })).toBeDisabled()
-      fireEvent.keyDown(window, { key: 'Escape' })
+      fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' })
       expect(confirm).toBeInTheDocument()
       await act(async () => request.resolve(jsonResponse(user)))
       expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()

@@ -29,20 +29,23 @@ describe('reviews API client', () => {
     mockApiFetch.mockResolvedValueOnce(
       jsonResponse({ has_review: false, review: null })
     )
-    await expect(fetchMyReview()).resolves.toEqual({
+    const { signal } = new AbortController()
+    await expect(fetchMyReview(signal)).resolves.toEqual({
       has_review: false,
       review: null,
     })
-    expect(mockApiFetch).toHaveBeenCalledWith('/api/reviews/me')
+    expect(mockApiFetch).toHaveBeenCalledWith('/api/reviews/me', { signal })
   })
 
   it('creates a review', async () => {
     mockApiFetch.mockResolvedValueOnce(jsonResponse({ id: 1, rating: 5 }))
-    await createReview({ rating: 5, comment: 'Nice' })
+    const { signal } = new AbortController()
+    await createReview({ rating: 5, comment: 'Nice' }, signal)
     expect(mockApiFetch).toHaveBeenCalledWith('/api/reviews', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ rating: 5, comment: 'Nice' }),
+      signal,
     })
   })
 

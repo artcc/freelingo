@@ -554,6 +554,7 @@ backend authorization.
 
 ## Visual system
 
+- [Modals](modals.instructions.md) defines the shared Base UI dialog, task widths, focus and scroll behavior.
 - [Buttons and actions](buttons.instructions.md) owns action hierarchy, destructive and selection semantics, sizing,
   focus, busy states and the shared button classes.
 - Preserve solid blue-tinted backgrounds, petroleum-blue identity accents, `fl-*` tokens, functional
@@ -687,7 +688,7 @@ surrounding answer, not a duplicated language inventory.
 
 ## Streaming and media
 
-The dashboard's `components/tour/OnboardingTour.tsx` is a native modal with seven localized screens.
+The dashboard's `components/tour/OnboardingTour.tsx` uses the shared tour-size modal for seven localized screens.
 It keeps one `components/lingu/LinguAvatar.tsx` mounted across steps. The avatar dynamically loads
 `LinguScene.tsx` and Three.js only when visible and motion is allowed. The fixed-camera scene frames
 sampled animation bounds, cross-fades clips, caps pixel ratio, pauses animation updates in hidden tabs,

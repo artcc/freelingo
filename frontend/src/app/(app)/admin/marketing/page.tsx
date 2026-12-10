@@ -74,7 +74,10 @@ function MarketingWorkspace({
       }
       checkSession()
       const response = await apiFetch(`/api/admin/marketing${path}`, {
-        signal,
+        signal:
+          signal && method === 'POST' && path.endsWith('/send')
+            ? AbortSignal.any([signal, AbortSignal.timeout(20_000)])
+            : signal,
         method,
         cache: 'no-store',
         ...(payload && {

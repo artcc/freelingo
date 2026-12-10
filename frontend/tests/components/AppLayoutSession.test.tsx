@@ -100,7 +100,7 @@ describe('authenticated shell account actions', () => {
     const confirm = dialog.getByRole('button', { name: 'logout' })
     fireEvent.click(confirm)
     fireEvent.click(confirm)
-    fireEvent.keyDown(window, { key: 'Escape' })
+    fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' })
     expect(confirm).toHaveAttribute('aria-busy', 'true')
     expect(dialog.getByRole('button', { name: 'cancel' })).toBeDisabled()
     expect(post).toHaveBeenCalledTimes(1)

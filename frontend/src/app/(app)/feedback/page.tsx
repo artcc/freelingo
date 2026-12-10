@@ -1,10 +1,11 @@
 'use client'
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import { apiFetch } from '@/lib/api'
 import { useAuthStore } from '@/store/auth'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
+import { Modal, ModalClose, ModalTitle } from '@/components/ui/modal'
 import { PageLoading } from '@/components/ui/page-loading'
 import { Pagination } from '@/components/ui/pagination'
 import { AdminAuthorBadge } from '@/components/feedback/AdminAuthorBadge'
@@ -95,6 +96,9 @@ interface CreateModalProps {
 function CreateModal({ type, onClose, onCreated }: CreateModalProps) {
   const t = useTranslations('feedback')
   const tCommon = useTranslations('common')
+  const formId = useId()
+  const titleInput = useRef<HTMLInputElement>(null)
+  const request = useRef<AbortController | null>(null)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -107,11 +111,19 @@ function CreateModal({ type, onClose, onCreated }: CreateModalProps) {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (request.current) return
+    const controller = new AbortController()
+    request.current = controller
     setError('')
     setSubmitting(true)
     try {
+      const signal = AbortSignal.any([
+        controller.signal,
+        AbortSignal.timeout(20_000),
+      ])
       const res = await apiFetch('/api/feedback', {
         method: 'POST',
+        signal,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           type,
@@ -119,69 +131,69 @@ function CreateModal({ type, onClose, onCreated }: CreateModalProps) {
           description: description.trim(),
         }),
       })
+      signal.throwIfAborted()
       if (!res.ok) throw new Error()
       onCreated()
     } catch {
-      setError(t('errorSubmit'))
+      if (!controller.signal.aborted) setError(t('errorSubmit'))
     } finally {
-      setSubmitting(false)
+      request.current = null
+      if (!controller.signal.aborted) setSubmitting(false)
     }
   }
 
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      if (e.key === 'Escape') onClose()
-    }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
-  }, [onClose])
+  useEffect(() => () => request.current?.abort(), [])
 
   return (
-    <div
-      className="fixed inset-0 z-[200] flex items-center justify-center p-4"
-      style={{
-        backgroundColor: 'rgba(0,0,0,0.7)',
-        backdropFilter: 'blur(2px)',
-      }}
-      onClick={onClose}
+    <Modal
+      open
+      onClose={onClose}
+      busy={submitting}
+      size="form"
+      initialFocus={titleInput}
     >
-      <div
-        className="border-fl-border bg-fl-surface w-full max-w-md border shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
-      >
-        {/* Header */}
-        <div className="border-fl-border flex items-center justify-between border-b px-6 py-4">
-          <div className="flex items-center gap-2">
-            <span className="text-fl-label text-fl-muted-2">●</span>
-            <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
-              {type === 'feature'
-                ? t('modalCreateTitleFeature')
-                : t('modalCreateTitleBug')}
-            </span>
-          </div>
-          <button
-            onClick={onClose}
-            aria-label={tCommon('close')}
-            className="fl-btn-icon"
-          >
-            ✕
-          </button>
+      <div className="border-fl-border flex shrink-0 items-center justify-between border-b px-6 py-4">
+        <div className="flex items-center gap-2">
+          <span aria-hidden="true" className="text-fl-label text-fl-muted-2">
+            ●
+          </span>
+          <ModalTitle className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
+            {type === 'feature'
+              ? t('modalCreateTitleFeature')
+              : t('modalCreateTitleBug')}
+          </ModalTitle>
         </div>
-
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="space-y-3 p-6">
+        <ModalClose
+          disabled={submitting}
+          aria-label={tCommon('close')}
+          className="fl-btn-icon"
+        >
+          ✕
+        </ModalClose>
+      </div>
+      <form onSubmit={handleSubmit} className="flex min-h-0 flex-col">
+        <div className="fl-modal-body space-y-3 p-6">
           {error && (
-            <div className="border-fl-error/40 text-fl-error border px-4 py-3 font-mono text-xs">
+            <div
+              role="alert"
+              className="border-fl-error/40 text-fl-error border px-4 py-3 font-mono text-xs"
+            >
               ✕ {error}
             </div>
           )}
           <div>
-            <label className="text-fl-muted-2 mb-1 block font-mono text-xs tracking-widest uppercase">
+            <label
+              htmlFor={`${formId}-title`}
+              className="text-fl-muted-2 mb-1 block font-mono text-xs tracking-widest uppercase"
+            >
               {t('labelTitle')}
             </label>
             <input
+              id={`${formId}-title`}
+              ref={titleInput}
               type="text"
               required
+              disabled={submitting}
               maxLength={200}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
@@ -191,15 +203,19 @@ function CreateModal({ type, onClose, onCreated }: CreateModalProps) {
                   : t('placeholderTitleBug')
               }
               className={inputCls}
-              autoFocus
             />
           </div>
           <div>
-            <label className="text-fl-muted-2 mb-1 block font-mono text-xs tracking-widest uppercase">
+            <label
+              htmlFor={`${formId}-description`}
+              className="text-fl-muted-2 mb-1 block font-mono text-xs tracking-widest uppercase"
+            >
               {t('labelDescription')}
             </label>
             <textarea
+              id={`${formId}-description`}
               required
+              disabled={submitting}
               maxLength={5000}
               rows={5}
               value={description}
@@ -212,26 +228,22 @@ function CreateModal({ type, onClose, onCreated }: CreateModalProps) {
               className={textareaCls}
             />
           </div>
-          <div className="flex gap-2 pt-1">
-            <button
-              type="button"
-              onClick={onClose}
-              className="fl-btn-secondary flex-1"
-            >
-              {t('cancel')}
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              aria-busy={submitting}
-              className="fl-btn-primary flex-1"
-            >
-              {submitting ? t('submitting') : t('submit')}
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
+        </div>
+        <div className="flex shrink-0 gap-2 px-6 pb-6">
+          <ModalClose disabled={submitting} className="fl-btn-secondary flex-1">
+            {t('cancel')}
+          </ModalClose>
+          <button
+            type="submit"
+            disabled={submitting}
+            aria-busy={submitting}
+            className="fl-btn-primary flex-1"
+          >
+            {submitting ? t('submitting') : t('submit')}
+          </button>
+        </div>
+      </form>
+    </Modal>
   )
 }
 

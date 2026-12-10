@@ -110,7 +110,7 @@ describe('trial expiry invitation', () => {
 
   it('supports Escape without navigation and respects the dismissal on return', () => {
     const first = render(<TrialExpiredNotice />)
-    fireEvent.keyDown(window, { key: 'Escape' })
+    fireEvent.keyDown(screen.getByRole('alertdialog'), { key: 'Escape' })
     expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     expect(push).not.toHaveBeenCalled()
     first.unmount()
