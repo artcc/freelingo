@@ -127,8 +127,8 @@ describe('AdminAnalyticsPage', () => {
 
     const sections = [
       await screen.findByText('weekly'),
-      screen.getByText('repeatWeekly'),
       screen.getByText('monthly'),
+      screen.getByText('repeatWeekly'),
       screen.getByText('dailyValues'),
       screen.getByRole('table', { name: 'activation' }),
       screen.getByRole('table', { name: 'retention' }),

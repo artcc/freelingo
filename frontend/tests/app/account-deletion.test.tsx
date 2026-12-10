@@ -477,6 +477,15 @@ describe('admin account deletion', () => {
     useAuthStore.getState().setUser({ ...user, role: 'admin' })
     apiFetch.mockImplementation((url: string, options?: RequestInit) => {
       if (options?.method === 'DELETE') return remove()
+      if (url === '/api/admin/stats') {
+        return Promise.resolve(
+          Response.json({
+            users_active: 1,
+            subscriptions_active: 0,
+            users_total: 1,
+          })
+        )
+      }
       return Promise.resolve(
         new Response(JSON.stringify({ items: [listedUser], total: 1 }))
       )
@@ -523,7 +532,14 @@ describe('admin account deletion', () => {
     await waitFor(() =>
       expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument()
     )
-    expect(apiFetch).toHaveBeenCalledTimes(callsBeforeDelete + 3)
+    const refreshedPaths = apiFetch.mock.calls
+      .slice(callsBeforeDelete + 2)
+      .map(([url]) => url)
+    expect(refreshedPaths).toHaveLength(2)
+    expect(refreshedPaths).toContain('/api/admin/stats')
+    expect(refreshedPaths).toContainEqual(
+      expect.stringMatching(/^\/api\/admin\/users\?/)
+    )
     expect(useAuthStore.getState().accessToken).toBe('original-token')
   })
 

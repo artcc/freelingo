@@ -210,7 +210,6 @@ function AdminReviewsContent() {
       <AdminNav />
 
       <div className="grid gap-3 md:grid-cols-3">
-        <AdminMetric label={t('totalFiltered')} value={total} icon={Star} />
         <AdminMetric
           label={t('approvedOnPage')}
           value={approvedCount}
@@ -221,6 +220,7 @@ function AdminReviewsContent() {
           value={pendingCount}
           icon={XCircle}
         />
+        <AdminMetric label={t('totalFiltered')} value={total} icon={Star} />
       </div>
 
       <AdminPanel title={t('filters')}>

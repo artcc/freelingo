@@ -113,6 +113,14 @@ describe('admin page query params', () => {
     mockSearchParams.set('is_active', 'false')
     mockSearchParams.set('q', 'blocked')
     mockApiFetch.mockImplementation(async (url: string) => {
+      if (url === '/api/admin/stats') {
+        return jsonResponse({
+          users_active: 41,
+          subscriptions_active: 7,
+          subscriptions_trialing: 3,
+          users_total: 53,
+        })
+      }
       if (url.startsWith('/api/admin/users?')) {
         return jsonResponse({ items: [], total: 0, skip: 0, limit: 10 })
       }
@@ -131,30 +139,44 @@ describe('admin page query params', () => {
     expect(url).toContain('subscription=past_due')
     expect(url).toContain('role=user')
     expect(url).toContain('is_active=false')
+    const active = await screen.findByText('41')
+    const subscribed = screen.getByText('7')
+    const total = screen.getByText('53')
+    expect(active.parentElement).toHaveTextContent('userMetricsActive')
+    expect(subscribed.parentElement).toHaveTextContent('userMetricsSubscribed')
+    expect(total.parentElement).toHaveTextContent('userMetricsTotal')
+    expect(active).toAppearBefore(subscribed)
+    expect(subscribed).toAppearBefore(total)
   })
 
   it('hides and ignores subscription filtering when Stripe is disabled', async () => {
     navigationState.pathname = '/admin/users'
     mockSearchParams.set('subscription', 'past_due')
     useConfigStore.setState({ stripeEnabled: false })
-    mockApiFetch.mockResolvedValue(
-      jsonResponse({
-        items: [
-          {
-            id: 2,
-            username: 'ada',
-            email: 'ada@example.com',
-            display_name: 'Ada',
-            role: 'user',
-            native_language: 'en',
-            is_active: true,
-            subscription_status: 'active',
-          },
-        ],
-        total: 1,
-        skip: 0,
-        limit: 10,
-      })
+    mockApiFetch.mockImplementation(async (url: string) =>
+      url === '/api/admin/stats'
+        ? jsonResponse({
+            users_active: 1,
+            subscriptions_active: 0,
+            users_total: 1,
+          })
+        : jsonResponse({
+            items: [
+              {
+                id: 2,
+                username: 'ada',
+                email: 'ada@example.com',
+                display_name: 'Ada',
+                role: 'user',
+                native_language: 'en',
+                is_active: true,
+                subscription_status: 'active',
+              },
+            ],
+            total: 1,
+            skip: 0,
+            limit: 10,
+          })
     )
 
     render(<AdminUsersPage />)
@@ -204,7 +226,15 @@ describe('admin page query params', () => {
     mockApiFetch.mockImplementation(
       (url: string) =>
         new Promise<Response>((resolve) => {
-          if (url.includes('subscription=past_due')) {
+          if (url === '/api/admin/stats') {
+            resolve(
+              jsonResponse({
+                users_active: 1,
+                subscriptions_active: 0,
+                users_total: 1,
+              })
+            )
+          } else if (url.includes('subscription=past_due')) {
             filteredResolvers.push(resolve)
           } else {
             unfilteredResolvers.push(resolve)
