@@ -74,7 +74,10 @@ export function isFreemiumTrialActive(
   return new Date(user.freemium_trial_ends_at) > new Date()
 }
 
-export type LanguagePreferenceField = 'ui_locale' | 'native_language'
+type LanguagePreferenceField = 'ui_locale' | 'native_language'
+export type LanguagePreferences = Partial<
+  Record<LanguagePreferenceField, string>
+>
 type PreferenceRevisions = Record<
   LanguagePreferenceField | 'marketing_email_opt_in' | 'conversationTiming',
   number
@@ -95,10 +98,7 @@ interface AuthStore {
   conversationTimingSave: symbol | null
   /** Counters protect confirmed preferences from older full-profile responses. */
   preferenceRevisions: PreferenceRevisions
-  languagePreferenceSave: {
-    field: LanguagePreferenceField
-    value: string
-  } | null
+  languagePreferenceSave: LanguagePreferences | null
   startSession: (access: string) => void
   setTokens: (access: string) => void
   setUser: (user: User, revisionsAtRequest?: PreferenceRevisions) => void

@@ -395,17 +395,17 @@ function AdminFeedbackContent() {
       <AdminNav />
 
       <div className="grid gap-3 md:grid-cols-3">
-        <AdminMetric
-          label={tAdmin('feedbackTotal')}
-          value={total}
-          icon={MessageSquareText}
-        />
+        <AdminMetric label={t('tabBugs')} value={typeTotals.bug} icon={Bug} />
         <AdminMetric
           label={t('tabFeatures')}
           value={typeTotals.feature}
           icon={ThumbsUp}
         />
-        <AdminMetric label={t('tabBugs')} value={typeTotals.bug} icon={Bug} />
+        <AdminMetric
+          label={tAdmin('feedbackTotal')}
+          value={total}
+          icon={MessageSquareText}
+        />
       </div>
 
       {error && (

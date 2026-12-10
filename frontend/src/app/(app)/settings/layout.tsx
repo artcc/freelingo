@@ -3,7 +3,12 @@
 import { type ReactNode, useEffect, useState } from 'react'
 import { usePathname } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
-import { CreditCard, GraduationCap, SlidersHorizontal, User } from 'lucide-react'
+import {
+  CreditCard,
+  GraduationCap,
+  SlidersHorizontal,
+  User,
+} from 'lucide-react'
 import { useConfigStore } from '@/store/config'
 import { PageLoading } from '@/components/ui/page-loading'
 import {

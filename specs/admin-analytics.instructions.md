@@ -9,8 +9,8 @@ applyTo: "backend/app/{routers,services,schemas}/admin_analytics.py, frontend/sr
 
 Admin → Analytics presents the report in this order:
 
-1. Headline counts: learners who practised in the last 7 days, those who practised on at least
-   two of those days, then learners who practised in the last 30 days.
+1. Headline counts: learners who practised in the last 7 days, learners who practised in the last
+   30 days, then learners who practised on at least two of the last 7 days.
 2. Daily practice chart for the last 30 complete days.
 3. Activation by registration week, followed by retention by week of first practice.
 4. Weekly movement: new, continuing, and returning learners, alongside those who did not return.

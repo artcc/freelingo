@@ -7,6 +7,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import {
   Check,
   Clipboard,
+  CreditCard,
   ExternalLink,
   FilterX,
   LinkIcon,
@@ -14,11 +15,13 @@ import {
   Plus,
   Search,
   ShieldAlert,
+  UserCheck,
+  Users,
   X,
   UserPlus,
 } from 'lucide-react'
 import { AdminNav } from '@/components/admin/AdminNav'
-import { AdminPageHeader } from '@/components/admin/AdminShell'
+import { AdminMetric, AdminPageHeader } from '@/components/admin/AdminShell'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { PageLoading } from '@/components/ui/page-loading'
 import { Pagination } from '@/components/ui/pagination'
@@ -45,6 +48,12 @@ interface AdminUserItem {
 }
 
 const PAGE_SIZE = 10
+
+interface UserMetrics {
+  users_active: number
+  subscriptions_active: number
+  users_total: number
+}
 
 function statusBadgeClass(status: string) {
   switch (status) {
@@ -78,6 +87,9 @@ export default function AdminUsersPage() {
   const searchParams = useSearchParams()
   const [users, setUsers] = useState<AdminUserItem[]>([])
   const [total, setTotal] = useState(0)
+  const [metrics, setMetrics] = useState<UserMetrics | null>(null)
+  const [metricsFailed, setMetricsFailed] = useState(false)
+  const [metricsRevision, setMetricsRevision] = useState(0)
   const [page, setPage] = useState(0)
   const [searchInput, setSearchInput] = useState(
     () => searchParams.get('q') ?? ''
@@ -132,10 +144,43 @@ export default function AdminUsersPage() {
   const [activePending, setActivePending] = useState<AdminUserItem | null>(null)
   const loadRequestId = useRef(0)
   const currentUserId = useAuthStore((s) => s.user?.id)
+  const isAdmin = useAuthStore((s) => s.user?.role === 'admin')
+  const sessionVersion = useAuthStore((s) => s.sessionVersion)
   const stripeEnabled = useConfigStore((s) => s.stripeEnabled)
   const availableLanguageCodes = useLanguageStore(
     (s) => s.availableLanguageCodes
   )
+
+  useEffect(() => {
+    if (!isAdmin) return
+    const controller = new AbortController()
+    async function loadMetrics() {
+      try {
+        const response = await apiFetch('/api/admin/stats', {
+          signal: controller.signal,
+          cache: 'no-store',
+        })
+        if (!response.ok) throw new Error()
+        const data: UserMetrics = await response.json()
+        if (!controller.signal.aborted) {
+          setMetrics(data)
+          setMetricsFailed(false)
+        }
+      } catch {
+        if (!controller.signal.aborted) {
+          setMetrics(null)
+          setMetricsFailed(true)
+        }
+      }
+    }
+    void loadMetrics()
+    return () => controller.abort()
+  }, [isAdmin, currentUserId, sessionVersion, metricsRevision])
+
+  function refreshMetrics() {
+    setMetricsFailed(false)
+    setMetricsRevision((revision) => revision + 1)
+  }
 
   useEffect(() => {
     function cancelRequests() {
@@ -149,6 +194,8 @@ export default function AdminUsersPage() {
         state.user?.id !== previous.user?.id
       ) {
         cancelRequests()
+        setMetrics(null)
+        setMetricsFailed(false)
         setActionBusy(null)
         setDeletePending(null)
         setDeleteError('')
@@ -351,6 +398,7 @@ export default function AdminUsersPage() {
         )
       }
       setShowCreate(false)
+      refreshMetrics()
       setForm({
         username: '',
         email: '',
@@ -392,6 +440,7 @@ export default function AdminUsersPage() {
       setError(t('updateUserError'))
       return
     }
+    refreshMetrics()
     await loadUsers(
       page,
       searchTerm,
@@ -436,6 +485,7 @@ export default function AdminUsersPage() {
       }
       setDeletePending(null)
       const newTotal = total - 1
+      refreshMetrics()
       const maxPage = Math.max(0, Math.ceil(newTotal / PAGE_SIZE) - 1)
       const targetPage = Math.min(page, maxPage)
       if (targetPage !== page) {
@@ -529,6 +579,36 @@ export default function AdminUsersPage() {
       />
 
       <AdminNav />
+
+      {isAdmin && (
+        <div className="space-y-2">
+          <div className="grid gap-3 md:grid-cols-3">
+            <AdminMetric
+              label={t('userMetricsActive')}
+              value={metrics?.users_active ?? '—'}
+              icon={UserCheck}
+            />
+            <AdminMetric
+              label={t('userMetricsSubscribed')}
+              value={metrics?.subscriptions_active ?? '—'}
+              icon={CreditCard}
+            />
+            <AdminMetric
+              label={t('userMetricsTotal')}
+              value={metrics?.users_total ?? '—'}
+              icon={Users}
+            />
+          </div>
+          {metricsFailed && (
+            <p role="alert" className="text-fl-error-fg text-sm">
+              {tCommon('errorMessage')}{' '}
+              <button onClick={refreshMetrics} className="underline">
+                {tCommon('retry')}
+              </button>
+            </p>
+          )}
+        </div>
+      )}
 
       {inviteUrl && (
         <div className="border-fl-border bg-fl-surface border px-5 py-4">

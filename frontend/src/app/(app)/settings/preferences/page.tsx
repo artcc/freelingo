@@ -20,14 +20,9 @@ export default function PreferencesPage() {
     <SettingsSections
       sections={[
         {
-          id: 'interface',
-          title: t('uiLocale'),
-          content: <LanguagePreference field="ui_locale" />,
-        },
-        {
-          id: 'native-language',
-          title: t('nativeLanguage'),
-          content: <LanguagePreference field="native_language" />,
+          id: 'account-languages',
+          title: t('accountLanguages'),
+          content: <LanguagePreference />,
         },
         {
           id: 'theme',

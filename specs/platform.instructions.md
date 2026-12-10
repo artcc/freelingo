@@ -499,11 +499,13 @@ Both Chinese scripts are supported. Other current locales match by base language
 The initial browser check uses `navigator.languages` in order, falling back to
 `navigator.language` if the list is empty, and preserves a supported `NEXT_LOCALE` value even when
 `LOCALE_DETECTED` is absent. Middleware passes the selected
-locale to server rendering; missing catalogs fall back to English. At `/settings/preferences#interface`,
-saving the interface language updates only `ui_locale` in the profile. After confirmation in the same
-account session, Settings synchronizes `NEXT_LOCALE` and `LOCALE_DETECTED` and refreshes the rendered
-locale without losing other drafts if the selection differs, even if the profile already stored it.
-A failed save leaves locale cookies and the displayed language unchanged.
+locale to server rendering; missing catalogs fall back to English. At `/settings/preferences`,
+Account languages saves the edited preferences in one profile update. Settings applies the result
+only after the response confirms every submitted value for the same account session. When the update
+includes the interface language (`#interface`), Settings synchronizes `NEXT_LOCALE` and `LOCALE_DETECTED`
+and refreshes the interface if its rendered locale differs. With no edits, Save can apply a stored
+interface language that differs from the one displayed. A failed save keeps the draft for retry and
+leaves locale cookies and the displayed language unchanged.
 
 The frontend registration form initially selects native `es`, independently of the rendered UI, and
 does not send a UI preference. Login and session restoration load the stored `ui_locale` without automatically
@@ -511,8 +513,8 @@ applying it to cookies or the rendered interface; logout retains locale cookies.
 show a saved preference different from the currently rendered locale. The interface selector has no
 option to reset the preference to automatic browser detection.
 
-Saving the native language at `/settings/preferences#native-language` updates only `native_language`.
-It does not change the interface or globally retranslate saved content. Language-aware help caches
+Editing only the native language (`#native-language`) updates only `native_language`, even when the
+stored and displayed interface languages differ. It does not globally retranslate saved content. Language-aware help caches
 and question translations follow their domain matching rules; existing learning content and
 historical records can retain their original language.
 

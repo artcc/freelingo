@@ -456,7 +456,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <p className="text-fl-label text-fl-muted-4 font-code mb-2 tracking-wider">
-            v1.14.35
+            v1.14.40
           </p>
           <button
             onClick={() => setLogoutConfirm(true)}
@@ -564,7 +564,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
                 </Link>
               )}
               <p className="text-fl-label text-fl-muted-4 font-code mb-2 tracking-wider">
-                v1.14.35
+                v1.14.40
               </p>
               <button
                 onClick={() => {
