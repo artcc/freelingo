@@ -24,7 +24,7 @@ export default function TargetLanguageSelector({
   ).sort((a, b) => t(a.code).localeCompare(t(b.code)))
 
   return (
-    <div className="grid grid-cols-2 gap-2">
+    <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
       {filtered.map((lang) => (
         <label
           key={lang.code}
