@@ -47,19 +47,36 @@ returns HTTP 200 and `application/json`, without authentication, locale cookies 
 The file has no `.json` extension. Serve it on the origin of the email links, not on the
 separate project site.
 
-- Application identifier: `Q4X55987WE.com.artcc.freelingo-ios` (Apple team ID and bundle ID).
-- Release entitlement: `applinks:freelingo.app`.
-- Debug entitlement: `applinks:freelingo.homelab.arturocarreterocalvo.com?mode=developer`.
+Both hosts use the same application identifier, `Q4X55987WE.com.artcc.freelingo-ios`
+(Apple team ID and bundle ID), in `applinks.details[].appIDs` for Universal Links and
+`webcredentials.apps` for Password AutoFill. The Associated Domains entries are:
 
-The association matches only `/reset-password` with a nonempty `token` query parameter.
-The backend builds the link as `{APP_BASE_URL}/reset-password?token=…`. Set `APP_BASE_URL`
-to the matching HTTPS origin without a trailing slash. `?mode=developer` belongs only in
-the Debug entitlement, never in the association URL, email links or `APP_BASE_URL`.
+- Release: `applinks:freelingo.app` and `webcredentials:freelingo.app`.
+- Debug: `applinks:freelingo.homelab.arturocarreterocalvo.com?mode=developer` and
+  `webcredentials:freelingo.homelab.arturocarreterocalvo.com?mode=developer`.
 
-The app checks the build host, scheme, path and a single UUID token before allowing a
-password change. The backend decides validity and expiry. The web reset page remains the
-fallback when the app is absent or the operating system opens the browser. Do not log
-tokens or include real reset links in fixtures.
+Universal Links cover four email destinations relative to `APP_BASE_URL`:
+
+- `/dashboard` is the welcome email’s link to the learner’s home.
+- `/reset-password?token=…` requires a nonempty password reset token (`?*`).
+- `/settings/account#privacy` opens marketing preferences. Match the `privacy` fragment
+  specifically. Following this link does not change consent.
+- `/verify-email?token=…` requires a nonempty email verification token (`?*`).
+
+Set `APP_BASE_URL` to the matching HTTPS origin without a trailing slash. `?mode=developer`
+belongs only in the Debug entries, never in the association URL, email links or
+`APP_BASE_URL`.
+
+For password reset and verification, the app checks the build host, HTTPS scheme, exact
+path and a single UUID token. The backend decides validity and expiry. The corresponding web page
+remains the fallback when the app is absent or the operating system opens the browser.
+Do not log tokens or include real email links in fixtures.
+
+`GET /api/auth/verify-email?token=…` requires no session. It verifies the account identified
+by the token, consumes the token on success and does not sign the user in or switch accounts.
+An expired or previously consumed token returns HTTP 400. To request a new link, the signed-in
+user calls `POST /api/auth/resend-verification` for their own account. This is not a Universal
+Link. If the account is already verified, the backend returns success without sending email.
 
 The private homelab requires LAN or VPN access. Debug uses Apple's developer mode to fetch
 the association directly instead of through the public CDN. On a physical device, enable
