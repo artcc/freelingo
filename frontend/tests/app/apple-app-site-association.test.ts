@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest'
 import { GET } from '@/app/.well-known/apple-app-site-association/route'
 
-it('associates authentication, welcome and marketing preference links with Lingu', async () => {
+it('associates Universal Links and shared web credentials with Lingu', async () => {
   const response = GET()
 
   expect(response.status).toBe(200)
@@ -20,5 +20,6 @@ it('associates authentication, welcome and marketing preference links with Lingu
         },
       ],
     },
+    webcredentials: { apps: ['Q4X55987WE.com.artcc.freelingo-ios'] },
   })
 })

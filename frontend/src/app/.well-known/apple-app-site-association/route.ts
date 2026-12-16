@@ -1,11 +1,13 @@
 export const dynamic = 'force-static'
 
+const appID = 'Q4X55987WE.com.artcc.freelingo-ios'
+
 export function GET() {
   return Response.json({
     applinks: {
       details: [
         {
-          appIDs: ['Q4X55987WE.com.artcc.freelingo-ios'],
+          appIDs: [appID],
           components: [
             { '/': '/dashboard' },
             { '/': '/reset-password', '?': { token: '?*' } },
@@ -15,5 +17,6 @@ export function GET() {
         },
       ],
     },
+    webcredentials: { apps: [appID] },
   })
 }

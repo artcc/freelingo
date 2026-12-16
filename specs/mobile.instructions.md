@@ -47,11 +47,15 @@ returns HTTP 200 and `application/json`, without authentication, locale cookies 
 The file has no `.json` extension. Serve it on the origin of the email links, not on the
 separate project site.
 
-- Application identifier: `Q4X55987WE.com.artcc.freelingo-ios` (Apple team ID and bundle ID).
-- Release entitlement: `applinks:freelingo.app`.
-- Debug entitlement: `applinks:freelingo.homelab.arturocarreterocalvo.com?mode=developer`.
+Both hosts use the same application identifier, `Q4X55987WE.com.artcc.freelingo-ios`
+(Apple team ID and bundle ID), in `applinks.details[].appIDs` for Universal Links and
+`webcredentials.apps` for Password AutoFill. The Associated Domains entries are:
 
-The association covers four email destinations relative to `APP_BASE_URL`:
+- Release: `applinks:freelingo.app` and `webcredentials:freelingo.app`.
+- Debug: `applinks:freelingo.homelab.arturocarreterocalvo.com?mode=developer` and
+  `webcredentials:freelingo.homelab.arturocarreterocalvo.com?mode=developer`.
+
+Universal Links cover four email destinations relative to `APP_BASE_URL`:
 
 - `/dashboard` is the welcome email’s link to the learner’s home.
 - `/reset-password?token=…` requires a nonempty password reset token (`?*`).
@@ -60,7 +64,7 @@ The association covers four email destinations relative to `APP_BASE_URL`:
 - `/verify-email?token=…` requires a nonempty email verification token (`?*`).
 
 Set `APP_BASE_URL` to the matching HTTPS origin without a trailing slash. `?mode=developer`
-belongs only in the Debug entitlement, never in the association URL, email links or
+belongs only in the Debug entries, never in the association URL, email links or
 `APP_BASE_URL`.
 
 For password reset and verification, the app checks the build host, HTTPS scheme, exact
