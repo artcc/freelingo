@@ -6,7 +6,12 @@ export function GET() {
       details: [
         {
           appIDs: ['Q4X55987WE.com.artcc.freelingo-ios'],
-          components: [{ '/': '/reset-password', '?': { token: '?*' } }],
+          components: [
+            { '/': '/dashboard' },
+            { '/': '/reset-password', '?': { token: '?*' } },
+            { '/': '/settings/account', '#': 'privacy' },
+            { '/': '/verify-email', '?': { token: '?*' } },
+          ],
         },
       ],
     },
