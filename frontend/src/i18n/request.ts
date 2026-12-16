@@ -1,6 +1,7 @@
 import { getRequestConfig } from 'next-intl/server'
 import { cookies, headers } from 'next/headers'
 import { SUPPORTED_LOCALES, type Locale } from '@/lib/locales'
+import { loadCatalog } from './catalog'
 
 function resolveLocale(raw: string | undefined): Locale {
   if (raw && (SUPPORTED_LOCALES as readonly string[]).includes(raw)) {
@@ -21,11 +22,10 @@ export default getRequestConfig(async () => {
 
   let messages
   try {
-    messages = (await import(`../../messages/${locale}.json`)).default
+    messages = await loadCatalog(locale)
   } catch {
     // Fallback to English if locale file is missing
-    const defaultLocale = 'en'
-    messages = (await import(`../../messages/${defaultLocale}.json`)).default
+    messages = await loadCatalog('en')
   }
 
   return {

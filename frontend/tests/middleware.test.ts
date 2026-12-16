@@ -32,6 +32,16 @@ describe('middleware', () => {
   })
 
   describe('route protection', () => {
+    it('leaves the app legal document language to its URL without setting cookies', () => {
+      const response = middleware(
+        createRequest('/app/legal/es/privacy', { acceptLanguage: 'de' })
+      )
+      expect(response.status).toBe(200)
+      expect(response.headers.has('location')).toBe(false)
+      expect(response.headers.has('set-cookie')).toBe(false)
+      expect(response.headers.has('x-middleware-request-x-next-locale')).toBe(false)
+    })
+
     it('serves the Apple association without authentication or locale cookies', () => {
       const response = middleware(
         createRequest('/.well-known/apple-app-site-association')
