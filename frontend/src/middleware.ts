@@ -53,6 +53,10 @@ function detectLocale(req: NextRequest): Locale {
 }
 
 export function middleware(req: NextRequest) {
+  if (req.nextUrl.pathname === '/.well-known/apple-app-site-association') {
+    return NextResponse.next()
+  }
+
   // Detect locale first so we can forward it as a request header.
   // This is needed because request.ts reads incoming request headers/cookies;
   // a cookie set only on the response is not visible on that same request cycle.
