@@ -1,6 +1,6 @@
 # AGENTS.md — FreeLingo
 
-**Current version: 1.14.50**
+**Current version: 1.14.55**
 
 ## Project
 
@@ -63,6 +63,7 @@ Use the narrowest relevant spec first:
 - Buttons, action hierarchy and interaction states: [`buttons.instructions.md`](specs/buttons.instructions.md).
 - Modal sizing, focus, scrolling and dismissal: [Modals](specs/modals.instructions.md).
 - Public landing and static project site: `public-site.instructions.md`.
+- Mobile app integration, localized legal documents, and Apple Associated Domains: [`mobile.instructions.md`](specs/mobile.instructions.md).
 - Technical SEO and Search Console: `seo.instructions.md`.
 - Platform and languages: `platform.instructions.md`, `target-language.instructions.md`, `multi-language.instructions.md`, `add-target-language.instructions.md`, `add-ui-native-language.instructions.md`.
 - Learning: `study-plan.instructions.md`, `learning-resources.instructions.md`, `grammar-practice.instructions.md`, `situations.instructions.md`, `listening.instructions.md`, `reading.instructions.md`, `games.instructions.md`.
