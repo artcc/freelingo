@@ -258,7 +258,7 @@ export default function OnboardingPage() {
 
   return (
     <div className="bg-fl-bg flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-sm">
+      <div className="w-full max-w-2xl">
         <div className="mb-10 flex flex-col items-center">
           <Image
             src="/logo.png"
