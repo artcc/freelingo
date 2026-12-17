@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock, patch
 
 import httpx
 import pytest
+import stripe
 from sqlalchemy import func, select
 
 from app.core.config import settings
@@ -79,6 +80,7 @@ def enable_revenuecat(monkeypatch):
         settings, "REVENUECAT_WEBHOOK_AUTHORIZATION", WEBHOOK_HEADERS["Authorization"]
     )
     monkeypatch.setattr(settings, "REVENUECAT_ENVIRONMENT", "PRODUCTION")
+    monkeypatch.setattr(settings, "REVENUECAT_SANDBOX_USER_IDS", set())
     monkeypatch.setattr(settings, "REVENUECAT_ENTITLEMENT_ID", "premium")
     monkeypatch.setattr(settings, "REVENUECAT_STRIPE_PUBLIC_API_KEY", "test-stripe-app-key")
 
@@ -243,6 +245,8 @@ async def test_expired_entitlement_removes_access(
     else:
         response = await client.post("/api/billing/sync", headers=headers)
         assert response.json()["subscription_status"] == "canceled"
+        assert response.json()["purchase_allowed"] is True
+        assert response.json()["purchase_block_reason"] is None
     assert response.status_code == 200
     await db_session.refresh(user)
     assert user.subscription_status == "canceled"
@@ -318,6 +322,76 @@ async def test_sandbox_deployment_accepts_sandbox(client, test_user, provider, m
     provider.payload = customer_info(sandbox=True)
     assert (await deliver(client, webhook(user.id, environment="SANDBOX"))).status_code == 200
     assert user.subscription_status == "active"
+
+
+async def test_review_account_syncs_apple_sandbox_purchase_and_expiration(
+    client, test_user, provider, monkeypatch
+):
+    user, headers = test_user
+    monkeypatch.setattr(settings, "REVENUECAT_SANDBOX_USER_IDS", {user.id})
+    provider.payload = customer_info(sandbox=True)
+    provider.payload["subscriber"]["subscriptions"]["monthly"]["store"] = "app_store"
+    response = await client.post("/api/billing/sync", headers=headers)
+    assert response.status_code == 200
+    assert response.json()["subscription_status"] == "active"
+
+    provider.payload = customer_info(active=False, sandbox=True)
+    provider.payload["subscriber"]["subscriptions"]["monthly"]["store"] = "app_store"
+    payload = webhook(user.id, "EXPIRATION", environment="SANDBOX", store="APP_STORE")
+    assert (await deliver(client, payload)).status_code == 200
+    assert user.subscription_status == "canceled"
+
+
+@pytest.mark.parametrize("environment", ["SANDBOX", "PRODUCTION"])
+async def test_transfer_filters_each_account_by_environment(
+    client, test_user, admin_user, provider, monkeypatch, environment
+):
+    review, _ = test_user
+    normal, _ = admin_user
+    monkeypatch.setattr(settings, "REVENUECAT_SANDBOX_USER_IDS", {review.id})
+    sandbox = environment == "SANDBOX"
+    provider.payload = customer_info(sandbox=sandbox)
+    provider.payload["subscriber"]["subscriptions"]["monthly"]["store"] = "app_store"
+    payload = webhook(
+        None,
+        "TRANSFER",
+        environment=environment,
+        transferred_from=[str(normal.id)],
+        transferred_to=[str(review.id)],
+    )
+    assert (await deliver(client, payload)).status_code == 200
+    target, ignored = (review, normal) if sandbox else (normal, review)
+    assert target.subscription_status == "active"
+    assert ignored.revenuecat_synced_at is None
+    assert len(provider.requests) == 1
+
+
+@pytest.mark.parametrize(
+    "sandbox,store",
+    [(True, "test_store"), (True, "play_store"), (True, None), (False, "app_store")],
+)
+async def test_review_account_rejects_unverified_or_wrong_store_subscription(
+    client, test_user, db_session, provider, monkeypatch, sandbox, store
+):
+    user, headers = test_user
+    monkeypatch.setattr(settings, "REVENUECAT_SANDBOX_USER_IDS", {user.id})
+    provider.payload = customer_info(sandbox=sandbox)
+    provider.payload["subscriber"]["subscriptions"]["monthly"]["store"] = store
+    assert (await client.post("/api/billing/sync", headers=headers)).status_code == 503
+    await db_session.refresh(user)
+    assert user.subscription_status == "none"
+    assert user.revenuecat_synced_at is None
+
+
+async def test_review_account_cannot_use_sandbox_non_subscription(
+    client, test_user, provider, monkeypatch
+):
+    user, headers = test_user
+    monkeypatch.setattr(settings, "REVENUECAT_SANDBOX_USER_IDS", {user.id})
+    subscriber = provider.payload["subscriber"]
+    subscriber["subscriptions"] = {}
+    subscriber["non_subscriptions"] = {"monthly": [{"is_sandbox": True, "store": "app_store"}]}
+    assert (await client.post("/api/billing/sync", headers=headers)).status_code == 503
 
 
 async def test_missing_expiration_field_is_not_treated_as_lifetime(client, test_user, provider):
@@ -492,6 +566,77 @@ async def test_sync_is_authenticated_and_uses_only_current_user(client, test_use
     assert str(provider.requests[0].url).endswith(f"/{user.id}")
     assert response.json()["subscription_status"] == "active"
     assert response.json()["subscription_ends_at"].endswith("Z")
+    assert response.json()["purchase_allowed"] is False
+    assert response.json()["purchase_block_reason"] == "subscription_already_active"
+
+
+@pytest.mark.parametrize(
+    "status,reason",
+    [
+        ("active", "subscription_already_active"),
+        ("trialing", "subscription_already_active"),
+        ("incomplete", "subscription_payment_pending"),
+        ("past_due", "subscription_payment_recovery"),
+        ("unpaid", "subscription_payment_recovery"),
+        ("paused", "subscription_payment_recovery"),
+        ("canceled", None),
+        ("incomplete_expired", None),
+    ],
+)
+async def test_sync_checks_live_stripe_subscriptions_without_starting_checkout(
+    client, db_session, test_user, provider, stripe_provider, status, reason
+):
+    user, headers = test_user
+    user.stripe_customer_id = "cus_owner"
+    await db_session.commit()
+    provider.payload = customer_info(active=False)
+    stripe_provider.add_subscription("sub_unrelated", "active", customer="cus_other")
+    stripe_provider.add_subscription("sub_old", "canceled", customer="cus_owner", trial_start=1)
+    stripe_provider.add_subscription("sub_current", status, customer="cus_owner")
+
+    response = await client.post("/api/billing/sync", headers=headers)
+    assert response.status_code == 200
+    assert response.json()["subscription_status"] == "canceled"
+    assert response.json()["purchase_allowed"] is (reason is None)
+    assert response.json()["purchase_block_reason"] == reason
+    assert user.trial_used is False
+    stripe_provider.create_session.assert_not_called()
+    stripe_provider.create_portal.assert_not_called()
+
+
+async def test_sync_checks_stored_subscription_without_customer(
+    client, db_session, test_user, provider, stripe_provider
+):
+    user, headers = test_user
+    user.stripe_subscription_id = "sub_pending"
+    await db_session.commit()
+    provider.payload["subscriber"]["entitlements"] = {}
+    stripe_provider.add_subscription("sub_pending", "incomplete")
+    response = await client.post("/api/billing/sync", headers=headers)
+    assert response.status_code == 200
+    assert response.json()["purchase_allowed"] is False
+    assert response.json()["purchase_block_reason"] == "subscription_payment_pending"
+    stripe_provider.list_subscriptions.assert_not_called()
+
+
+async def test_sync_fails_closed_when_stripe_is_unavailable_unless_already_premium(
+    client, db_session, test_user, provider, stripe_provider
+):
+    user, headers = test_user
+    user.stripe_customer_id = "cus_owner"
+    await db_session.commit()
+    stripe_provider.list_subscriptions.side_effect = stripe.APIConnectionError("offline")
+    response = await client.post("/api/billing/sync", headers=headers)
+    assert response.status_code == 200
+    assert response.json()["purchase_allowed"] is False
+    stripe_provider.list_subscriptions.assert_not_called()
+
+    provider.payload = customer_info(active=False)
+    response = await client.post("/api/billing/sync", headers=headers)
+    assert response.status_code == 503
+    assert response.json()["detail"] == "billing_verification_unavailable"
+    await db_session.refresh(user)
+    assert user.subscription_status == "canceled"
 
 
 async def test_admin_import_uses_persisted_stripe_subscription(
@@ -640,8 +785,6 @@ async def test_expired_billing_issue_checks_live_stripe_recovery_without_changin
 async def test_stripe_checkout_lookup_failure_preserves_confirmed_revenuecat_state(
     client, db_session, test_user, provider, stripe_provider, monkeypatch
 ):
-    import stripe
-
     user, headers = test_user
     provider.payload = customer_info(active=False)
     monkeypatch.setattr(settings, "STRIPE_PRICE_MONTHLY", "price_monthly")

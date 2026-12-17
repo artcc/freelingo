@@ -348,8 +348,13 @@ before any later provider call. The service resumes an open session's own incomp
 a session before replacing its price, and discovers uncertain results before retrying creation.
 Definitive expiry validation failures can renew a reservation; ambiguous failures cannot.
 Live Stripe subscription checks choose Checkout versus payment recovery;
-they never overwrite RevenueCat's Premium snapshot. The router maps provider failures to `503` and
-subscription conflicts to `409`. Billing lifecycle rules belong to `subscriptions-freemium.instructions.md`.
+they never overwrite RevenueCat's Premium snapshot. The Checkout route maps provider failures to
+`503` and subscription conflicts to `409`.
+
+`POST /api/billing/sync` calls `stripe_checkout_service.purchase_block_reason` after committing
+RevenueCat reconciliation. This read-only check shares Checkout's Stripe subscription classification
+and returns a [purchase block reason](subscriptions-freemium.instructions.md#purchase-eligibility)
+or `None`. It creates no sessions and leaves trial eligibility and access unchanged.
 
 `quota_service.py` evaluates global per-user voice session/minute and monthly token limits. A global
 quota value of zero means unlimited.

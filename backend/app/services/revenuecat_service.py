@@ -1,4 +1,4 @@
-"""Reconcile a single Premium entitlement without store-specific access policies."""
+"""Reconcile a single Premium entitlement in the account's billing environment."""
 
 from __future__ import annotations
 
@@ -13,7 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.app_logger import get_logger
 from app.core.config import settings
 from app.models.user import User
-from app.schemas.revenuecat import RevenueCatCustomerInfo, RevenueCatEvent
+from app.schemas.revenuecat import RevenueCatCustomerInfo, RevenueCatEvent, RevenueCatSubscription
 from app.services.subscription_service import apply_subscription_quotas
 
 _API_URL = "https://api.revenuecat.com/v1"
@@ -119,6 +119,26 @@ async def get_customer_info(user_id: int) -> RevenueCatCustomerInfo:
     return await _request("GET", f"/subscribers/{user_id}")
 
 
+def _uses_apple_sandbox(user_id: int) -> bool:
+    return (
+        settings.REVENUECAT_ENVIRONMENT == "PRODUCTION"
+        and user_id in settings.REVENUECAT_SANDBOX_USER_IDS
+    )
+
+
+def _accepts_event(user_id: int, event: RevenueCatEvent) -> bool:
+    # Transfers can omit transaction fields. Always verify the subscription on the V1 read.
+    if _uses_apple_sandbox(user_id):
+        return event.environment in (None, "SANDBOX") and event.store in (None, "APP_STORE")
+    return event.environment in (None, settings.REVENUECAT_ENVIRONMENT)
+
+
+def _is_apple_sandbox_subscription(subscription: RevenueCatSubscription | None) -> bool:
+    return (
+        subscription is not None and subscription.is_sandbox and subscription.store == "app_store"
+    )
+
+
 def event_user_ids(event: RevenueCatEvent) -> list[int]:
     """Resolve canonical account IDs, including both sides of transfers/redemptions."""
     identifiers = [event.app_user_id, event.original_app_user_id]
@@ -130,7 +150,7 @@ def event_user_ids(event: RevenueCatEvent) -> list[int]:
         event.redeemed_by,
     ):
         identifiers.extend(values or [])
-    return sorted(
+    user_ids = sorted(
         {
             int(value)
             for value in identifiers
@@ -142,9 +162,10 @@ def event_user_ids(event: RevenueCatEvent) -> list[int]:
             and str(int(value)) == value
         }
     )
+    return [user_id for user_id in user_ids if _accepts_event(user_id, event)]
 
 
-def _access_state(info: RevenueCatCustomerInfo) -> tuple[str, datetime | None, bool]:
+def _access_state(info: RevenueCatCustomerInfo, user_id: int) -> tuple[str, datetime | None, bool]:
     subscriber = info.subscriber
     entitlement = subscriber.entitlements.get(settings.REVENUECAT_ENTITLEMENT_ID)
     if entitlement is None:
@@ -152,7 +173,9 @@ def _access_state(info: RevenueCatCustomerInfo) -> tuple[str, datetime | None, b
 
     subscription = subscriber.subscriptions.get(entitlement.product_identifier)
     sandbox = settings.REVENUECAT_ENVIRONMENT == "SANDBOX"
-    if subscription is not None:
+    if _uses_apple_sandbox(user_id):
+        environment_matches = _is_apple_sandbox_subscription(subscription)
+    elif subscription is not None:
         environment_matches = subscription.is_sandbox == sandbox
     else:
         purchases = subscriber.non_subscriptions.get(entitlement.product_identifier, [])
@@ -208,7 +231,7 @@ async def sync_user(db: AsyncSession, user_id: int, *, import_stripe: bool = Fal
     if user.revenuecat_synced_at is not None and synced_at < user.revenuecat_synced_at:
         return user
 
-    status, ends_at, canceling = _access_state(info)
+    status, ends_at, canceling = _access_state(info, user.id)
     was_active = user.subscription_status in ("active", "trialing")
     user.subscription_status = status
     user.subscription_ends_at = ends_at
@@ -245,11 +268,17 @@ async def has_uncanceled_subscription(user: User) -> bool:
     if user.revenuecat_synced_at is not None and snapshot_at < user.revenuecat_synced_at:
         raise RevenueCatError("RevenueCat returned an obsolete billing snapshot")
     # Reuse entitlement/environment validation without changing access or quotas.
-    _access_state(info)
+    _access_state(info, user.id)
     sandbox = settings.REVENUECAT_ENVIRONMENT == "SANDBOX"
+    apple_sandbox = _uses_apple_sandbox(user.id)
     now = datetime.now(UTC)
     for product_id, subscription in info.subscriber.subscriptions.items():
-        if subscription.is_sandbox != sandbox or subscription.unsubscribe_detected_at is not None:
+        if subscription.unsubscribe_detected_at is not None:
+            continue
+        # A test account must still be protected against orphaning real charges.
+        if subscription.is_sandbox != sandbox and not (
+            apple_sandbox and _is_apple_sandbox_subscription(subscription)
+        ):
             continue
         # Expired access does not end a store's payment recovery or future charges.
         if subscription.billing_issues_detected_at is not None:
