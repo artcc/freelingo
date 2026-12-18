@@ -134,8 +134,13 @@ registration, email, available languages, LLM/speech providers, quotas, Stripe/f
 
 Both Compose files forward the optional RevenueCat settings exclusively to the backend:
 `REVENUECAT_ENABLED`, `REVENUECAT_API_KEY`, `REVENUECAT_WEBHOOK_AUTHORIZATION`,
-`REVENUECAT_ENTITLEMENT_ID`, `REVENUECAT_ENVIRONMENT`, and
-`REVENUECAT_STRIPE_PUBLIC_API_KEY`. The integration only applies with `STRIPE_ENABLED=true`; it requires
+`REVENUECAT_ENTITLEMENT_ID`, `REVENUECAT_ENVIRONMENT`, `REVENUECAT_SANDBOX_USER_IDS`, and
+`REVENUECAT_STRIPE_PUBLIC_API_KEY`.
+
+`REVENUECAT_SANDBOX_USER_IDS` defaults to `[]`. Supply a JSON array of numeric FreeLingo account IDs
+(e.g. `REVENUECAT_SANDBOX_USER_IDS=[1234]`) for [Apple Sandbox accounts in production](subscriptions-freemium.instructions.md#apple-sandbox-accounts-in-production).
+
+The integration only applies with `STRIPE_ENABLED=true`; it requires
 no additional container or frontend build configuration. The backend checks required credentials at
 startup. Provider connections, environment isolation, receipt imports, and the authority switch are
 specified in `subscriptions-freemium.instructions.md`.

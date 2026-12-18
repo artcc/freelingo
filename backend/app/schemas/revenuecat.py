@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import AwareDatetime, BaseModel, Field, StrictBool
 
 
@@ -6,6 +8,7 @@ class RevenueCatEvent(BaseModel):
     type: str = Field(min_length=1)
     event_timestamp_ms: int = Field(ge=0, strict=True)
     environment: str | None = None
+    store: str | None = None
     app_user_id: str | None = None
     original_app_user_id: str | None = None
     aliases: list[str] | None = None
@@ -28,6 +31,7 @@ class RevenueCatEntitlement(BaseModel):
 
 class RevenueCatSubscription(BaseModel):
     is_sandbox: StrictBool
+    store: str | None = None
     period_type: str = "normal"
     expires_date: AwareDatetime | None = None
     unsubscribe_detected_at: AwareDatetime | None = None
@@ -59,3 +63,13 @@ class BillingStatusResponse(BaseModel):
     subscription_status: str
     subscription_ends_at: AwareDatetime | None
     cancel_at_period_end: bool
+
+
+type PurchaseBlockReason = Literal[
+    "subscription_already_active", "subscription_payment_pending", "subscription_payment_recovery"
+]
+
+
+class BillingSyncResponse(BillingStatusResponse):
+    purchase_allowed: bool
+    purchase_block_reason: PurchaseBlockReason | None

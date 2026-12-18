@@ -4,6 +4,7 @@ import asyncio
 import secrets
 from datetime import UTC
 
+import stripe
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import ValidationError
 from sqlalchemy.exc import IntegrityError
@@ -18,10 +19,11 @@ from app.models.billing_webhook import RevenueCatWebhookReceipt
 from app.models.user import User
 from app.schemas.revenuecat import (
     BillingStatusResponse,
+    BillingSyncResponse,
     RevenueCatSyncRequest,
     RevenueCatWebhook,
 )
-from app.services import revenuecat_service
+from app.services import revenuecat_service, stripe_checkout_service
 
 router = APIRouter(prefix="/api/billing", tags=["billing"])
 logger = get_logger(__name__)
@@ -63,7 +65,8 @@ async def revenuecat_webhook(request: Request, db: AsyncSession = Depends(get_db
     event = payload.event
     if event.type == "TEST":
         return {"received": True}
-    if event.environment is not None and event.environment != settings.REVENUECAT_ENVIRONMENT:
+    user_ids = revenuecat_service.event_user_ids(event)
+    if not user_ids:
         return {"received": True}
 
     # Claim and apply in one transaction: a failed fetch must remain retryable.
@@ -78,7 +81,7 @@ async def revenuecat_webhook(request: Request, db: AsyncSession = Depends(get_db
 
     try:
         async with asyncio.timeout(45):
-            for user_id in revenuecat_service.event_user_ids(event):
+            for user_id in user_ids:
                 await revenuecat_service.sync_user(db, user_id)
             await db.commit()
     except Exception as exc:
@@ -103,15 +106,25 @@ async def _sync(db: AsyncSession, user_id: int, *, import_stripe: bool = False) 
 
 
 @router.post(
-    "/sync", response_model=BillingStatusResponse, dependencies=[Depends(_require_revenuecat)]
+    "/sync", response_model=BillingSyncResponse, dependencies=[Depends(_require_revenuecat)]
 )
 @limiter.limit("10/minute")
 async def sync_subscription(
     request: Request,
     current_user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
-) -> BillingStatusResponse:
-    return _billing_status(await _sync(db, current_user.id))
+) -> BillingSyncResponse:
+    user = await _sync(db, current_user.id)
+    try:
+        async with asyncio.timeout(8):
+            reason = await stripe_checkout_service.purchase_block_reason(user)
+    except stripe.StripeError, TimeoutError:
+        raise HTTPException(status_code=503, detail="billing_verification_unavailable") from None
+    return BillingSyncResponse(
+        **_billing_status(user).model_dump(),
+        purchase_allowed=reason is None,
+        purchase_block_reason=reason,
+    )
 
 
 @router.post(

@@ -26,7 +26,8 @@ export function renderDocument(
 
   function body(section: number) {
     if (section === 2) return list(2, terms ? 4 : 10)
-    if (section === 3 && !terms) return `${list(3, 7)}<p>${text('s3Footer')}</p>`
+    if (section === 3 && !terms)
+      return `${list(3, 7)}<p>${text('s3Footer')}</p>`
     const paragraph = `<p>${text(`s${section}Body`)}</p>`
     return section === 3
       ? `${paragraph}<p>${text('marketingEmails')}</p>`

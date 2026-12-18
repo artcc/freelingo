@@ -1,5 +1,6 @@
 """Serialize web purchases and recover uncertain Stripe writes with durable request keys."""
 
+from collections.abc import AsyncIterator
 from datetime import UTC, datetime
 from uuid import uuid4
 
@@ -10,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
 from app.models.billing_checkout import BillingCheckout
 from app.models.user import User
+from app.schemas.revenuecat import PurchaseBlockReason
 from app.services.subscription_service import is_subscribed
 
 
@@ -17,29 +19,58 @@ class CheckoutConflict(Exception):
     """A subscription already exists or its initial payment is still pending."""
 
 
+def _subscription_block_reason(status: str) -> PurchaseBlockReason | None:
+    if status in ("canceled", "incomplete_expired"):
+        return None
+    if status in ("past_due", "unpaid", "paused"):
+        return "subscription_payment_recovery"
+    if status == "incomplete":
+        return "subscription_payment_pending"
+    return "subscription_already_active"
+
+
+async def _customer_subscriptions(customer_id: str) -> AsyncIterator[stripe.Subscription]:
+    subscriptions = await stripe.Subscription.list_async(
+        customer=customer_id, status="all", limit=100
+    )
+    async for subscription in subscriptions.auto_paging_iter():
+        yield subscription
+
+
+async def purchase_block_reason(user: User) -> PurchaseBlockReason | None:
+    """Check for duplicate charges without starting Checkout or changing trial eligibility."""
+    if is_subscribed(user, settings.STRIPE_ENABLED):
+        return "subscription_already_active"
+    if user.stripe_customer_id:
+        async for subscription in _customer_subscriptions(user.stripe_customer_id):
+            reason = _subscription_block_reason(subscription.status)
+            if reason is not None:
+                return reason
+    elif user.stripe_subscription_id:
+        subscription = await stripe.Subscription.retrieve_async(user.stripe_subscription_id)
+        return _subscription_block_reason(subscription.status)
+    return None
+
+
 async def _subscription_destination(subscription: stripe.Subscription, user: User) -> str | None:
     if subscription.trial_start is not None:
         user.trial_used = True
-    if subscription.status in ("canceled", "incomplete_expired"):
+    reason = _subscription_block_reason(subscription.status)
+    if reason is None:
         return None
-    if subscription.status in ("past_due", "unpaid", "paused"):
+    if reason == "subscription_payment_recovery":
         portal = await stripe.billing_portal.Session.create_async(
             customer=user.stripe_customer_id,
             return_url=f"{settings.STRIPE_BASE_URL}/settings/plan",
         )
         return portal.url
-    if subscription.status == "incomplete":
-        raise CheckoutConflict("subscription_payment_pending")
-    raise CheckoutConflict("subscription_already_active")
+    raise CheckoutConflict(reason)
 
 
 async def _existing_subscription_destination(
     user: User, *, resumable_subscription_id: str | None = None
 ) -> str | None:
-    subscriptions = await stripe.Subscription.list_async(
-        customer=user.stripe_customer_id, status="all", limit=100
-    )
-    async for subscription in subscriptions.auto_paging_iter():
+    async for subscription in _customer_subscriptions(user.stripe_customer_id):
         if subscription.status == "incomplete" and subscription.id == resumable_subscription_id:
             continue  # Resume this session's payment, never another incomplete purchase.
         destination = await _subscription_destination(subscription, user)

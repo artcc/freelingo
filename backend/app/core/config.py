@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import Field, ValidationInfo, field_validator
 from pydantic_settings import BaseSettings
@@ -86,6 +86,9 @@ class Settings(BaseSettings):
     REVENUECAT_WEBHOOK_AUTHORIZATION: str = ""
     REVENUECAT_ENTITLEMENT_ID: str = "premium"
     REVENUECAT_ENVIRONMENT: Literal["PRODUCTION", "SANDBOX"] = "PRODUCTION"
+    REVENUECAT_SANDBOX_USER_IDS: set[Annotated[int, Field(strict=True, gt=0, le=2_147_483_647)]] = (
+        Field(default_factory=set)
+    )
     REVENUECAT_STRIPE_PUBLIC_API_KEY: str = ""
 
     def validate_revenuecat(self) -> None:

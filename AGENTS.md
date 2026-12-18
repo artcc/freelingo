@@ -1,6 +1,6 @@
 # AGENTS.md — FreeLingo
 
-**Current version: 1.14.60**
+**Current version: 1.14.65**
 
 ## Project
 

@@ -18,6 +18,7 @@ from tests.test_revenuecat import customer_info
 def billing_config(monkeypatch, stripe_provider):
     monkeypatch.setattr(settings, "STRIPE_ENABLED", True)
     monkeypatch.setattr(settings, "REVENUECAT_ENABLED", False)
+    monkeypatch.setattr(settings, "REVENUECAT_SANDBOX_USER_IDS", set())
     monkeypatch.setattr(settings, "STRIPE_SECRET_KEY", "test-stripe-key")
     monkeypatch.setattr(settings, "REVENUECAT_API_KEY", "test-revenuecat-key")
     stripe_provider.retrieve_session.side_effect = (
@@ -192,6 +193,30 @@ async def test_revenuecat_store_subscription_requires_verified_cancellation(
     )
     response = await client.delete("/api/auth/me", headers=headers)
     assert response.status_code == (204 if canceling else 409)
+
+
+@pytest.mark.parametrize("canceling,real_renewal", [(False, False), (True, False), (True, True)])
+async def test_review_account_deletion_checks_apple_sandbox_and_real_renewals(
+    client, test_user, monkeypatch, canceling, real_renewal
+):
+    user, headers = test_user
+    monkeypatch.setattr(settings, "REVENUECAT_ENABLED", True)
+    monkeypatch.setattr(settings, "REVENUECAT_ENVIRONMENT", "PRODUCTION")
+    monkeypatch.setattr(settings, "REVENUECAT_SANDBOX_USER_IDS", {user.id})
+    payload = customer_info(sandbox=True)
+    subscriptions = payload["subscriber"]["subscriptions"]
+    subscriptions["monthly"]["store"] = "app_store"
+    if canceling:
+        subscriptions["monthly"]["unsubscribe_detected_at"] = datetime.now(UTC).isoformat()
+    if real_renewal:
+        subscriptions["annual"] = {"is_sandbox": False, "store": "app_store"}
+    monkeypatch.setattr(
+        revenuecat_service,
+        "get_customer_info",
+        AsyncMock(return_value=RevenueCatCustomerInfo.model_validate(payload)),
+    )
+    response = await client.delete("/api/auth/me", headers=headers)
+    assert response.status_code == (204 if canceling and not real_renewal else 409)
 
 
 async def test_revenuecat_failure_does_not_remove_account(client, test_user, monkeypatch):

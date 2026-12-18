@@ -264,20 +264,26 @@ flags are enabled:
 - **POST `/revenuecat/webhook`** — Rate limit: 200/min. Public network access, authenticated by the exact
   configured Authorization header. Accepts RevenueCat's API v1 `{api_version, event}` envelope and
   verifies current customer entitlements with RevenueCat rather than applying transaction fields.
-  Returns `200 {received: true}` for processed/duplicate events, dashboard tests, ignored environments,
-  and unknown accounts. Bad authorization returns `401`; malformed envelopes or unsupported API versions
-  return `400`; unavailable configuration or reconciliation failure returns `503`. Event receipt and
-  account changes are atomic, including both sides of transfers. The entitlement and identity contract
-  belongs to `subscriptions-freemium.instructions.md`.
+  The handler applies [environment and store filters](subscriptions-freemium.instructions.md#entitlement-reconciliation)
+  independently to each account, including both sides of a transfer. Returns `200 {received: true}`
+  for processed or duplicate events, dashboard tests, events with no eligible IDs, and unknown accounts.
+  Bad authorization returns `401`; malformed envelopes or unsupported API versions return `400`;
+  unavailable configuration or reconciliation failure returns `503`. The event receipt and changes
+  to all selected accounts commit atomically.
 - **POST `/sync`** — Rate limit: 10/min. Auth: get_current_user. No body is required; the authenticated
   account is the only synchronization target. Returns `{subscription_status, subscription_ends_at,
-  cancel_at_period_end}` with the persisted status and UTC ISO expiration or null. Provider failure
-  returns `503` without replacing the cached snapshot.
+  cancel_at_period_end, purchase_allowed, purchase_block_reason}` with the persisted status and UTC ISO
+  expiration or null. A successful response includes `purchase_allowed: true` with a null reason, or
+  `false` with a [purchase block reason](subscriptions-freemium.instructions.md#purchase-eligibility).
+  A blocked purchase still returns `200`. RevenueCat reconciliation failure returns `503` and preserves
+  the previous snapshot. A subsequent Stripe error or eight-second verification timeout returns
+  `503` with `detail: "billing_verification_unavailable"` and preserves the newly committed snapshot.
 - **POST `/revenuecat/sync/{user_id}`** — Rate limit: 10/min. Auth: require_admin. Required JSON body:
   `{import_stripe?: boolean}`, default false. Reconciles the specified account; true first imports its
-  persisted Stripe Subscription ID using the configured RevenueCat Stripe-app public key. Returns the
-  same status object as `/sync`, `404` for an unknown account, or `503` for failed provider operations
-  or missing import configuration. Importing a caller-supplied receipt is not supported.
+  persisted Stripe Subscription ID using the configured RevenueCat Stripe-app public key. Returns
+  `{subscription_status, subscription_ends_at, cancel_at_period_end}` without checking purchase
+  eligibility, `404` for an unknown account, or `503` for failed provider operations or missing
+  import configuration. Importing a caller-supplied receipt is not supported.
 
 Public profile responses retain their existing fields. `subscription_status` exposes the last
 confirmed persisted state, consistently with access checks and admin reporting. A cached expiration

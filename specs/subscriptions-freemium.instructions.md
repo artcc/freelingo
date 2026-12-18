@@ -77,6 +77,8 @@ RevenueCat configuration, required only when both billing flags are enabled:
 - `REVENUECAT_WEBHOOK_AUTHORIZATION`: exact, high-entropy Authorization header configured at RevenueCat;
 - `REVENUECAT_ENTITLEMENT_ID`: configured entitlement identifier;
 - `REVENUECAT_ENVIRONMENT`: selected provider environment, `PRODUCTION` or `SANDBOX`;
+- `REVENUECAT_SANDBOX_USER_IDS`: optional JSON array of positive integer FreeLingo account IDs
+  for [App Review and TestFlight](#apple-sandbox-accounts-in-production), default `[]`;
 - `REVENUECAT_STRIPE_PUBLIC_API_KEY`: optional RevenueCat Stripe-app public key for explicit receipt imports.
 
 Startup rejects missing required RevenueCat values. Keys and webhook credentials are never returned
@@ -252,17 +254,37 @@ warning and do not roll back a saved profile, block Checkout, or change subscrip
 eligible action retries the current values; there is no background attribute retry job. Attribute
 response bodies are not used as entitlement snapshots. These metadata fields never authorize access.
 
+### Apple Sandbox accounts in production
+
+With `REVENUECAT_ENVIRONMENT=PRODUCTION`, accounts listed in `REVENUECAT_SANDBOX_USER_IDS` use
+Apple Sandbox exclusively for Premium reconciliation. All other accounts retain production rules.
+The list has no effect in a `SANDBOX` deployment.
+
+For a listed account, a present Premium entitlement must reference a subscription with
+`is_sandbox: true` and `store: "app_store"` in the RevenueCat V1 customer response. Production
+purchases, Test Store, other stores, missing store information, and non-subscription purchases
+cannot satisfy this check. The same rule applies to webhooks, self-service and admin sync, and
+the reconciliation that precedes web Checkout.
+
+Use dedicated accounts without real subscriptions. Listing an ID leaves Stripe Checkout available.
+Before removing an ID, verify that Sandbox Premium has been cleared. Removing the ID alone leaves
+the persisted access state unchanged and subsequent Sandbox expiration events are ignored.
+
 ### Entitlement reconciliation
 
 `POST /api/billing/revenuecat/webhook` verifies the configured Authorization header using a constant-time
-comparison before parsing API v1 events. Dashboard `TEST` events and events explicitly belonging to
-the other environment are acknowledged without changing access. Unknown/deleted account identities
-are also acknowledged. Additional fields and new event types are accepted.
+comparison before parsing API v1 events. Dashboard `TEST` events and unknown or deleted accounts
+are acknowledged without changing access. Additional fields and new event types are accepted.
 
-For identified accounts, the handler retrieves `GET /v1/subscribers/{app_user_id}` from RevenueCat;
-webhook transaction fields are not themselves access grants or revocations. It resolves canonical IDs
-from the current ID, original ID, aliases, both sides of transfers, and redemption identities. Transfers
-reconcile all known affected accounts atomically, acquiring user-row locks in ascending ID order.
+The handler resolves canonical IDs from the current ID, original ID, aliases, both sides of transfers,
+and redemption identities. It filters each ID independently. An explicit event environment must
+match the account's environment. For Apple Sandbox accounts in production, an explicit `store` must
+also be `APP_STORE`. Events such as transfers can omit these fields. If no IDs qualify, the handler
+acknowledges the event without a provider read.
+
+The handler locks qualifying accounts in ascending ID order and retrieves
+`GET /v1/subscribers/{app_user_id}` for each existing account. Only the verified customer response
+determines access. All selected accounts reconcile atomically, including on transfers.
 
 The configured entitlement determines the shared snapshot:
 
@@ -271,8 +293,8 @@ The configured entitlement determines the shared snapshot:
 - expired entitlement: `canceled`, including expirations with a historical billing issue;
 - cancellation detection sets `cancel_at_period_end` without revoking unexpired access;
 - grace-period expiry extends the access deadline; a billing issue alone does not revoke access;
-- a matched purchase must belong to the configured environment; mismatched or malformed snapshots fail
-  without overwriting local access;
+- a matched purchase must satisfy the account's environment and store rules; mismatched or malformed
+  snapshots fail without overwriting local access;
 - a snapshot older than `revenuecat_synced_at` cannot overwrite a newer one.
 
 An expired entitlement with `billing_issues_detected_at` does not establish that the store subscription
@@ -303,6 +325,30 @@ operators must recover failed deliveries or use the sync endpoints. Existing Str
 until the first successful synchronization, so enabling the flag is not a substitute for importing and
 reconciling existing subscribers.
 
+### Purchase eligibility
+
+After committing RevenueCat reconciliation, `POST /api/billing/sync` checks whether the authenticated
+account can start a new purchase. Confirmed Premium (`active` or `trialing`) blocks purchase with
+`subscription_already_active` and skips Stripe. Otherwise, the backend pages through the linked Stripe
+Customer's subscriptions across all statuses. If only a Stripe Subscription ID is stored, it retrieves
+that subscription directly.
+
+The check shares Checkout's subscription rules and returns the first blocking reason:
+
+- `canceled` and `incomplete_expired` are skipped.
+- `incomplete` blocks a new purchase with `subscription_payment_pending`.
+- `past_due`, `unpaid`, and `paused` block with `subscription_payment_recovery`.
+- All other Stripe subscription states, including `active` and `trialing`, block with
+  `subscription_already_active`.
+
+If Premium is inactive and no Stripe subscription blocks the purchase, `purchase_allowed` is true.
+This includes accounts without a linked Stripe identity. The check
+creates no Checkout or portal session and leaves trial eligibility and Premium access unchanged.
+The result reflects subscription state at the time of the check. It does not reserve a purchase or
+check for open Checkout sessions without a subscription. Clients must recheck before charging and
+retry failed verification before starting a purchase.
+The [billing endpoints](api-endpoints.instructions.md) define the response and failure codes.
+
 ## RevenueCat configuration and operation
 
 1. Keep `REVENUECAT_ENABLED=false` while configuring the provider project. Connect the existing Stripe
@@ -317,8 +363,10 @@ reconciling existing subscribers.
    before switching access authority. Connecting Stripe alone does not backfill every subscription.
 4. Configure the backend values from `.env.example`. Set up a RevenueCat webhook for all relevant apps
    in the project at `https://<public-host>/api/billing/revenuecat/webhook`, using the exact configured
-   Authorization header and the matching environment. Coordinate delivery with enabling the backend
-   flag; the route exists only when both billing flags are enabled.
+   Authorization header and the deployment environment. When using Apple Sandbox accounts in
+   production, enable both `PRODUCTION` and `SANDBOX` deliveries on the production webhook and keep
+   `REVENUECAT_ENVIRONMENT=PRODUCTION`. Coordinate delivery with enabling the backend flag; the route
+   exists only when both billing flags are enabled.
 5. Enable `REVENUECAT_ENABLED` and reconcile existing users through the administrator sync endpoint.
    The optional `import_stripe` mode supports explicit import repairs after activation. Check delivery
    results in RevenueCat and retry failed events or use reconciliation when its delivery retries are
@@ -682,8 +730,10 @@ gates does not prove billing has ended. These Stripe SDK reads explicitly supply
 `STRIPE_SECRET_KEY` rather than depending on billing-router initialization.
 
 RevenueCat verification reads the customer snapshot through `has_uncanceled_subscription` without
-synchronizing access or applying activation quotas. It validates the configured environment and
-entitlement structure and rejects snapshots older than `revenuecat_synced_at`. Billing checks inspect
+synchronizing access or applying activation quotas. It rejects snapshots older than
+`revenuecat_synced_at` and validates the entitlement against the account's environment and store rules.
+After validation, billing checks for Apple Sandbox accounts in production cover both Apple Sandbox
+and production subscriptions so real renewals still block deletion. Billing checks inspect
 subscriptions independently of Premium entitlement status: expired access with an outstanding billing
 issue and no detected cancellation still blocks deletion. Without a billing issue, an uncanceled
 subscription with unknown or future expiration also blocks it. Expiration comes from the subscription
