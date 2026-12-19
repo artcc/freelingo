@@ -102,11 +102,12 @@ before inserting cards; it does not redirect old-language content into a newly s
 Import conflicts refresh the client context for a new explicit user action. Review retry UUIDs and
 their response receipts belong to the persisted card and cannot transfer XP across plans or users.
 
-Word saves from lesson-linked voice practice carry `lesson_id`. The backend requires an owned
-completed lesson and resolves language, CEFR level, deduplication scope, and flashcard ownership from
-its persisted plan. A switch in another tab, a newer active plan for the same language, or an active
-language without a plan cannot redirect that save. Unavailable lessons fail without an active-plan
-fallback. Word saves without this reference retain the existing active-plan behavior.
+Word saves from lesson content, exercise questions, and lesson-linked voice transcripts carry
+`lesson_id`. The lesson's persisted plan owns the card and determines its target language and
+deduplication scope. The lesson supplies the CEFR level. A switch in another tab, a newer active plan
+for the same language, or an active language without a plan cannot redirect that save. The library's
+saved-from-text filter only shows the card while its plan is active. See `api-endpoints.instructions.md`
+for source validation and the behavior of saves without a source.
 
 Conversations, chat history, and LLM usage retain an optional `study_plan_id` with
 `ON DELETE SET NULL`. Conversation history is selected by target language so it can include

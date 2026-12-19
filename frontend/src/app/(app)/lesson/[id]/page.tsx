@@ -155,6 +155,7 @@ function LessonContent() {
     ? formatLanguageName(tLang(user.native_language), locale)
     : ''
   const langAtLoad = useRef(activeLanguage?.code ?? null)
+  const [lesson, setLesson] = useState<LessonData | null>(null)
   const {
     selectedWord,
     tooltipPos,
@@ -162,9 +163,8 @@ function LessonContent() {
     handleTextSelection,
     handleSaveWord,
     dismissTooltip,
-  } = useWordSave()
+  } = useWordSave(lesson?.id)
 
-  const [lesson, setLesson] = useState<LessonData | null>(null)
   const [lessonTargetLanguage, setLessonTargetLanguage] = useState<string>()
   const [exercises, setExercises] = useState<ExerciseItem[]>([])
   const [currentExercise, setCurrentExercise] = useState(0)
