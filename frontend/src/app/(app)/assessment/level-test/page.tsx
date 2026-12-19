@@ -289,9 +289,9 @@ export default function LevelTestPage() {
       extend: {
         icon: '⚠',
         label: t('levelTest.extendLabel'),
-        message: t('levelTest.extendMessage', {
-          areas: weakAreas.join(', ') || t('skills.reading'),
-        }),
+        message: weakAreas.length
+          ? t('levelTest.extendMessage', { areas: weakAreas.join(', ') })
+          : t('levelTest.result.extend'),
         nextAction: '/plan',
         nextLabel: t('levelTest.reviewPlan'),
       },

@@ -102,6 +102,36 @@ async def competencies(db):
     ).all()
 
 
+async def test_level_test_only_rewards_nonempty_submissions_once(client, db_session, test_user):
+    user, headers = test_user
+    plan, _ = await completion_case(db_session, user, already_completed=True, test_taken=False)
+    plan.progress_day = plan.duration_weeks * plan.days_per_week - 1
+    await db_session.commit()
+    url = "/api/assessment/level-test/submit"
+    payload = {"plan_id": plan.id, "answers": []}
+
+    empty = await client.post(url, headers=headers, json=payload)
+    assert empty.status_code == 422
+    await db_session.refresh(plan)
+    assert plan.completion_test_taken is False
+    assert plan.completion_test_score is None
+    assert plan.completion_test_recommendation is None
+    assert await db_session.scalar(select(ProgressReward)) is None
+
+    answer = {"skill": "grammar", "difficulty": "A1", "correct": True}
+    payload["answers"] = [
+        {**answer, "question_id": "q1"},
+        {**answer, "question_id": "q2", "dont_know": True},
+    ]
+    for _ in range(2):
+        response = await client.post(url, headers=headers, json=payload)
+        assert response.status_code == 200
+        assert response.json() == {"score": 0.5, "recommendation": "repeat", "next_level": None}
+
+    reward = (await db_session.scalars(select(ProgressReward))).one()
+    assert (reward.study_plan_id, reward.kind, reward.xp) == (plan.id, "level", 100)
+
+
 @pytest.mark.parametrize("already_completed", [False, True])
 @pytest.mark.parametrize("with_unit", [False, True])
 @pytest.mark.parametrize("test_taken", [False, True])

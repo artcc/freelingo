@@ -522,6 +522,7 @@ async def test_evaluate_skill_profile_structure(client: AsyncClient, test_user):
     assert profile["grammar"] == 0.5
     assert profile["vocabulary"] == 1.0
     assert profile["reading"] == 0.5
+    assert result["score"] == 0.67  # Placement still averages the three skill scores.
 
 
 async def test_evaluate_strengths_and_weaknesses(client: AsyncClient, test_user):
@@ -1940,10 +1941,22 @@ async def test_level_test_submit_allowed_for_an_existing_result(
     assert response.json()["recommendation"] == "repeat"
 
 
-async def test_level_test_submit_high_score_advance(
-    client: AsyncClient, test_user_with_plan, db_session
+@pytest.mark.parametrize(
+    ("skills", "correct_count", "score", "recommendation"),
+    [
+        (["grammar"] * 10 + ["vocabulary"] * 10, 20, 1.0, "advance"),
+        (["vocabulary"] * 20, 20, 1.0, "advance"),
+        (["grammar"] * 16 + ["vocabulary"] * 2 + ["reading"] * 2, 16, 0.8, "advance"),
+        (["grammar", "vocabulary", "reading"] * 5, 12, 0.8, "advance"),
+        (["grammar", "vocabulary"] * 10, 15, 0.75, "advance"),
+        (["grammar", "vocabulary"] * 10, 14, 0.70, "extend"),
+        (["grammar", "vocabulary"] * 10, 11, 0.55, "extend"),
+        (["grammar", "vocabulary"] * 10, 10, 0.50, "repeat"),
+    ],
+)
+async def test_level_test_scores_each_question_equally(
+    client: AsyncClient, test_user_with_plan, db_session, skills, correct_count, score, recommendation
 ):
-    """POST /level-test/submit with >= 75% score recommends 'advance' with next_level."""
     user, headers = test_user_with_plan
 
     from sqlalchemy import select
@@ -1958,28 +1971,9 @@ async def test_level_test_submit_high_score_advance(
 
     await _reach_final_day(plan, db_session)
 
-    # 4/5 A2 grammar correct = 0.8 grammar → score = 0.8 (other skills 0)
-    # Weighted average: (0.8 + 0 + 0) / 3 = 0.267... wait that's not right.
-    # Actually evaluate_adaptive_quiz computes: sum(profile.values) / 3
-    # With only grammar answers: grammar=0.8, vocab=0.0, reading=0.0 → (0.8)/3 ≈ 0.267
-    #
-    # We need all three skills to get a clean score. Let's do 80% across all three:
-    # Grammar: 4/5 correct = 0.8
-    # Vocab: 4/5 correct = 0.8
-    # Reading: 4/5 correct = 0.8
-    # Average: 0.8 → >= 0.75 → advance
-    answers = []
-    for i in range(15):
-        skill = ["grammar", "vocabulary", "reading"][i % 3]
-        correct = (i % 5) != 0  # 4 of 5 correct per skill
-        answers.append(
-            {
-                "question_id": f"q{i}",
-                "skill": skill,
-                "difficulty": "A1",
-                "correct": correct,
-            }
-        )
+    answers = [
+        _answer(f"q{i}", skill, "A1", correct=i < correct_count) for i, skill in enumerate(skills)
+    ]
 
     response = await client.post(
         "/api/assessment/level-test/submit",
@@ -1987,15 +1981,20 @@ async def test_level_test_submit_high_score_advance(
         json={"plan_id": plan.id, "answers": answers},
     )
     assert response.status_code == 200
-    result = response.json()
-    assert result["recommendation"] == "advance"
-    assert result["next_level"] == "A2"
+    assert response.json() == {
+        "score": score,
+        "recommendation": recommendation,
+        "next_level": "A2" if recommendation == "advance" else None,
+    }
 
-    # Verify plan was updated
     await db_session.refresh(plan)
     assert plan.completion_test_taken is True
-    assert plan.completion_test_score is not None
-    assert plan.completion_test_recommendation == "advance"
+    assert plan.completion_test_score == score
+    assert plan.completion_test_recommendation == recommendation
+
+    stored = await client.get(f"/api/assessment/level-test/result/{plan.id}", headers=headers)
+    assert stored.status_code == 200
+    assert stored.json() == response.json()
 
 
 async def test_level_test_submit_medium_score_extend(
