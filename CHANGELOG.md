@@ -4,12 +4,17 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.14.70] - Unreleased
+## [1.14.70] - 2026-12-19
 
 ### Fixed
 
 - Words saved from lesson explanations and exercise questions now stay in the lesson's study plan, even when you switch languages in another tab.
 - End-of-level tests now give every question equal weight and only flag weak areas covered by the test. Empty submissions no longer mark the test as completed.
+
+### Security
+
+- Updated Vite and Rolldown to prevent remote code execution on network-exposed Vite development servers (CVE-2026-140097).
+- Updated both `semver` release lines used by frontend tooling to prevent excessive CPU usage when parsing crafted version ranges (CVE-2026-137201).
 
 ## [1.14.65] - 2026-12-18
 
