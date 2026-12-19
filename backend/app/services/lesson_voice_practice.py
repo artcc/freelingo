@@ -48,10 +48,10 @@ def _items(value: object) -> list:
 
 
 async def get_lesson_practice_source(
-    db: AsyncSession, user_id: int, lesson_id: int
+    db: AsyncSession, user_id: int, lesson_id: int, *, require_completed: bool = True
 ) -> tuple[Lesson, StudyPlan] | None:
-    """Resolve the completed lesson's owner-checked plan, including historical plans."""
-    result = await db.execute(
+    """Resolve an owned lesson and plan, including historical plans. Voice requires completion."""
+    query = (
         select(Lesson, StudyPlan)
         .join(StudyPlan, Lesson.study_plan_id == StudyPlan.id)
         .join(UserLanguage, StudyPlan.user_language_id == UserLanguage.id)
@@ -59,10 +59,11 @@ async def get_lesson_practice_source(
             Lesson.id == lesson_id,
             StudyPlan.user_id == user_id,
             UserLanguage.user_id == user_id,
-            Lesson.is_completed.is_(True),
         )
     )
-    row = result.one_or_none()
+    if require_completed:
+        query = query.where(Lesson.is_completed.is_(True))
+    row = (await db.execute(query)).one_or_none()
     return (row[0], row[1]) if row is not None else None
 
 

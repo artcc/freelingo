@@ -6,7 +6,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
 import pytest
-from sqlalchemy import select, text, update
+from sqlalchemy import select, text
 
 from app.models.conversation import Conversation
 from app.models.flashcard import Flashcard
@@ -20,6 +20,7 @@ from app.services.conversation_pipeline import ConversationPipeline
 from app.services.language_helpers import lesson_practice_title
 from app.services.lesson_voice_practice import load_lesson_voice_practice
 from app.services.quota_service import QuotaDecision
+from app.services.user_language_service import switch_language
 from tests.conftest import make_study_plan
 
 
@@ -128,13 +129,22 @@ async def test_practice_tolerates_legacy_content_and_bounds_generated_data(
     assert "suis allé" in practice.context
 
 
+@pytest.mark.parametrize("is_completed", [False, True])
 @pytest.mark.parametrize("active_context", ["another_language", "newer_plan", "no_plan"])
 async def test_word_save_uses_lesson_plan_for_lookup_storage_and_deduplication(
-    client, db_session, test_user, practice_lesson, monkeypatch, active_context
+    client, db_session, test_user, practice_lesson, monkeypatch, active_context, is_completed
 ):
     user, headers = test_user
     lesson, lesson_plan = practice_lesson
+    lesson.is_completed = is_completed
+    lesson.cefr_level = "A2"
+    lesson_plan.is_active = True
+    await switch_language(db_session, user.id, lesson_plan.target_language)
+    detail = await client.get(f"/api/lessons/{lesson.id}", headers=headers)
+    assert detail.status_code == 200
+    assert detail.json()["lesson"]["is_completed"] is is_completed
     if active_context == "newer_plan":
+        lesson_plan.is_active = False
         # SQLite ignores postgresql_where and otherwise makes this index unconditional.
         # Reproduce the production constraint only in this test's fresh in-memory schema.
         await db_session.execute(text("DROP INDEX uq_active_plan_per_lang"))
@@ -144,16 +154,14 @@ async def test_word_save_uses_lesson_plan_for_lookup_storage_and_deduplication(
                 "ON study_plans (user_language_id) WHERE is_active = true"
             )
         )
-    if active_context != "no_plan":
+    if active_context == "no_plan":
+        await switch_language(db_session, user.id, "en-US")
+    else:
         language = "fr-FR" if active_context == "newer_plan" else "de-DE"
         active_plan = await make_study_plan(
             db_session, user_id=user.id, target_language=language, cefr_level="C2"
         )
-        await db_session.execute(
-            update(UserLanguage)
-            .where(UserLanguage.user_id == user.id)
-            .values(is_active=UserLanguage.id == active_plan.user_language_id)
-        )
+        await switch_language(db_session, user.id, language)
         # A matching word in the active plan must not affect lesson-plan deduplication.
         db_session.add(
             Flashcard(
@@ -177,16 +185,19 @@ async def test_word_save_uses_lesson_plan_for_lookup_storage_and_deduplication(
         "word": "voyage",
         "context": "Bon voyage",
         "cefr_level": "C2",
-        "lesson_id": lesson.id,
+        "lesson_id": detail.json()["lesson"]["id"],
     }
     response = await client.post("/api/flashcards/from-word", headers=headers, json=payload)
     assert response.status_code == 200
     assert response.json()["study_plan_id"] == lesson_plan.id
     assert response.json()["already_saved"] is False
+    assert response.json()["source"] == "from_text"
+    assert response.json()["definition"] == "A trip"
+    assert response.json()["translation"] == "viaje"
     lookup.assert_awaited_once_with(
         word="voyage",
         context="Bon voyage",
-        cefr_level="B1",
+        cefr_level="A2",
         native_language="es",
         target_language="fr-FR",
     )
@@ -198,23 +209,78 @@ async def test_word_save_uses_lesson_plan_for_lookup_storage_and_deduplication(
     assert second.json()["id"] == card.id
     assert second.json()["already_saved"] is True
     lookup.assert_awaited_once()
+    await db_session.refresh(lesson)
+    assert lesson.is_completed is is_completed
 
 
-@pytest.mark.parametrize("unavailable", ["foreign", "incomplete", "deleted"])
+async def test_lesson_word_promotes_only_the_card_in_the_lesson_plan(
+    client, db_session, test_user, practice_lesson, monkeypatch
+):
+    user, headers = test_user
+    lesson, plan = practice_lesson
+    lesson.is_completed = False
+    plan.is_active = True
+    active_plan = await make_study_plan(db_session, user_id=user.id, cefr_level="C2")
+    other, owned = [
+        Flashcard(
+            user_id=user.id,
+            study_plan_id=destination.id,
+            word="voyage",
+            definition="A trip",
+            example_sentence="Bon voyage",
+            translation="viaje",
+            repetitions=3,
+            interval=12,
+            is_suspended=True,
+        )
+        for destination in (active_plan, plan)
+    ]
+    db_session.add_all([other, owned])
+    await db_session.commit()
+    lookup = AsyncMock()
+    monkeypatch.setattr(flashcards_router, "lookup_word", lookup)
+    for already_saved in (False, True):
+        response = await client.post(
+            "/api/flashcards/from-word",
+            headers=headers,
+            json={"word": "VOYAGE", "lesson_id": lesson.id},
+        )
+        assert response.status_code == 200
+        card = response.json()
+        assert card["id"] == owned.id
+        assert card["already_saved"] is already_saved
+        assert card["source"] == "from_text"
+        assert (card["repetitions"], card["interval"], card["is_suspended"]) == (3, 12, True)
+    lookup.assert_not_awaited()
+    await db_session.refresh(other)
+    assert other.source is None
+
+    path = "/api/flashcards/library?source=from_text"
+    assert (await client.get(path, headers=headers)).json()["items"] == []
+    await switch_language(db_session, user.id, plan.target_language)
+    library = await client.get(path, headers=headers)
+    assert [item["id"] for item in library.json()["items"]] == [owned.id]
+
+
+@pytest.mark.parametrize("unavailable", ["foreign", "foreign_plan", "foreign_language", "deleted"])
 async def test_word_save_rejects_unavailable_lesson_without_active_plan_fallback(
     client, db_session, test_user, admin_user, practice_lesson, monkeypatch, unavailable
 ):
     user, headers = test_user
     other_user, other_headers = admin_user
-    lesson, _ = practice_lesson
+    lesson, plan = practice_lesson
+    lesson.is_completed = False
     # Both users have a valid fallback plan; invalid references must still fail closed.
     await make_study_plan(db_session, user_id=user.id, cefr_level="A2")
     await make_study_plan(db_session, user_id=other_user.id, cefr_level="A2")
     lesson_id = lesson.id
     if unavailable == "foreign":
         headers = other_headers
-    elif unavailable == "incomplete":
-        lesson.is_completed = False
+    elif unavailable == "foreign_plan":
+        plan.user_id = other_user.id
+    elif unavailable == "foreign_language":
+        language = await db_session.get(UserLanguage, plan.user_language_id)
+        language.user_id = other_user.id
     else:
         await db_session.delete(lesson)
     await db_session.commit()
@@ -226,6 +292,7 @@ async def test_word_save_rejects_unavailable_lesson_without_active_plan_fallback
         json={"word": "voyage", "lesson_id": lesson_id},
     )
     assert response.status_code == 404
+    assert response.json() == {"detail": "Lesson not found"}
     lookup.assert_not_awaited()
     assert (await db_session.execute(select(Flashcard))).scalars().all() == []
 
@@ -374,16 +441,21 @@ async def test_largest_supported_lesson_id_reaches_lookup(monkeypatch, voice_run
     assert loader.await_args.args[2] == 2_147_483_647
 
 
-async def test_foreign_lesson_rejected_at_websocket(
-    db_session, practice_lesson, admin_user, voice_runtime
+@pytest.mark.parametrize("unavailable", ["foreign", "incomplete"])
+async def test_unavailable_lesson_rejected_at_websocket(
+    db_session, practice_lesson, admin_user, voice_runtime, unavailable
 ):
     lesson, _ = practice_lesson
-    other_user, _ = admin_user
-    other_plan = await make_study_plan(db_session, user_id=other_user.id, cefr_level="A2")
-    lesson.study_plan_id = other_plan.id
+    if unavailable == "foreign":
+        other_plan = await make_study_plan(db_session, user_id=admin_user[0].id, cefr_level="A2")
+        lesson.study_plan_id = other_plan.id
+    else:
+        lesson.is_completed = False
     await db_session.commit()
     ws = await voice_runtime.start(lesson_id=lesson.id)
     ws.send_json.assert_awaited_once_with({"type": "error", "code": "lesson_practice_unavailable"})
+    ws.close.assert_awaited_once_with(code=1008)
+    voice_runtime.factory.assert_not_called()
     voice_runtime.quotas.assert_not_awaited()
 
 

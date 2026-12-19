@@ -461,11 +461,13 @@ async def create_flashcard_from_word(
     db: AsyncSession = Depends(get_db),
 ):
     if data.lesson_id is not None:
-        source = await get_lesson_practice_source(db, current_user.id, data.lesson_id)
+        source = await get_lesson_practice_source(
+            db, current_user.id, data.lesson_id, require_completed=False
+        )
         if source is None:
             raise HTTPException(status_code=404, detail="Lesson not found")
-        _, plan = source
-        cefr_level = plan.cefr_level
+        lesson, plan = source
+        cefr_level = lesson.cefr_level
     elif data.grammar_practice_session_id is not None:
         grammar_source = await get_grammar_practice_source(
             db, current_user.id, str(data.grammar_practice_session_id)
