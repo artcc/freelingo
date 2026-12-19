@@ -19,7 +19,8 @@ vi.mock('@/lib/api', () => ({
 }))
 
 vi.mock('next-intl', () => ({
-  useTranslations: () => (key: string) => key,
+  useTranslations: () =>
+    Object.assign((key: string) => key, { rich: (key: string) => key }),
   useLocale: () => 'en',
 }))
 
@@ -137,13 +138,13 @@ async function renderLesson() {
   })
 }
 
-async function selectWordInQuestion(word: string, questionText: string) {
-  const question = screen.getByText(questionText)
+async function selectWord(word: string, context: string) {
+  const text = screen.getByText(context)
   vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   try {
     mockSelection(word)
     await act(async () => {
-      fireEvent.pointerUp(question)
+      fireEvent.pointerUp(text)
       // Advance the hook's deferred selection itself, not an unrelated real timer.
       await vi.advanceTimersByTimeAsync(0)
     })
@@ -182,6 +183,45 @@ describe('Lesson page word tooltip', () => {
     useAuthStore.setState(useAuthStore.getInitialState(), true)
   })
 
+  it.each([
+    { word: 'viaje', context: 'Un viaje largo', completed: false },
+    { word: 'pregunta', context: exercises[0].question, completed: false },
+    { word: 'viaje', context: 'Un viaje largo', completed: true },
+    { word: 'pregunta', context: exercises[0].question, completed: true },
+  ])('saves "$word" with its lesson and context (completed: $completed)', async ({
+    word,
+    context,
+    completed,
+  }) => {
+    const displayedLesson = {
+      ...lesson,
+      id: 27,
+      is_completed: completed,
+      content: { explanation: { text: 'Un viaje largo' } },
+    }
+    mockApiFetch.mockImplementation((url: string) =>
+      url === '/api/lessons/1'
+        ? Promise.resolve(Response.json({ lesson: displayedLesson, exercises }))
+        : mockApiFetchImplementation(url)
+    )
+    await renderLesson()
+    await selectWord(word, context)
+    fireEvent.click(screen.getByRole('button', { name: 'saveWord' }))
+    await screen.findByText(/wordSaved/)
+
+    const saves = mockApiFetch.mock.calls.filter(
+      ([url]) => url === '/api/flashcards/from-word'
+    )
+    expect(saves).toHaveLength(1)
+    expect(saves[0][1].method).toBe('POST')
+    expect(JSON.parse(saves[0][1].body)).toEqual({
+      word,
+      context,
+      cefr_level: displayedLesson.cefr_level,
+      lesson_id: displayedLesson.id,
+    })
+  })
+
   it('preserves the draft and selected word while opening, loading and hiding translation', async () => {
     let resolveTranslation!: (response: Response) => void
     const translationUrl = '/api/lessons/exercises/10/question-translation'
@@ -199,7 +239,7 @@ describe('Lesson page word tooltip', () => {
 
     const textarea = screen.getByPlaceholderText('yourAnswer')
     fireEvent.change(textarea, { target: { value: 'My unfinished answer' } })
-    await selectWordInQuestion('pregunta', 'Primera pregunta')
+    await selectWord('pregunta', 'Primera pregunta')
     const selection = window.getSelection()!
     const expectPreserved = () => {
       expect(screen.getByPlaceholderText('yourAnswer')).toHaveValue(
@@ -296,7 +336,7 @@ describe('Lesson page word tooltip', () => {
   it('keeps the word tooltip open when the exercises array is replaced without navigation', async () => {
     await renderLesson()
 
-    await selectWordInQuestion('pregunta', 'Primera pregunta')
+    await selectWord('pregunta', 'Primera pregunta')
     expect(screen.getByText('saveWord')).toBeInTheDocument()
 
     // Submitting the answer replaces the current exercise item in `exercises`
@@ -309,7 +349,7 @@ describe('Lesson page word tooltip', () => {
   it('dismisses the word tooltip when navigating to the next exercise', async () => {
     await renderLesson()
 
-    await selectWordInQuestion('pregunta', 'Primera pregunta')
+    await selectWord('pregunta', 'Primera pregunta')
     expect(screen.getByText('saveWord')).toBeInTheDocument()
 
     await submitCurrentAnswer('respuesta')
@@ -330,7 +370,7 @@ describe('Lesson page word tooltip', () => {
     await renderLesson()
     await screen.findByText('Primera pregunta')
     fireEvent.click(screen.getByRole('button', { name: 'regenerateExercise' }))
-    await selectWordInQuestion('pregunta', 'Primera pregunta')
+    await selectWord('pregunta', 'Primera pregunta')
     expect(screen.getByText('saveWord')).toBeInTheDocument()
     await act(async () => {
       resolveRegeneration(new Response(JSON.stringify({

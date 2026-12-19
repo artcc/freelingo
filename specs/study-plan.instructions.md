@@ -385,6 +385,11 @@ saved and the next lesson prepared. After first completion it refreshes `/today`
 state, refreshes freemium status, and may trigger the review prompt when the next returned lesson belongs
 to another unit or the plan is exhausted.
 
+During a lesson and in completed-lesson review, saving a word from the explanation or an exercise
+question sends the displayed lesson's `id` as `lesson_id` and the selected passage as `context` to
+`/api/flashcards/from-word`. The lesson's plan owns the card even if the learner switches languages
+elsewhere. Saving vocabulary leaves lesson completion and exercise progress unchanged.
+
 My Plan loads its curriculum separately, distinguishing loading, failure, and a successful empty
 collection. The unit count is unset during loading or failure. HTTP/transport errors show a localized
 error and a curriculum-only retry; retry does not reload or generate lessons. The empty-level message

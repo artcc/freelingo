@@ -124,11 +124,10 @@ localized under `lessonPractice`.
 The title uses rich interpolation: its localized prefix carries the interface locale, while only the
 lesson topic is rendered through `TargetLanguageText` with the learned language.
 
-Saving a selected transcript word sends `lesson_id` through the existing `/api/flashcards/from-word`
-endpoint. The backend rechecks ownership and completion and derives lookup language, level,
-deduplication, and storage from that lesson's plan. This also applies to historical plans and when
-the active language changes elsewhere. Missing or inaccessible lessons fail without active-plan
-fallback. Voice sessions without a practice source retain the existing word-save contract.
+Saving a selected transcript word sends `lesson_id` to `/api/flashcards/from-word`. The WebSocket
+requires completion when starting practice. Word saves independently recheck ownership and accept
+lessons at any stage under the shared contract in `api-endpoints.instructions.md`. Voice sessions
+without a practice source retain the existing active-plan behavior.
 
 ### Grammar Practice context
 

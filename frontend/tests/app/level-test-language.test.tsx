@@ -21,6 +21,59 @@ const question = {
 }
 
 describe('level test in a Japanese interface', () => {
+  const { levelTest, skills, startWarningConfirm } = messages.assessment
+
+  it.each([
+    { skill: 'vocabulary', expected: levelTest.result.extend },
+    {
+      skill: 'grammar',
+      expected: levelTest.extendMessage.replace('{areas}', skills.grammar),
+    },
+  ])(
+    'only names measured weaknesses when the missed question tests $skill',
+    async ({ skill, expected }) => {
+      const questions = [
+        question,
+        { ...question, id: 'lt-002' },
+        { ...question, id: 'lt-003', skill },
+      ]
+      vi.mocked(apiFetch)
+        .mockResolvedValueOnce(
+          Response.json({
+            plan_id: 42,
+            cefr_level: 'A1',
+            target_language: 'zh-CN',
+            questions,
+          })
+        )
+        .mockResolvedValueOnce(
+          Response.json({
+            score: 2 / 3,
+            recommendation: 'extend',
+            next_level: null,
+          })
+        )
+      render(
+        <NextIntlClientProvider locale="ja" messages={messages} timeZone="UTC">
+          <LevelTestPage />
+        </NextIntlClientProvider>
+      )
+      fireEvent.click(screen.getByRole('button', { name: startWarningConfirm }))
+      await screen.findByText(question.question)
+      for (const index of questions.keys()) {
+        const last = index === questions.length - 1
+        const option = last ? /桌子/ : /蓝色/
+        fireEvent.click(screen.getByRole('radio', { name: option }))
+        fireEvent.click(screen.getByRole('button', { name: levelTest.confirm }))
+        const action = last ? levelTest.submit : levelTest.nextQuestion
+        fireEvent.click(screen.getByRole('button', { name: `${action} →` }))
+      }
+
+      expect(await screen.findByText(expected)).toBeInTheDocument()
+      expect(screen.queryByText(skills.reading, { exact: false })).toBeNull()
+    }
+  )
+
   it.each([
     { source: 'Chinese plan', targetLanguage: 'zh-CN', expectedLang: 'zh-CN' },
     {
