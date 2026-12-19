@@ -435,13 +435,17 @@ submissions are never refused. Eligibility is enforced by the backend, not only 
 - `GET /api/assessment/level-test/result/{plan_id}`: authenticated, `60/minute`; returns a recorded
   result. It requires a persisted result and is not affected by eligibility.
 
-The prompt requests 20 questions across grammar, vocabulary, and reading, but generated JSON is not
-validated by a Pydantic question schema and correct options are returned to the browser. Submit does
-not bind answers to a stored session, verify them against generated questions, require 20 answers, or
-prevent resubmission; its only eligibility gate is the final-position and pending-lessons rule above.
+The prompt requests 20 questions based on the studied grammar and vocabulary, with no required
+distribution across skills. Generated JSON is not validated by a Pydantic question schema and correct
+options are returned to the browser. Submit does not bind answers to a stored session, verify them
+against generated questions, require exactly 20 answers, or prevent resubmission. After the eligibility
+checks, an empty submission returns 422 without recording a result or awarding completion XP.
 
-Recommendation thresholds are `advance` at 0.75 or above, `extend` from 0.55 to below 0.75, and
-`repeat` below 0.55. Score is the mean of three skill profiles, including zero for an absent skill.
+The score is the number of answers marked `correct` without `dont_know` divided by the total number
+of submitted answers. Each question carries equal weight. The adaptive placement skill profile is
+independent of this calculation. Recommendation thresholds are `advance` at 0.75 or above, `extend`
+from 0.55 to below 0.75, and `repeat` below 0.55. For `extend`, the client names only tested skills
+with less than 60% correct and gives a general recommendation if none fall below that threshold.
 
 Recommendations are persisted, but current frontend actions only navigate to Assessment or Plan.
 They do not automatically create a next-level plan, extend duration, focus weak units, or archive and

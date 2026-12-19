@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Fixed
 
 - Words saved from lesson explanations and exercise questions now stay in the lesson's study plan, even when you switch languages in another tab.
+- End-of-level tests now give every question equal weight and only flag weak areas covered by the test. Empty submissions no longer mark the test as completed.
 
 ## [1.14.65] - 2026-12-18
 

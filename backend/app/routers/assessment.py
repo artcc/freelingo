@@ -689,9 +689,15 @@ async def submit_level_test(
             ),
         )
 
-    # Use the same deterministic evaluator — treat all answers as one skill bucket
-    assessment = evaluate_adaptive_quiz(data.answers)
-    score = assessment.score
+    if not data.answers:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            detail="At least one level test answer is required.",
+        )
+
+    # Each question carries equal weight, regardless of which skills the test covers.
+    correct = sum(answer.correct and not answer.dont_know for answer in data.answers)
+    score = correct / len(data.answers)
 
     if score >= 0.75:
         recommendation = "advance"
