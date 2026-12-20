@@ -157,16 +157,11 @@ export default function PrivacyPage() {
         </section>
 
         {[
-          { title: t('s4Title'), paragraphs: [t('s4Body')] },
+          { title: t('s4Title'), paragraphs: [t('s4Body'), t('s4Profile')] },
           { title: t('s5Title'), paragraphs: [t('s5Body')] },
           {
             title: t('s6Title'),
-            paragraphs: [
-              t('s6Body'),
-              t('s6Firebase'),
-              t('s6Purchases'),
-              t('s6Profile'),
-            ],
+            paragraphs: [t('s6Body'), t('s6Firebase'), t('s6Purchases')],
           },
           { title: t('s7Title'), paragraphs: [t('s7Body')] },
           { title: t('s8Title'), paragraphs: [t('s8Body')] },

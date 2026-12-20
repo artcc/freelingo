@@ -29,8 +29,9 @@ export function renderDocument(
     if (section === 3 && !terms)
       return `${list(3, 7)}<p>${text('s3Footer')}</p>`
     const paragraph = `<p>${text(`s${section}Body`)}</p>`
+    if (section === 4 && !terms) return `${paragraph}<p>${text('s4Profile')}</p>`
     if (section === 6 && !terms) {
-      return `${paragraph}<p>${text('s6Firebase')}</p><p>${text('s6Purchases')}</p><p>${text('s6Profile')}</p>`
+      return `${paragraph}<p>${text('s6Firebase')}</p><p>${text('s6Purchases')}</p>`
     }
     return section === 3
       ? `${paragraph}<p>${text('marketingEmails')}</p>`
