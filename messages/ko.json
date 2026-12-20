@@ -373,11 +373,11 @@
     "navFeatures": "학습 방법",
     "navApps": "앱",
     "apps": {
-      "title": "iPhone 및 iPad용 Lingu",
-      "description": "FreeLingo Cloud 계정으로 로그인하고 웹에서 공부하던 부분부터 이어서 학습하세요.",
+      "title": "어디서나 Lingu와 함께하세요.",
+      "description": "iPhone이나 iPad로 배우고 연습하며 대화하세요. FreeLingo Cloud가 학습 진도를 동기화합니다. Android™ 버전도 곧 출시됩니다.",
       "download": "App Store에서 Lingu 다운로드",
       "compatibility": "현재 앱은 셀프 호스팅 환경을 지원하지 않습니다.",
-      "credits": "Apple, Apple 로고, iPhone 및 iPad는 미국 및 기타 국가에 등록된 Apple Inc.의 상표입니다. App Store는 Apple Inc.의 서비스 상표입니다."
+      "credits": "Apple, Apple 로고, iPhone 및 iPad는 미국 및 기타 국가에 등록된 Apple Inc.의 상표입니다. App Store는 Apple Inc.의 서비스 상표입니다. Android는 Google LLC의 상표입니다."
     },
     "navReviews": "이용 후기",
     "navPricing": "요금",

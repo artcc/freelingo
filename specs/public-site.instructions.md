@@ -42,15 +42,16 @@ This list renders on the server independently of avatar readiness.
 ## Apps
 
 The desktop navigation and mobile menu link to `#apps`, between the learning journey and reviews.
-The section promotes Lingu for iPhone and iPad and identifies FreeLingo Cloud as the account used
-to continue learning across devices. A note below the description explains that the app currently
+The section introduces Lingu on phones and tablets and describes progress synchronization
+through FreeLingo Cloud. A note below the description explains that the app currently
 does not support self-hosted installations. The section remains visible regardless of session,
 registration, billing or review availability.
 
 The download link points to `https://apps.apple.com/us/app/id6848109210`. Serve the unmodified
 black [App Store badge](https://developer.apple.com/app-store/marketing/guidelines/) from
 `frontend/public/app-store/{locale}.svg` in each interface language. Keep its proportions and
-clear space below the compatibility note. The footer includes the Apple trademark credits.
+clear space below the compatibility note. The description mentions upcoming Android availability.
+The App Store is the only download link. The footer includes Apple and Android trademark credits.
 
 The decorative phone and tablet illustration sits to the right of the copy on wide screens and
 below the badge on narrow screens. It uses generic CSS frames, the waving Lingu logo and a voice

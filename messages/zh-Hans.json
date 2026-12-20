@@ -373,11 +373,11 @@
     "navFeatures": "使用方式",
     "navApps": "应用",
     "apps": {
-      "title": "适用于 iPhone 和 iPad 的 Lingu",
-      "description": "使用 FreeLingo Cloud 账号登录，接着网页版的进度继续学习。",
+      "title": "带上 Lingu，随时随地学。",
+      "description": "在 iPhone 或 iPad 上学习、练习和对话。FreeLingo Cloud 会同步你的学习进度。Android™ 版也即将推出。",
       "download": "在 App Store 下载 Lingu",
       "compatibility": "应用暂不支持自行部署的 FreeLingo。",
-      "credits": "Apple、Apple 标志、iPhone 和 iPad 是 Apple Inc. 在美国及其他国家和地区注册的商标。App Store 是 Apple Inc. 的服务商标。"
+      "credits": "Apple、Apple 标志、iPhone 和 iPad 是 Apple Inc. 在美国及其他国家和地区注册的商标。App Store 是 Apple Inc. 的服务商标。Android 是 Google LLC 的商标。"
     },
     "navReviews": "用户评价",
     "navPricing": "价格",

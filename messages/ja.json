@@ -373,11 +373,11 @@
     "navFeatures": "学び方",
     "navApps": "アプリ",
     "apps": {
-      "title": "iPhone・iPad版Lingu",
-      "description": "FreeLingo Cloudのアカウントでログインして、ウェブでの学習の続きから始められます。",
+      "title": "どこでもLinguと一緒に。",
+      "description": "iPhoneやiPadで学習も練習も会話も。FreeLingo Cloudが学習の進み具合を同期します。Android™ 版も近日公開。",
       "download": "App StoreでLinguをダウンロード",
       "compatibility": "現在、アプリはセルフホスト版に対応していません。",
-      "credits": "Apple、Appleのロゴ、iPhone、iPadは、米国およびその他の国で登録されたApple Inc.の商標です。App StoreはApple Inc.のサービスマークです。"
+      "credits": "Apple、Appleのロゴ、iPhone、iPadは、米国およびその他の国で登録されたApple Inc.の商標です。App StoreはApple Inc.のサービスマークです。Android は Google LLC の商標です。"
     },
     "navReviews": "利用者の声",
     "navPricing": "料金",

@@ -8,7 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Added
 
-- Added an Apps section to the landing page with an App Store link for Lingu on iPhone and iPad.
+- Added an Apps section to the landing page with an App Store link for Lingu and an announcement that Android support is coming soon.
 
 ### Changed
 
