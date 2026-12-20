@@ -55,6 +55,21 @@ describe('mobile legal documents', () => {
     expect(app.documentElement.lang).toBe(locale)
     expect(app.querySelector('meta[name=robots]')?.getAttribute('content')).toContain('noindex')
     expect(app.querySelector('a, nav, script, form, button, iframe')).toBeNull()
+    if (document === 'privacy') {
+      const section = Array.from(app.querySelectorAll('section')).find((node) =>
+        node.querySelector('h2')?.textContent?.includes('iPadOS')
+      )
+      for (const service of [
+        'OpenAI',
+        'Firebase Analytics',
+        'Crashlytics',
+        'Remote Config',
+        'App Store',
+        'RevenueCat',
+      ]) {
+        expect(section?.textContent).toContain(service)
+      }
+    }
 
     const Page = document === 'terms' ? TermsPage : PrivacyPage
     const html = renderToStaticMarkup(
