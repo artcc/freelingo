@@ -371,6 +371,14 @@
     "dashboard": "Continue",
     "footer": "Open source · Self-host free or subscribe to the hosted service",
     "navFeatures": "How it works",
+    "navApps": "Apps",
+    "apps": {
+      "title": "Lingu for iPhone and iPad",
+      "description": "Sign in with your FreeLingo Cloud account and pick up where you left off on the web.",
+      "download": "Download Lingu on the App Store",
+      "compatibility": "The app currently doesn’t support self-hosted installations.",
+      "credits": "Apple, the Apple logo, iPhone and iPad are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc."
+    },
     "navReviews": "Reviews",
     "navPricing": "Pricing",
     "navFAQ": "FAQ",

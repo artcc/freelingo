@@ -371,6 +371,14 @@
     "dashboard": "繼續學習",
     "footer": "開放原始碼軟體 · 可免費自行架設，也可訂閱代管服務",
     "navFeatures": "使用方式",
+    "navApps": "App",
+    "apps": {
+      "title": "適用於 iPhone 和 iPad 的 Lingu",
+      "description": "使用 FreeLingo Cloud 帳號登入，接續網頁版的進度繼續學習。",
+      "download": "在 App Store 下載 Lingu",
+      "compatibility": "App 目前不支援自行架設的 FreeLingo。",
+      "credits": "Apple、Apple 標誌、iPhone 和 iPad 是 Apple Inc. 在美國及其他國家和地區註冊的商標。App Store 是 Apple Inc. 的服務商標。"
+    },
     "navReviews": "使用者評價",
     "navPricing": "價格",
     "navFAQ": "常見問題",

@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ## [1.14.75] - Unreleased
 
+### Added
+
+- Added an Apps section to the landing page with an App Store link for Lingu on iPhone and iPad.
+
 ### Changed
 
 - Updated the Privacy Policy.

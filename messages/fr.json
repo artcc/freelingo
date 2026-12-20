@@ -371,6 +371,14 @@
     "dashboard": "Continuer",
     "footer": "Open source · Auto-hébergez gratuitement ou abonnez-vous au service hébergé",
     "navFeatures": "Comment ça marche",
+    "navApps": "Apps",
+    "apps": {
+      "title": "Lingu pour iPhone et iPad",
+      "description": "Connectez-vous avec votre compte FreeLingo Cloud et reprenez votre apprentissage là où vous en étiez sur le Web.",
+      "download": "Télécharger Lingu sur l’App Store",
+      "compatibility": "Pour le moment, l’app n’est pas compatible avec les installations auto-hébergées.",
+      "credits": "Apple, le logo Apple, iPhone et iPad sont des marques d’Apple Inc., déposées aux États-Unis et dans d’autres pays. App Store est une marque de service d’Apple Inc."
+    },
     "navReviews": "Avis",
     "navPricing": "Tarifs",
     "navFAQ": "FAQ",

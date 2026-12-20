@@ -371,6 +371,14 @@
     "dashboard": "Kontynuuj",
     "footer": "Open source · Hostuj samodzielnie za darmo lub subskrybuj usługę hostowaną",
     "navFeatures": "Jak to działa",
+    "navApps": "Aplikacje",
+    "apps": {
+      "title": "Lingu na iPhone’a i iPada",
+      "description": "Zaloguj się na konto FreeLingo Cloud i kontynuuj naukę od miejsca, w którym przerwano ją w przeglądarce.",
+      "download": "Pobierz Lingu z App Store",
+      "compatibility": "Aplikacja obecnie nie obsługuje instalacji na własnym serwerze.",
+      "credits": "Apple, logo Apple, iPhone i iPad są znakami towarowymi Apple Inc. zarejestrowanymi w USA i innych krajach. App Store jest znakiem usługowym Apple Inc."
+    },
     "navReviews": "Recenzje",
     "navPricing": "Ceny",
     "navFAQ": "FAQ",

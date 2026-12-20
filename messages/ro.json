@@ -371,6 +371,14 @@
     "dashboard": "Continuă",
     "footer": "Sursă deschisă · Găzduire proprie gratuită sau abonament la serviciul găzduit",
     "navFeatures": "Cum funcționează",
+    "navApps": "Aplicații",
+    "apps": {
+      "title": "Lingu pentru iPhone și iPad",
+      "description": "Conectează-te cu contul tău FreeLingo Cloud și continuă să înveți de unde ai rămas pe site.",
+      "download": "Descarcă Lingu din App Store",
+      "compatibility": "Deocamdată, aplicația nu acceptă instalări pe un server propriu.",
+      "credits": "Apple, logoul Apple, iPhone și iPad sunt mărci comerciale ale Apple Inc., înregistrate în SUA și în alte țări. App Store este o marcă de servicii a Apple Inc."
+    },
     "navReviews": "Recenzii",
     "navPricing": "Prețuri",
     "navFAQ": "FAQ",

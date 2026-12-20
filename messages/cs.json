@@ -371,6 +371,14 @@
     "dashboard": "Pokračovat v učení",
     "footer": "Otevřený zdrojový kód · Nainstalujte si FreeLingo zdarma nebo si předplaťte cloudovou službu",
     "navFeatures": "Jak to funguje",
+    "navApps": "Aplikace",
+    "apps": {
+      "title": "Lingu pro iPhone a iPad",
+      "description": "Přihlaste se pomocí účtu FreeLingo Cloud a pokračujte v učení tam, kde jste na webu skončili.",
+      "download": "Stáhnout Lingu z App Store",
+      "compatibility": "Aplikace zatím nepodporuje instalace na vlastním serveru.",
+      "credits": "Apple, logo Apple, iPhone a iPad jsou ochranné známky společnosti Apple Inc. registrované v USA a dalších zemích. App Store je známka služeb společnosti Apple Inc."
+    },
     "navReviews": "Recenze",
     "navPricing": "Ceník",
     "navFAQ": "Časté dotazy",

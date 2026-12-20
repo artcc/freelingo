@@ -371,6 +371,14 @@
     "dashboard": "Fortsätt",
     "footer": "Öppen källkod · Drift på egen server kostnadsfritt eller prenumerera på den hostade tjänsten",
     "navFeatures": "Så fungerar det",
+    "navApps": "Appar",
+    "apps": {
+      "title": "Lingu för iPhone och iPad",
+      "description": "Logga in med ditt FreeLingo Cloud-konto och fortsätt där du slutade på webben.",
+      "download": "Hämta Lingu på App Store",
+      "compatibility": "Appen stöder för närvarande inte installationer på egen server.",
+      "credits": "Apple, Apples logotyp, iPhone och iPad är varumärken som tillhör Apple Inc. och är registrerade i USA och andra länder. App Store är ett tjänstemärke som tillhör Apple Inc."
+    },
     "navReviews": "Omdömen",
     "navPricing": "Priser",
     "navFAQ": "Vanliga frågor",

@@ -371,6 +371,14 @@
     "dashboard": "Jatka",
     "footer": "Avoin lähdekoodi · Ylläpidä itse ilmaiseksi tai tilaa ylläpidetty palvelu",
     "navFeatures": "Näin se toimii",
+    "navApps": "Sovellukset",
+    "apps": {
+      "title": "Lingu iPhonelle ja iPadille",
+      "description": "Kirjaudu sisään FreeLingo Cloud -tililläsi ja jatka opiskelua siitä, mihin jäit verkossa.",
+      "download": "Lataa Lingu App Storesta",
+      "compatibility": "Sovellus ei tällä hetkellä tue omalle palvelimelle asennettua FreeLingoa.",
+      "credits": "Apple, Apple-logo, iPhone ja iPad ovat Apple Inc:n Yhdysvalloissa ja muissa maissa rekisteröityjä tavaramerkkejä. App Store on Apple Inc:n palvelumerkki."
+    },
     "navReviews": "Arvostelut",
     "navPricing": "Hinnat",
     "navFAQ": "Usein kysytyt kysymykset",

@@ -435,6 +435,7 @@ it('removes both the landing offer and its navigation link when Checkout confirm
         hasSession
         stripeEnabled
         navFeatures="Features"
+        navApps="Apps"
         navReviews="Reviews"
         navPricing="Prices"
         navFAQ="FAQ"
@@ -462,6 +463,7 @@ it('removes both the landing offer and its navigation link when Checkout confirm
   fireEvent.click(menu)
   expect(menu).toHaveAttribute('aria-expanded', 'true')
   const navigation = document.getElementById(menu.getAttribute('aria-controls')!)
+  expect(navigation?.querySelector('a[href="#apps"]')).toHaveTextContent('Apps')
   const prices = navigation?.querySelector<HTMLAnchorElement>('a[href="#pricing"]')
   expect(prices).toBeTruthy()
   fireEvent.click(prices!)
@@ -474,6 +476,7 @@ it('removes both the landing offer and its navigation link when Checkout confirm
   )
   await waitFor(() => expect(screen.queryByText('pricingTitle')).toBeNull())
   expect(screen.queryByRole('link', { name: 'Prices' })).toBeNull()
+  expect(screen.getByRole('link', { name: 'Apps' })).toHaveAttribute('href', '#apps')
   expect(window.location.assign).not.toHaveBeenCalled()
 })
 

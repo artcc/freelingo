@@ -371,6 +371,14 @@
     "dashboard": "Devam et",
     "footer": "Açık kaynak · Ücretsiz olarak kendiniz barındırın veya barındırılan hizmete abone olun",
     "navFeatures": "Nasıl çalışır",
+    "navApps": "Uygulamalar",
+    "apps": {
+      "title": "iPhone ve iPad için Lingu",
+      "description": "FreeLingo Cloud hesabınızla giriş yapın ve web’de kaldığınız yerden öğrenmeye devam edin.",
+      "download": "Lingu’yu App Store’dan indirin",
+      "compatibility": "Uygulama şu anda kendi sunucunuzdaki kurulumları desteklemiyor.",
+      "credits": "Apple, Apple logosu, iPhone ve iPad, Apple Inc. şirketinin ABD ve diğer ülkelerde tescilli ticari markalarıdır. App Store, Apple Inc. şirketinin hizmet markasıdır."
+    },
     "navReviews": "Yorumlar",
     "navPricing": "Fiyatlandırma",
     "navFAQ": "SSS",

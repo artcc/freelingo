@@ -371,6 +371,14 @@
     "dashboard": "Verdergaan",
     "footer": "Open source · Zelf hosten gratis of abonneer op de gehoste dienst",
     "navFeatures": "Hoe het werkt",
+    "navApps": "Apps",
+    "apps": {
+      "title": "Lingu voor iPhone en iPad",
+      "description": "Log in met je FreeLingo Cloud-account en ga verder waar je op de website was gebleven.",
+      "download": "Download Lingu in de App Store",
+      "compatibility": "De app ondersteunt momenteel geen zelfgehoste installaties.",
+      "credits": "Apple, het Apple logo, iPhone en iPad zijn handelsmerken van Apple Inc., geregistreerd in de VS en andere landen. App Store is een dienstmerk van Apple Inc."
+    },
     "navReviews": "Reviews",
     "navPricing": "Prijzen",
     "navFAQ": "FAQ",
