@@ -13,9 +13,9 @@ class WhisperSTTService:
         self.base_url = base_url.rstrip("/")
 
     async def health(self) -> None:
-        """Raise if Whisper ASR is unreachable."""
+        """Raise if Whisper ASR is unreachable or its model is not ready."""
         async with httpx.AsyncClient() as client:
-            r = await client.get(f"{self.base_url}/", timeout=5.0)
+            r = await client.get(f"{self.base_url}/health", timeout=5.0)
             r.raise_for_status()
 
     async def transcribe(

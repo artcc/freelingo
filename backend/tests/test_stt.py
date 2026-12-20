@@ -2,6 +2,7 @@ from inspect import Parameter, signature
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
+import httpx
 import pytest
 
 from app.main import app
@@ -202,6 +203,25 @@ async def test_openai_stt_forwards_required_language(monkeypatch) -> None:
 def test_openai_stt_requires_a_configured_model(model):
     with pytest.raises(ValueError, match="OPENAI_STT_MODEL"):
         OpenAISTTService(api_key="test-key", model=model)
+
+
+@pytest.mark.parametrize("status_code", [200, 503], ids=["ready", "loading"])
+@pytest.mark.asyncio
+async def test_local_stt_health_checks_model_readiness(monkeypatch, status_code) -> None:
+    url = "http://whisper:9000/health"
+    response = httpx.Response(status_code, request=httpx.Request("GET", url))
+    get = AsyncMock(return_value=response)
+    monkeypatch.setattr(httpx.AsyncClient, "get", get)
+    service = WhisperSTTService(base_url="http://whisper:9000/")
+
+    if status_code == 200:
+        await service.health()
+    else:
+        with pytest.raises(httpx.HTTPStatusError) as exc:
+            await service.health()
+        assert exc.value.response.status_code == 503
+
+    get.assert_awaited_once_with(url, timeout=5.0)
 
 
 @pytest.mark.asyncio
