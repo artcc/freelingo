@@ -40,9 +40,10 @@ class TestGetValidGrammarSlugs:
 
 class TestGenerateLesson:
     @pytest.mark.asyncio
-    async def test_generates_lesson_with_mocked_llm(self):
+    async def test_generates_lesson_with_mocked_llm(self, monkeypatch):
         from app.services.lesson_generator import generate_lesson
 
+        monkeypatch.setattr("app.services.lesson_generator.shuffle", list.reverse)
         mock_lesson = LessonContent(
             lesson_type="grammar",
             title="Present Simple",
@@ -67,6 +68,12 @@ class TestGenerateLesson:
                     options=None,
                     correct="go",
                     explanation="Use base form after 'I'.",
+                ),
+                ExerciseContent(
+                    type="free_write",
+                    question="Describe your routine.",
+                    options=["Use the present simple", "Include two activities"],
+                    correct="I walk and read every day.",
                 ),
             ],
             vocabulary=[
@@ -96,7 +103,11 @@ class TestGenerateLesson:
 
         assert result.lesson_type == "grammar"
         assert result.title == "Present Simple"
-        assert len(result.exercises) == 2
+        choice, blank, writing = result.exercises
+        assert choice.options == ["went", "going", "goes", "go"]
+        assert choice.correct == "goes"
+        assert blank.options is None
+        assert writing.options == ["Use the present simple", "Include two activities"]
         assert result.grammar_refs == ["present-simple"]
 
     @pytest.mark.asyncio

@@ -325,8 +325,9 @@ async def test_sandbox_deployment_accepts_sandbox(client, test_user, provider, m
 
 
 async def test_review_account_syncs_apple_sandbox_purchase_and_expiration(
-    client, test_user, provider, monkeypatch
+    client, test_user, provider, monkeypatch, caplog
 ):
+    caplog.set_level("INFO", logger="app")
     user, headers = test_user
     monkeypatch.setattr(settings, "REVENUECAT_SANDBOX_USER_IDS", {user.id})
     provider.payload = customer_info(sandbox=True)
@@ -334,18 +335,47 @@ async def test_review_account_syncs_apple_sandbox_purchase_and_expiration(
     response = await client.post("/api/billing/sync", headers=headers)
     assert response.status_code == 200
     assert response.json()["subscription_status"] == "active"
+    assert "[revenuecat.snapshot_evaluated] apple_sandbox=True" in caplog.text
+    assert "[revenuecat.purchase_check]" in caplog.text
+    assert "block_reason='subscription_already_active'" in caplog.text
+    assert "purchase_allowed=False" in caplog.text
 
+    caplog.clear()
     provider.payload = customer_info(active=False, sandbox=True)
     provider.payload["subscriber"]["subscriptions"]["monthly"]["store"] = "app_store"
     payload = webhook(user.id, "EXPIRATION", environment="SANDBOX", store="APP_STORE")
     assert (await deliver(client, payload)).status_code == 200
     assert user.subscription_status == "canceled"
+    assert "status='canceled'" in caplog.text
+
+
+@pytest.mark.parametrize("path", ["/api/billing/sync", "/api/billing/checkout"])
+async def test_expired_production_purchase_logs_sandbox_mismatch(
+    client, test_user, provider, monkeypatch, caplog, path
+):
+    user, headers = test_user
+    monkeypatch.setattr(settings, "REVENUECAT_SANDBOX_USER_IDS", {user.id})
+    provider.payload = customer_info(active=False)
+    subscriber = provider.payload["subscriber"]
+    subscriber["subscriptions"]["monthly"]["store"] = "stripe"
+    subscriber["management_url"] = "https://example.com/private-customer-link"
+    response = await client.post(path, headers=headers, json={"plan": "monthly"})
+    assert response.status_code == 503
+    assert response.json()["detail"] == "RevenueCat synchronization failed"
+    assert "[revenuecat.entitlement_mismatch]" in caplog.text
+    assert "expected='APPLE_SANDBOX'" in caplog.text
+    assert "subscription_sandbox=False" in caplog.text
+    assert "store='stripe'" in caplog.text
+    assert "expired=True" in caplog.text
+    assert "private-customer-link" not in caplog.text
+    assert "test-api-key" not in caplog.text
 
 
 @pytest.mark.parametrize("environment", ["SANDBOX", "PRODUCTION"])
 async def test_transfer_filters_each_account_by_environment(
-    client, test_user, admin_user, provider, monkeypatch, environment
+    client, test_user, admin_user, provider, monkeypatch, environment, caplog
 ):
+    caplog.set_level("INFO", logger="app.services.revenuecat_service")
     review, _ = test_user
     normal, _ = admin_user
     monkeypatch.setattr(settings, "REVENUECAT_SANDBOX_USER_IDS", {review.id})
@@ -361,6 +391,9 @@ async def test_transfer_filters_each_account_by_environment(
     )
     assert (await deliver(client, payload)).status_code == 200
     target, ignored = (review, normal) if sandbox else (normal, review)
+    assert "[revenuecat.webhook_filtered]" in caplog.text
+    assert "accepted=1" in caplog.text
+    assert "skipped=1" in caplog.text
     assert target.subscription_status == "active"
     assert ignored.revenuecat_synced_at is None
     assert len(provider.requests) == 1
@@ -402,7 +435,7 @@ async def test_missing_expiration_field_is_not_treated_as_lifetime(client, test_
 
 @pytest.mark.parametrize("status", [401, 429, 500])
 async def test_provider_failure_rolls_back_and_allows_retry(
-    client, db_session, test_user, provider, status
+    client, db_session, test_user, provider, status, caplog
 ):
     user, _ = test_user
     user.subscription_status = "active"
@@ -410,6 +443,9 @@ async def test_provider_failure_rolls_back_and_allows_retry(
     payload = webhook(user.id)
     provider.status = status
     assert (await deliver(client, payload)).status_code == 503
+    assert "[revenuecat.request_failed]" in caplog.text
+    assert f"http_status={status}" in caplog.text
+    assert "operation='customer_info'" in caplog.text
     await db_session.refresh(user)
     assert user.subscription_status == "active"
     assert await db_session.get(RevenueCatWebhookReceipt, "event-1") is None
@@ -417,10 +453,13 @@ async def test_provider_failure_rolls_back_and_allows_retry(
     assert (await deliver(client, payload)).status_code == 200
 
 
-async def test_timeout_does_not_acknowledge_event(client, db_session, test_user, provider):
+async def test_timeout_does_not_acknowledge_event(client, db_session, test_user, provider, caplog):
     user, _ = test_user
-    provider.responses = [httpx.ReadTimeout("provider timeout")]
+    provider.responses = [httpx.ReadTimeout("private@example.com test-api-key")]
     assert (await deliver(client, webhook(user.id))).status_code == 503
+    assert "error='ReadTimeout'" in caplog.text
+    assert "private@example.com" not in caplog.text
+    assert "test-api-key" not in caplog.text
     assert await db_session.get(RevenueCatWebhookReceipt, "event-1") is None
 
 

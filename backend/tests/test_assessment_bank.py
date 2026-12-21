@@ -18,6 +18,7 @@ import pytest
         "nl-NL",
         "ja-JP",
         "ko-KR",
+        "zh-CN",
         "ru-RU",
         "sv-SE",
         "da-DK",
