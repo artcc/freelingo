@@ -118,8 +118,17 @@ async def sync_subscription(
     try:
         async with asyncio.timeout(8):
             reason = await stripe_checkout_service.purchase_block_reason(user)
-    except stripe.StripeError, TimeoutError:
+    except (stripe.StripeError, TimeoutError) as exc:
+        logger.warning(
+            "revenuecat.purchase_check_failed", provider="stripe", error=type(exc).__name__
+        )
         raise HTTPException(status_code=503, detail="billing_verification_unavailable") from None
+    logger.info(
+        "revenuecat.purchase_check",
+        status=user.subscription_status,
+        purchase_allowed=reason is None,
+        block_reason=reason,
+    )
     return BillingSyncResponse(
         **_billing_status(user).model_dump(),
         purchase_allowed=reason is None,
