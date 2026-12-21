@@ -235,6 +235,8 @@ async def test_chat_and_structured_output_send_only_provider_credentials(
     monkeypatch.setenv("OPENAI_PROJECT_ID", "test-project")
     monkeypatch.setattr(settings, "LLM_PROVIDER", provider)
     monkeypatch.setattr(settings, f"{provider.upper()}_MODEL", "configured-model")
+    monkeypatch.setattr(settings, "DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1")
+    monkeypatch.setattr(settings, "DEEPSEEK_SESSION_ID", "")
     if provider != "ollama":
         monkeypatch.setattr(settings, f"{provider.upper()}_API_KEY", api_key)
     requests = []
@@ -294,3 +296,43 @@ def test_token_lifetimes_reject_nonpositive_values(monkeypatch, field, value):
     monkeypatch.setenv(field, value)
     with pytest.raises(ValidationError, match=field):
         Settings(_env_file=None)
+
+
+def test_deepseek_provider_uses_configured_base_url_and_session_header(monkeypatch):
+    factory = Mock()
+    monkeypatch.setattr(llm_adapter, "_CompatibleChatClient", factory)
+    monkeypatch.setattr(settings, "LLM_PROVIDER", "deepseek")
+    monkeypatch.setattr(settings, "DEEPSEEK_API_KEY", "test-key")
+    monkeypatch.setattr(settings, "DEEPSEEK_MODEL", "deepseek/deepseek-v4.1-flash")
+    monkeypatch.setattr(
+        settings, "DEEPSEEK_BASE_URL", "https://api.commandcode.ai/provider/v1", raising=False
+    )
+    monkeypatch.setattr(settings, "DEEPSEEK_SESSION_ID", "test-session", raising=False)
+
+    adapter = llm_adapter.LLMAdapter()
+    _ = adapter.client
+
+    factory.assert_called_once_with(
+        base_url="https://api.commandcode.ai/provider/v1",
+        api_key="test-key",
+        default_headers={"CommandCode-Session-Id": "test-session"},
+    )
+
+
+def test_deepseek_provider_keeps_default_endpoint_without_session_header(monkeypatch):
+    factory = Mock()
+    monkeypatch.setattr(llm_adapter, "_CompatibleChatClient", factory)
+    monkeypatch.setattr(settings, "LLM_PROVIDER", "deepseek")
+    monkeypatch.setattr(settings, "DEEPSEEK_API_KEY", "test-key")
+    monkeypatch.setattr(settings, "DEEPSEEK_MODEL", "deepseek-chat")
+    monkeypatch.setattr(settings, "DEEPSEEK_BASE_URL", "https://api.deepseek.com/v1", raising=False)
+    monkeypatch.setattr(settings, "DEEPSEEK_SESSION_ID", "", raising=False)
+
+    adapter = llm_adapter.LLMAdapter()
+    _ = adapter.client
+
+    factory.assert_called_once_with(
+        base_url="https://api.deepseek.com/v1",
+        api_key="test-key",
+        default_headers=None,
+    )

@@ -687,9 +687,11 @@ class LLMAdapter:
             api_key = self._settings.DEEPSEEK_API_KEY.strip()
             if not api_key:
                 raise ValueError("LLM_PROVIDER=deepseek requires DEEPSEEK_API_KEY to be set")
+            session_id = self._settings.DEEPSEEK_SESSION_ID.strip()
             return _CompatibleChatClient(
-                base_url="https://api.deepseek.com/v1",
+                base_url=self._settings.DEEPSEEK_BASE_URL,
                 api_key=api_key,
+                default_headers={"CommandCode-Session-Id": session_id} if session_id else None,
             )
         return None
 

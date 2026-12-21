@@ -233,6 +233,10 @@ Production microphone access requires the HTTPS setup described below.
 - **Language model:** `LLM_PROVIDER` selects `ollama`, `openai`, `anthropic`, or `deepseek`.
   Set the selected provider's model in `.env` and supply credentials if required.
   There is no fallback model; see [.env.example](.env.example).
+  DeepSeek requests go to `DEEPSEEK_BASE_URL` (default `https://api.deepseek.com/v1`) and use
+  Chat Completions, so the provider also works with OpenAI-compatible gateways such as Command
+  Code. Set `DEEPSEEK_SESSION_ID` to send that value as the gateway's `CommandCode-Session-Id`
+  header (one stable printable ASCII value per conversation); leave it empty for other gateways.
 - **Speech:** `TTS_PROVIDER` selects `local` (Kokoro), `openai`, or `gemini`; `STT_PROVIDER`
   independently selects `local` (faster-whisper) or `openai`. See [speech setup](#configuring-tts--stt).
 
