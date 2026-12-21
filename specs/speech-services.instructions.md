@@ -171,7 +171,8 @@ There is no implicit English fallback.
 
 `WhisperSTTService`:
 
-- checks health with `GET {base_url}/` and a five-second timeout;
+- checks model readiness with `GET {base_url}/health` and a five-second timeout.
+  An HTTP 503 response fails the check while the model is loading.
 - sends `POST {base_url}/asr` with `output=json`, explicit `language`, and `task=transcribe`;
 - uploads the file under multipart field `audio_file`;
 - uses a 60-second timeout;
