@@ -55,10 +55,29 @@ describe('mobile legal documents', () => {
     expect(app.documentElement.lang).toBe(locale)
     expect(app.querySelector('meta[name=robots]')?.getAttribute('content')).toContain('noindex')
     expect(app.querySelector('a, nav, script, form, button, iframe')).toBeNull()
+    const messages = await loadCatalog(locale)
+    if (document === 'privacy') {
+      const profile = messages.legal.privacy.s4Profile
+      expect(app.querySelector('section:nth-of-type(4)')?.textContent).toContain(profile)
+      const section = Array.from(app.querySelectorAll('section')).find((node) =>
+        node.querySelector('h2')?.textContent?.includes('iPadOS')
+      )
+      expect(section?.textContent).not.toContain(profile)
+      for (const service of [
+        'OpenAI',
+        'Firebase Analytics',
+        'Crashlytics',
+        'Remote Config',
+        'App Store',
+        'RevenueCat',
+      ]) {
+        expect(section?.textContent).toContain(service)
+      }
+    }
 
     const Page = document === 'terms' ? TermsPage : PrivacyPage
     const html = renderToStaticMarkup(
-      <NextIntlClientProvider locale={locale} messages={await loadCatalog(locale)} timeZone="UTC">
+      <NextIntlClientProvider locale={locale} messages={messages} timeZone="UTC">
         <Page />
       </NextIntlClientProvider>
     )

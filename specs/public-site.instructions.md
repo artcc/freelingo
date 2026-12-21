@@ -39,6 +39,24 @@ centered, wrapping rows. Each non-interactive label shows a decorative flag and 
 active interface locale and translated names. The heading reuses `onboarding.subtitle`.
 This list renders on the server independently of avatar readiness.
 
+## Apps
+
+The desktop navigation and mobile menu link to `#apps`, between the learning journey and reviews.
+The section introduces Lingu on phones and tablets and describes progress synchronization
+through FreeLingo Cloud. A note below the description explains that the app currently
+does not support self-hosted installations. The section remains visible regardless of session,
+registration, billing or review availability.
+
+The download link points to `https://apps.apple.com/us/app/id6848109210`. Serve the unmodified
+black [App Store badge](https://developer.apple.com/app-store/marketing/guidelines/) from
+`frontend/public/app-store/{locale}.svg` in each interface language. Keep its proportions and
+clear space below the compatibility note. The description mentions upcoming Android availability.
+The App Store is the only download link. The footer includes Apple and Android trademark credits.
+
+The decorative phone and tablet illustration sits to the right of the copy on wide screens and
+below the badge on narrow screens. It uses generic CSS frames, the waving Lingu logo and a voice
+waveform that stays still when reduced motion is requested. Screen readers skip the illustration.
+
 ## Cloud and self-hosting
 
 A short hero line links to `#modalities`, whose two cards precede pricing:

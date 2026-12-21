@@ -11,8 +11,10 @@ import {
   Gamepad2,
   Mic,
   Server,
+  Smartphone,
 } from 'lucide-react'
 import PricingSection from '@/components/billing/PricingSection'
+import { LandingDevices } from '@/components/ui/landing-devices'
 import { LandingFAQ } from '@/components/ui/landing-faq'
 import { LandingNav } from '@/components/ui/landing-nav'
 import { ScrollReveal } from '@/components/ui/scroll-reveal'
@@ -23,6 +25,9 @@ import { LandingReviewsCarousel } from '@/components/reviews/LandingReviewsCarou
 import type { ReviewPublic, ReviewPublicSummary } from '@/types/api'
 import { createPublicMetadata, SITE_URL } from '@/lib/seo'
 import { SUPPORTED_TARGET_LANGUAGES } from '@/lib/target-languages'
+
+const footerLinkClassName =
+  'text-fl-hint text-fl-muted-3 hover:text-fl-muted-1 font-mono tracking-widest uppercase transition-colors'
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('landing')
@@ -163,6 +168,7 @@ export default async function Home() {
         hasSession={hasSession}
         stripeEnabled={stripeEnabled}
         navFeatures={t('navFeatures')}
+        navApps={t('navApps')}
         navReviews={t('navReviews')}
         navPricing={t('navPricing')}
         navFAQ={t('navFAQ')}
@@ -216,7 +222,7 @@ export default async function Home() {
           </div>
           <section
             aria-labelledby="hero-languages-title"
-            className="border-fl-border mx-auto mt-10 max-w-5xl border-t pt-8 sm:mt-14"
+            className="border-fl-border mt-10 border-t pt-8 sm:mt-14"
           >
             <h2
               id="hero-languages-title"
@@ -248,7 +254,7 @@ export default async function Home() {
         <section
           id="features"
           aria-labelledby="how-it-works-title"
-          className="mx-auto w-full max-w-5xl scroll-mt-20 px-6 pb-20"
+          className="mx-auto w-full max-w-6xl scroll-mt-20 px-6 pb-20"
         >
           <h2
             id="how-it-works-title"
@@ -390,6 +396,51 @@ export default async function Home() {
           </div>
         </section>
 
+        <section
+          id="apps"
+          aria-labelledby="apps-title"
+          className="mx-auto w-full max-w-6xl scroll-mt-20 px-6 pb-20"
+        >
+          <div className="border-fl-border bg-fl-surface grid items-center justify-items-center gap-8 border px-6 py-8 text-center md:grid-cols-[1.15fr_1fr] md:p-8 md:text-left lg:gap-12 lg:p-10">
+            <div className="min-w-0 max-w-xl">
+              <span className="text-fl-label text-fl-accent font-code inline-flex items-center gap-2 tracking-widest uppercase">
+                <Smartphone className="size-4" aria-hidden="true" />
+                {t('navApps')}
+              </span>
+              <h2
+                id="apps-title"
+                className="text-fl-fg mt-3 font-sans text-2xl font-bold tracking-tight text-balance md:text-3xl lg:text-4xl"
+              >
+                {t('apps.title')}
+              </h2>
+              <p className="text-fl-muted-1 mt-2 font-sans text-base leading-relaxed">
+                {t('apps.description')}
+              </p>
+              <p
+                id="apps-compatibility"
+                className="text-fl-muted-1 mt-3 font-sans text-sm leading-relaxed"
+              >
+                {t('apps.compatibility')}
+              </p>
+              <a
+                href="https://apps.apple.com/us/app/id6848109210"
+                aria-describedby="apps-compatibility"
+                className="focus-visible:outline-fl-accent mt-6 inline-block max-w-full rounded-xl align-top focus-visible:outline-2 focus-visible:outline-offset-4"
+              >
+                <Image
+                  src={`/app-store/${locale}.svg`}
+                  alt={t('apps.download')}
+                  width={192}
+                  height={64}
+                  className="h-16 w-auto object-contain"
+                  unoptimized
+                />
+              </a>
+            </div>
+            <LandingDevices />
+          </div>
+        </section>
+
         {/* Reviews */}
         <ScrollReveal>
           <LandingReviewsCarousel reviews={reviews} summary={reviewSummary} />
@@ -399,7 +450,7 @@ export default async function Home() {
         <section
           id="modalities"
           aria-labelledby="modalities-title"
-          className="mx-auto w-full max-w-5xl scroll-mt-20 px-6 pb-16"
+          className="mx-auto w-full max-w-6xl scroll-mt-20 px-6 pb-16"
         >
           <h2
             id="modalities-title"
@@ -471,7 +522,7 @@ export default async function Home() {
         <ScrollReveal>
           <section
             id="faq"
-            className="mx-auto w-full max-w-5xl scroll-mt-16 px-6 pb-16"
+            className="mx-auto w-full max-w-6xl scroll-mt-16 px-6 pb-16"
           >
             <h2 className="text-fl-label text-fl-muted-2 mb-8 text-center font-mono tracking-widest uppercase">
               {t('faqTitle')}
@@ -482,8 +533,8 @@ export default async function Home() {
       </main>
 
       {/* Footer */}
-      <footer className="border-fl-border border-t px-6 py-10">
-        <div className="mx-auto grid max-w-4xl grid-cols-2 gap-8 md:grid-cols-4">
+      <footer className="border-fl-border border-t py-10">
+        <div className="mx-auto grid max-w-6xl grid-cols-2 justify-items-start gap-8 px-6 text-left md:grid-cols-[repeat(4,auto)] md:justify-center md:gap-x-16">
           <div>
             <span className="text-fl-hint text-fl-muted-3 font-code block tracking-widest uppercase">
               FreeLingo
@@ -496,12 +547,12 @@ export default async function Home() {
             <h2 className="text-fl-label text-fl-muted-2 mb-3 font-sans text-sm font-semibold tracking-tight">
               {t('footerProduct')}
             </h2>
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col items-start gap-2">
               <a
                 href="https://github.com/artcc/freelingo"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-fl-hint text-fl-muted-3 hover:text-fl-muted-1 font-mono tracking-widest uppercase transition-colors"
+                className={footerLinkClassName}
               >
                 {t('github')}
               </a>
@@ -511,16 +562,16 @@ export default async function Home() {
             <h2 className="text-fl-label text-fl-muted-2 mb-3 font-sans text-sm font-semibold tracking-tight">
               {t('footerLegal')}
             </h2>
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col items-start gap-2">
               <Link
                 href="/privacy?from=landing"
-                className="text-fl-hint text-fl-muted-3 hover:text-fl-muted-1 font-mono tracking-widest uppercase transition-colors"
+                className={footerLinkClassName}
               >
                 {t('privacy')}
               </Link>
               <Link
                 href="/terms?from=landing"
-                className="text-fl-hint text-fl-muted-3 hover:text-fl-muted-1 font-mono tracking-widest uppercase transition-colors"
+                className={footerLinkClassName}
               >
                 {t('terms')}
               </Link>
@@ -530,19 +581,22 @@ export default async function Home() {
             <h2 className="text-fl-label text-fl-muted-2 mb-3 font-sans text-sm font-semibold tracking-tight">
               {t('contact')}
             </h2>
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col items-start gap-2">
               <a
                 href="https://www.arturocarreterocalvo.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-fl-hint text-fl-muted-3 hover:text-fl-muted-1 font-mono tracking-widest uppercase transition-colors"
+                className={footerLinkClassName}
               >
                 {t('aboutMe')}
               </a>
-              <ContactButton />
+              <ContactButton className={footerLinkClassName} />
             </div>
           </div>
         </div>
+        <p className="text-fl-muted-2 mx-auto mt-8 max-w-6xl px-6 font-sans text-xs leading-relaxed">
+          {t('apps.credits')}
+        </p>
       </footer>
     </div>
   )

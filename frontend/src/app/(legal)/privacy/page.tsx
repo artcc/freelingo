@@ -157,20 +157,29 @@ export default function PrivacyPage() {
         </section>
 
         {[
-          { title: t('s4Title'), body: t('s4Body') },
-          { title: t('s5Title'), body: t('s5Body') },
-          { title: t('s6Title'), body: t('s6Body') },
-          { title: t('s7Title'), body: t('s7Body') },
-          { title: t('s8Title'), body: t('s8Body') },
-          { title: t('s9Title'), body: t('s9Body') },
+          { title: t('s4Title'), paragraphs: [t('s4Body'), t('s4Profile')] },
+          { title: t('s5Title'), paragraphs: [t('s5Body')] },
+          {
+            title: t('s6Title'),
+            paragraphs: [t('s6Body'), t('s6Firebase'), t('s6Purchases')],
+          },
+          { title: t('s7Title'), paragraphs: [t('s7Body')] },
+          { title: t('s8Title'), paragraphs: [t('s8Body')] },
+          { title: t('s9Title'), paragraphs: [t('s9Body')] },
+          { title: t('s10Title'), paragraphs: [t('s10Body')] },
         ].map((section) => (
           <section key={section.title} className="space-y-3">
             <h2 className="text-fl-fg font-mono text-sm font-bold tracking-widest uppercase">
               {section.title}
             </h2>
-            <p className="text-fl-fg-2 font-mono text-sm leading-relaxed">
-              {section.body}
-            </p>
+            {section.paragraphs.map((paragraph) => (
+              <p
+                key={paragraph}
+                className="text-fl-fg-2 font-mono text-sm leading-relaxed"
+              >
+                {paragraph}
+              </p>
+            ))}
           </section>
         ))}
 

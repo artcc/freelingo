@@ -116,6 +116,32 @@ afterEach(() => {
 })
 
 describe('Landing Home', () => {
+  it('links to Lingu on the App Store even when registration is closed', async () => {
+    config.allow_registration = false
+    render(await Home())
+
+    expect(mockLandingNav).toHaveBeenCalledWith(
+      expect.objectContaining({ navApps: 'navApps' }),
+      undefined
+    )
+    const apps = screen.getByRole('region', { name: 'apps.title' })
+    expect(apps).toHaveAttribute('id', 'apps')
+    expect(within(apps).getByText('apps.description')).toBeVisible()
+    expect(within(apps).getAllByRole('link')).toHaveLength(1)
+    expect(within(apps).queryByRole('button')).toBeNull()
+    expect(within(apps).getAllByRole('img')).toHaveLength(1)
+    const download = within(apps).getByRole('link', { name: 'apps.download' })
+    expect(download).toHaveAccessibleDescription('apps.compatibility')
+    expect(download).toHaveAttribute(
+      'href',
+      'https://apps.apple.com/us/app/id6848109210'
+    )
+    expect(within(download).getByRole('img')).toHaveAttribute(
+      'src',
+      '/app-store/en.svg'
+    )
+  })
+
   it('shows reviews navigation and the full summary even without comments', async () => {
     reviewSummary = { total: 128, average_rating: 4.9 }
 
