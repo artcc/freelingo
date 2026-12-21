@@ -14,6 +14,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 - Updated the Privacy Policy.
 
+### Fixed
+
+- The admin health check now correctly reports local Whisper as healthy once the model is ready.
+- New and regenerated multiple-choice and listening exercises in lessons now shuffle answer options to prevent predictable answers.
+- The Chinese placement test now distributes correct answers across all four positions.
+
 ## [1.14.70] - 2026-12-19
 
 ### Fixed

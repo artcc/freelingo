@@ -198,6 +198,7 @@ async def test_today_persists_generated_listening_source_through_get_and_answer(
     )
     llm = AsyncMock(return_value=generated)
     monkeypatch.setattr("app.services.lesson_generator.llm_adapter.structured_output", llm)
+    monkeypatch.setattr("app.services.lesson_generator.shuffle", list.reverse)
 
     response = await client.get("/api/study-plan/today", headers=test_user[1])
 
@@ -211,6 +212,9 @@ async def test_today_persists_generated_listening_source_through_get_and_answer(
     assert detail.status_code == 200
     exercise = detail.json()["exercises"][0]
     assert exercise["exercise_type"] == "listening"
+    assert exercise["options"] == ["The station", "The library"]
+    assert lesson.content["exercises"][0]["options"] == exercise["options"]
+    assert exercise["correct_answer"] == "The library"
     assert exercise["listening_ready"] is True
     assert exercise["listening_text"] == listening_content()["listening_text"]
     answer = await client.post(
@@ -229,6 +233,7 @@ async def test_regeneration_service_preserves_listening_type(monkeypatch, genera
     generated = ExerciseContent(**listening_content(type=generated_type))
     llm = AsyncMock(return_value=generated)
     monkeypatch.setattr("app.services.lesson_generator.llm_adapter.structured_output", llm)
+    monkeypatch.setattr("app.services.lesson_generator.shuffle", list.reverse)
     inputs = {
         "cefr_level": "A1",
         "lesson_type": "listening",
@@ -239,7 +244,10 @@ async def test_regeneration_service_preserves_listening_type(monkeypatch, genera
         "invalid_exercise": {"type": "listening", "question": "Listen."},
     }
     if generated_type == "listening":
-        assert await regenerate_exercise(**inputs) == generated
+        result = await regenerate_exercise(**inputs)
+        assert result.options == ["The station", "The library"]
+        assert result.correct == "The library"
+        assert result.type == "listening"
     else:
         with pytest.raises(ValueError, match="does not match original type"):
             await regenerate_exercise(**inputs)

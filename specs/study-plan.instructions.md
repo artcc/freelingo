@@ -232,6 +232,11 @@ database transaction succeeds, only for the first completion.
 
 ## Exercise evaluation
 
+The backend shuffles the answer options of each `multiple_choice` and `listening` exercise once
+after generation or regeneration. The exercise row and `lesson.content.exercises` store the same
+order. Reloads and reviews preserve it, and scoring uses the answer text. Other exercise types
+retain their original order for grading criteria and pronunciation hints.
+
 Multiple-choice answers are deterministic. Fill-blank can use normalized/LLM evaluation.
 Free-write and pronunciation use LLM-backed evaluation with unavailable fallbacks defined by the
 Lesson/API contracts. Usable free-write corrections persist for reload and review.

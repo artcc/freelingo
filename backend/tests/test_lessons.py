@@ -236,7 +236,9 @@ async def test_answer_exercise_multiple_choice_wrong(client, test_user, db_sessi
 
 
 @pytest.mark.asyncio
-async def test_regenerate_invalid_multiple_choice_exercise(client, test_user, db_session):
+async def test_regenerate_invalid_multiple_choice_exercise(
+    client, test_user, db_session, monkeypatch
+):
     user, headers = test_user
 
     from app.models.lesson import Exercise, Lesson
@@ -302,7 +304,11 @@ async def test_regenerate_invalid_multiple_choice_exercise(client, test_user, db
         question_translation="Yo ___ a las 7.",
     )
 
-    with patch("app.routers.lessons.regenerate_exercise", AsyncMock(return_value=regenerated)):
+    monkeypatch.setattr("app.services.lesson_generator.shuffle", list.reverse)
+    with patch(
+        "app.services.lesson_generator.llm_adapter.structured_output",
+        AsyncMock(return_value=regenerated),
+    ):
         response = await client.post(
             f"/api/lessons/exercises/{exercise.id}/regenerate",
             headers=headers,
@@ -311,7 +317,7 @@ async def test_regenerate_invalid_multiple_choice_exercise(client, test_user, db
     assert response.status_code == 200
     data = response.json()
     assert data["id"] == exercise.id
-    assert data["options"] == ["stehe", "steht", "stehen", "stehst"]
+    assert data["options"] == ["stehst", "stehen", "steht", "stehe"]
     assert data["correct_answer"] == "stehe"
     assert data["question_translation"] == "Yo ___ a las 7."
     assert data["question_translation_language"] == "es"
@@ -319,15 +325,17 @@ async def test_regenerate_invalid_multiple_choice_exercise(client, test_user, db
     assert data["feedback_language"] is None
     await db_session.refresh(exercise)
     await db_session.refresh(lesson)
-    assert exercise.options == ["stehe", "steht", "stehen", "stehst"]
+    assert exercise.options == data["options"]
     assert exercise.feedback_language is None
     assert lesson.content["exercises"][0]["question_translation_source"] == exercise.question
-    assert lesson.content["exercises"][0]["options"] == [
-        "stehe",
-        "steht",
-        "stehen",
-        "stehst",
-    ]
+    assert lesson.content["exercises"][0]["options"] == data["options"]
+    answer = await client.post(
+        f"/api/lessons/exercises/{exercise.id}/answer",
+        headers=headers,
+        json={"answer": "stehe"},
+    )
+    assert answer.status_code == 200
+    assert answer.json()["score"] == 1.0
 
 
 @pytest.mark.asyncio

@@ -66,6 +66,24 @@ The hosted instance is operated by the FreeLingo team. **Self-hosting remains fr
 under AGPL-3.0; you manage your deployment and its infrastructure/provider costs. Accounts and progress
 belong to each installation.
 
+## Mobile apps
+
+Take Lingu with you. Learn, practise and chat on your iPhone or iPad, with your progress always
+in sync with FreeLingo Cloud.
+
+[![Download Lingu on the App Store](frontend/public/app-store/en.svg)](https://apps.apple.com/us/app/id6848109210)
+
+Coming soon to Android™.
+
+> **Self-hosting compatibility:** The official mobile app currently works exclusively with FreeLingo
+> Cloud. You can still access your self-hosted installation through your mobile browser.
+>
+> Offering the mobile app as part of FreeLingo Cloud helps fund the development and maintenance of
+> FreeLingo, keeping the self-hosted version free and open source for everyone.
+>
+> In the future, we’ll explore the possibility of letting the mobile app connect to self-hosted
+> installations as well.
+
 ## For businesses
 
 Need FreeLingo for your team or organisation?
