@@ -1955,7 +1955,13 @@ async def test_level_test_submit_allowed_for_an_existing_result(
     ],
 )
 async def test_level_test_scores_each_question_equally(
-    client: AsyncClient, test_user_with_plan, db_session, skills, correct_count, score, recommendation
+    client: AsyncClient,
+    test_user_with_plan,
+    db_session,
+    skills,
+    correct_count,
+    score,
+    recommendation,
 ):
     user, headers = test_user_with_plan
 

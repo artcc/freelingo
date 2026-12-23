@@ -410,7 +410,7 @@ export default async function Home() {
           className="mx-auto w-full max-w-6xl scroll-mt-20 px-6 pb-20"
         >
           <div className="border-fl-border bg-fl-surface grid items-center justify-items-center gap-8 border px-6 py-8 text-center md:grid-cols-[1.15fr_1fr] md:p-8 md:text-left lg:gap-12 lg:p-10">
-            <div className="min-w-0 max-w-xl">
+            <div className="max-w-xl min-w-0">
               <span className="text-fl-label text-fl-accent font-code inline-flex items-center gap-2 tracking-widest uppercase">
                 <Smartphone className="size-4" aria-hidden="true" />
                 {t('navApps')}
@@ -577,10 +577,7 @@ export default async function Home() {
               >
                 {t('privacy')}
               </Link>
-              <Link
-                href="/terms?from=landing"
-                className={footerLinkClassName}
-              >
+              <Link href="/terms?from=landing" className={footerLinkClassName}>
                 {t('terms')}
               </Link>
             </div>
