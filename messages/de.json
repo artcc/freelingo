@@ -2323,11 +2323,11 @@
   },
   "whatsNew": {
     "title": "Neuigkeiten",
-    "version": "v1.14.75",
+    "version": "v1.14.80",
     "cta": "Verstanden",
     "entry1": {
-      "label": "Mehr Sprachen für FreeLingo",
-      "desc": "Japanisch, Koreanisch, traditionelles Chinesisch, Tschechisch und vereinfachtes Chinesisch stehen dir jetzt sowohl als Anzeigesprache als auch als Muttersprache zur Verfügung."
+      "label": "Lingu gibt’s jetzt für iPhone und iPad!",
+      "desc": "Du kannst FreeLingo jetzt auf deinem iPhone und iPad nutzen. Setze deine Lektionen fort, übe Gespräche und wiederhole Vokabeln, wo immer du bist. FreeLingo Cloud synchronisiert deinen gesamten Lernfortschritt. Suche im App Store nach <bold>Lingu by FreeLingo</bold> oder lade die App über die Startseite unserer Website herunter."
     },
     "entry2": {
       "label": "Nutzungsbedingungen und Datenschutz",

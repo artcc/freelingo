@@ -2323,11 +2323,11 @@
   },
   "whatsNew": {
     "title": "新着情報",
-    "version": "v1.14.75",
+    "version": "v1.14.80",
     "cta": "閉じる",
     "entry1": {
-      "label": "FreeLingo で使える言語が増えました",
-      "desc": "表示言語と母語に、チェコ語、韓国語、中国語（簡体字）、中国語（繁体字）、日本語を選べるようになりました。それぞれ別の言語を設定できます。"
+      "label": "iPhone と iPad に Lingu が登場！",
+      "desc": "iPhone と iPad でも FreeLingo を使えるようになりました。どこにいても、レッスンの続きに取り組んだり、会話を練習したり、単語を復習したりできます。学習の進み具合はすべて FreeLingo Cloud で同期されます。App Store で「<bold>Lingu by FreeLingo</bold>」を検索するか、公式サイトのトップページからアプリをダウンロードしてください。"
     },
     "entry2": {
       "label": "利用規約とプライバシー",

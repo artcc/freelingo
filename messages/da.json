@@ -2323,11 +2323,11 @@
   },
   "whatsNew": {
     "title": "Nyheder",
-    "version": "v1.14.75",
+    "version": "v1.14.80",
     "cta": "Forstået",
     "entry1": {
-      "label": "Flere sprog i FreeLingo",
-      "desc": "Du kan nu vælge forenklet kinesisk, japansk, koreansk, tjekkisk og traditionelt kinesisk både som sprog i appen og som modersmål."
+      "label": "Lingu er nu tilgængelig på iPhone og iPad!",
+      "desc": "Nu kan du bruge FreeLingo på din iPhone og iPad. Fortsæt med dine lektioner, øv dig i at føre samtaler, og gentag gloser, uanset hvor du er. FreeLingo Cloud synkroniserer alle dine fremskridt. Søg efter <bold>Lingu by FreeLingo</bold> i App Store, eller hent appen fra forsiden af vores hjemmeside."
     },
     "entry2": {
       "label": "Vilkår og privatliv",

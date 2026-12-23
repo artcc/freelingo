@@ -4,6 +4,21 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.80] - 2026-12-23
+
+### Added
+
+- Added Apple’s Smart App Banner to the FreeLingo Cloud landing page and dashboard so Safari users on iPhone and iPad can open Lingu or find it on the App Store.
+
+### Changed
+
+- Updated Lingu’s 3D artwork across the web app, the project site, the README and social sharing previews.
+- Refreshed the favicons and the Apple Home Screen icon.
+
+### Fixed
+
+- The web app manifest now lists dedicated 192 × 192 and 512 × 512 installation icons with their correct dimensions.
+
 ## [1.14.75] - 2026-12-21
 
 ### Added

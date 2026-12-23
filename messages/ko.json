@@ -2323,11 +2323,11 @@
   },
   "whatsNew": {
     "title": "새로운 소식",
-    "version": "v1.14.75",
+    "version": "v1.14.80",
     "cta": "확인",
     "entry1": {
-      "label": "FreeLingo에서 사용할 수 있는 언어가 늘었어요",
-      "desc": "이제 일본어, 중국어(간체), 중국어(번체), 체코어, 한국어를 표시 언어나 모국어로 선택할 수 있어요. 두 항목 모두 같은 언어로 설정할 수도 있어요."
+      "label": "iPhone과 iPad용 Lingu가 출시됐어요!",
+      "desc": "이제 iPhone과 iPad에서도 FreeLingo를 사용할 수 있어요. 어디서든 레슨을 이어서 듣고, 대화를 연습하고, 단어를 복습해 보세요. FreeLingo Cloud가 모든 학습 진도를 동기화해 드려요. App Store에서 <bold>Lingu by FreeLingo</bold>를 검색하거나 공식 웹사이트 첫 화면에서 앱을 다운로드하세요."
     },
     "entry2": {
       "label": "이용약관 및 개인정보 처리방침",

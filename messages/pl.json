@@ -2323,11 +2323,11 @@
   },
   "whatsNew": {
     "title": "Co nowego",
-    "version": "v1.14.75",
+    "version": "v1.14.80",
     "cta": "Rozumiem",
     "entry1": {
-      "label": "Więcej języków w FreeLingo",
-      "desc": "Chiński tradycyjny, chiński uproszczony, czeski, japoński i koreański są teraz dostępne zarówno jako język interfejsu, jak i język ojczysty."
+      "label": "Lingu już na iPhonie i iPadzie!",
+      "desc": "Teraz możesz korzystać z FreeLingo na iPhonie i iPadzie. Kontynuuj lekcje, ćwicz rozmowy i powtarzaj słówka, gdziekolwiek jesteś. FreeLingo Cloud synchronizuje wszystkie Twoje postępy. Wyszukaj <bold>Lingu by FreeLingo</bold> w App Store lub pobierz aplikację z naszej strony głównej."
     },
     "entry2": {
       "label": "Regulamin i prywatność",

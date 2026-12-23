@@ -2323,11 +2323,11 @@
   },
   "whatsNew": {
     "title": "Uutta",
-    "version": "v1.14.75",
+    "version": "v1.14.80",
     "cta": "Selvä",
     "entry1": {
-      "label": "Lisää kieliä FreeLingoon",
-      "desc": "Voit nyt valita japanin, korean, perinteisen kiinan, tšekin tai yksinkertaistetun kiinan käyttöliittymän kieleksi, äidinkieleksesi tai molemmiksi."
+      "label": "Lingu on nyt saatavilla iPhonelle ja iPadille!",
+      "desc": "Voit nyt käyttää FreeLingoa iPhonella ja iPadilla. Jatka oppitunteja, harjoittele keskustelua ja kertaa sanastoa missä tahansa. FreeLingo Cloud synkronoi edistymisesi kaikilla laitteillasi. Etsi App Storesta nimellä <bold>Lingu by FreeLingo</bold> tai lataa sovellus verkkosivustomme etusivulta."
     },
     "entry2": {
       "label": "Käyttöehdot ja tietosuoja",
