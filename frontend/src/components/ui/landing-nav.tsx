@@ -11,6 +11,7 @@ interface LandingNavProps {
   hasSession: boolean
   stripeEnabled: boolean
   navFeatures: string
+  navApps: string
   navReviews: string
   navPricing: string
   navFAQ: string
@@ -23,6 +24,7 @@ export function LandingNav({
   hasSession,
   stripeEnabled,
   navFeatures,
+  navApps,
   navReviews,
   navPricing,
   navFAQ,
@@ -44,6 +46,13 @@ export function LandingNav({
         className="fl-btn-text fl-btn-compact justify-start"
       >
         {navFeatures}
+      </a>
+      <a
+        href="#apps"
+        onClick={() => setOpen(false)}
+        className="fl-btn-text fl-btn-compact justify-start"
+      >
+        {navApps}
       </a>
       {showReviews && (
         <a
@@ -82,7 +91,7 @@ export function LandingNav({
 
   return (
     <nav className="border-fl-border bg-fl-bg/80 sticky top-0 z-10 border-b backdrop-blur-sm">
-      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between px-6">
+      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
         <div className="flex items-center gap-3">
           <Image src="/logo.png" alt="FreeLingo" width={28} height={28} />
           <span className="text-fl-fg font-code text-sm font-bold tracking-widest uppercase">
@@ -91,12 +100,12 @@ export function LandingNav({
         </div>
 
         {/* Desktop links */}
-        <div className="hidden items-center gap-2 md:flex">{links}</div>
+        <div className="hidden items-center gap-2 lg:flex">{links}</div>
 
         {/* Mobile hamburger */}
         <button
           onClick={() => setOpen(!open)}
-          className="fl-btn-icon md:hidden"
+          className="fl-btn-icon lg:hidden"
           aria-expanded={open}
           aria-controls="landing-mobile-navigation"
           aria-label={open ? tCommon('closeMenu') : tCommon('openMenu')}
@@ -108,7 +117,7 @@ export function LandingNav({
       {/* Mobile dropdown */}
       <div
         id="landing-mobile-navigation"
-        className={`border-fl-border bg-fl-bg flex-col border-b px-6 pb-5 md:hidden ${open ? 'flex' : 'hidden'}`}
+        className={`border-fl-border bg-fl-bg flex-col border-b px-6 pb-5 lg:hidden ${open ? 'flex' : 'hidden'}`}
       >
         {open && links}
       </div>

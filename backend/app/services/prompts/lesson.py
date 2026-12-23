@@ -192,6 +192,7 @@ STRICT CONSTRAINTS:
    (no "A.", "B.", "1.", "2."). Each option must be plain answer text only.
    Example — WRONG: "options": ["A. works", "B. is working"]
    Example — CORRECT: "options": ["works", "is working"]
+   Options will be shuffled. Never refer to an option by position, letter, or number.
 7. If native_language_name is not "none", every exercise must include a concise
    "native_explanation" in {native_language_name} explaining why the answer is correct.
    If native_language_name is "none", set exercise "native_explanation" to null.
@@ -485,6 +486,7 @@ Rules:
 - All student-visible target-language content must be in {target_language_name}.
 - If native_language_name is not "none", native_explanation, native_hint, and question_translation must be in {native_language_name}; otherwise set them to null.
 - For multiple_choice: include exactly 4 plain answer options, with no letter or number prefixes. The correct answer must be copied exactly from one option.
+- For multiple_choice and listening: options will be shuffled. Never refer to an option by position, letter, or number.
 - For fill_blank: question must contain ___ marking the blank.
 - For free_write: options may contain 2-4 short grading criteria.
 - For pronunciation: correct must be the exact target-language phrase to pronounce.

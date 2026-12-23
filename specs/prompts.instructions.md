@@ -194,6 +194,10 @@ The lesson type selects explanation focus and exercise mix. Generated structures
 Pydantic. Separate builders cover invalid-exercise replacement, missing lesson/exercise native
 explanations, hints, question translation, fill-blank grading, free-write grading, and pronunciation grading.
 
+Lesson generation and regeneration prompts require plain answer text for `multiple_choice` and
+`listening` options and forbid references to option positions or labels. The backend shuffles
+these options as described in `study-plan.instructions.md` (Exercise evaluation).
+
 Listening lessons request actual `listening` exercises, with a self-contained `listening_text` suited
 to single-voice synthesis and multiple-choice questions answerable from that source. The source belongs
 to the exercise rather than the explanation. Prompts forbid exposing it in pre-answer support or

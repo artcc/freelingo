@@ -1,5 +1,6 @@
 import json
 import re
+from random import shuffle
 from typing import Any
 
 from app.data.curriculum import get_curriculum
@@ -150,6 +151,12 @@ def get_valid_grammar_slugs(target_language: str = "en-GB") -> set[str]:
     return {slug for units in curriculum.values() for unit in units for slug in unit.grammar_points}
 
 
+def _shuffle_answer_options(exercise: ExerciseContent) -> None:
+    """Shuffle once before the lesson JSON and exercise row are built from the same options."""
+    if exercise.type in {"multiple_choice", "listening"} and exercise.options:
+        shuffle(exercise.options)
+
+
 async def generate_lesson(
     cefr_level: str,
     lesson_type: str,
@@ -199,6 +206,7 @@ async def generate_lesson(
     # If the LLM put the instruction in question and the actual sentence in explanation,
     # swap them so the user always sees the gapped sentence in the UI.
     for ex in lesson.exercises:
+        _shuffle_answer_options(ex)
         if ex.type == "fill_blank" and "___" not in ex.question:
             if ex.explanation and "___" in ex.explanation:
                 ex.question, ex.explanation = ex.explanation, ex.question
@@ -249,6 +257,7 @@ async def regenerate_exercise(
     )
     if exercise.type != exercise_type:
         raise ValueError("Regenerated exercise type does not match original type")
+    _shuffle_answer_options(exercise)
     if exercise.type == "fill_blank" and "___" not in exercise.question:
         if exercise.explanation and "___" in exercise.explanation:
             exercise.question, exercise.explanation = (

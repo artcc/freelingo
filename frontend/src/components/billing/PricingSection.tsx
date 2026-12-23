@@ -62,7 +62,7 @@ export default function PricingSection({
 
   if (hasSession && !lookup) {
     return (
-      <section className="mx-auto flex min-h-80 w-full max-w-5xl items-center justify-center px-6 pb-24">
+      <section className="mx-auto flex min-h-80 w-full max-w-6xl items-center justify-center px-6 pb-24">
         <PageLoading fullScreen={false} />
       </section>
     )
@@ -72,7 +72,7 @@ export default function PricingSection({
 
   if (hasSession && paymentRecovery && !portal.canChoosePlan) {
     return (
-      <section className="mx-auto w-full max-w-5xl px-6 pb-24">
+      <section className="mx-auto w-full max-w-6xl px-6 pb-24">
         <div className="border-fl-border bg-fl-surface mx-auto max-w-2xl space-y-3 border p-6 font-sans">
           <h2 className="text-fl-fg text-xl font-bold tracking-tight">
             {tBilling('pastDueTitle')}
@@ -240,7 +240,7 @@ export default function PricingSection({
   ]
 
   return (
-    <section className="mx-auto w-full max-w-5xl px-6 pb-24">
+    <section className="mx-auto w-full max-w-6xl px-6 pb-24">
       <div className="mb-10 text-center">
         <h2 className="text-fl-fg mb-2 font-sans text-xl font-bold tracking-tight">
           {tBilling('pricingTitle')}

@@ -438,6 +438,12 @@ html[data-theme='light'] {
   transform: translateY(0);
 }
 
+@keyframes voice-wave {
+  50% {
+    transform: scaleY(0.35);
+  }
+}
+
 /* ── Language bubbles floating animation ── */
 @keyframes float {
   0%,

@@ -111,7 +111,15 @@ async def _request(
             )
             response.raise_for_status()
             return RevenueCatCustomerInfo.model_validate(response.json())
-    except httpx.HTTPError, TimeoutError, ValueError:
+    except (httpx.HTTPError, TimeoutError, ValueError) as exc:
+        logger.warning(
+            "revenuecat.request_failed",
+            operation="stripe_import" if import_body is not None else "customer_info",
+            error=type(exc).__name__,
+            http_status=(
+                exc.response.status_code if isinstance(exc, httpx.HTTPStatusError) else None
+            ),
+        )
         raise RevenueCatError("RevenueCat request failed or returned invalid data") from None
 
 
@@ -162,7 +170,17 @@ def event_user_ids(event: RevenueCatEvent) -> list[int]:
             and str(int(value)) == value
         }
     )
-    return [user_id for user_id in user_ids if _accepts_event(user_id, event)]
+    accepted = [user_id for user_id in user_ids if _accepts_event(user_id, event)]
+    if len(accepted) < len(user_ids):
+        environment = event.environment
+        logger.info(
+            "revenuecat.webhook_filtered",
+            reason="environment_or_store_mismatch",
+            environment=environment if environment in {None, "SANDBOX", "PRODUCTION"} else "other",
+            accepted=len(accepted),
+            skipped=len(user_ids) - len(accepted),
+        )
+    return accepted
 
 
 def _access_state(info: RevenueCatCustomerInfo, user_id: int) -> tuple[str, datetime | None, bool]:
@@ -173,21 +191,34 @@ def _access_state(info: RevenueCatCustomerInfo, user_id: int) -> tuple[str, date
 
     subscription = subscriber.subscriptions.get(entitlement.product_identifier)
     sandbox = settings.REVENUECAT_ENVIRONMENT == "SANDBOX"
-    if _uses_apple_sandbox(user_id):
+    apple_sandbox = _uses_apple_sandbox(user_id)
+    if apple_sandbox:
         environment_matches = _is_apple_sandbox_subscription(subscription)
     elif subscription is not None:
         environment_matches = subscription.is_sandbox == sandbox
     else:
         purchases = subscriber.non_subscriptions.get(entitlement.product_identifier, [])
         environment_matches = any(purchase.is_sandbox == sandbox for purchase in purchases)
-    # V1 can aggregate sandbox and production purchases on one customer. Never let
-    # a mismatched snapshot grant or revoke access in this deployment.
-    if not environment_matches:
-        raise RevenueCatError("Entitlement has no purchase in the configured environment")
 
     ends_at = entitlement.expires_date
     if ends_at is not None and entitlement.grace_period_expires_date is not None:
         ends_at = max(ends_at, entitlement.grace_period_expires_date)
+
+    # V1 can aggregate sandbox and production purchases on one customer. Never let
+    # a mismatched snapshot grant or revoke access in this deployment.
+    if not environment_matches:
+        store = subscription.store if subscription else None
+        if store not in {None, "app_store", "stripe", "play_store", "test_store"}:
+            store = "other"
+        logger.warning(
+            "revenuecat.entitlement_mismatch",
+            expected="APPLE_SANDBOX" if apple_sandbox else settings.REVENUECAT_ENVIRONMENT,
+            subscription_sandbox=subscription.is_sandbox if subscription else None,
+            store=store,
+            expired=ends_at is not None and ends_at <= datetime.now(UTC),
+        )
+        raise RevenueCatError("Entitlement has no purchase in the configured environment")
+
     if ends_at is not None:
         ends_at = ends_at.astimezone(UTC).replace(tzinfo=None)
 
@@ -229,9 +260,18 @@ async def sync_user(db: AsyncSession, user_id: int, *, import_stripe: bool = Fal
     except OverflowError, OSError, ValueError:
         raise RevenueCatError("RevenueCat returned an invalid snapshot timestamp") from None
     if user.revenuecat_synced_at is not None and synced_at < user.revenuecat_synced_at:
+        logger.warning("revenuecat.snapshot_skipped", reason="older_than_last_sync")
         return user
 
     status, ends_at, canceling = _access_state(info, user.id)
+    apple_sandbox = _uses_apple_sandbox(user.id)
+    if status != user.subscription_status or apple_sandbox:
+        logger.info(
+            "revenuecat.snapshot_evaluated",
+            apple_sandbox=apple_sandbox,
+            status=status,
+            cancel_at_period_end=canceling,
+        )
     was_active = user.subscription_status in ("active", "trialing")
     user.subscription_status = status
     user.subscription_ends_at = ends_at
