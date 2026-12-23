@@ -2323,11 +2323,11 @@
   },
   "whatsNew": {
     "title": "更新內容",
-    "version": "v1.14.75",
+    "version": "v1.14.80",
     "cta": "知道了",
     "entry1": {
-      "label": "FreeLingo 支援更多語言",
-      "desc": "現在可以分別設定介面語言和母語，兩項設定都支援日語、捷克語、繁體中文、韓語與簡體中文。"
+      "label": "Lingu 在 iPhone 和 iPad 上推出了！",
+      "desc": "現在你可以在 iPhone 和 iPad 上使用 FreeLingo 了。無論身在何處，你都可以繼續上課、練習對話、複習單字。FreeLingo Cloud 會同步你所有的學習進度。請在 App Store 搜尋 <bold>Lingu by FreeLingo</bold>，或到我們的網站首頁下載 App。"
     },
     "entry2": {
       "label": "服務條款與隱私權政策",

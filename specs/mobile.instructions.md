@@ -1,12 +1,24 @@
 ---
-description: "FreeLingo web integration with native apps: localized legal documents and Apple Associated Domains."
-applyTo: "frontend/src/app/app/legal/**, frontend/src/app/.well-known/apple-app-site-association/**, frontend/src/middleware.ts, frontend/src/i18n/catalog.ts, messages/*.json, backend/app/services/email_service.py"
+description: "FreeLingo web integration with native apps: Smart App Banner, localized legal documents and Apple Associated Domains."
+applyTo: "frontend/src/app/app/legal/**, frontend/src/app/.well-known/apple-app-site-association/**, frontend/src/lib/seo.ts, frontend/src/middleware.ts, frontend/src/i18n/catalog.ts, messages/*.json, backend/app/services/email_service.py"
 ---
 
 # Mobile app integration
 
 This specification owns the web behavior specific to native clients. The apps own their
 navigation and presentation. `platform.instructions.md` owns authentication and account rules.
+
+## Smart App Banner
+
+The iOS app supports FreeLingo Cloud only. On the [eligible pages](seo.instructions.md#metadata-and-canonical-urls),
+the server includes the [Smart App Banner](https://developer.apple.com/documentation/webkit/promoting-apps-with-smart-app-banners)
+only when the request `Host` matches `freelingo.app` or `freelingo.app:443` case-insensitively.
+The reverse proxy must preserve the public host. A missing or different host disables the banner;
+`X-Forwarded-Host` cannot enable it.
+
+The banner uses App Store ID `6848109210` and the fixed `app-argument` `https://freelingo.app/dashboard`.
+Never forward the current URL, query parameters or session data. Safari controls presentation and
+dismissal. The [landing's App Store badge](public-site.instructions.md#apps) remains independent.
 
 ## Legal documents
 

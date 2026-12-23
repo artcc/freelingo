@@ -2323,11 +2323,11 @@
   },
   "whatsNew": {
     "title": "Yenilikler",
-    "version": "v1.14.75",
+    "version": "v1.14.80",
     "cta": "Anladım",
     "entry1": {
-      "label": "FreeLingo için daha fazla dil seçeneği",
-      "desc": "Artık Basitleştirilmiş Çinceyi, Çekçeyi, Geleneksel Çinceyi, Japoncayı veya Koreceyi arayüz diliniz, ana diliniz veya her ikisi olarak seçebilirsiniz."
+      "label": "Lingu artık iPhone ve iPad’de!",
+      "desc": "Artık FreeLingo’yu iPhone ve iPad’inizde kullanabilirsiniz. Nerede olursanız olun derslerinize devam edin, konuşma pratiği yapın ve öğrendiğiniz kelimeleri tekrarlayın. FreeLingo Cloud tüm ilerlemenizi cihazlarınız arasında eşitler. App Store’da <bold>Lingu by FreeLingo</bold> adını aratın veya uygulamayı web sitemizin ana sayfasından indirin."
     },
     "entry2": {
       "label": "Hizmet koşulları ve gizlilik",

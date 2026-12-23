@@ -23,7 +23,12 @@ import { LanguageBubbles } from '@/components/LanguageBubbles'
 import { TargetLanguageText } from '@/components/TargetLanguageText'
 import { LandingReviewsCarousel } from '@/components/reviews/LandingReviewsCarousel'
 import type { ReviewPublic, ReviewPublicSummary } from '@/types/api'
-import { createPublicMetadata, SITE_URL } from '@/lib/seo'
+import {
+  APP_STORE_ID,
+  createPublicMetadata,
+  getSmartAppBannerMetadata,
+  SITE_URL,
+} from '@/lib/seo'
 import { SUPPORTED_TARGET_LANGUAGES } from '@/lib/target-languages'
 
 const footerLinkClassName =
@@ -31,12 +36,15 @@ const footerLinkClassName =
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('landing')
-  return createPublicMetadata({
-    path: '/',
-    title: t('seoTitle'),
-    description: t('seoDescription'),
-    locale: await getLocale(),
-  })
+  return {
+    ...createPublicMetadata({
+      path: '/',
+      title: t('seoTitle'),
+      description: t('seoDescription'),
+      locale: await getLocale(),
+    }),
+    ...(await getSmartAppBannerMetadata()),
+  }
 }
 
 const jsonLd = {
@@ -402,7 +410,7 @@ export default async function Home() {
           className="mx-auto w-full max-w-6xl scroll-mt-20 px-6 pb-20"
         >
           <div className="border-fl-border bg-fl-surface grid items-center justify-items-center gap-8 border px-6 py-8 text-center md:grid-cols-[1.15fr_1fr] md:p-8 md:text-left lg:gap-12 lg:p-10">
-            <div className="min-w-0 max-w-xl">
+            <div className="max-w-xl min-w-0">
               <span className="text-fl-label text-fl-accent font-code inline-flex items-center gap-2 tracking-widest uppercase">
                 <Smartphone className="size-4" aria-hidden="true" />
                 {t('navApps')}
@@ -423,7 +431,7 @@ export default async function Home() {
                 {t('apps.compatibility')}
               </p>
               <a
-                href="https://apps.apple.com/us/app/id6848109210"
+                href={`https://apps.apple.com/us/app/id${APP_STORE_ID}`}
                 aria-describedby="apps-compatibility"
                 className="focus-visible:outline-fl-accent mt-6 inline-block max-w-full rounded-xl align-top focus-visible:outline-2 focus-visible:outline-offset-4"
               >
@@ -569,10 +577,7 @@ export default async function Home() {
               >
                 {t('privacy')}
               </Link>
-              <Link
-                href="/terms?from=landing"
-                className={footerLinkClassName}
-              >
+              <Link href="/terms?from=landing" className={footerLinkClassName}>
                 {t('terms')}
               </Link>
             </div>

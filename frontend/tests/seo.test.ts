@@ -1,11 +1,17 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { dirname, join } from 'node:path'
-import { describe, expect, it, vi } from 'vitest'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SUPPORTED_LOCALES } from '@/lib/locales'
 
-const { state } = vi.hoisted(() => ({ state: { locale: 'en' } }))
+const { state } = vi.hoisted(() => ({
+  state: { locale: 'en', headers: new Headers() },
+}))
 const testDirectory = dirname(fileURLToPath(import.meta.url))
+
+vi.mock('next/headers', () => ({
+  headers: async () => state.headers,
+}))
 
 vi.mock('next-intl/server', () => ({
   getLocale: async () => state.locale,
@@ -38,6 +44,7 @@ vi.mock('next/font/google', () => ({
 
 import { metadata as rootMetadata } from '@/app/layout'
 import { generateMetadata as homeMetadata } from '@/app/page'
+import { generateMetadata as dashboardMetadata } from '@/app/(app)/dashboard/layout'
 import { generateMetadata as privacyMetadata } from '@/app/(legal)/privacy/layout'
 import { generateMetadata as termsMetadata } from '@/app/(legal)/terms/layout'
 import { generateMetadata as loginMetadata } from '@/app/(auth)/login/layout'
@@ -56,6 +63,44 @@ const expectedOpenGraphLocales: Record<string, string> = {
   'zh-Hans': 'zh_CN',
   'zh-Hant': 'zh_TW',
 }
+
+describe('Smart App Banner', () => {
+  beforeEach(() => {
+    state.headers = new Headers()
+  })
+
+  it.each(['freelingo.app', 'FREELINGO.APP:443'])(
+    'promotes the app on the landing and dashboard at %s',
+    async (host) => {
+      state.headers.set('host', host)
+      const banner = {
+        appId: '6848109210',
+        appArgument: 'https://freelingo.app/dashboard',
+      }
+      expect((await homeMetadata()).itunes).toEqual(banner)
+      expect(await dashboardMetadata()).toEqual({ itunes: banner })
+      expect(rootMetadata.itunes).toBeUndefined()
+      expect((await privacyMetadata()).itunes).toBeUndefined()
+      expect((await termsMetadata()).itunes).toBeUndefined()
+      expect((await loginMetadata()).itunes).toBeUndefined()
+    }
+  )
+
+  it.each([
+    'localhost:3000',
+    'freelingo.homelab.arturocarreterocalvo.com',
+    'learn.example.org',
+    'www.freelingo.app',
+    'freelingo.app.example.org',
+    'freelingo.app:8443',
+    null,
+  ])('ignores a forwarded Cloud host for Host %s', async (host) => {
+    if (host) state.headers.set('host', host)
+    state.headers.set('x-forwarded-host', 'freelingo.app')
+    expect((await homeMetadata()).itunes).toBeUndefined()
+    expect((await dashboardMetadata()).itunes).toBeUndefined()
+  })
+})
 
 describe('public SEO contract', () => {
   it.each(SUPPORTED_LOCALES)(

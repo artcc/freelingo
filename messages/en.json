@@ -2323,11 +2323,11 @@
   },
   "whatsNew": {
     "title": "What's New",
-    "version": "v1.14.75",
+    "version": "v1.14.80",
     "cta": "Got it",
     "entry1": {
-      "label": "More languages for using FreeLingo",
-      "desc": "You can now choose Czech, Japanese, Korean, Simplified Chinese, or Traditional Chinese as your interface language, your native language, or both."
+      "label": "Lingu is here for iPhone and iPad!",
+      "desc": "You can now use FreeLingo on your iPhone and iPad. Pick up where you left off in your lessons, practice conversations and review vocabulary wherever you are. FreeLingo Cloud keeps all your progress in sync. Search for <bold>Lingu by FreeLingo</bold> on the App Store or download the app from our homepage."
     },
     "entry2": {
       "label": "Terms and privacy",

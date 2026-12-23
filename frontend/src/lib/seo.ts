@@ -1,6 +1,21 @@
 import type { Metadata } from 'next'
+import { headers } from 'next/headers'
 
 export const SITE_URL = 'https://freelingo.app'
+export const APP_STORE_ID = '6848109210'
+
+export async function getSmartAppBannerMetadata(): Promise<Metadata> {
+  const host = (await headers()).get('host')?.toLowerCase()
+  const cloudHost = new URL(SITE_URL).hostname
+  if (host !== cloudHost && host !== `${cloudHost}:443`) return {}
+
+  return {
+    itunes: {
+      appId: APP_STORE_ID,
+      appArgument: `${SITE_URL}/dashboard`,
+    },
+  }
+}
 
 // Only canonical, public content belongs here. Account and app pages inherit noindex.
 export const INDEXABLE_PATHS = ['/', '/privacy', '/terms'] as const

@@ -7,7 +7,7 @@ export function LandingDevices() {
   return (
     <div
       aria-hidden="true"
-      className="relative isolate @container mx-auto aspect-[3/2] w-full max-w-[408px] select-none"
+      className="@container relative isolate mx-auto aspect-[3/2] w-full max-w-[408px] select-none"
     >
       <div className="bg-fl-bg ring-fl-accent/50 absolute top-[6%] left-[3%] flex aspect-[4/3] w-[78%] -rotate-4 items-center justify-center overflow-hidden rounded-[5cqw] border-[2cqw] border-black shadow-xl ring-1">
         <div className="bg-fl-accent/10 ring-fl-accent/20 relative aspect-square h-[82%] -translate-x-[6%] rounded-full ring-1">

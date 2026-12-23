@@ -2323,11 +2323,11 @@
   },
   "whatsNew": {
     "title": "Novosti",
-    "version": "v1.14.75",
+    "version": "v1.14.80",
     "cta": "Razumijem",
     "entry1": {
-      "label": "Više jezika za korištenje aplikacije FreeLingo",
-      "desc": "Češki, japanski, korejski, pojednostavljeni kineski i tradicionalni kineski sada su dostupni i za jezik sučelja i za materinski jezik."
+      "label": "Lingu je stigao na iPhone i iPad!",
+      "desc": "FreeLingo sada možeš koristiti na iPhoneu i iPadu. Nastavi s lekcijama, vježbaj razgovor i ponavljaj riječi gdje god se nalaziš. FreeLingo Cloud sinkronizira tvoj napredak na svim uređajima. Potraži <bold>Lingu by FreeLingo</bold> u App Storeu ili preuzmi aplikaciju s naslovnice naše web-stranice."
     },
     "entry2": {
       "label": "Uvjeti korištenja i privatnost",
