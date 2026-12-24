@@ -377,6 +377,7 @@ async def update_user(
         user.is_active = data.is_active
     if data.is_verified is not None:
         user.is_verified = data.is_verified
+    previous_subscription = (user.subscription_status, user.subscription_ends_at)
     if data.subscription_status is not None:
         old_status = user.subscription_status
         user.subscription_status = data.subscription_status
@@ -392,6 +393,8 @@ async def update_user(
             await apply_subscription_quotas(user, db, commit=False)
     elif data.subscription_ends_at is not None:
         user.subscription_ends_at = data.subscription_ends_at
+    if (user.subscription_status, user.subscription_ends_at) != previous_subscription:
+        user.subscription_provider = None
 
     if data.conversation_weekly_sessions is not None:
         user.conversation_weekly_sessions = data.conversation_weekly_sessions

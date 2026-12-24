@@ -160,7 +160,7 @@ omitting it or sending `null` leaves it unchanged. Strings and numbers are rejec
 - **POST `/login`** — Rate limit: 10/min. Returns `access_token` (JWT) and sets the refresh token in an httpOnly cookie. Lifetimes derive from backend `Settings.ACCESS_TOKEN_EXPIRE_MINUTES` and `Settings.REFRESH_TOKEN_EXPIRE_DAYS` (`backend/app/core/config.py`, with environment overrides); see `platform.instructions.md`.
 - **POST `/refresh`** — Rate limit: 60/min. Requires a valid refresh cookie, rotates it and returns a new `access_token`. Optional `Authorization: Bearer ...` and `X-Expected-User-ID` (positive PostgreSQL-range integer; invalid values return 422) restrict renewal to the client's known account. The bearer must have a valid HS256 signature and `sub`/`exp` claims; expiry is ignored only for this context comparison. Invalid bearer context returns 401. Each supplied expectation must match the account in Redis; a mismatch returns 409 `auth_context_changed` before consuming the refresh token or setting a replacement cookie. Expectations never authorize renewal without a valid cookie. Omitting both supports initial restoration with no known client identity.
 - **POST `/logout`** — Rate limit: 60/min. Deletes refresh token from Redis, clears cookie
-- **GET `/me`** — Rate limit: 60/min. Returns authenticated user profile, including subscription fields (`subscription_status`, `subscription_ends_at`, `cancel_at_period_end`, `trial_used`, `assessment_voice_trial_used`), freemium fields (`freemium_trial_ends_at`, `freemium_trial_used`), and nullable `dismissed_dashboard_banner_revision`. An optional retroactive freemium-trial write failure rolls back and reloads the persisted profile before responding; eligibility and retry behavior are defined in `subscriptions-freemium.instructions.md`.
+- **GET `/me`** — Rate limit: 60/min. Returns authenticated user profile, including subscription fields (`subscription_status`, `subscription_provider`, `subscription_ends_at`, `cancel_at_period_end`, `trial_used`, `assessment_voice_trial_used`), freemium fields (`freemium_trial_ends_at`, `freemium_trial_used`), and nullable `dismissed_dashboard_banner_revision`. An optional retroactive freemium-trial write failure rolls back and reloads the persisted profile before responding; eligibility and retry behavior are defined in `subscriptions-freemium.instructions.md`.
 - **PATCH `/me`** — Rate limit: 60/min. Updates display name, email, password, native language, target language, UI locale, bio, learning goals, and conversation settings (`conversation_max_duration` ∈ {900, 1800}, `conversation_inactivity_timeout` ∈ {60, 180, 300}, `conversation_speech_pause` ∈ {0, 1000, 2000, 3000} milliseconds, where `0` means automatic). `native_language` and `ui_locale` accept their respective canonical codes (maximum 10 characters; see [Platform](platform.instructions.md#language-roles-and-internationalization)). Registration and administrative user creation use the same native-language contract. The Chinese account codes are `zh-Hans` and `zh-Hant`; Japanese, Korean, and Czech use `ja`, `ko`, and `cs`. The study-language codes `zh-CN`, `ja-JP`, `ko-KR`, and `cs-CZ` are not account locale aliases. Unsupported account codes return HTTP 422.
 - **POST `/me/avatar`** — Rate limit: 60/min. Uploads the authenticated user's profile avatar (JPEG/PNG, max 2 MB). Validates the declared content type, image signature, and minimal image structure, stores the image on disk under `/app/avatars` using a non-predictable UUID filename, and returns the user profile with `avatar` set to a cache-busted internal reference (`/api/avatars/{uuid}.{ext}?v={ms}`). The file reference is not publicly served.
 - **GET `/me/avatar-file`** — Rate limit: 60/min. Authenticated current-user avatar retrieval endpoint. Returns only the authenticated user's own avatar file; this is the supported image retrieval path used by the frontend. Responses are marked `Cache-Control: private, no-store`; client-side avatar reuse is handled by the frontend blob cache keyed by the stored avatar reference.
@@ -271,7 +271,7 @@ flags are enabled:
   unavailable configuration or reconciliation failure returns `503`. The event receipt and changes
   to all selected accounts commit atomically.
 - **POST `/sync`** — Rate limit: 10/min. Auth: get_current_user. No body is required; the authenticated
-  account is the only synchronization target. Returns `{subscription_status, subscription_ends_at,
+  account is the only synchronization target. Returns `{subscription_status, subscription_provider, subscription_ends_at,
   cancel_at_period_end, purchase_allowed, purchase_block_reason}` with the persisted status and UTC ISO
   expiration or null. A successful response includes `purchase_allowed: true` with a null reason, or
   `false` with a [purchase block reason](subscriptions-freemium.instructions.md#purchase-eligibility).
@@ -281,11 +281,13 @@ flags are enabled:
 - **POST `/revenuecat/sync/{user_id}`** — Rate limit: 10/min. Auth: require_admin. Required JSON body:
   `{import_stripe?: boolean}`, default false. Reconciles the specified account; true first imports its
   persisted Stripe Subscription ID using the configured RevenueCat Stripe-app public key. Returns
-  `{subscription_status, subscription_ends_at, cancel_at_period_end}` without checking purchase
+  `{subscription_status, subscription_provider, subscription_ends_at, cancel_at_period_end}` without checking purchase
   eligibility, `404` for an unknown account, or `503` for failed provider operations or missing
   import configuration. Importing a caller-supplied receipt is not supported.
 
-Public profile responses retain their existing fields. `subscription_status` exposes the last
+Both sync responses and authenticated `UserResponse` profiles (GET/PATCH `/me` and avatar changes)
+include read-only `subscription_provider`: `apple`, `stripe`, or null. It is informational and may be
+null even with Premium access. `subscription_status` exposes the last
 confirmed persisted state, consistently with access checks and admin reporting. A cached expiration
 date passing does not change that status; RevenueCat revocation requires successful reconciliation.
 

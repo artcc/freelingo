@@ -2203,6 +2203,7 @@
     "statusIncomplete": "Betalning väntar",
     "statusIncompleteExpired": "Betalningen har gått ut",
     "statusNone": "Ingen prenumeration",
+    "managedBy": "Hanteras av {provider}.",
     "nextBilling": "Nästa betalning",
     "accessUntil": "Åtkomst till och med",
     "manage": "Hantera prenumeration",
@@ -2323,7 +2324,7 @@
   },
   "whatsNew": {
     "title": "Nyheter",
-    "version": "v1.14.80",
+    "version": "v1.14.85",
     "cta": "Jag förstår",
     "entry1": {
       "label": "Nu finns Lingu för iPhone och iPad!",

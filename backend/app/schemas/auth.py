@@ -5,6 +5,8 @@ import re
 from datetime import UTC, datetime
 from typing import Annotated
 
+from app.schemas.revenuecat import SubscriptionProvider
+
 PASSWORD_PATTERN = re.compile(r"^(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z\d]).{10,25}$")
 
 
@@ -178,6 +180,7 @@ class UserResponse(BaseModel):
     bio: str | None = None
     learning_goals: list[str] | None = None
     subscription_status: str = "none"
+    subscription_provider: SubscriptionProvider = None
     subscription_ends_at: datetime | None = None
     cancel_at_period_end: bool = False
     trial_used: bool = False

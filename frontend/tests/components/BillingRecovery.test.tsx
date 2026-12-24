@@ -31,7 +31,8 @@ vi.mock('@/lib/landing-subscription', () => ({
 }))
 vi.mock('next-intl', () => ({
   useLocale: () => 'es',
-  useTranslations: () => (key: string) => key,
+  useTranslations: () => (key: string, values?: { provider?: string }) =>
+    key === 'managedBy' ? `${key}:${values?.provider}` : key,
 }))
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push }),
@@ -382,10 +383,63 @@ it('restores the landing access token before requesting the portal', async () =>
   expect(window.location.assign).toHaveBeenCalledWith(url)
 })
 
+it('updates the provider alongside Premium status without changing portal navigation', async () => {
+  const { setUser } = useAuthStore.getState()
+  const active = { ...profile, subscription_status: 'active' as const }
+  setUser({
+    ...active,
+    subscription_provider: 'apple',
+    cancel_at_period_end: true,
+  })
+  render(<BillingSection />)
+  expect(screen.getByText('managedBy:Apple')).toBeInTheDocument()
+  expect(screen.getByText('statusCanceling')).toBeInTheDocument()
+  act(() => setUser({ ...active, subscription_provider: 'stripe' }))
+  expect(screen.queryByText('managedBy:Apple')).toBeNull()
+  expect(screen.getByText('managedBy:Stripe')).toBeInTheDocument()
+  act(() => setUser({ ...active, subscription_provider: null }))
+  expect(screen.queryByText(/managedBy/)).toBeNull()
+  act(() =>
+    setUser({
+      ...profile,
+      subscription_status: 'trialing',
+      subscription_provider: 'apple',
+    })
+  )
+  expect(screen.getByText('managedBy:Apple')).toBeInTheDocument()
+  expect(apiFetch).not.toHaveBeenCalled()
+  const url = 'https://billing.stripe.com/session/test'
+  apiFetch.mockResolvedValueOnce(json({ url }))
+  fireEvent.click(screen.getByRole('button', { name: 'manage' }))
+  await waitFor(() => expect(window.location.assign).toHaveBeenCalledWith(url))
+  expect(apiFetch).toHaveBeenCalledTimes(1)
+  expect(apiFetch).toHaveBeenCalledWith(
+    '/api/billing/portal',
+    expect.objectContaining({ method: 'POST' })
+  )
+})
+
+it('hides the provider for a no-card trial and after expiration', () => {
+  useConfigStore.setState({ freemiumTrialEnabled: true })
+  const { setUser } = useAuthStore.getState()
+  const user = { ...profile, subscription_provider: 'stripe' as const }
+  setUser({
+    ...user,
+    freemium_trial_ends_at: new Date(Date.now() + 86400000).toISOString(),
+  })
+  render(<BillingSection />)
+  expect(screen.getByText('noCardTrialStatus')).toBeInTheDocument()
+  expect(screen.queryByText(/managedBy/)).toBeNull()
+  act(() => setUser({ ...user, subscription_status: 'canceled' }))
+  expect(screen.getByText('statusCanceled')).toBeInTheDocument()
+  expect(screen.queryByText(/managedBy/)).toBeNull()
+})
+
 it('keeps management for active accounts without a portal in Settings', async () => {
   useAuthStore.getState().setUser({ ...profile, subscription_status: 'active' })
   apiFetch.mockResolvedValueOnce(json(missingSubscription, 400))
   render(<BillingSection />)
+  expect(screen.queryByText(/managedBy/)).toBeNull()
   fireEvent.click(screen.getByRole('button', { name: 'manage' }))
   expect(await screen.findByRole('alert')).toHaveTextContent('portalError')
   expect(screen.getByRole('button', { name: 'manage' })).toBeEnabled()

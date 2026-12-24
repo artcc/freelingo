@@ -77,6 +77,7 @@ class User(Base):
         default="none",
         # Values: "none" plus Stripe Subscription.status values used by Checkout.
     )
+    subscription_provider: Mapped[str | None] = mapped_column(String(20), nullable=True)
     subscription_ends_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     cancel_at_period_end: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     revenuecat_synced_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)

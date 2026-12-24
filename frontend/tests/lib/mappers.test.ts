@@ -19,6 +19,7 @@ describe('mapUser', () => {
     bio: 'Hello',
     learning_goals: ['travel', 'work'],
     subscription_status: 'active' as const,
+    subscription_provider: 'apple' as const,
     subscription_ends_at: '2025-12-31',
     trial_used: true,
     assessment_voice_trial_used: false,
@@ -47,6 +48,7 @@ describe('mapUser', () => {
       bio: 'Hello',
       learning_goals: ['travel', 'work'],
       subscription_status: 'active',
+      subscription_provider: 'apple',
       subscription_ends_at: '2025-12-31',
       trial_used: true,
       assessment_voice_trial_used: false,
@@ -124,6 +126,23 @@ describe('mapUser', () => {
     expect(user.freemium_trial_ends_at).toBeNull()
     expect(user.freemium_trial_used).toBe(false)
     expect(user.dismissed_dashboard_banner_revision).toBeNull()
+  })
+
+  it('only preserves a provider omitted from a partial response for the same account', () => {
+    const current = mapUser(rawFull)
+    expect(mapUser({ id: 1 }, current).subscription_provider).toBe('apple')
+    expect(mapUser({ id: 2 }, current).subscription_provider).toBeNull()
+    expect(mapUser({ id: 1 }).subscription_provider).toBeNull()
+    for (const value of [null, 'unknown', 'app_store']) {
+      expect(
+        mapUser({ id: 1, subscription_provider: value }, current)
+          .subscription_provider
+      ).toBeNull()
+    }
+    expect(
+      mapUser({ id: 1, subscription_provider: 'stripe' }, current)
+        .subscription_provider
+    ).toBe('stripe')
   })
 
   it('only carries confirmed marketing preferences across responses for the same account', () => {

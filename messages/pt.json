@@ -2203,6 +2203,7 @@
     "statusIncomplete": "Pagamento pendente",
     "statusIncompleteExpired": "Pagamento expirado",
     "statusNone": "Sem subscrição",
+    "managedBy": "Gestão da subscrição: {provider}",
     "nextBilling": "Próxima fatura",
     "accessUntil": "Acesso até",
     "manage": "Gerir subscrição",
@@ -2323,7 +2324,7 @@
   },
   "whatsNew": {
     "title": "Novidades",
-    "version": "v1.14.80",
+    "version": "v1.14.85",
     "cta": "Entendido",
     "entry1": {
       "label": "O Lingu chegou ao iPhone e ao iPad!",

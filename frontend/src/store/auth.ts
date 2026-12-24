@@ -32,6 +32,7 @@ export interface User {
   bio?: string | null
   learning_goals?: string[] | null
   subscription_status?: SubscriptionStatus
+  subscription_provider?: 'apple' | 'stripe' | null
   subscription_ends_at?: string | null
   cancel_at_period_end?: boolean
   trial_used?: boolean

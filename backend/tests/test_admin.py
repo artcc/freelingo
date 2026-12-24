@@ -232,6 +232,32 @@ async def test_activation_applies_defaults_before_explicit_quota_overrides(
         assert getattr(user, field) == value
 
 
+@pytest.mark.parametrize(
+    "changes,expected_provider",
+    [
+        ({"subscription_status": "none"}, None),
+        ({"subscription_status": "trialing"}, None),
+        ({"subscription_ends_at": "2030-01-01T00:00:00Z"}, None),
+        ({"subscription_status": "active", "subscription_ends_at": "2030-01-01T00:00:00Z"}, None),
+        ({"subscription_status": "active"}, "apple"),
+        ({"monthly_tokens_limit": 123}, "apple"),
+    ],
+)
+async def test_manual_subscription_changes_invalidate_provider(
+    client, admin_user, test_user, db_session, changes, expected_provider
+):
+    user, _ = test_user
+    user.subscription_status = "active"
+    user.subscription_provider = "apple"
+    await db_session.commit()
+    response = await client.patch(
+        f"/api/admin/users/{user.id}", headers=admin_user[1], json=changes
+    )
+    assert response.status_code == 200
+    await db_session.refresh(user)
+    assert user.subscription_provider == expected_provider
+
+
 async def test_updating_an_existing_premium_status_preserves_custom_quotas(
     client, admin_user, test_user, db_session
 ):

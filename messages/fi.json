@@ -2203,6 +2203,7 @@
     "statusIncomplete": "Maksu odottaa",
     "statusIncompleteExpired": "Maksu vanhentunut",
     "statusNone": "Ei tilausta",
+    "managedBy": "Tilausta hallinnoi {provider}.",
     "nextBilling": "Seuraava laskutus",
     "accessUntil": "Käyttöoikeus päättyy",
     "manage": "Hallitse tilausta",
@@ -2323,7 +2324,7 @@
   },
   "whatsNew": {
     "title": "Uutta",
-    "version": "v1.14.80",
+    "version": "v1.14.85",
     "cta": "Selvä",
     "entry1": {
       "label": "Lingu on nyt saatavilla iPhonelle ja iPadille!",

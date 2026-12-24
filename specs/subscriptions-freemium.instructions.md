@@ -32,6 +32,7 @@ Subscription fields are global user settings:
 
 - `stripe_customer_id` and `stripe_subscription_id`;
 - `subscription_status`;
+- `subscription_provider` (`apple`, `stripe`, or null), for display only;
 - `subscription_ends_at`;
 - `cancel_at_period_end`;
 - `revenuecat_synced_at`, nullable until the first verified RevenueCat synchronization;
@@ -51,6 +52,12 @@ failures neither revoke confirmed Premium nor grant it to an unsubscribed accoun
 public profiles, and admin reporting use the same persisted status. A null expiration in a verified
 RevenueCat entitlement represents lifetime access.
 Administrators do not bypass subscription policy, although they do bypass maintenance mode.
+
+The provider describes the recurring subscription associated with the last confirmed Premium
+snapshot. A valid reconciliation updates it even when the status stays `active`. It can be null
+for an existing subscriber until the next successful reconciliation. Provider information never
+affects access, quotas, purchase eligibility, account deletion, or the choice of management portal.
+Stripe identifiers can outlive a subscription and do not establish its provider.
 
 ## Configuration
 
@@ -196,7 +203,9 @@ Handled events:
 
 The state mutations below apply in Stripe-only mode. With RevenueCat enabled, Stripe notifications
 only retain billing identifiers and the verified Stripe trial-used flag; they never overwrite shared
-subscription status, expiration, cancellation state, or activation quotas. Both synchronization paths
+subscription status, provider, expiration, cancellation state, or activation quotas. In Stripe-only
+mode a verified `active` or `trialing` Subscription sets `stripe`; other recognized states clear
+the provider. A missing or unrecognized Stripe status preserves it. Both synchronization paths
 lock the user row before modifying billing data.
 
 - `checkout.session.completed`: finds the user by Customer or metadata and retrieves the current
@@ -297,6 +306,13 @@ The configured entitlement determines the shared snapshot:
   snapshots fail without overwriting local access;
 - a snapshot older than `revenuecat_synced_at` cannot overwrite a newer one.
 
+For a current, time-limited entitlement, the provider comes from
+`subscriber.subscriptions[entitlement.product_identifier].store` in the verified customer response:
+`app_store` maps to `apple` and `stripe` to `stripe`. Trials, grace periods and scheduled
+cancellation retain the provider while the subscription remains current. Absent or expired
+entitlements, lifetime access, non-subscription purchases and missing or unknown stores yield null.
+Failed or rejected snapshots preserve the previous provider, including Apple Sandbox store mismatches.
+
 An expired entitlement with `billing_issues_detected_at` does not establish that the store subscription
 is recoverable. The UI offers subscription plans for the canceled state; Checkout verifies live Stripe
 billing state and routes recoverable subscriptions to the portal instead of creating duplicate charges.
@@ -314,7 +330,7 @@ for reconciliation or `{import_stripe: true}` to first submit the user's persist
 ID to RevenueCat's receipt-import API. It cannot import a caller-supplied subscription ID. An import
 requires the RevenueCat Stripe-app public key. Provider-side imports cannot be undone by a local
 database rollback; retrying the same receipt is safe. Both endpoints return the persisted status,
-expiration, and scheduled-cancellation flag and are limited to `10/minute`.
+provider, expiration, and scheduled-cancellation flag and are limited to `10/minute`.
 
 These endpoints recover missed notifications and support explicit post-purchase reconciliation. There
 is no periodic reconciliation job or RevenueCat SDK in the web frontend. Ordinary protected requests
@@ -566,8 +582,9 @@ Administrative APIs expose subscription fields and accept subscription filtering
 status overrides. Moving a user from non-premium to `active` or `trialing` applies default quotas;
 explicit conversation/token quotas in the same update are applied after those defaults, including
 zero-valued overrides. The update reloads and locks the user row and commits status, defaults, and
-explicit overrides together. Setting `none` clears the end date. Overrides update local access only
-and do not modify Stripe.
+explicit overrides together. Setting `none` clears the end date. A manual change to the status
+or end date clears the provider until the next verified reconciliation. Overrides update local
+access only and do not modify Stripe.
 In RevenueCat mode they do not modify RevenueCat either and can be replaced by the next reconciliation;
 durable provider-managed grants must be configured in RevenueCat. Quota overrides are retained across
 ordinary renewals and duplicate notifications.
@@ -668,6 +685,11 @@ redirects to `/settings/studies#usage`, where account-wide usage is available re
 configuration. Before its quick actions, the signed-in dashboard
 renders the same subscription card as Settings when Stripe is enabled and the account is not
 subscribed. Active and trialing subscribers can manage billing in Settings.
+
+Settings shows a localized provider label alongside the subscription status only for `active`
+or `trialing` accounts with a confirmed Apple or Stripe subscription. A no-card trial alone never
+shows it. An explicit null or unknown provider clears the label; a partial profile that omits
+the field can preserve it only for the same account.
 
 Plan and subscription explains Premium's voice, chat, comprehension, lesson, game, and multi-language
 benefits. An active no-card trial shows its localized expiration date and
