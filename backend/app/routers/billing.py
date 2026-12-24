@@ -371,9 +371,13 @@ async def _apply_stripe_snapshot(db: AsyncSession, user: User, subscription: obj
         return
     was_active = is_subscribed(user, True)
     user.revenuecat_synced_at = None
+    stripe_status = _sget(subscription, "status")
     user.subscription_status = _normalize_subscription_status(
-        _sget(subscription, "status"), user.subscription_status
+        stripe_status, user.subscription_status
     )
+    # A fallback to the previous status does not confirm a Stripe subscription.
+    if isinstance(stripe_status, str) and stripe_status in STRIPE_SUBSCRIPTION_STATUSES:
+        user.subscription_provider = "stripe" if stripe_status in ("active", "trialing") else None
     cancel_at = _sget(subscription, "cancel_at")
     user.cancel_at_period_end = user.subscription_status != "canceled" and (
         bool(_sget(subscription, "cancel_at_period_end", False)) or cancel_at not in (None, 0)

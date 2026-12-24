@@ -2203,6 +2203,7 @@
     "statusIncomplete": "Ödeme bekleniyor",
     "statusIncompleteExpired": "Ödemenin süresi doldu",
     "statusNone": "Abonelik yok",
+    "managedBy": "Aboneliği yöneten: {provider}",
     "nextBilling": "Sonraki fatura",
     "accessUntil": "Erişim bitiş tarihi",
     "manage": "Aboneliği yönet",
@@ -2323,7 +2324,7 @@
   },
   "whatsNew": {
     "title": "Yenilikler",
-    "version": "v1.14.80",
+    "version": "v1.14.85",
     "cta": "Anladım",
     "entry1": {
       "label": "Lingu artık iPhone ve iPad’de!",

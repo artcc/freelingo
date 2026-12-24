@@ -192,6 +192,19 @@ describe.each(SUPPORTED_LOCALES)(
       }
     })
 
+    it('identifies each subscription provider in the localized message', async () => {
+      const messages = (await import(`../../../messages/${locale}.json`))
+        .default
+      const t = createTranslator({ locale, messages })
+      for (const provider of ['Apple', 'Stripe']) {
+        const text = t('billing.managedBy', { provider })
+        expect(text).toContain(provider)
+        expect(text).not.toMatch(/[{}]/)
+        if (locale !== 'en')
+          expect(text).not.toBe(english('billing.managedBy', { provider }))
+      }
+    })
+
     it('renders configured trial lengths and plural branches', async () => {
       const messages = (await import(`../../../messages/${locale}.json`))
         .default

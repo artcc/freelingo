@@ -2203,6 +2203,7 @@
     "statusIncomplete": "Payment pending",
     "statusIncompleteExpired": "Payment expired",
     "statusNone": "No subscription",
+    "managedBy": "Managed by {provider}.",
     "nextBilling": "Next billing",
     "accessUntil": "Access until",
     "manage": "Manage subscription",
@@ -2323,7 +2324,7 @@
   },
   "whatsNew": {
     "title": "What's New",
-    "version": "v1.14.80",
+    "version": "v1.14.85",
     "cta": "Got it",
     "entry1": {
       "label": "Lingu is here for iPhone and iPad!",

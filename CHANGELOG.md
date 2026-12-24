@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.85] - 2026-12-24
+
+### Added
+
+- Settings shows whether Apple or Stripe manages the current Premium subscription when confirmed. Profile and billing sync responses expose the nullable `subscription_provider` field (migration `0067`).
+
 ## [1.14.80] - 2026-12-23
 
 ### Added
