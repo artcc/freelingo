@@ -333,7 +333,9 @@ when they belong to a larger billing transaction.
 normalizes the configured Premium entitlement into the shared subscription fields. The canonical
 App User ID is the string form of the FreeLingo account ID. User-row locks serialize snapshot writes;
 provider request timestamps reject older snapshots. Explicit Stripe imports use only the persisted
-Subscription ID. The service also resolves the provider's HTTPS subscription-management URL without
+Subscription ID. The service derives the display provider from the same verified customer response
+using the [entitlement reconciliation rules](subscriptions-freemium.instructions.md#entitlement-reconciliation).
+It also resolves the provider's HTTPS subscription-management URL without
 persisting a per-store authorization model. Credentials, environment isolation, retries, and the
 activation workflow are owned by `subscriptions-freemium.instructions.md`.
 The same service publishes current customer profile attributes under a user-row lock for explicit

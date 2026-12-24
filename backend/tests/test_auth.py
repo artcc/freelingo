@@ -355,6 +355,18 @@ async def test_get_me_authenticated(client, test_user):
     data = response.json()
     assert data["username"] == "testuser"
     assert data["role"] == "user"
+    assert data["subscription_provider"] is None
+
+
+async def test_unknown_subscription_provider_keeps_profile_available(client, db_session, test_user):
+    user, headers = test_user
+    user.subscription_status = "active"
+    user.subscription_provider = "unknown"
+    await db_session.commit()
+    response = await client.get("/api/auth/me", headers=headers)
+    assert response.status_code == 200
+    assert response.json()["subscription_status"] == "active"
+    assert response.json()["subscription_provider"] is None
 
 
 @pytest.mark.asyncio

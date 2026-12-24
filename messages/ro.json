@@ -2203,6 +2203,7 @@
     "statusIncomplete": "Plată în așteptare",
     "statusIncompleteExpired": "Plată expirată",
     "statusNone": "Fără abonament",
+    "managedBy": "Abonament gestionat de {provider}.",
     "nextBilling": "Următoarea facturare",
     "accessUntil": "Acces până la",
     "manage": "Gestionează abonamentul",
@@ -2323,7 +2324,7 @@
   },
   "whatsNew": {
     "title": "Noutăți",
-    "version": "v1.14.80",
+    "version": "v1.14.85",
     "cta": "Am înțeles",
     "entry1": {
       "label": "Lingu a sosit pe iPhone și iPad!",

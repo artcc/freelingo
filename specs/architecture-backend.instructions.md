@@ -135,6 +135,7 @@ and `platform.instructions.md`.
 
 RevenueCat synchronization uses the existing global account subscription fields. It locks affected
 user rows in ascending order and commits webhook receipts, snapshots, and activation quotas together.
+The nullable display provider is part of the same snapshot and has no authorization role.
 Stripe remains the web payment integration; when RevenueCat is enabled only RevenueCat reconciliation
 updates shared paid-access state. Stripe webhook receipts commit with account changes; Stripe-only
 handlers read current provider state under the user lock instead of applying event snapshots.

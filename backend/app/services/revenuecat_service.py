@@ -183,11 +183,13 @@ def event_user_ids(event: RevenueCatEvent) -> list[int]:
     return accepted
 
 
-def _access_state(info: RevenueCatCustomerInfo, user_id: int) -> tuple[str, datetime | None, bool]:
+def _access_state(
+    info: RevenueCatCustomerInfo, user_id: int
+) -> tuple[str, datetime | None, bool, str | None]:
     subscriber = info.subscriber
     entitlement = subscriber.entitlements.get(settings.REVENUECAT_ENTITLEMENT_ID)
     if entitlement is None:
-        return "none", None, False
+        return "none", None, False, None
 
     subscription = subscriber.subscriptions.get(entitlement.product_identifier)
     sandbox = settings.REVENUECAT_ENVIRONMENT == "SANDBOX"
@@ -226,11 +228,14 @@ def _access_state(info: RevenueCatCustomerInfo, user_id: int) -> tuple[str, date
     if not active:
         # A historic billing issue does not prove that the store can still
         # recover this subscription. Checkout verifies billing recovery live.
-        return "canceled", ends_at, False
+        return "canceled", ends_at, False, None
 
     status = "trialing" if subscription and subscription.period_type == "trial" else "active"
     canceling = bool(subscription and subscription.unsubscribe_detected_at is not None)
-    return status, ends_at, canceling
+    provider = None
+    if subscription is not None and ends_at is not None:
+        provider = {"app_store": "apple", "stripe": "stripe"}.get(subscription.store)
+    return status, ends_at, canceling, provider
 
 
 async def sync_user(db: AsyncSession, user_id: int, *, import_stripe: bool = False) -> User | None:
@@ -263,7 +268,7 @@ async def sync_user(db: AsyncSession, user_id: int, *, import_stripe: bool = Fal
         logger.warning("revenuecat.snapshot_skipped", reason="older_than_last_sync")
         return user
 
-    status, ends_at, canceling = _access_state(info, user.id)
+    status, ends_at, canceling, provider = _access_state(info, user.id)
     apple_sandbox = _uses_apple_sandbox(user.id)
     if status != user.subscription_status or apple_sandbox:
         logger.info(
@@ -274,6 +279,7 @@ async def sync_user(db: AsyncSession, user_id: int, *, import_stripe: bool = Fal
         )
     was_active = user.subscription_status in ("active", "trialing")
     user.subscription_status = status
+    user.subscription_provider = provider
     user.subscription_ends_at = ends_at
     user.cancel_at_period_end = canceling
     user.revenuecat_synced_at = synced_at

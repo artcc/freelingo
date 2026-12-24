@@ -2203,6 +2203,7 @@
     "statusIncomplete": "Plaćanje na čekanju",
     "statusIncompleteExpired": "Plaćanje je isteklo",
     "statusNone": "Nema pretplate",
+    "managedBy": "Pretplatom upravlja {provider}.",
     "nextBilling": "Sljedeća naplata",
     "accessUntil": "Pristup do",
     "manage": "Upravljaj pretplatom",
@@ -2323,7 +2324,7 @@
   },
   "whatsNew": {
     "title": "Novosti",
-    "version": "v1.14.80",
+    "version": "v1.14.85",
     "cta": "Razumijem",
     "entry1": {
       "label": "Lingu je stigao na iPhone i iPad!",

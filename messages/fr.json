@@ -2203,6 +2203,7 @@
     "statusIncomplete": "Paiement en attente",
     "statusIncompleteExpired": "Paiement expiré",
     "statusNone": "Aucun abonnement",
+    "managedBy": "Abonnement géré par {provider}.",
     "nextBilling": "Prochaine facturation",
     "accessUntil": "Accès jusqu'au",
     "manage": "Gérer l'abonnement",
@@ -2323,7 +2324,7 @@
   },
   "whatsNew": {
     "title": "Nouveautés",
-    "version": "v1.14.80",
+    "version": "v1.14.85",
     "cta": "Compris",
     "entry1": {
       "label": "Lingu arrive sur iPhone et iPad !",

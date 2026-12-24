@@ -79,6 +79,7 @@ async def test_webhook_receipt_and_access_rollback_together(
     user.stripe_customer_id = "cus_existing"
     user.stripe_subscription_id = "sub_current"
     user.subscription_status = "active"
+    user.subscription_provider = "stripe"
     await db_session.commit()
     data = {"id": "sub_current", "customer": "cus_existing", "status": "canceled"}
     with patch(
@@ -88,10 +89,12 @@ async def test_webhook_receipt_and_access_rollback_together(
         assert (await deliver(client, "customer.subscription.updated", data)).status_code == 500
     await db_session.refresh(user)
     assert user.subscription_status == "active"
+    assert user.subscription_provider == "stripe"
     assert await db_session.get(StripeWebhookReceipt, "evt_current") is None
     stripe_provider.add_subscription("sub_current", "canceled")
     assert (await deliver(client, "customer.subscription.updated", data)).status_code == 200
     assert user.subscription_status == "canceled"
+    assert user.subscription_provider is None
     assert await db_session.get(StripeWebhookReceipt, "evt_current") is not None
 
 
@@ -106,6 +109,7 @@ async def test_duplicate_checkout_and_update_preserve_custom_quotas(
     assert (await deliver(client, "checkout.session.completed", data)).status_code == 200
     assert user.monthly_tokens_limit == settings.DEFAULT_MONTHLY_TOKENS_LIMIT
     assert user.cancel_at_period_end is True
+    assert user.subscription_provider == "stripe"
     user.monthly_tokens_limit = 321
     await db_session.commit()
     assert (await deliver(client, "checkout.session.completed", data)).status_code == 200

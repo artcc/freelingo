@@ -41,6 +41,7 @@ def _require_revenuecat() -> None:
 def _billing_status(user: User) -> BillingStatusResponse:
     return BillingStatusResponse(
         subscription_status=user.subscription_status,
+        subscription_provider=user.subscription_provider,
         subscription_ends_at=(
             user.subscription_ends_at.replace(tzinfo=UTC) if user.subscription_ends_at else None
         ),

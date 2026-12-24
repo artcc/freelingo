@@ -2203,6 +2203,7 @@
     "statusIncomplete": "支払い待ち",
     "statusIncompleteExpired": "支払い期限切れ",
     "statusNone": "未契約",
+    "managedBy": "{provider} がサブスクリプションを管理しています。",
     "nextBilling": "次回請求日",
     "accessUntil": "利用期限",
     "manage": "契約を管理",
@@ -2323,7 +2324,7 @@
   },
   "whatsNew": {
     "title": "新着情報",
-    "version": "v1.14.80",
+    "version": "v1.14.85",
     "cta": "閉じる",
     "entry1": {
       "label": "iPhone と iPad に Lingu が登場！",

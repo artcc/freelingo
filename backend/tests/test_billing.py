@@ -323,6 +323,7 @@ async def test_webhook_checkout_completed_activates_subscription(client, db_sess
     assert res.status_code == 200
     await db_session.refresh(user)
     assert user.subscription_status == "trialing"
+    assert user.subscription_provider == "stripe"
     assert user.stripe_subscription_id == "sub_test1"
 
 
@@ -409,6 +410,7 @@ async def test_webhook_subscription_updated_ignores_stale_subscription(
     user.stripe_customer_id = "cus_stale_update"
     user.stripe_subscription_id = "sub_current"
     user.subscription_status = "active"
+    user.subscription_provider = "stripe"
     await db_session.commit()
 
     event = _make_stripe_event(
@@ -434,6 +436,7 @@ async def test_webhook_subscription_updated_ignores_stale_subscription(
     assert res.status_code == 200
     await db_session.refresh(user)
     assert user.subscription_status == "active"
+    assert user.subscription_provider == "stripe"
     assert user.stripe_subscription_id == "sub_current"
 
 
@@ -484,6 +487,7 @@ async def test_webhook_subscription_updated_accepts_real_stripe_statuses(
     user, _ = test_user
     user.stripe_customer_id = f"cus_{stripe_status}"
     user.subscription_status = "active"
+    user.subscription_provider = "stripe"
     await db_session.commit()
     stripe_provider.add_subscription("sub_status", stripe_status)
 
@@ -510,16 +514,21 @@ async def test_webhook_subscription_updated_accepts_real_stripe_statuses(
     assert res.status_code == 200
     await db_session.refresh(user)
     assert user.subscription_status == stripe_status
+    assert user.subscription_provider is None
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "status,provider", [("past_due", None), ("active", None), ("active", "stripe")]
+)
 async def test_webhook_subscription_updated_unknown_status_keeps_existing_status(
-    client, db_session, test_user, stripe_provider
+    client, db_session, test_user, stripe_provider, status, provider
 ):
     """Unknown Stripe statuses are not persisted into the closed UI model."""
     user, _ = test_user
     user.stripe_customer_id = "cus_unknown_status"
-    user.subscription_status = "past_due"
+    user.subscription_status = status
+    user.subscription_provider = provider
     await db_session.commit()
     stripe_provider.add_subscription("sub_unknown", "unexpected_status")
 
@@ -540,7 +549,8 @@ async def test_webhook_subscription_updated_unknown_status_keeps_existing_status
 
     assert res.status_code == 200
     await db_session.refresh(user)
-    assert user.subscription_status == "past_due"
+    assert user.subscription_status == status
+    assert user.subscription_provider == provider
 
 
 @pytest.mark.asyncio

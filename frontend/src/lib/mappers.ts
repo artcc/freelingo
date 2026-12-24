@@ -13,6 +13,12 @@ export function mapUser(
   data: Record<string, any>,
   current?: User | null
 ): User {
+  const provider =
+    'subscription_provider' in data
+      ? data.subscription_provider
+      : current?.id === data.id
+        ? current?.subscription_provider
+        : null
   return {
     id: data.id,
     username: data.username,
@@ -37,6 +43,8 @@ export function mapUser(
     learning_goals: data.learning_goals ?? current?.learning_goals ?? null,
     subscription_status:
       data.subscription_status ?? current?.subscription_status ?? 'none',
+    subscription_provider:
+      provider === 'apple' || provider === 'stripe' ? provider : null,
     subscription_ends_at:
       data.subscription_ends_at ?? current?.subscription_ends_at ?? null,
     cancel_at_period_end:

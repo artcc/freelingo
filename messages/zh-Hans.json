@@ -2203,6 +2203,7 @@
     "statusIncomplete": "待付款",
     "statusIncompleteExpired": "付款已超时",
     "statusNone": "未订阅",
+    "managedBy": "订阅由 {provider} 管理。",
     "nextBilling": "下次扣费日期",
     "accessUntil": "使用截止日期",
     "manage": "管理订阅",
@@ -2323,7 +2324,7 @@
   },
   "whatsNew": {
     "title": "更新内容",
-    "version": "v1.14.80",
+    "version": "v1.14.85",
     "cta": "知道了",
     "entry1": {
       "label": "Lingu 登陆 iPhone 和 iPad 啦！",

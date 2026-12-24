@@ -2203,6 +2203,7 @@
     "statusIncomplete": "Betaling in behandeling",
     "statusIncompleteExpired": "Betaling verlopen",
     "statusNone": "Geen abonnement",
+    "managedBy": "Beheerd door {provider}.",
     "nextBilling": "Volgende facturering",
     "accessUntil": "Toegang tot",
     "manage": "Abonnement beheren",
@@ -2323,7 +2324,7 @@
   },
   "whatsNew": {
     "title": "Nieuw",
-    "version": "v1.14.80",
+    "version": "v1.14.85",
     "cta": "Begrepen",
     "entry1": {
       "label": "Lingu is er nu voor iPhone en iPad!",

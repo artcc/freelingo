@@ -1,6 +1,6 @@
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import AwareDatetime, BaseModel, Field, StrictBool
+from pydantic import AwareDatetime, BaseModel, BeforeValidator, Field, StrictBool
 
 
 class RevenueCatEvent(BaseModel):
@@ -59,8 +59,16 @@ class RevenueCatSyncRequest(BaseModel):
     import_stripe: bool = False
 
 
+# A new or unrecognized provider must never prevent access to the profile.
+type SubscriptionProvider = Annotated[
+    Literal["apple", "stripe"] | None,
+    BeforeValidator(lambda value: value if value in ("apple", "stripe") else None),
+]
+
+
 class BillingStatusResponse(BaseModel):
     subscription_status: str
+    subscription_provider: SubscriptionProvider = None
     subscription_ends_at: AwareDatetime | None
     cancel_at_period_end: bool
 

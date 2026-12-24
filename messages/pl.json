@@ -2203,6 +2203,7 @@
     "statusIncomplete": "Płatność oczekuje",
     "statusIncompleteExpired": "Płatność wygasła",
     "statusNone": "Brak subskrypcji",
+    "managedBy": "Subskrypcją zarządza {provider}.",
     "nextBilling": "Następna płatność",
     "accessUntil": "Dostęp do",
     "manage": "Zarządzaj subskrypcją",
@@ -2323,7 +2324,7 @@
   },
   "whatsNew": {
     "title": "Co nowego",
-    "version": "v1.14.80",
+    "version": "v1.14.85",
     "cta": "Rozumiem",
     "entry1": {
       "label": "Lingu już na iPhonie i iPadzie!",

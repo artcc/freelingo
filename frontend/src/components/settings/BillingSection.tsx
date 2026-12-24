@@ -36,6 +36,7 @@ export function BillingSection() {
     canChoosePlan,
   } = useBillingPortal({ paymentRecovery: stripeEnabled && paymentRecovery })
   const subscribed = isSubscribed(user, stripeEnabled)
+  const provider = user?.subscription_provider
   const showPortal = subscribed || (paymentRecovery && !canChoosePlan)
   const { freemiumTrialActive } = useTrialStatus()
   const noCardTrial = freemiumTrialActive && !subscribed && !paymentRecovery
@@ -99,6 +100,14 @@ export function BillingSection() {
               tBilling('statusNone')}
           </span>
         </div>
+
+        {subscribed && (provider === 'apple' || provider === 'stripe') && (
+          <p className="text-fl-muted-1 text-sm">
+            {tBilling('managedBy', {
+              provider: provider === 'apple' ? 'Apple' : 'Stripe',
+            })}
+          </p>
+        )}
 
         {noCardTrial && user?.freemium_trial_ends_at && (
           <p className="border-fl-accent/30 bg-fl-accent/5 text-fl-muted-1 border p-3 text-sm leading-relaxed">
