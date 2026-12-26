@@ -12,6 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 ### Changed
 
+- The landing page’s Apps section now lets visitors browse eight iPhone screenshots in light or dark mode using arrow buttons, the keyboard or swipes.
 - The static project site now uses a consistent width across all sections and has a simpler, centered footer.
 
 ## [1.14.85] - 2026-12-24

@@ -1,6 +1,12 @@
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cleanup, render, screen, within } from '@testing-library/react'
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from '@testing-library/react'
 import type { ReviewPublic, ReviewPublicSummary } from '@/types/api'
 import { SUPPORTED_TARGET_LANGUAGES } from '@/lib/target-languages'
 
@@ -128,7 +134,7 @@ describe('Landing Home', () => {
     expect(apps).toHaveAttribute('id', 'apps')
     expect(within(apps).getByText('apps.description')).toBeVisible()
     expect(within(apps).getAllByRole('link')).toHaveLength(1)
-    expect(within(apps).queryByRole('button')).toBeNull()
+    expect(within(apps).getAllByRole('button')).toHaveLength(2)
     expect(within(apps).getAllByRole('img')).toHaveLength(1)
     const download = within(apps).getByRole('link', { name: 'apps.download' })
     expect(download).toHaveAccessibleDescription('apps.compatibility')
@@ -140,6 +146,62 @@ describe('Landing Home', () => {
       'src',
       '/app-store/en.svg'
     )
+  })
+
+  it('cycles through all eight app screens and keeps both theme variants in sync', async () => {
+    render(await Home())
+    const carousel = within(screen.getByRole('group', { name: 'iPhone' }))
+    const next = carousel.getByRole('button', { name: 'common.next' })
+    const back = carousel.getByRole('button', { name: 'common.back' })
+    const status = carousel.getByRole('status')
+    const screens = [
+      ['01-voice', 'nav.conversation'],
+      ['03-chat', 'nav.tutor'],
+      ['04-situations', 'nav.situations'],
+      ['05-lesson', 'progress.lessons'],
+      ['06-flashcards', 'nav.flashcards'],
+      ['07-game', 'nav.games'],
+      ['08-progress', 'nav.progress'],
+      ['02-home', 'nav.home'],
+    ]
+
+    screens.forEach(([file, label], index) => {
+      expect(status).toHaveTextContent(`${label} (${index + 1} / 8)`)
+      const images = carousel.getAllByAltText('')
+      expect(images).toHaveLength(6)
+      expect(images[2]).toHaveAttribute('src', `/iphone/light/${file}.webp`)
+      expect(images[3]).toHaveAttribute('src', `/iphone/dark/${file}.webp`)
+      fireEvent.click(next)
+    })
+    expect(status).toHaveTextContent('nav.conversation')
+    fireEvent.click(back)
+    expect(status).toHaveTextContent('nav.home')
+    fireEvent.keyDown(back, { key: 'ArrowRight' })
+    expect(status).toHaveTextContent('nav.conversation')
+    fireEvent.keyDown(next, { key: 'ArrowLeft' })
+    expect(status).toHaveTextContent('nav.home')
+  })
+
+  it('changes app screens on horizontal swipes but ignores taps and vertical scrolling', async () => {
+    render(await Home())
+    const carousel = within(screen.getByRole('group', { name: 'iPhone' }))
+    const status = carousel.getByRole('status')
+    function swipe(x: number, y: number) {
+      const image = carousel.getAllByAltText('')[2]
+      fireEvent.touchStart(image, { touches: [{ clientX: 100, clientY: 100 }] })
+      fireEvent.touchEnd(image, {
+        touches: [],
+        changedTouches: [{ clientX: x, clientY: y }],
+      })
+    }
+
+    swipe(95, 98)
+    swipe(40, 200)
+    expect(status).toHaveTextContent('nav.conversation')
+    swipe(20, 105)
+    expect(status).toHaveTextContent('nav.tutor')
+    swipe(180, 95)
+    expect(status).toHaveTextContent('nav.conversation')
   })
 
   it('shows reviews navigation and the full summary even without comments', async () => {

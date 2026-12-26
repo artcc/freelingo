@@ -1,6 +1,6 @@
 ---
 description: "Public landing and static project site: content structure, deployment distinctions, navigation, localization, and accessible presentation."
-applyTo: "frontend/src/app/page.tsx, frontend/src/components/{LanguageBubbles.tsx,ui/landing-faq.tsx,ui/landing-nav.tsx,billing/**}, docs/**, messages/*.json"
+applyTo: "frontend/src/app/page.tsx, frontend/src/components/{LanguageBubbles.tsx,ui/landing-devices.tsx,ui/landing-faq.tsx,ui/landing-nav.tsx,billing/**}, docs/**, messages/*.json"
 ---
 
 # Public Site
@@ -53,9 +53,15 @@ black [App Store badge](https://developer.apple.com/app-store/marketing/guidelin
 clear space below the compatibility note. The description mentions upcoming Android availability.
 The App Store is the only download link. The footer includes Apple and Android trademark credits.
 
-The decorative phone and tablet illustration sits to the right of the copy on wide screens and
-below the badge on narrow screens. It uses generic CSS frames, the waving Lingu logo and a voice
-waveform that stays still when reduced motion is requested. Screen readers skip the illustration.
+The manual carousel sits to the right of the copy on wide screens and below the badge on narrow
+screens. It cycles through eight iPhone screenshots, initially showing voice conversation between
+Home and chat. Only the current screenshot and its two neighbours are mounted. Their light and dark
+variants in `frontend/public/iphone/` follow the active FreeLingo theme.
+
+Arrow buttons, left and right arrow keys within the carousel, and horizontal swipes move one screen
+at a time and wrap at either end. Keep vertical scrolling and pinch zoom available. Position dots
+identify the active screen visually; a live status announces its localized name and position.
+The carousel never advances automatically and respects reduced motion.
 
 ## Cloud and self-hosting
 

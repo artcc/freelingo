@@ -409,7 +409,7 @@ export default async function Home() {
           aria-labelledby="apps-title"
           className="mx-auto w-full max-w-6xl scroll-mt-20 px-6 pb-20"
         >
-          <div className="border-fl-border bg-fl-surface grid items-center justify-items-center gap-8 border px-6 py-8 text-center md:grid-cols-[1.15fr_1fr] md:p-8 md:text-left lg:gap-12 lg:p-10">
+          <div className="border-fl-border bg-fl-surface grid grid-cols-1 items-center justify-items-center gap-8 border px-4 py-8 text-center md:grid-cols-2 md:p-8 md:text-left lg:gap-12 lg:p-10">
             <div className="max-w-xl min-w-0">
               <span className="text-fl-label text-fl-accent font-code inline-flex items-center gap-2 tracking-widest uppercase">
                 <Smartphone className="size-4" aria-hidden="true" />
