@@ -118,10 +118,19 @@ never raw server error details.
 ## Static project overview
 
 `docs/index.html` is a separate English project site, not another application route. It presents a
-general overview, feature cards, deployment comparison, and open-source/licensing section. It shares
+general overview, feature cards, native app, deployment comparison, and open-source/licensing section. It shares
 the landing's Cloud/self-hosted terminology, learning journey, and operational distinctions without
-duplicating dynamic prices or trial durations. Its CTAs lead to FreeLingo Cloud and the repository
-installation guide.
+duplicating dynamic prices or trial durations. Its CTAs lead to FreeLingo Cloud, the App Store and
+the repository installation guide.
+
+The navigation links to `#apps` between Features and the deployment comparison. This section introduces
+Lingu by FreeLingo for iPhone and iPad, explains Cloud sync and the self-hosting limitation, and links
+to the [same App Store listing](#apps) using `assets/app_store_en.svg`. The footer repeats the
+download link and includes Apple trademark credits.
+
+The decorative iPhone screenshots show voice conversation in front of Home and chat. They sit beside
+the copy on wide screens and below the badge on narrow screens. Load them lazily from
+`assets/iphone/{light,dark}/` according to the system colour scheme.
 
 Its hero follows the landing's two-column desktop layout and stacked mobile order, with the same
 six fixed greetings. Lingu uses the static `assets/logo.png` image, without animation or readiness

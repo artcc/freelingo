@@ -9,6 +9,7 @@
 
 :root {
   color-scheme: dark;
+  --fl-content-width: 72rem;
   --fl-bg: #0c1316;
   --fl-bg-alt: #0d0d0d;
   --fl-surface: #131d22;
@@ -134,15 +135,22 @@ svg {
   -webkit-backdrop-filter: blur(10px);
 }
 
+.nav-inner,
+.hero,
+.section,
+.footer-grid,
+.footer-credits {
+  width: min(100%, var(--fl-content-width));
+  margin: 0 auto;
+  padding-inline: 1.5rem;
+}
+
 .nav-inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
-  width: min(100%, 68rem);
   height: 3.5rem;
-  margin: 0 auto;
-  padding: 0 1.5rem;
 }
 
 .nav-actions {
@@ -177,8 +185,7 @@ svg {
 
 .nav-links a,
 .eyebrow,
-.footer-label,
-.footer-grid a {
+.footer-label {
   font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.16em;
@@ -195,9 +202,7 @@ main {
 }
 
 .hero {
-  width: min(100%, 72rem);
-  margin: 0 auto;
-  padding: 3rem 1.5rem;
+  padding-block: 3rem;
 }
 
 .hero-layout {
@@ -294,8 +299,7 @@ main {
 }
 
 .hero-languages {
-  max-width: 64rem;
-  margin: 2.5rem auto 0;
+  margin-top: 2.5rem;
   border-top: 1px solid var(--fl-border);
   padding-top: 2rem;
   text-align: center;
@@ -475,9 +479,7 @@ h1 {
 }
 
 .section {
-  width: min(100%, 68rem);
-  margin: 0 auto;
-  padding: 0 1.5rem 6rem;
+  padding-bottom: 6rem;
 }
 
 .section h2 {
@@ -517,6 +519,7 @@ h1 {
 
 .feature-card,
 .info-card,
+.apps-panel,
 .source-panel {
   border: 1px solid var(--fl-border);
   background: var(--fl-surface);
@@ -557,6 +560,86 @@ h1 {
   color: var(--fl-muted-1);
   font-size: 0.875rem;
   line-height: 1.7;
+}
+
+.apps-panel {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: center;
+  gap: 2.5rem;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.apps-panel .eyebrow {
+  color: var(--fl-accent);
+  font-family: var(--font-mono);
+}
+
+.apps-panel h2 {
+  margin-bottom: 1rem;
+  text-wrap: balance;
+}
+
+.app-description {
+  margin-bottom: 0.75rem;
+  color: var(--fl-muted-1);
+}
+
+.app-store-link {
+  display: inline-block;
+  max-width: 100%;
+  margin-top: 0.625rem;
+  vertical-align: top;
+}
+
+.app-store-link img {
+  display: block;
+  max-width: 100%;
+  width: auto;
+  height: 4rem;
+  object-fit: contain;
+}
+
+.app-screens {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  place-items: center;
+  isolation: isolate;
+  width: min(100%, 30rem);
+  margin: 0 auto;
+}
+
+.app-screens picture {
+  grid-area: 1 / 1;
+  width: 38%;
+  z-index: 1;
+}
+
+.app-screens picture:first-child,
+.app-screens picture:last-child {
+  width: 32%;
+  z-index: 0;
+}
+
+.app-screens picture:first-child {
+  justify-self: start;
+  margin-left: 3%;
+  transform: rotate(-5deg);
+}
+
+.app-screens picture:last-child {
+  justify-self: end;
+  margin-right: 3%;
+  transform: rotate(5deg);
+}
+
+.app-screens img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14% / 6.5%;
+  box-shadow: 0 0 0 clamp(2px, 0.45vw, 5px) #101214, 0 0 0 clamp(3px, 0.55vw, 6px) var(--fl-border-2),
+    0 0.75rem 1.5rem rgb(0 0 0 / 0.2);
 }
 
 .split {
@@ -603,7 +686,6 @@ h1 {
   align-items: center;
   justify-content: space-between;
   gap: 2rem;
-  margin-bottom: 5rem;
   padding: 2rem;
 }
 
@@ -613,20 +695,20 @@ h1 {
 
 footer {
   border-top: 1px solid var(--fl-border);
-  padding: 2.5rem 1.5rem;
+  padding-block: 2.5rem;
+  text-align: center;
 }
 
 .footer-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 2rem;
-  width: min(100%, 56rem);
-  margin: 0 auto;
 }
 
 .footer-grid div {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 0.5rem;
 }
 
@@ -641,8 +723,13 @@ footer {
 }
 
 .footer-grid a {
-  font-size: 0.75rem;
   transition: color 0.2s ease;
+}
+
+.footer-credits {
+  margin-top: 2rem;
+  color: var(--fl-muted-1);
+  font-size: 0.75rem;
 }
 
 @media (max-width: 800px) {
@@ -693,9 +780,15 @@ footer {
   }
 
   .features-grid,
+  .apps-panel,
   .split,
   .footer-grid {
     grid-template-columns: 1fr;
+  }
+
+  .apps-panel {
+    text-align: center;
+    padding-block: 2rem;
   }
 
   .source-panel {

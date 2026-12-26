@@ -60,6 +60,7 @@
       <div class="nav-actions" id="site-nav-actions">
         <div class="nav-links" aria-label="Primary links">
           <a href="#features">Features</a>
+          <a href="#apps">Apps</a>
           <a href="#deploy">Cloud &amp; self-hosted</a>
           <a href="#source">Open Source</a>
           <a href="https://freelingo.app" target="_blank" rel="noopener noreferrer">Open Cloud</a>
@@ -172,6 +173,36 @@
       </div>
     </section>
 
+    <section id="apps" class="section" aria-labelledby="apps-title">
+      <div class="apps-panel">
+        <div>
+          <p class="eyebrow">Apps</p>
+          <h2 id="apps-title">FreeLingo for iPhone and iPad</h2>
+          <p class="app-description">Follow your study plan and practise conversations by voice or text in our native app,
+            Lingu by FreeLingo. FreeLingo Cloud keeps your progress in sync across devices.</p>
+          <p id="apps-compatibility" class="section-intro">The app currently doesn’t support self-hosted installations.</p>
+          <a class="app-store-link" href="https://apps.apple.com/us/app/id6848109210"
+            aria-describedby="apps-compatibility" target="_blank" rel="noopener noreferrer">
+            <img src="assets/app_store_en.svg" alt="Download Lingu on the App Store" width="192" height="64" />
+          </a>
+        </div>
+        <div class="app-screens" aria-hidden="true">
+          <picture>
+            <source media="(prefers-color-scheme: light)" srcset="assets/iphone/light/02-home.webp" />
+            <img src="assets/iphone/dark/02-home.webp" alt="" width="1320" height="2868" loading="lazy" />
+          </picture>
+          <picture>
+            <source media="(prefers-color-scheme: light)" srcset="assets/iphone/light/01-voice.webp" />
+            <img src="assets/iphone/dark/01-voice.webp" alt="" width="1320" height="2868" loading="lazy" />
+          </picture>
+          <picture>
+            <source media="(prefers-color-scheme: light)" srcset="assets/iphone/light/03-chat.webp" />
+            <img src="assets/iphone/dark/03-chat.webp" alt="" width="1320" height="2868" loading="lazy" />
+          </picture>
+        </div>
+      </div>
+    </section>
+
     <section id="deploy" class="section split" aria-labelledby="deploy-title">
       <div>
         <p class="eyebrow">Cloud or self-hosted</p>
@@ -183,7 +214,7 @@
         <article class="info-card">
           <span>FreeLingo Cloud</span>
           <h3>We manage it. You learn.</h3>
-          <p>Learn in your browser without installing or maintaining anything.</p>
+          <p>Learn in your browser or with the native app for iPhone and iPad.</p>
           <ul class="mode-details">
             <li>Hosting, maintenance and updates included.</li>
             <li>AI and voice included within your plan's usage limits.</li>
@@ -206,21 +237,23 @@
       </div>
     </section>
 
-    <section id="source" class="section source-panel" aria-labelledby="source-title">
-      <div class="source-copy">
-        <p class="eyebrow">Open Source</p>
-        <h2 id="source-title">Built in the open, auditable by anyone.</h2>
-        <p>
-          FreeLingo's source code is available under AGPL-3.0. Inspect it, contribute, or run your own installation.
-          Organisations that need a customised or white-labelled deployment without AGPL obligations can explore the
-          <a class="inline-link" href="https://github.com/artcc/freelingo/blob/main/COMMERCIAL_LICENSE.md"
-            target="_blank" rel="noopener noreferrer">commercial licence</a>.
-        </p>
+    <section id="source" class="section" aria-labelledby="source-title">
+      <div class="source-panel">
+        <div class="source-copy">
+          <p class="eyebrow">Open Source</p>
+          <h2 id="source-title">Built in the open, auditable by anyone.</h2>
+          <p>
+            FreeLingo's source code is available under AGPL-3.0. Inspect it, contribute, or run your own installation.
+            Organisations that need a customised or white-labelled deployment without AGPL obligations can explore the
+            <a class="inline-link" href="https://github.com/artcc/freelingo/blob/main/COMMERCIAL_LICENSE.md"
+              target="_blank" rel="noopener noreferrer">commercial licence</a>.
+          </p>
+        </div>
+        <a class="btn btn-secondary" href="https://github.com/artcc/freelingo" target="_blank" rel="noopener noreferrer"
+          aria-label="View FreeLingo on GitHub">
+          View on GitHub
+        </a>
       </div>
-      <a class="btn btn-secondary" href="https://github.com/artcc/freelingo" target="_blank" rel="noopener noreferrer"
-        aria-label="View FreeLingo on GitHub">
-        View on GitHub
-      </a>
     </section>
   </main>
 
@@ -228,20 +261,21 @@
     <div class="footer-grid">
       <div>
         <span class="footer-label">FreeLingo</span>
-        <span class="footer-muted">© 2026</span>
+        <span class="footer-muted">© 2026 ArtCC</span>
       </div>
       <div>
         <span class="footer-label">Product</span>
         <a href="https://freelingo.app" target="_blank" rel="noopener noreferrer">FreeLingo Cloud</a>
+        <a href="https://apps.apple.com/us/app/id6848109210" target="_blank" rel="noopener noreferrer">Lingu for iPhone and iPad</a>
         <a href="https://github.com/artcc/freelingo#quick-start" target="_blank" rel="noopener noreferrer">Installation guide</a>
         <a href="https://github.com/artcc/freelingo" target="_blank" rel="noopener noreferrer">GitHub</a>
       </div>
       <div>
         <span class="footer-label">Author</span>
         <a href="https://www.arturocarreterocalvo.com" target="_blank" rel="noopener noreferrer">Arturo Carretero Calvo</a>
-        <a href="https://github.com/artcc" target="_blank" rel="noopener noreferrer">artcc</a>
       </div>
     </div>
+    <p class="footer-credits">Apple, the Apple logo, iPhone and iPad are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc.</p>
   </footer>
 
   <script>
