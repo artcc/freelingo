@@ -4,6 +4,23 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.14.90] - 2026-12-26
+
+### Added
+
+- Added an Apps section to the static project site with light and dark screenshots of Lingu, an App Store link for iPhone and iPad, and a note that the app currently requires FreeLingo Cloud.
+- The landing page and static project site now underline the current section in the navigation as you scroll.
+
+### Changed
+
+- The landing page’s Apps section now lets visitors browse eight iPhone screenshots in light or dark mode using arrow buttons, the keyboard or swipes.
+- The static project site now uses a consistent width across all sections and has a simpler, centered footer.
+
+### Security
+
+- Updated `postcss-selector-parser` to 7.1.8 to prevent excessive CPU usage when parsing crafted CSS selectors (CVE-2026-144684).
+- Updated `parse5` to 8.1.1 to prevent malformed Unicode input from crashing the HTML parser used by the frontend test environment (CVE-2026-133245).
+
 ## [1.14.85] - 2026-12-24
 
 ### Added

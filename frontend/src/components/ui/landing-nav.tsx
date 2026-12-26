@@ -1,11 +1,53 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import Image from 'next/image'
 import { Menu, X } from 'lucide-react'
 import { useTranslations } from 'next-intl'
 import { useLandingSubscription } from '@/hooks/useLandingSubscription'
+
+const sectionIds = ['features', 'apps', 'reviews', 'pricing', 'faq'] as const
+
+function useCurrentSection() {
+  const [current, setCurrent] = useState<string>()
+
+  useEffect(() => {
+    function update() {
+      const marker = Math.max(100, Math.min(window.innerHeight / 3, 240))
+      const atEnd =
+        window.scrollY > 0 &&
+        window.scrollY + window.innerHeight >=
+          document.documentElement.scrollHeight - 1
+
+      // The final section may be too short to reach the reading position.
+      if (atEnd) {
+        setCurrent('faq')
+        return
+      }
+      setCurrent(
+        sectionIds.find((id) => {
+          const rect = document.getElementById(id)?.getBoundingClientRect()
+          return rect && rect.top <= marker && rect.bottom > marker
+        })
+      )
+    }
+
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    window.addEventListener('resize', update)
+    const observer =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(update) : null
+    observer?.observe(document.body)
+    return () => {
+      window.removeEventListener('scroll', update)
+      window.removeEventListener('resize', update)
+      observer?.disconnect()
+    }
+  }, [])
+
+  return current
+}
 
 interface LandingNavProps {
   hasSession: boolean
@@ -34,51 +76,33 @@ export function LandingNav({
 }: LandingNavProps) {
   const tCommon = useTranslations('common')
   const [open, setOpen] = useState(false)
+  const current = useCurrentSection()
   const lookup = useLandingSubscription(stripeEnabled && hasSession)
   const showPricing =
     stripeEnabled && (!hasSession || lookup?.subscribed === false)
 
+  const labels = {
+    features: navFeatures,
+    apps: navApps,
+    reviews: showReviews ? navReviews : null,
+    pricing: showPricing ? navPricing : null,
+    faq: navFAQ,
+  }
   const links = (
     <>
-      <a
-        href="#features"
-        onClick={() => setOpen(false)}
-        className="fl-btn-text fl-btn-compact justify-start"
-      >
-        {navFeatures}
-      </a>
-      <a
-        href="#apps"
-        onClick={() => setOpen(false)}
-        className="fl-btn-text fl-btn-compact justify-start"
-      >
-        {navApps}
-      </a>
-      {showReviews && (
-        <a
-          href="#reviews"
-          onClick={() => setOpen(false)}
-          className="fl-btn-text fl-btn-compact justify-start"
-        >
-          {navReviews}
-        </a>
+      {sectionIds.map((id) =>
+        labels[id] ? (
+          <a
+            key={id}
+            href={`#${id}`}
+            aria-current={current === id ? 'location' : undefined}
+            onClick={() => setOpen(false)}
+            className="fl-btn-text fl-btn-compact aria-[current=location]:text-fl-accent justify-start aria-[current=location]:underline aria-[current=location]:decoration-2 aria-[current=location]:underline-offset-4"
+          >
+            {labels[id]}
+          </a>
+        ) : null
       )}
-      {showPricing && (
-        <a
-          href="#pricing"
-          onClick={() => setOpen(false)}
-          className="fl-btn-text fl-btn-compact justify-start"
-        >
-          {navPricing}
-        </a>
-      )}
-      <a
-        href="#faq"
-        onClick={() => setOpen(false)}
-        className="fl-btn-text fl-btn-compact justify-start"
-      >
-        {navFAQ}
-      </a>
       <Link
         href={hasSession ? '/dashboard' : '/login'}
         onClick={() => setOpen(false)}
@@ -117,7 +141,7 @@ export function LandingNav({
       {/* Mobile dropdown */}
       <div
         id="landing-mobile-navigation"
-        className={`border-fl-border bg-fl-bg flex-col border-b px-6 pb-5 lg:hidden ${open ? 'flex' : 'hidden'}`}
+        className={`border-fl-border bg-fl-bg absolute inset-x-0 top-full max-h-[calc(100dvh-3.5rem)] flex-col overflow-y-auto border-b px-6 pb-5 lg:hidden ${open ? 'flex' : 'hidden'}`}
       >
         {open && links}
       </div>
