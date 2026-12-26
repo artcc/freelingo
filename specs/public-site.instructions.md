@@ -13,6 +13,14 @@ overview. `seo.instructions.md` owns metadata, canonical URLs, indexing, and str
 `subscriptions-freemium.instructions.md` owns pricing, trials, checkout, and access policy.
 Shared visual, avatar, and media components belong to `architecture-frontend.instructions.md`.
 
+## Section navigation
+
+On both sites, desktop and mobile navigation underline the current section link in the accent
+colour and expose `aria-current="location"`. Follow the viewport on initial load, scrolling and
+resizing, including direct anchor visits. Leave links unmarked in the hero and sections without
+a navigation link. At the end of the page, mark the final section even if it cannot reach the top.
+Opening the mobile menu overlays the page without moving the content.
+
 ## Landing structure
 
 `frontend/src/app/page.tsx` is server-rendered. Its hero introduces the study plan, practice and voice

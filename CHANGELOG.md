@@ -4,11 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.14.90] - Unreleased
+## [1.14.90] - 2026-12-26
 
 ### Added
 
 - Added an Apps section to the static project site with light and dark screenshots of Lingu, an App Store link for iPhone and iPad, and a note that the app currently requires FreeLingo Cloud.
+- The landing page and static project site now underline the current section in the navigation as you scroll.
 
 ### Changed
 

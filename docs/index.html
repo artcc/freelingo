@@ -63,7 +63,7 @@
           <a href="#apps">Apps</a>
           <a href="#deploy">Cloud &amp; self-hosted</a>
           <a href="#source">Open Source</a>
-          <a href="https://freelingo.app" target="_blank" rel="noopener noreferrer">Open Cloud</a>
+          <a href="https://freelingo.app" target="_blank" rel="noopener noreferrer">FreeLingo.app</a>
         </div>
       </div>
     </div>
@@ -282,6 +282,29 @@
     var menuToggle = document.querySelector('.menu-toggle')
     var navActions = document.querySelector('.nav-actions')
     var mediaQuery = window.matchMedia('(prefers-color-scheme: light)')
+    var sectionLinks = Array.from(navActions.querySelectorAll('a[href^="#"]'))
+    var currentLink
+
+    function updateCurrentLink() {
+      var marker = Math.max(100, Math.min(window.innerHeight / 3, 240))
+      var atEnd = window.scrollY > 0 &&
+        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 1
+      var link = atEnd ? sectionLinks[sectionLinks.length - 1] : sectionLinks.find(function (item) {
+        var rect = document.getElementById(item.hash.slice(1)).getBoundingClientRect()
+        return rect.top <= marker && rect.bottom > marker
+      })
+      if (link === currentLink) return
+      if (currentLink) currentLink.removeAttribute('aria-current')
+      if (link) link.setAttribute('aria-current', 'location')
+      currentLink = link
+    }
+
+    updateCurrentLink()
+    window.addEventListener('scroll', updateCurrentLink, { passive: true })
+    window.addEventListener('resize', updateCurrentLink)
+    if ('ResizeObserver' in window) {
+      new ResizeObserver(updateCurrentLink).observe(document.body)
+    }
 
     function setNavMenuOpen(open) {
       navActions.classList.toggle('is-open', open)
