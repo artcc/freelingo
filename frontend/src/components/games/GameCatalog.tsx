@@ -8,7 +8,7 @@ import { useLanguageStore } from '@/store/language'
 import { isFreemiumTrialActive, isSubscribed, useAuthStore } from '@/store/auth'
 import { useFreemiumStore } from '@/store/freemium'
 import { useConfigStore } from '@/store/config'
-import { FreemiumQuotaBanner } from '@/components/billing/FreemiumQuotaBanner'
+import { QuotaWithOffer } from '@/components/billing/LastFreeOffer'
 import { PaywallBanner } from '@/components/billing/PaywallBanner'
 import { Pagination } from '@/components/ui/pagination'
 import { PageLoading } from '@/components/ui/page-loading'
@@ -329,7 +329,21 @@ export function GameCatalog({
       )}
       {catalog && (
         <>
-          <FreemiumQuotaBanner feature="games" />
+          <QuotaWithOffer
+            feature="games"
+            available={
+              catalog.limited &&
+              catalog.quota.remaining === 1 &&
+              catalog.study_plan_id === planId &&
+              catalog.target_language === languageCode &&
+              !switching &&
+              !needsRefresh &&
+              !busy &&
+              !error &&
+              !paywall &&
+              Object.values(catalog.modes).some((mode) => mode.available)
+            }
+          />
           {(paywall || (catalog.limited && catalog.quota.remaining === 0)) && (
             <PaywallBanner feature="games" />
           )}

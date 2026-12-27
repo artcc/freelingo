@@ -10,6 +10,12 @@ import { useConfigStore } from '@/store/config'
 import { useFreemiumStore } from '@/store/freemium'
 import { useTrialStatus } from '@/hooks/useTrialStatus'
 import { FreemiumQuotaBanner } from '@/components/billing/FreemiumQuotaBanner'
+import {
+  LastFreeOffer,
+  useLastFreeOffer,
+} from '@/components/billing/LastFreeOffer'
+import { apiFetch } from '@/lib/api'
+import { voiceAllowance } from '@/lib/voice-quota'
 import { PaywallBanner } from '@/components/billing/PaywallBanner'
 import NoPlanBanner from '@/components/plan/NoPlanBanner'
 import { PageLoading } from '@/components/ui/page-loading'
@@ -85,6 +91,66 @@ export function SituationsCatalog() {
       level={plan.cefr_level}
     />
   )
+}
+
+function SituationQuota() {
+  const t = useTranslations('conversation')
+  const eligible = useLastFreeOffer('situations')
+  const status = useFreemiumStore((s) => s.status)
+  const checkVoice =
+    eligible &&
+    status &&
+    Number.isSafeInteger(status.voice_remaining_seconds) &&
+    Number.isSafeInteger(status.voice_limit_seconds) &&
+    status.voice_remaining_seconds > 0 &&
+    status.voice_remaining_seconds <= status.voice_limit_seconds
+  const [checked, setChecked] = useState<{
+    snapshot: typeof status
+    allowance: ReturnType<typeof voiceAllowance>
+  } | null>(null)
+
+  useEffect(() => {
+    if (!checkVoice) return
+    const controller = new AbortController()
+    async function check() {
+      try {
+        const response = await apiFetch('/api/auth/quota', {
+          signal: AbortSignal.any([
+            controller.signal,
+            AbortSignal.timeout(20_000),
+          ]),
+        })
+        const allowance = response.ok
+          ? voiceAllowance(await response.json())
+          : undefined
+        if (!controller.signal.aborted)
+          setChecked({ snapshot: status, allowance })
+      } catch {
+        if (!controller.signal.aborted)
+          setChecked({ snapshot: status, allowance: undefined })
+      }
+    }
+    void check()
+    return () => controller.abort()
+  }, [checkVoice, status])
+
+  if (checkVoice && checked?.snapshot !== status)
+    return <div aria-hidden="true" className="h-16 md:h-11" />
+  const allowance = checkVoice ? checked?.allowance : null
+  if (allowance?.reason)
+    return (
+      <p role="status" className="text-fl-muted-1 text-sm">
+        {t(allowance.reason)}
+      </p>
+    )
+  if (allowance && allowance.seconds > 0)
+    return (
+      <LastFreeOffer
+        feature="situations"
+        className="border-fl-border bg-fl-surface border px-3 py-1"
+      />
+    )
+  return <FreemiumQuotaBanner feature="situations" informational />
 }
 
 function Catalog({
@@ -197,7 +263,7 @@ function Catalog({
         </div>
       ) : (
         <>
-          <FreemiumQuotaBanner feature="situations" />
+          <SituationQuota />
           {blockedFeature && <PaywallBanner feature={blockedFeature} compact />}
           <div className="flex flex-col gap-3 sm:flex-row">
             <label className="border-fl-border bg-fl-surface flex flex-1 items-center gap-2 border px-3">

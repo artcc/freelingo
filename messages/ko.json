@@ -2225,7 +2225,17 @@
   },
   "premiumOffer": {
     "navLabel": "Premium",
-    "viewPremium": "Premium 알아보기",
+    "viewPremium": "Premium 보기",
+    "lastFree": {
+      "lessons": "Premium으로 계속 학습하세요",
+      "chat": "오늘 무료 메시지가 1개 남았어요.",
+      "exercise": "이번 주 무료 연습이 1회 남았어요.",
+      "games": "오늘 무료 게임이 1판 남았어요.",
+      "situations": "이번 주 무료 상황별 회화 연습이 1회 남았어요.",
+      "grammar_practice": "오늘 무료 문법 연습이 1회 남았어요.",
+      "accountChanged": "사용 중인 계정이 변경되었어요. 학습에 사용하던 계정으로 다시 로그인해 주세요.",
+      "newTab": "새 탭에서 열립니다"
+    },
     "planSection": "요금제와 구독",
     "viewPlans": "요금제 보기",
     "stayFree": "무료 요금제로 계속하기",

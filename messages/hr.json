@@ -2225,7 +2225,17 @@
   },
   "premiumOffer": {
     "navLabel": "Premium",
-    "viewPremium": "Otkrij Premium",
+    "viewPremium": "Pogledaj Premium",
+    "lastFree": {
+      "lessons": "Nastavi učiti uz Premium",
+      "chat": "Danas ti je preostala još 1 besplatna poruka.",
+      "exercise": "Ovaj tjedan ti je preostala još 1 besplatna vježba.",
+      "games": "Danas ti je preostala još 1 besplatna igra.",
+      "situations": "Ovaj tjedan ti je preostala još 1 besplatna situacijska vježba.",
+      "grammar_practice": "Danas ti je preostala još 1 besplatna gramatička vježba.",
+      "accountChanged": "Aktivni račun se promijenio. Ponovno se prijavi računom koji koristiš za učenje.",
+      "newTab": "Otvara se u novoj kartici"
+    },
     "planSection": "Plan i pretplata",
     "viewPlans": "Pogledaj planove",
     "stayFree": "Nastavi s besplatnim planom",

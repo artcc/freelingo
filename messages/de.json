@@ -2225,7 +2225,17 @@
   },
   "premiumOffer": {
     "navLabel": "Premium",
-    "viewPremium": "Premium entdecken",
+    "viewPremium": "Premium ansehen",
+    "lastFree": {
+      "lessons": "Lerne mit Premium weiter",
+      "chat": "Du hast heute noch 1 kostenlose Nachricht.",
+      "exercise": "Du hast diese Woche noch 1 kostenlose Übung.",
+      "games": "Du hast heute noch 1 kostenlose Spielrunde.",
+      "situations": "Du hast diese Woche noch 1 kostenlose Situationsübung.",
+      "grammar_practice": "Du hast heute noch 1 kostenloses Grammatik-Set.",
+      "accountChanged": "Das aktive Konto hat sich geändert. Melde dich erneut mit dem Konto an, mit dem du gelernt hast.",
+      "newTab": "Öffnet sich in einem neuen Tab"
+    },
     "planSection": "Tarif und Abonnement",
     "viewPlans": "Tarife ansehen",
     "stayFree": "Mit dem kostenlosen Tarif fortfahren",

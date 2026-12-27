@@ -14,7 +14,7 @@ import { useExerciseGeneration } from '@/hooks/useExerciseGeneration'
 import { useTrialStatus } from '@/hooks/useTrialStatus'
 import { useExerciseAnalytics } from '@/hooks/useExerciseAnalytics'
 import { useLanguageStore, waitForLanguageSwitch } from '@/store/language'
-import { FreemiumQuotaBanner } from '@/components/billing/FreemiumQuotaBanner'
+import { QuotaWithOffer } from '@/components/billing/LastFreeOffer'
 import { PaywallBanner } from '@/components/billing/PaywallBanner'
 import { PremiumResultOffer } from '@/components/billing/PremiumResultOffer'
 import { MaintenanceGate } from '@/components/billing/MaintenanceBanner'
@@ -497,6 +497,7 @@ function ListeningPage() {
                 <button
                   onClick={() => {
                     resetAnalytics()
+                    setError('')
                     setExercise(item.exercise)
                     setExerciseContext(historyContext)
                     setAnswers({})
@@ -734,7 +735,11 @@ function ListeningPage() {
           </p>
         )}
 
-        <FreemiumQuotaBanner feature="listening" className="mb-4" />
+        <QuotaWithOffer
+          feature="listening"
+          available={!needsContext && !error && !freemiumExhausted}
+          className="mb-4"
+        />
 
         {freemiumExhausted && <PaywallBanner feature="listening" compact />}
         {(needsContext || !freemiumExhausted) && (
@@ -775,7 +780,10 @@ function ListeningPage() {
         </button>
       </div>
 
-      <FreemiumQuotaBanner feature="listening" />
+      <QuotaWithOffer
+        feature="listening"
+        available={!error && !freemiumExhausted}
+      />
 
       {freemiumExhausted && <PaywallBanner feature="listening" compact />}
       {/* Topic */}

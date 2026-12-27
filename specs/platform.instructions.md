@@ -321,6 +321,13 @@ level and language are authoritative.
 Enter sends the written-chat draft unless the learner is composing text with an input method editor
 (IME). Enter used to confirm a candidate leaves the draft unsent. Shift+Enter also leaves it unsent.
 
+Opening the contextual Premium link keeps the chat and draft in memory and captures the active
+language and plan ID, including absence of a plan. Before the next send, the client checks the
+captured context against the local selection and `GET /api/languages` without replacing the
+language store. A failed check or changed context preserves the draft and skips the chat POST.
+An HTTP 402 rejection keeps the check armed for a retry. The check and admission are separate
+requests; the backend still resolves the conversation context when admitting the message.
+
 Tutor context includes profile, goals, plan/progress information, native and target languages, and
 global memories. It does not currently inject a current-unit topic list or recent-mistake list.
 Lingu prioritizes conversational continuity and selective corrections, responding primarily in the

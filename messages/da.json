@@ -2225,7 +2225,17 @@
   },
   "premiumOffer": {
     "navLabel": "Premium",
-    "viewPremium": "Oplev Premium",
+    "viewPremium": "Se Premium",
+    "lastFree": {
+      "lessons": "Lær videre med Premium",
+      "chat": "Du har 1 gratis besked tilbage i dag.",
+      "exercise": "Du har 1 gratis øvelse tilbage i denne uge.",
+      "games": "Du har 1 gratis spil tilbage i dag.",
+      "situations": "Du har 1 gratis situationsøvelse tilbage i denne uge.",
+      "grammar_practice": "Du har 1 gratis sæt grammatikøvelser tilbage i dag.",
+      "accountChanged": "Den aktive konto er ændret. Log ind igen med den konto, du brugte til at lære.",
+      "newTab": "Åbner i en ny fane"
+    },
     "planSection": "Plan og abonnement",
     "viewPlans": "Se planer",
     "stayFree": "Fortsæt med den gratis plan",

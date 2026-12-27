@@ -2225,7 +2225,17 @@
   },
   "premiumOffer": {
     "navLabel": "Premium",
-    "viewPremium": "了解 Premium",
+    "viewPremium": "查看 Premium",
+    "lastFree": {
+      "lessons": "使用 Premium 繼續學習",
+      "chat": "今天還可以免費傳送 1 則訊息。",
+      "exercise": "本週還可以免費做 1 次練習。",
+      "games": "今天還可以免費玩 1 局遊戲。",
+      "situations": "本週還可以免費練習 1 次情境對話。",
+      "grammar_practice": "今天還可以免費練習 1 次文法。",
+      "accountChanged": "目前的帳號已變更。請使用先前學習時的帳號重新登入。",
+      "newTab": "在新分頁中開啟"
+    },
     "planSection": "方案與訂閱",
     "viewPlans": "查看方案",
     "stayFree": "繼續使用免費方案",

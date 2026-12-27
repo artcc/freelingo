@@ -10,6 +10,10 @@ import { useFreemiumStore } from '@/store/freemium'
 import { useConfigStore } from '@/store/config'
 import { useTrialStatus } from '@/hooks/useTrialStatus'
 import { FreemiumQuotaBanner } from '@/components/billing/FreemiumQuotaBanner'
+import {
+  LastFreeOffer,
+  useLastFreeOffer,
+} from '@/components/billing/LastFreeOffer'
 import { PaywallBanner } from '@/components/billing/PaywallBanner'
 import { TargetLanguageText } from '@/components/TargetLanguageText'
 import NoPlanBanner from '@/components/plan/NoPlanBanner'
@@ -130,6 +134,7 @@ function Catalog({
   const { accessDenied, reportAccessDenied } =
     useFreemiumAccessRecovery('grammar_practice')
   const wasDenied = useRef(false)
+  const quotaReconciled = useRef(false)
   useEffect(() => {
     if (wasDenied.current && !accessDenied) setRetry((n) => n + 1)
     wasDenied.current = accessDenied
@@ -138,16 +143,16 @@ function Catalog({
   useEffect(() => {
     const controller = new AbortController()
     const unsubscribe = useFreemiumStore.subscribe((state, previous) => {
-      if (
-        !data?.limited ||
-        data.quota.remaining > 0 ||
-        state.lastFetch <= 0 ||
-        (previous.status?.grammar_practice_remaining ?? 0) > 0 ||
-        (state.status?.grammar_practice_remaining ?? 0) <= 0
-      )
+      if (state.status === previous.status || state.lastFetch <= 0) return
+      if ((state.status?.grammar_practice_remaining ?? 0) <= 0) {
+        quotaReconciled.current = false
         return
-      // Only a confirmed unavailable -> available transition reconciles the catalog.
-      // A conflicting catalog refresh cannot rearm itself via another positive status read.
+      }
+      if (!data?.limited || data.quota.remaining > 0 || quotaReconciled.current)
+        return
+      // The catalog can be exhausted even if an older global balance was positive.
+      // Permit one retry, never a loop of conflicting catalog and quota reads.
+      quotaReconciled.current = true
       void settlePractice(scope, controller.signal).then((current) => {
         if (current) setRetry((n) => n + 1)
       })
@@ -190,6 +195,8 @@ function Catalog({
         if (!(await settlePractice(scope, controller.signal))) return
         if (!topicId && result.target_language !== language)
           throw new PracticeRequestError(409, 'study_context_changed')
+        if (result.quota.remaining > 0) quotaReconciled.current = false
+        setConflictingSession(null)
         setData(result)
         void useFreemiumStore.getState().fetchStatus(true)
       })
@@ -328,6 +335,23 @@ function Catalog({
   const blocked =
     accessDenied ||
     (!unlimited && !!(data?.limited && data.quota.remaining <= 0))
+  const canGenerate =
+    !!history?.study_plan_id &&
+    languageReady &&
+    history.target_language === language &&
+    !busy &&
+    !pending &&
+    !blocked &&
+    !contextChanged &&
+    clock >= retryAt
+  const lastPractice = useLastFreeOffer('grammar_practice')
+  const showOffer =
+    lastPractice &&
+    canGenerate &&
+    history?.limited &&
+    history.quota.remaining === 1 &&
+    !activeSession &&
+    !error
 
   if (!data && !error && !pending) return <PageLoading />
   if (library && !library.study_plan_id && library.total === 0)
@@ -402,7 +426,9 @@ function Catalog({
       )}
       {data && (
         <>
-          <FreemiumQuotaBanner feature="grammar_practice" />
+          {!showOffer && (
+            <FreemiumQuotaBanner feature="grammar_practice" informational />
+          )}
           {blocked && <PaywallBanner feature="grammar_practice" compact />}
           {!data.study_plan_id && (
             <div className="border-fl-border bg-fl-surface flex flex-wrap items-center justify-between gap-4 border p-4">
@@ -472,20 +498,12 @@ function Catalog({
                   className={
                     activeSession ? 'fl-btn-secondary' : 'fl-btn-primary'
                   }
-                  disabled={
-                    busy ||
-                    !!pending ||
-                    blocked ||
-                    !history.study_plan_id ||
-                    !languageReady ||
-                    history.target_language !== language ||
-                    contextChanged ||
-                    clock < retryAt
-                  }
+                  disabled={!canGenerate}
                   onClick={() => void start()}
                 >
                   {busy ? common('loading') : t('generate')}
                 </button>
+                {showOffer && <LastFreeOffer feature="grammar_practice" />}
               </div>
               {(!languageReady || history.target_language !== language) && (
                 <p className="text-fl-muted-2 text-sm">{t('contextChanged')}</p>

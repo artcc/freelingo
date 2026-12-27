@@ -42,9 +42,15 @@ export function mapUser(
     bio: 'bio' in data ? data.bio : (current?.bio ?? null),
     learning_goals: data.learning_goals ?? current?.learning_goals ?? null,
     subscription_status:
-      data.subscription_status ?? current?.subscription_status ?? 'none',
+      'subscription_status' in data
+        ? data.subscription_status ?? undefined
+        : current?.id === data.id
+          ? current?.subscription_status
+          : undefined,
     subscription_provider:
-      provider === 'apple' || provider === 'stripe' ? provider : null,
+      provider === 'apple' || provider === 'android' || provider === 'stripe'
+        ? provider
+        : null,
     subscription_ends_at:
       data.subscription_ends_at ?? current?.subscription_ends_at ?? null,
     cancel_at_period_end:

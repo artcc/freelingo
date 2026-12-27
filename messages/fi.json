@@ -2225,7 +2225,17 @@
   },
   "premiumOffer": {
     "navLabel": "Premium",
-    "viewPremium": "Tutustu Premiumiin",
+    "viewPremium": "Katso Premium",
+    "lastFree": {
+      "lessons": "Jatka oppimista Premiumilla",
+      "chat": "Sinulla on tänään jäljellä 1 ilmainen viesti.",
+      "exercise": "Sinulla on tällä viikolla jäljellä 1 ilmainen harjoitus.",
+      "games": "Sinulla on tänään jäljellä 1 ilmainen pelikerta.",
+      "situations": "Sinulla on tällä viikolla jäljellä 1 ilmainen tilanneharjoitus.",
+      "grammar_practice": "Sinulla on tänään jäljellä 1 ilmainen kielioppiharjoitus.",
+      "accountChanged": "Aktiivinen tili on vaihtunut. Kirjaudu uudelleen sisään tilillä, jota käytit opiskeluun.",
+      "newTab": "Avautuu uudella välilehdellä"
+    },
     "planSection": "Paketti ja tilaus",
     "viewPlans": "Katso paketit",
     "stayFree": "Jatka ilmaisella paketilla",

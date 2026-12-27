@@ -286,8 +286,8 @@ flags are enabled:
   import configuration. Importing a caller-supplied receipt is not supported.
 
 Both sync responses and authenticated `UserResponse` profiles (GET/PATCH `/me` and avatar changes)
-include read-only `subscription_provider`: `apple`, `stripe`, or null. It is informational and may be
-null even with Premium access. `subscription_status` exposes the last
+include read-only `subscription_provider`: `apple`, `android` (Google Play), `stripe`, or null.
+It is informational and may be null even with Premium access. `subscription_status` exposes the last
 confirmed persisted state, consistently with access checks and admin reporting. A cached expiration
 date passing does not change that status; RevenueCat revocation requires successful reconciliation.
 

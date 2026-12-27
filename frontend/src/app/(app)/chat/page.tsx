@@ -11,12 +11,16 @@ import {
   useFreemiumAccessRecovery,
 } from '@/lib/freemium-access'
 import { useAuthStore } from '@/store/auth'
-import { useLanguageStore } from '@/store/language'
+import { useLanguageStore, type UserLanguageInfo } from '@/store/language'
 import { ConfirmDialog } from '@/components/ui/confirm-dialog'
 import { AudioPlayer } from '@/components/ui/AudioPlayer'
 import { MaintenanceGate } from '@/components/billing/MaintenanceBanner'
 import { PaywallBanner } from '@/components/billing/PaywallBanner'
 import { FreemiumQuotaBanner } from '@/components/billing/FreemiumQuotaBanner'
+import {
+  LastFreeOffer,
+  useLastFreeOffer,
+} from '@/components/billing/LastFreeOffer'
 import { useFreemiumStore } from '@/store/freemium'
 import { useConfigStore } from '@/store/config'
 import { isSubscribed, isFreemiumTrialActive } from '@/store/auth'
@@ -64,6 +68,7 @@ function ChatContent() {
   const tCommon = useTranslations('common')
   const tLang = useTranslations('targetLanguages')
   const tQuota = useTranslations('conversation')
+  const tGeneration = useTranslations('exerciseGeneration')
   const router = useRouter()
   const user = useAuthStore((s) => s.user)
   const sessionVersion = useAuthStore((s) => s.sessionVersion)
@@ -81,6 +86,7 @@ function ChatContent() {
   const [messages, setMessages] = useState<Message[]>([])
   const [input, setInput] = useState('')
   const [sending, setSending] = useState(false)
+  const [streaming, setStreaming] = useState(false)
   const [sendingWarn, setSendingWarn] = useState(false)
   const sendingTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [error, setError] = useState('')
@@ -349,6 +355,25 @@ function ChatContent() {
     msgLoadError ||
     awaitingInitialSelection ||
     deletingId !== null
+  const lastMessage = useLastFreeOffer('chat')
+  const contextBeforeVisit = useRef<{
+    language: string
+    planId: number | undefined
+  } | null>(null)
+
+  function rememberContext() {
+    const { userLanguages } = useLanguageStore.getState()
+    contextBeforeVisit.current ??= {
+      language: targetLanguageCode,
+      planId: userLanguages.find((entry) => entry.is_active)?.plan?.id,
+    }
+  }
+  const showOffer =
+    lastMessage &&
+    !sending &&
+    !historyUnavailable &&
+    !error &&
+    !freemiumExhausted
 
   async function sendMessage() {
     if (!input.trim() || streamController.current || historyUnavailable) return
@@ -360,12 +385,40 @@ function ChatContent() {
       useLanguageStore.getState().activeLanguage?.code === activeLanguage?.code
     ++selectionVersion.current
     const text = input.trim()
-    setInput('')
     setError('')
-    setMessages((prev) => [...prev, { role: 'user', content: text }])
     setSending(true)
 
     try {
+      // The other tab can switch the server's active plan while a draft is open.
+      // Check without mutating the local language store, which would remount the chat.
+      const expected = contextBeforeVisit.current
+      if (expected) {
+        const response = await apiFetch('/api/languages', {
+          signal: AbortSignal.any([
+            controller.signal,
+            AbortSignal.timeout(20_000),
+          ]),
+        })
+        if (!response.ok) throw new Error('Language lookup failed')
+        const data: { languages: UserLanguageInfo[] } = await response.json()
+        if (!current()) return
+        const remote = data.languages.find((entry) => entry.is_active)
+        const local = useLanguageStore.getState()
+        const plan = local.userLanguages.find((entry) => entry.is_active)?.plan
+        if (
+          !remote ||
+          remote.target_language !== expected.language ||
+          remote.plan?.id !== expected.planId ||
+          plan?.id !== expected.planId ||
+          local.isSwitching ||
+          local.needsRefresh
+        ) {
+          setError(tGeneration('contextChanged'))
+          return
+        }
+      }
+      setInput('')
+      setMessages((prev) => [...prev, { role: 'user', content: text }])
       const res = await apiFetch('/api/chat', {
         method: 'POST',
         signal: controller.signal,
@@ -402,6 +455,8 @@ function ChatContent() {
         return
       }
 
+      contextBeforeVisit.current = null
+      setStreaming(true)
       let assistantContent = ''
       let streamCompleted = false
       setMessages((prev) => [...prev, { role: 'assistant', content: '' }])
@@ -457,6 +512,7 @@ function ChatContent() {
     } finally {
       if (streamController.current === controller) {
         streamController.current = null
+        setStreaming(false)
         setSending(false)
         inputRef.current?.focus()
       }
@@ -618,7 +674,7 @@ function ChatContent() {
             ) : null}
           </div>
 
-          <FreemiumQuotaBanner feature="chat" />
+          {!lastMessage && <FreemiumQuotaBanner feature="chat" informational />}
 
           {/* Messages */}
           <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-4">
@@ -712,7 +768,7 @@ function ChatContent() {
                       }`}
                       onPointerUp={
                         msg.role === 'assistant' &&
-                        !(sending && i === messages.length - 1)
+                        !(streaming && i === messages.length - 1)
                           ? () => handleTextSelection(msg.content)
                           : undefined
                       }
@@ -723,13 +779,13 @@ function ChatContent() {
                         ) : (
                           msg.content
                         )
-                      ) : sending && i === messages.length - 1 ? (
+                      ) : streaming && i === messages.length - 1 ? (
                         <span className="text-fl-muted-2 animate-pulse">▌</span>
                       ) : null}
                     </TargetLanguageText>
                     {msg.role === 'assistant' &&
                       msg.content &&
-                      !(sending && i === messages.length - 1) && (
+                      !(streaming && i === messages.length - 1) && (
                         <div className="mt-1">
                           <AudioPlayer
                             text={msg.content}
@@ -759,6 +815,13 @@ function ChatContent() {
               <PaywallBanner feature="chat" compact />
             ) : (
               <>
+                {showOffer && (
+                  <LastFreeOffer
+                    feature="chat"
+                    className="mb-1"
+                    onVisit={rememberContext}
+                  />
+                )}
                 <div className="flex gap-2">
                   <input
                     ref={inputRef}
@@ -774,7 +837,7 @@ function ChatContent() {
                     }}
                     disabled={sending || historyUnavailable}
                     placeholder={t('placeholder')}
-                    className="bg-fl-surface border-fl-border text-fl-fg placeholder:text-fl-border-2 focus:border-fl-border-2 flex-1 border px-4 py-3 font-mono text-base transition-colors focus:outline-none disabled:opacity-40"
+                    className="bg-fl-surface border-fl-border text-fl-fg placeholder:text-fl-border-2 focus:border-fl-border-2 min-w-0 flex-1 border px-4 py-3 font-mono text-base transition-colors focus:outline-none disabled:opacity-40"
                   />
                   <button
                     onClick={sendMessage}

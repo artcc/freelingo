@@ -2225,7 +2225,17 @@
   },
   "premiumOffer": {
     "navLabel": "Premium",
-    "viewPremium": "Premium について見る",
+    "viewPremium": "Premium を見る",
+    "lastFree": {
+      "lessons": "Premium で学習を続けましょう",
+      "chat": "今日はあと1通無料でメッセージを送れます。",
+      "exercise": "今週はあと1回無料で練習できます。",
+      "games": "今日はあと1回無料でゲームをプレイできます。",
+      "situations": "今週はあと1回無料で場面別会話を練習できます。",
+      "grammar_practice": "今日はあと1回無料で文法を練習できます。",
+      "accountChanged": "使用中のアカウントが変わりました。学習に使っていたアカウントでもう一度ログインしてください。",
+      "newTab": "新しいタブで開きます"
+    },
     "planSection": "プランと契約",
     "viewPlans": "プランを見る",
     "stayFree": "無料プランで続ける",

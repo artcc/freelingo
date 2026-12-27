@@ -2225,7 +2225,17 @@
   },
   "premiumOffer": {
     "navLabel": "Premium",
-    "viewPremium": "Objevit Premium",
+    "viewPremium": "Zobrazit Premium",
+    "lastFree": {
+      "lessons": "Pokračujte v učení s tarifem Premium",
+      "chat": "Dnes vám zbývá 1 zpráva zdarma.",
+      "exercise": "Tento týden vám zbývá 1 cvičení zdarma.",
+      "games": "Dnes vám zbývá 1 hra zdarma.",
+      "situations": "Tento týden vám zbývá 1 situační cvičení zdarma.",
+      "grammar_practice": "Dnes vám zbývá 1 sada gramatických cvičení zdarma.",
+      "accountChanged": "Aktivní účet se změnil. Přihlaste se znovu pomocí účtu, který používáte k učení.",
+      "newTab": "Otevře se na nové kartě"
+    },
     "planSection": "Tarif a předplatné",
     "viewPlans": "Zobrazit tarify",
     "stayFree": "Pokračovat s bezplatným tarifem",

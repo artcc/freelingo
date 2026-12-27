@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useRef } from 'react'
+import { billingChannel } from '@/lib/billing'
 import { useAuthStore, isSubscribed } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
 import { useFreemiumStore } from '@/store/freemium'
@@ -14,13 +15,14 @@ export function useFreemiumStatusRefresh(ready: boolean) {
   const stripeEnabled = useConfigStore((s) => s.stripeEnabled)
   const freemiumTrialEnabled = useConfigStore((s) => s.freemiumTrialEnabled)
   const enabled = ready && !!user && !isSubscribed(user, stripeEnabled)
-  const trialEndsAt = user?.freemium_trial_ends_at
+  const userId = user?.id
+  const trialEndsAt = user?.freemium_trial_ends_at ?? null
   const previousTrialEnabled = useRef(freemiumTrialEnabled)
 
   useEffect(() => {
     const configChanged = previousTrialEnabled.current !== freemiumTrialEnabled
     previousTrialEnabled.current = freemiumTrialEnabled
-    if (!enabled) return
+    if (!enabled || userId === undefined) return
     let timer: ReturnType<typeof setTimeout> | undefined
     let pendingBoundary = configChanged
     const trialEnd = freemiumTrialEnabled ? Date.parse(trialEndsAt ?? '') : NaN
@@ -48,8 +50,30 @@ export function useFreemiumStatusRefresh(ready: boolean) {
       }, next - now)
     }
     function onFocus() {
-      refresh()
+      const store = useFreemiumStore.getState()
+      if (
+        (store.planVisit === 'opened' || store.planVisit === 'failed') &&
+        document.visibilityState === 'visible' &&
+        useAuthStore.getState().sessionVersion === sessionVersion
+      ) {
+        pendingBoundary = false
+        void store.refreshAfterPlanVisit()
+      } else refresh()
       schedule()
+    }
+    const channel = billingChannel(userId)
+    if (channel) {
+      channel.onmessage = ({ data }) => {
+        const auth = useAuthStore.getState()
+        if (
+          data !== 'refresh' ||
+          auth.sessionVersion !== sessionVersion ||
+          auth.user?.id !== userId
+        )
+          return
+        useFreemiumStore.setState({ planVisit: 'opened' })
+        onFocus()
+      }
     }
     refresh(configChanged)
     schedule()
@@ -57,8 +81,9 @@ export function useFreemiumStatusRefresh(ready: boolean) {
     document.addEventListener('visibilitychange', onFocus)
     return () => {
       clearTimeout(timer)
+      channel?.close()
       window.removeEventListener('focus', onFocus)
       document.removeEventListener('visibilitychange', onFocus)
     }
-  }, [enabled, sessionVersion, freemiumTrialEnabled, trialEndsAt])
+  }, [enabled, userId, sessionVersion, freemiumTrialEnabled, trialEndsAt])
 }

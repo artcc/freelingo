@@ -42,9 +42,6 @@ vi.mock('@/lib/grammar-practice', async (original) => ({
   ...(await original<typeof import('@/lib/grammar-practice')>()),
   practiceRequest: vi.fn(),
 }))
-vi.mock('@/components/billing/FreemiumQuotaBanner', () => ({
-  FreemiumQuotaBanner: () => null,
-}))
 vi.mock('@/components/billing/PaywallBanner', () => ({
   PaywallBanner: () => <div>paywall</div>,
 }))
@@ -126,7 +123,7 @@ beforeEach(() => {
   vi.mocked(practiceRequest).mockReset()
   vi.mocked(apiFetch).mockReset()
   sessionStorage.clear()
-  useAuthStore.setState({ sessionVersion: 1 })
+  useAuthStore.setState({ sessionVersion: 1, user: null })
   useLanguageStore.setState({
     activeLanguage: getLanguageByCode('en-GB'),
     needsRefresh: false,
@@ -146,6 +143,86 @@ beforeEach(() => {
 afterEach(() => vi.useRealTimers())
 
 describe('grammar library and captured resource context', () => {
+  it.each(['library', 'available', 'active', 'noPlan'])(
+    'offers Premium only next to available generation (%s)',
+    async (scenario) => {
+      useConfigStore.setState({ loaded: true })
+      useAuthStore.getState().setUser({
+        id: 1,
+        username: 'learner',
+        displayName: 'Learner',
+        role: 'user',
+        subscription_status: 'none',
+        conversation_max_duration: 900,
+        conversation_inactivity_timeout: 60,
+      })
+      useFreemiumStore.setState({
+        status: {
+          trial_active: false,
+          trial_ends_at: null,
+          chat_remaining: 3,
+          chat_limit: 3,
+          lessons_remaining: 3,
+          lessons_limit: 3,
+          listening_remaining: 3,
+          listening_limit: 3,
+          reading_remaining: 3,
+          reading_limit: 3,
+          games_remaining: 3,
+          games_limit: 3,
+          voice_remaining_seconds: 300,
+          voice_limit_seconds: 300,
+          grammar_practice_remaining: 1,
+          grammar_practice_limit: 3,
+        },
+        loaded: true,
+        lastFetch: Date.now(),
+      })
+      const quota = { remaining: 1, limit: 3 }
+      const library = scenario === 'library'
+      vi.mocked(practiceRequest).mockResolvedValue(
+        library
+          ? {
+              study_plan_id: 4,
+              target_language: 'en-GB',
+              quota,
+              limited: true,
+              topics: [history.topic],
+              total: 1,
+            }
+          : {
+              ...history,
+              quota,
+              study_plan_id: scenario === 'noPlan' ? null : 4,
+              topic: {
+                ...history.topic,
+                active_session_id: scenario === 'active' ? id : null,
+              },
+            }
+      )
+      render(<PracticeCatalog topicId={library ? undefined : '7'} />)
+      await screen.findByText('Present simple')
+      if (scenario === 'available') {
+        const generate = screen.getByRole('button', { name: 'generate' })
+        const link = screen.getByRole('link', { name: 'viewPremium' })
+        expect(generate.parentElement).toContainElement(link)
+        fireEvent.click(link)
+        expect(generate).toBeEnabled()
+        expect(screen.getByRole('link', { name: /ready/ })).toHaveAttribute(
+          'href',
+          `/grammar-practice/sessions/${id}`
+        )
+      } else {
+        expect(screen.queryByText('lastFree.grammar_practice')).toBeNull()
+        expect(screen.queryByText('freeLimit')).toBeNull()
+        expect(screen.getByText('1/3')).toBeVisible()
+      }
+      expect(practiceRequest).toHaveBeenCalledTimes(1)
+      expect(push).not.toHaveBeenCalled()
+      expect(sessionStorage.getItem(pendingPracticeKey(7))).toBeNull()
+    }
+  )
+
   it.each(['study_context_changed', 'language_not_found', 'response_language'])(
     'reconciles a stale library read on explicit retry (%s) without generating',
     async (failure) => {
@@ -350,7 +427,7 @@ describe('grammar library and captured resource context', () => {
     })
   })
 
-  it('reconciles a confirmed midnight quota refill after an initially exhausted GET without a 402', async () => {
+  it.each([0, 1])('reconciles a confirmed midnight refill after an exhausted GET (cached=%i)', async (cached) => {
     const quota = {
       trial_active: false,
       trial_ends_at: null,
@@ -366,7 +443,7 @@ describe('grammar library and captured resource context', () => {
       games_limit: 3,
       voice_remaining_seconds: 60,
       voice_limit_seconds: 60,
-      grammar_practice_remaining: 0,
+      grammar_practice_remaining: cached,
       grammar_practice_limit: 3,
     }
     useFreemiumStore.setState({
@@ -951,12 +1028,16 @@ describe('grammar creation recovery', () => {
       .mockRejectedValueOnce(
         new PracticeRequestError(409, 'practice_in_progress', 0, id)
       )
+      .mockResolvedValueOnce(history)
     render(<PracticeCatalog topicId="7" />)
     fireEvent.click(await screen.findByRole('button', { name: 'generate' }))
     expect(
       await screen.findByRole('link', { name: 'continue' })
     ).toHaveAttribute('href', `/grammar-practice/sessions/${id}`)
     expect(sessionStorage.getItem(pendingPracticeKey(7))).toBeNull()
+    fireEvent.click(screen.getByRole('button', { name: 'next' }))
+    expect(await screen.findByRole('button', { name: 'generate' })).toBeEnabled()
+    expect(screen.queryByRole('link', { name: 'continue' })).toBeNull()
   })
 
   it.each(['freemium_exhausted', 'freemium_unavailable'])(

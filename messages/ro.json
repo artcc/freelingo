@@ -2225,7 +2225,17 @@
   },
   "premiumOffer": {
     "navLabel": "Premium",
-    "viewPremium": "Descoperă Premium",
+    "viewPremium": "Vezi Premium",
+    "lastFree": {
+      "lessons": "Continuă să înveți cu Premium",
+      "chat": "Mai ai 1 mesaj gratuit azi.",
+      "exercise": "Mai ai 1 exercițiu gratuit săptămâna aceasta.",
+      "games": "Mai ai 1 partidă gratuită azi.",
+      "situations": "Mai poți exersa gratuit 1 situație săptămâna aceasta.",
+      "grammar_practice": "Mai ai 1 sesiune gratuită de practică azi.",
+      "accountChanged": "Contul activ s-a schimbat. Autentifică-te din nou cu contul pe care îl foloseai pentru a învăța.",
+      "newTab": "Se deschide într-o filă nouă"
+    },
     "planSection": "Plan și abonament",
     "viewPlans": "Vezi planurile",
     "stayFree": "Continuă cu planul gratuit",

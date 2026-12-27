@@ -2225,7 +2225,17 @@
   },
   "premiumOffer": {
     "navLabel": "Premium",
-    "viewPremium": "Découvrir Premium",
+    "viewPremium": "Voir Premium",
+    "lastFree": {
+      "lessons": "Continue à apprendre avec Premium",
+      "chat": "Il te reste 1 message gratuit aujourd'hui.",
+      "exercise": "Il te reste 1 exercice gratuit cette semaine.",
+      "games": "Il te reste 1 partie gratuite aujourd'hui.",
+      "situations": "Il te reste 1 mise en situation gratuite cette semaine.",
+      "grammar_practice": "Il te reste 1 séance d'entraînement gratuite aujourd'hui.",
+      "accountChanged": "Le compte actif a changé. Reconnecte-toi avec le compte que tu utilisais pour apprendre.",
+      "newTab": "S'ouvre dans un nouvel onglet"
+    },
     "planSection": "Formule et abonnement",
     "viewPlans": "Voir les formules",
     "stayFree": "Continuer avec la formule gratuite",

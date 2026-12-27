@@ -3,6 +3,18 @@ import type { BillingInterval } from '@/lib/billing-copy'
 import { mapUser } from '@/lib/mappers'
 import { isSubscribed, useAuthStore } from '@/store/auth'
 
+/** Cross-tab messages only invalidate local billing data. Access always comes from /me. */
+export function billingChannel(userId: number) {
+  if (!Number.isSafeInteger(userId) || typeof BroadcastChannel === 'undefined')
+    return null
+  try {
+    return new BroadcastChannel(`fl-billing-${userId}`)
+  } catch {
+    // Restricted browsing contexts still refresh on return from the plan page.
+    return null
+  }
+}
+
 /** A null destination means the refreshed profile already confirms Premium. */
 export async function createCheckout(
   plan: BillingInterval,

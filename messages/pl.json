@@ -2225,7 +2225,17 @@
   },
   "premiumOffer": {
     "navLabel": "Premium",
-    "viewPremium": "Poznaj Premium",
+    "viewPremium": "Zobacz Premium",
+    "lastFree": {
+      "lessons": "Ucz się dalej z Premium",
+      "chat": "Na dziś została Ci 1 bezpłatna wiadomość.",
+      "exercise": "Na ten tydzień zostało Ci 1 bezpłatne ćwiczenie.",
+      "games": "Na dziś została Ci 1 bezpłatna rozgrywka.",
+      "situations": "W tym tygodniu możesz jeszcze bezpłatnie przećwiczyć 1 sytuację.",
+      "grammar_practice": "Na dziś została Ci 1 bezpłatna sesja ćwiczeń.",
+      "accountChanged": "Aktywne konto się zmieniło. Zaloguj się ponownie na konto używane do nauki.",
+      "newTab": "Otwiera się w nowej karcie"
+    },
     "planSection": "Plan i subskrypcja",
     "viewPlans": "Zobacz plany",
     "stayFree": "Kontynuuj z planem bezpłatnym",

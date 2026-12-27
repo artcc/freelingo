@@ -347,6 +347,25 @@ Do not promote local state into a global store without a cross-route requirement
 focus/visibility quota refreshes. Cache lifetime, trial eligibility, and access policy are canonical in
 `subscriptions-freemium.instructions.md`.
 
+`components/billing/LastFreeOffer.tsx` shares eligibility, the inline notice and the accessible
+`PremiumPlanLink` with the lesson continuation card. `QuotaWithOffer` switches between the notice
+and `FreemiumQuotaBanner` in comprehension and Games. Situations reuses the assessment's
+`lib/voice-quota.ts` checks and discards results for replaced quota snapshots. Grammar practice
+allows one catalog retry when a positive quota conflicts with an exhausted catalog; a repeated
+conflict cannot trigger an automatic retry loop.
+
+The plan link keeps the learning page mounted. The destination compares the `#account` fragment
+with the restored profile before mounting `BillingSection`, removes it on a match and shows an alert
+on mismatch. The fragment has no authorization role. On visible return, the shell asks the freemium
+store to refresh `/api/auth/me` and `/api/freemium/status`. Only billing fields are merged into the
+current profile. Session changes and superseding requests invalidate older responses. Failed profile
+checks suppress invitations until a later return succeeds.
+
+When available, `BroadcastChannel` carries a `refresh` signal on `fl-billing-<userId>` after billing
+success confirms Premium. The signal requests fresh reads even if the learner already returned
+before confirmation. Hidden tabs defer those reads until visible. Only server responses establish
+access. Chat draft checks are described in `platform.instructions.md`.
+
 `components/billing/PremiumResultOffer.tsx` owns inline post-completion invitations. Learning pages
 mount it only for new successful results and pass whether their review prompt blocks presentation.
 The component consumes the existing auth, config, trial, and freemium stores; it does not make quota

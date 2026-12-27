@@ -2225,7 +2225,17 @@
   },
   "premiumOffer": {
     "navLabel": "Premium",
-    "viewPremium": "了解 Premium",
+    "viewPremium": "查看 Premium",
+    "lastFree": {
+      "lessons": "使用 Premium 继续学习",
+      "chat": "今天还可以免费发送 1 条消息。",
+      "exercise": "本周还可以免费做 1 次练习。",
+      "games": "今天还可以免费玩 1 局游戏。",
+      "situations": "本周还可以免费练习 1 次情景对话。",
+      "grammar_practice": "今天还可以免费练习 1 次语法。",
+      "accountChanged": "当前账号已更改。请使用之前学习时的账号重新登录。",
+      "newTab": "在新标签页中打开"
+    },
     "planSection": "套餐与订阅",
     "viewPlans": "查看套餐",
     "stayFree": "继续使用免费套餐",
