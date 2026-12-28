@@ -1,30 +1,14 @@
-from pydantic import BaseModel, field_validator
+from pydantic import BaseModel
 
-from app.schemas.auth import get_available_languages
+from app.schemas.auth import AvailableTargetLanguageCode
 
 
 class LanguageAddRequest(BaseModel):
-    target_language: str
-
-    @field_validator("target_language")
-    @classmethod
-    def validate_target_language(cls, v: str) -> str:
-        available = get_available_languages()
-        if v not in available:
-            raise ValueError(f"Language not available. Choose from: {available}")
-        return v
+    target_language: AvailableTargetLanguageCode
 
 
 class LanguageSwitchRequest(BaseModel):
-    target_language: str
-
-    @field_validator("target_language")
-    @classmethod
-    def validate_target_language(cls, v: str) -> str:
-        available = get_available_languages()
-        if v not in available:
-            raise ValueError(f"Language not available. Choose from: {available}")
-        return v
+    target_language: AvailableTargetLanguageCode
 
 
 class LanguagePlanInfo(BaseModel):
