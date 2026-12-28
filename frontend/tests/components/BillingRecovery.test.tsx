@@ -397,6 +397,8 @@ it('updates the provider alongside Premium status without changing portal naviga
   act(() => setUser({ ...active, subscription_provider: 'stripe' }))
   expect(screen.queryByText('managedBy:Apple')).toBeNull()
   expect(screen.getByText('managedBy:Stripe')).toBeInTheDocument()
+  act(() => setUser({ ...active, subscription_provider: 'android' }))
+  expect(screen.getByText('managedBy:Google Play')).toBeInTheDocument()
   act(() => setUser({ ...active, subscription_provider: null }))
   expect(screen.queryByText(/managedBy/)).toBeNull()
   act(() =>

@@ -294,6 +294,30 @@ describe('trial expiry invitation', () => {
 })
 
 describe('post-success Premium invitations', () => {
+  it.each([0, 1])(
+    'defers presentation without changing the completion balance (%i)',
+    (remaining) => {
+      useFreemiumStore.setState({
+        status: { ...balance, lessons_remaining: remaining },
+      })
+      const view = render(<PremiumResultOffer feature="lessons" blocked />)
+      expect(screen.queryByRole('link')).toBeNull()
+      act(() =>
+        useFreemiumStore.setState({
+          status: { ...balance, lessons_remaining: 0 },
+        })
+      )
+      view.rerender(<PremiumResultOffer feature="lessons" />)
+      expect(!!screen.queryByText('lastFree.lessons')).toBe(remaining === 0)
+      expect(!!screen.queryByText('dailyReset')).toBe(remaining === 0)
+      expect(localStorage.getItem('fl_premium_prompts_1')).toBeNull()
+      if (remaining === 0) {
+        act(() => useFreemiumStore.setState({ status: balance }))
+        expect(screen.queryByRole('link')).toBeNull()
+      }
+    }
+  )
+
   it('shares a three-day cooldown across activities but isolates accounts', () => {
     const first = render(<PremiumResultOffer feature="lessons" />)
     expect(screen.getByRole('link', { name: 'viewPremium' })).toHaveAttribute(

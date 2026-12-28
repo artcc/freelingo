@@ -12,6 +12,12 @@ import { SubscriptionPlanButtons } from '@/components/billing/SubscriptionPlanBu
 import { PremiumBenefits } from '@/components/billing/PremiumBenefits'
 import { getSelectedPlan } from '@/lib/checkout-navigation'
 
+const providerNames = {
+  apple: 'Apple',
+  android: 'Google Play',
+  stripe: 'Stripe',
+}
+
 function SelectedPlanButtons() {
   const searchParams = useSearchParams()
   return (
@@ -101,11 +107,9 @@ export function BillingSection() {
           </span>
         </div>
 
-        {subscribed && (provider === 'apple' || provider === 'stripe') && (
+        {subscribed && provider && (
           <p className="text-fl-muted-1 text-sm">
-            {tBilling('managedBy', {
-              provider: provider === 'apple' ? 'Apple' : 'Stripe',
-            })}
+            {tBilling('managedBy', { provider: providerNames[provider] })}
           </p>
         )}
 

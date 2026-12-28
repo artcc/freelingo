@@ -101,7 +101,7 @@ beforeEach(() => {
   useConfigStore.setState({ stripeEnabled: true, loaded: true })
   Object.defineProperty(window, 'location', {
     configurable: true,
-    value: { assign: vi.fn(), search: '' },
+    value: { assign: vi.fn(), search: '', hash: '' },
   })
 })
 afterEach(cleanup)

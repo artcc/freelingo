@@ -10,6 +10,7 @@ import { useFreemiumStore } from '@/store/freemium'
 import { useTrialStatus } from '@/hooks/useTrialStatus'
 import { claimPremiumResultOffer } from '@/lib/premium-prompts'
 import { PaywallBanner } from '@/components/billing/PaywallBanner'
+import { PremiumPlanLink, useFreeOfferStatus } from './LastFreeOffer'
 
 type ResultFeature =
   'voice' | 'lessons' | 'listening' | 'reading' | 'games' | 'flashcards'
@@ -32,16 +33,10 @@ export function PremiumResultOffer({
   const sessionVersion = useAuthStore((s) => s.sessionVersion)
   const loaded = useConfigStore((s) => s.loaded)
   const stripeEnabled = useConfigStore((s) => s.stripeEnabled)
-  if (
-    blocked ||
-    !loaded ||
-    !user ||
-    !stripeEnabled ||
-    isSubscribed(user, stripeEnabled)
-  ) {
+  if (!loaded || !user || !stripeEnabled || isSubscribed(user, stripeEnabled)) {
     return null
   }
-  return (
+  const result = (
     <ResultOffer
       key={`${sessionVersion}:${user.id}:${feature}`}
       userId={user.id}
@@ -49,6 +44,60 @@ export function PremiumResultOffer({
       className={className}
       accessExhausted={accessExhausted}
     />
+  )
+  if (feature !== 'lessons' || needsPaymentRecovery(user))
+    return blocked ? null : result
+  return (
+    <LessonOffer
+      key={`${sessionVersion}:${user.id}`}
+      blocked={blocked}
+      className={className}
+    >
+      {result}
+    </LessonOffer>
+  )
+}
+
+function LessonOffer({
+  blocked,
+  className,
+  children,
+}: {
+  blocked: boolean
+  className: string
+  children: React.ReactNode
+}) {
+  const t = useTranslations('premiumOffer')
+  const status = useFreeOfferStatus()
+  // Only a confirmed completion can introduce this card. A later refresh can retire it.
+  const [exhaustedAtCompletion] = useState(
+    () => status?.lessons_remaining === 0 && status.lessons_limit > 0
+  )
+  if (
+    blocked ||
+    !status ||
+    !Number.isSafeInteger(status.lessons_remaining) ||
+    !Number.isSafeInteger(status.lessons_limit) ||
+    status.lessons_remaining < 0 ||
+    status.lessons_remaining > status.lessons_limit
+  )
+    return null
+  if (!exhaustedAtCompletion)
+    return status.lessons_remaining > 0 || status.lessons_limit === 0
+      ? children
+      : null
+  if (status.lessons_remaining !== 0 || status.lessons_limit <= 0) return null
+  return (
+    <aside
+      aria-label={t('lastFree.lessons')}
+      className={`border-fl-border bg-fl-surface space-y-3 border p-4 ${className}`}
+    >
+      <h3 className="text-fl-fg font-sans text-base font-semibold">
+        {t('lastFree.lessons')}
+      </h3>
+      <p className="text-fl-muted-1 font-sans text-sm">{t('dailyReset')}</p>
+      <PremiumPlanLink className="fl-btn-secondary text-fl-accent" />
+    </aside>
   )
 }
 

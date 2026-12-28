@@ -859,6 +859,78 @@ describe.each([
   { feature: 'reading', Page: ReadingPage },
   { feature: 'listening', Page: ListeningPage },
 ])('$feature context initialization', ({ feature, Page }) => {
+  it.each([false, true])(
+    'preserves the last exercise and never starts work on a plan visit (ready=%s)',
+    async (hasExercise) => {
+      useLanguageStore.setState({
+        activeLanguage: getLanguageByCode('en-GB'),
+        userLanguages: languages().languages,
+      })
+      useConfigStore.setState({ stripeEnabled: true })
+      useAuthStore.getState().setUser({
+        id: 1,
+        username: 'learner',
+        displayName: 'Learner',
+        role: 'user',
+        subscription_status: 'none',
+        conversation_max_duration: 900,
+        conversation_inactivity_timeout: 60,
+      })
+      const snapshot = {
+        trial_active: false,
+        trial_ends_at: null,
+        chat_remaining: 3,
+        chat_limit: 3,
+        lessons_remaining: 3,
+        lessons_limit: 3,
+        listening_remaining: feature === 'listening' ? 1 : 2,
+        listening_limit: 3,
+        reading_remaining: feature === 'reading' ? 1 : 2,
+        reading_limit: 3,
+        games_remaining: 3,
+        games_limit: 3,
+        voice_remaining_seconds: 300,
+        voice_limit_seconds: 300,
+      }
+      useFreemiumStore.setState({
+        status: snapshot,
+        loaded: true,
+        lastFetch: Date.now(),
+      })
+      vi.mocked(fetch).mockImplementation(async (input) => {
+        if (!String(input).startsWith(`/api/${feature}/next?`))
+          return json({}, 404)
+        if (hasExercise) return ready()
+        return json({
+          ...(await ready().json()),
+          available: false,
+          exercise: null,
+        })
+      })
+      render(<Page />)
+      const link = await screen.findByRole('link', { name: 'viewPremium' })
+      if (hasExercise) answerExercise()
+      fireEvent.click(link)
+      expect(
+        screen.getByRole('button', {
+          name: hasExercise ? 'submit' : 'generate',
+        })
+      ).toBeEnabled()
+      expect(useFreemiumStore.getState().status).toBe(snapshot)
+      expect(
+        vi
+          .mocked(fetch)
+          .mock.calls.some(([, options]) => options?.method === 'POST')
+      ).toBe(false)
+      act(() =>
+        useFreemiumStore.setState({
+          status: { ...snapshot, [`${feature}_remaining`]: 2 },
+        })
+      )
+      expect(screen.queryByText('lastFree.exercise')).toBeNull()
+    }
+  )
+
   it('shows the shared no-plan view only after confirmation and resumes when a plan is added', async () => {
     const lookup = deferred<Response>()
     let reads = 0
@@ -1066,6 +1138,16 @@ describe.each([
       if (String(url).startsWith(`/api/${feature}/next?`)) return ready()
       if (url === `/api/${feature}/attempt`)
         return json({ detail: 'technical_internal_message' }, 422)
+      if (String(url).startsWith(`/api/${feature}/history`)) {
+        const { exercise, context } = await ready().json()
+        return json({
+          context,
+          total: 1,
+          items: [
+            { id: 1, exercise, text: exercise.text, score: 0, xp_earned: 0 },
+          ],
+        })
+      }
       return json({})
     })
     render(<Page />)
@@ -1075,6 +1157,9 @@ describe.each([
     expect(await screen.findByText('errorSubmit')).toBeVisible()
     expect(screen.queryByText('technical_internal_message')).not.toBeInTheDocument()
     expect(screen.queryByText('paywallLabel')).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'history' }))
+    fireEvent.click(await screen.findByRole('button', { name: 'practiceAgain' }))
+    expect(screen.queryByText('errorSubmit')).toBeNull()
   })
 
   it.each(['freemium_exhausted', 'freemium_unavailable'])(

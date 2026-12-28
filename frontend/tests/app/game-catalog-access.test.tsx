@@ -16,7 +16,6 @@ vi.mock('next-intl', () => {
   return { useTranslations: () => translate }
 })
 vi.mock('@/lib/api', () => ({ apiFetch: vi.fn() }))
-vi.mock('@/components/billing/FreemiumQuotaBanner', () => ({ FreemiumQuotaBanner: () => null }))
 vi.mock('@/components/billing/PaywallBanner', () => ({ PaywallBanner: () => <div>paywall</div> }))
 
 const api = vi.mocked(apiFetch)
@@ -68,6 +67,45 @@ afterEach(() => {
 })
 
 describe('Games access through the real HTTP parser', () => {
+  it.each(['detective', 'sentence-order', 'vocabulary-pairs'] as const)(
+    'keeps free modes and saved games available when viewing plans in %s',
+    async (gameType) => {
+      useFreemiumStore.setState({ status: quota(1), lastFetch: Date.now() })
+      api.mockResolvedValueOnce(
+        json({
+          ...catalog(1),
+          total: 1,
+          history: [
+            {
+              id: 'saved',
+              mode: 'free',
+              level: 'A1',
+              status: 'ready',
+              created_at: '2026-11-16',
+            },
+          ],
+        })
+      )
+      render(<GameCatalog gameType={gameType} />)
+      const link = await screen.findByRole('link', {
+        name: 'translated:viewPremium',
+      })
+      expect(screen.getByText('translated:lastFree.games')).toBeVisible()
+      fireEvent.click(link)
+      expect(
+        screen.getAllByRole('button', { name: 'translated:start' })[2]
+      ).toBeEnabled()
+      const path = gameType === 'detective' ? 'error-detective' : gameType
+      expect(
+        screen.getByRole('link', { name: /translated:ready/ })
+      ).toHaveAttribute('href', `/games/${path}/saved`)
+      expect(api).toHaveBeenCalledTimes(1)
+      expect(push).not.toHaveBeenCalled()
+      act(() => useFreemiumStore.setState({ status: quota(3) }))
+      expect(screen.queryByText('translated:lastFree.games')).toBeNull()
+    }
+  )
+
   it.each(['subscription', 'billing-disabled', 'trial-enabled'])(
     'retains %s recovery while the exhausted catalog response is pending',
     async (change) => {

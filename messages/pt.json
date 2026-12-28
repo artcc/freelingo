@@ -2225,7 +2225,17 @@
   },
   "premiumOffer": {
     "navLabel": "Premium",
-    "viewPremium": "Descobrir o Premium",
+    "viewPremium": "Ver Premium",
+    "lastFree": {
+      "lessons": "Continua a aprender com o Premium",
+      "chat": "Hoje ainda tens 1 mensagem gratuita.",
+      "exercise": "Esta semana ainda tens 1 exercício gratuito.",
+      "games": "Hoje ainda tens 1 partida gratuita.",
+      "situations": "Esta semana ainda tens 1 situação gratuita.",
+      "grammar_practice": "Hoje ainda tens 1 sessão de prática gratuita.",
+      "accountChanged": "A conta ativa mudou. Volta a iniciar sessão com a conta que estavas a usar para aprender.",
+      "newTab": "Abre num novo separador"
+    },
     "planSection": "Plano e subscrição",
     "viewPlans": "Ver planos",
     "stayFree": "Continuar com o plano gratuito",
@@ -2324,7 +2334,7 @@
   },
   "whatsNew": {
     "title": "Novidades",
-    "version": "v1.14.90",
+    "version": "v1.15.0",
     "cta": "Entendido",
     "entry1": {
       "label": "O Lingu chegou ao iPhone e ao iPad!",
@@ -2420,6 +2430,9 @@
     "tabBugs": "Bugs",
     "newFeature": "+ Nova sugestão",
     "newBug": "+ Reportar bug",
+    "markFeaturesRead": "Marcar todas como lidas",
+    "markBugsRead": "Marcar todos como lidos",
+    "errorMarkRead": "Não foi possível atualizar o status de leitura. Tente novamente.",
     "sortBy": "Ordenar por",
     "sortVotes": "Mais votados",
     "sortDate": "Mais recentes",

@@ -2225,7 +2225,17 @@
   },
   "premiumOffer": {
     "navLabel": "Premium",
-    "viewPremium": "了解 Premium",
+    "viewPremium": "查看 Premium",
+    "lastFree": {
+      "lessons": "使用 Premium 继续学习",
+      "chat": "今天还可以免费发送 1 条消息。",
+      "exercise": "本周还可以免费做 1 次练习。",
+      "games": "今天还可以免费玩 1 局游戏。",
+      "situations": "本周还可以免费练习 1 次情景对话。",
+      "grammar_practice": "今天还可以免费练习 1 次语法。",
+      "accountChanged": "当前账号已更改。请使用之前学习时的账号重新登录。",
+      "newTab": "在新标签页中打开"
+    },
     "planSection": "套餐与订阅",
     "viewPlans": "查看套餐",
     "stayFree": "继续使用免费套餐",
@@ -2324,7 +2334,7 @@
   },
   "whatsNew": {
     "title": "更新内容",
-    "version": "v1.14.90",
+    "version": "v1.15.0",
     "cta": "知道了",
     "entry1": {
       "label": "Lingu 登陆 iPhone 和 iPad 啦！",
@@ -2420,6 +2430,9 @@
     "tabBugs": "问题报告",
     "newFeature": "+ 提建议",
     "newBug": "+ 报告问题",
+    "markFeaturesRead": "全部标为已读",
+    "markBugsRead": "全部标为已读",
+    "errorMarkRead": "无法更新阅读状态，请重试。",
     "sortBy": "排序方式",
     "sortVotes": "得票最多",
     "sortDate": "最新发布",

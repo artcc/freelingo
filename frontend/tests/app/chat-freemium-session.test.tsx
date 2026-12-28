@@ -11,6 +11,8 @@ import ChatPage from '@/app/(app)/chat/page'
 import { useAuthStore } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
 import { useFreemiumStore } from '@/store/freemium'
+import { useLanguageStore } from '@/store/language'
+import { getLanguageByCode } from '@/lib/target-languages'
 
 vi.mock('next-intl', () => {
   const translate = (key: string) => key
@@ -62,11 +64,155 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  useLanguageStore.setState(useLanguageStore.getInitialState(), true)
   vi.useRealTimers()
   vi.unstubAllGlobals()
 })
 
 describe('Chat freemium session ownership', () => {
+  it.each(['language', 'plan', 'network', 'same', 'retry', 'refreshed'])(
+    'checks the original draft context after a plan visit: %s',
+    async (change) => {
+      let denied = false
+      const language = {
+        target_language: 'fr-FR',
+        is_active: true,
+        progress: null,
+        plan: {
+          id: 8,
+          cefr_level: 'A1',
+          progress_day: 1,
+          total_days: 10,
+          completion_pct: 0,
+        },
+      }
+      useLanguageStore.setState({
+        activeLanguage: getLanguageByCode('fr-FR'),
+        userLanguages: [language],
+      })
+      vi.mocked(fetch).mockImplementation(async (url) => {
+        if (url === '/api/freemium/status') return json(quota(1))
+        if (url === '/api/languages') {
+          if (change === 'network') return json({}, 503)
+          return json({
+            languages: [
+              {
+                ...language,
+                target_language:
+                  change === 'language' || denied ? 'de-DE' : 'fr-FR',
+                plan: {
+                  id: change === 'plan' || change === 'refreshed' ? 9 : 8,
+                },
+              },
+            ],
+          })
+        }
+        if (url === '/api/chat' && change === 'retry') {
+          denied = true
+          return json(
+            { detail: { feature: 'chat', reason: 'freemium_unavailable' } },
+            402
+          )
+        }
+        if (url === '/api/chat') return new Response('data: {"done":true}\n\n')
+        return json([])
+      })
+      render(<ChatPage />)
+      const link = await screen.findByRole('link', { name: 'viewPremium' })
+      const input = screen.getByPlaceholderText('placeholder')
+      fireEvent.change(input, { target: { value: 'Bonjour' } })
+      if (change === 'language') fireEvent.contextMenu(link)
+      else fireEvent.click(link)
+      if (change === 'refreshed') {
+        act(() =>
+          useLanguageStore.setState({
+            userLanguages: [{ ...language, plan: { ...language.plan, id: 9 } }],
+          })
+        )
+      }
+      const before = useLanguageStore.getState().userLanguages
+      await act(async () => {
+        fireEvent.keyDown(input, { key: 'Enter' })
+      })
+      if (change === 'retry') {
+        expect(input).toHaveValue('Bonjour')
+        await act(async () => {
+          fireEvent.keyDown(input, { key: 'Enter' })
+        })
+      }
+      const posts = vi
+        .mocked(fetch)
+        .mock.calls.filter(([url]) => url === '/api/chat')
+      expect(posts).toHaveLength(
+        change === 'same' || change === 'retry' ? 1 : 0
+      )
+      if (change !== 'same') {
+        expect(input).toHaveValue('Bonjour')
+        expect(input).toBeEnabled()
+        expect(
+          screen.getByText(
+            change === 'network' ? /errorMessage/ : /contextChanged/
+          )
+        ).toBeVisible()
+        expect(useFreemiumStore.getState().status?.chat_remaining).toBe(1)
+      }
+      expect(useLanguageStore.getState().userLanguages).toBe(before)
+    }
+  )
+
+  it('keeps the previous audio control mounted while checking the draft context', async () => {
+    const pending = Promise.withResolvers<Response>()
+    vi.mocked(fetch).mockImplementation(async (url) => {
+      if (url === '/api/freemium/status') return json(quota(1))
+      if (url === '/api/languages') return pending.promise
+      if (url === '/api/chat/conversations')
+        return json([{ id: 8, title: 'Travel' }])
+      return json({ messages: [{ role: 'assistant', content: 'Hello' }] })
+    })
+    render(<ChatPage />)
+    const play = await screen.findByRole('button', { name: 'ariaListen' })
+    const input = screen.getByPlaceholderText('placeholder')
+    fireEvent.change(input, { target: { value: 'Draft' } })
+    fireEvent.click(screen.getByRole('link', { name: 'viewPremium' }))
+    fireEvent.keyDown(input, { key: 'Enter' })
+    expect(play).toBeVisible()
+    await act(async () => pending.resolve(json({}, 503)))
+    expect(play).toBeVisible()
+    expect(input).toHaveValue('Draft')
+  })
+
+  it.each([360, 768, 1280])(
+    'keeps the conversation, draft and send action at %ipx',
+    async (width) => {
+      vi.stubGlobal('innerWidth', width)
+      vi.mocked(fetch).mockImplementation(async (url) => {
+        if (url === '/api/freemium/status') return json(quota(1))
+        if (url === '/api/chat/conversations')
+          return json([{ id: 8, title: 'Travel' }])
+        return json({
+          messages: [{ role: 'user', content: 'Previous message' }],
+        })
+      })
+      render(<ChatPage />)
+      const link = await screen.findByRole('link', { name: 'viewPremium' })
+      const input = screen.getByPlaceholderText('placeholder')
+      fireEvent.change(input, { target: { value: 'Unsent draft' } })
+      expect(link.parentElement).toHaveClass('flex-wrap')
+      expect(link.parentElement?.nextElementSibling).toContainElement(input)
+      expect(screen.queryByText('1/3')).toBeNull()
+      fireEvent.click(link)
+      expect(input).toHaveValue('Unsent draft')
+      expect(screen.getByText('Previous message')).toBeVisible()
+      expect(screen.getByRole('button', { name: 'send' })).toBeEnabled()
+      expect(useFreemiumStore.getState().status?.chat_remaining).toBe(1)
+      expect(
+        vi
+          .mocked(fetch)
+          .mock.calls.some(([, options]) => options?.method === 'POST')
+      ).toBe(false)
+    }
+  )
+
   it.each(['http', 'transport'])('localizes %s failures without exposing technical text', async (failure) => {
     vi.mocked(fetch).mockImplementation(async (url) => {
       if (url === '/api/freemium/status') return json(quota(2))
@@ -228,9 +374,13 @@ describe('Chat freemium session ownership', () => {
     }
   )
 
-  it.each([false, true])(
-    'scopes delayed stream consumption to its session (replacement=%s)',
-    async (replace) => {
+  it.each([
+    [false, 2],
+    [true, 2],
+    [false, 1],
+  ] as const)(
+    'scopes delayed stream consumption to its session (replacement=%s, remaining=%i)',
+    async (replace, remaining) => {
       let controller!: ReadableStreamDefaultController<Uint8Array>
       const stream = new ReadableStream<Uint8Array>({
         start(value) {
@@ -238,12 +388,12 @@ describe('Chat freemium session ownership', () => {
         },
       })
       vi.mocked(fetch).mockImplementation(async (url) => {
-        if (url === '/api/freemium/status') return json(quota(2))
+        if (url === '/api/freemium/status') return json(quota(remaining))
         if (url === '/api/chat') return new Response(stream)
         return json([])
       })
       const view = render(<ChatPage />)
-      await screen.findByText('2/3')
+      await screen.findByText(remaining === 1 ? 'lastFree.chat' : '2/3')
       fireEvent.change(screen.getByPlaceholderText('placeholder'), {
         target: { value: 'Hello' },
       })
@@ -251,6 +401,7 @@ describe('Chat freemium session ownership', () => {
       await waitFor(() =>
         expect(fetch).toHaveBeenCalledWith('/api/chat', expect.anything())
       )
+      expect(screen.queryByText('lastFree.chat')).toBeNull()
       if (replace) {
         view.unmount()
         useAuthStore.getState().logout()
@@ -264,8 +415,14 @@ describe('Chat freemium session ownership', () => {
         controller.close()
       })
       expect(useFreemiumStore.getState().status?.chat_remaining).toBe(
-        replace ? 2 : 1
+        replace ? remaining : remaining - 1
       )
+      if (!replace)
+        expect(
+          screen.getByText(
+            remaining === 1 ? 'paywallChatTitle' : 'lastFree.chat'
+          )
+        ).toBeVisible()
     }
   )
 })

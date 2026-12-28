@@ -1130,6 +1130,72 @@ async def test_mark_feedback_read_requires_auth(client):
 
 
 @pytest.mark.asyncio
+async def test_mark_all_feedback_read_requires_auth_and_type(client, test_user):
+    _, headers = test_user
+    url = "/api/feedback/read-all"
+    assert (await client.post(f"{url}?type=feature")).status_code == 401
+    for query in ("", "?type=all"):
+        assert (await client.post(url + query, headers=headers)).status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_mark_all_feedback_read_scopes_activity(client, test_user, admin_user, db_session):
+    from sqlalchemy import select
+
+    from app.models.feedback import FeedbackEntry, FeedbackReadState
+
+    user, headers = test_user
+    other, other_headers = admin_user
+    entries = [
+        FeedbackEntry(
+            type="feature", title="Feature", description="d", status=status, author_id=other.id
+        )
+        for status in ["pending"] * 11 + ["done", "declined"]
+    ]
+    own = FeedbackEntry(type="feature", title="Mine", description="d", author_id=user.id)
+    bug = FeedbackEntry(type="bug", title="Bug", description="d", author_id=other.id)
+    db_session.add_all([*entries, own, bug])
+    await db_session.commit()
+
+    async def summary(auth):
+        response = await client.get("/api/feedback/unread-summary", headers=auth)
+        assert response.status_code == 200
+        return response.json()
+
+    async def comment():
+        response = await client.post(
+            f"/api/feedback/{own.id}/comments", headers=other_headers, json={"body": "Update"}
+        )
+        assert response.status_code == 201
+
+    async def markers(user_id):
+        query = select(FeedbackReadState.entry_id, FeedbackReadState.last_read_at).where(
+            FeedbackReadState.user_id == user_id
+        )
+        return dict((await db_session.execute(query)).all())
+
+    assert (await client.post(f"/api/feedback/{own.id}/read", headers=headers)).status_code == 200
+    await comment()
+    await comment()
+    other_markers = await markers(other.id)
+    assert await summary(headers) == {"unread_count": 15, "unread_features": 14, "unread_bugs": 1}
+    url = "/api/feedback/read-all?type=feature"
+    assert (await client.post(url, headers=headers)).status_code == 204
+    assert await summary(headers) == {"unread_count": 1, "unread_features": 0, "unread_bugs": 1}
+    read = await markers(user.id)
+    assert set(read) == {own.id, *(entry.id for entry in entries)}
+    assert (await client.post(url, headers=headers)).status_code == 204
+    assert await markers(user.id) == read
+    assert await markers(other.id) == other_markers
+
+    await comment()
+    assert await summary(headers) == {"unread_count": 2, "unread_features": 1, "unread_bugs": 1}
+    response = await client.post("/api/feedback/read-all?type=bug", headers=headers)
+    assert response.status_code == 204
+    assert await summary(headers) == {"unread_count": 1, "unread_features": 1, "unread_bugs": 0}
+
+
+@pytest.mark.asyncio
 async def test_feedback_unread_summary_counts_other_user_entry(client, test_user, db_session):
     """A feedback entry created by another user counts as one unread thread."""
     from datetime import datetime, timezone
@@ -1166,7 +1232,7 @@ async def test_feedback_unread_summary_counts_other_user_entry(client, test_user
 
     resp = await client.get("/api/feedback/unread-summary", headers=headers)
     assert resp.status_code == 200
-    assert resp.json() == {"unread_count": 1}
+    assert resp.json() == {"unread_count": 1, "unread_features": 1, "unread_bugs": 0}
 
     list_resp = await client.get("/api/feedback", headers=headers)
     assert list_resp.status_code == 200
@@ -1204,7 +1270,7 @@ async def test_feedback_unread_summary_ignores_own_activity(client, test_user):
 
     resp = await client.get("/api/feedback/unread-summary", headers=headers)
     assert resp.status_code == 200
-    assert resp.json() == {"unread_count": 0}
+    assert resp.json() == {"unread_count": 0, "unread_features": 0, "unread_bugs": 0}
 
 
 @pytest.mark.asyncio
@@ -1261,7 +1327,7 @@ async def test_feedback_unread_summary_counts_other_comment(client, test_user, d
 
     resp = await client.get("/api/feedback/unread-summary", headers=headers)
     assert resp.status_code == 200
-    assert resp.json() == {"unread_count": 1}
+    assert resp.json() == {"unread_count": 1, "unread_features": 0, "unread_bugs": 1}
 
 
 @pytest.mark.asyncio
@@ -1301,7 +1367,7 @@ async def test_feedback_unread_summary_counts_done_thread_activity(client, test_
 
     resp = await client.get("/api/feedback/unread-summary", headers=headers)
     assert resp.status_code == 200
-    assert resp.json() == {"unread_count": 1}
+    assert resp.json() == {"unread_count": 1, "unread_features": 0, "unread_bugs": 1}
 
 
 @pytest.mark.asyncio
@@ -1350,7 +1416,7 @@ async def test_mark_feedback_read_clears_only_that_thread(client, test_user, db_
 
     before = await client.get("/api/feedback/unread-summary", headers=headers)
     assert before.status_code == 200
-    assert before.json() == {"unread_count": 2}
+    assert before.json() == {"unread_count": 2, "unread_features": 1, "unread_bugs": 1}
 
     marked = await client.post(f"/api/feedback/{first.id}/read", headers=headers)
     assert marked.status_code == 200
@@ -1358,7 +1424,7 @@ async def test_mark_feedback_read_clears_only_that_thread(client, test_user, db_
 
     after = await client.get("/api/feedback/unread-summary", headers=headers)
     assert after.status_code == 200
-    assert after.json() == {"unread_count": 1}
+    assert after.json() == {"unread_count": 1, "unread_features": 0, "unread_bugs": 1}
 
 
 @pytest.mark.asyncio

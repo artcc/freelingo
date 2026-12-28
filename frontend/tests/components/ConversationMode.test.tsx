@@ -758,7 +758,10 @@ describe('ConversationMode freemium reconciliation', () => {
       expect(mic.stop).toHaveBeenCalledOnce()
       expect(screen.queryByText(/errorConnection/)).toBeNull()
       expect(screen.queryByText(/Untranslated access failure/)).toBeNull()
-      expect(mocks.apiFetch).toHaveBeenCalledWith('/api/freemium/status')
+      expect(mocks.apiFetch).toHaveBeenCalledWith(
+        '/api/freemium/status',
+        expect.anything()
+      )
       if (reason === 'freemium_exhausted') {
         expect(screen.getByTestId('voice-paywall')).toBeInTheDocument()
         expect(screen.queryByRole('button', { name: 'startNew' })).toBeNull()
@@ -833,7 +836,10 @@ describe('ConversationMode freemium reconciliation', () => {
           ...(reason ? { reason, feature: 'voice' } : {}),
         })
       )
-      expect(mocks.apiFetch).toHaveBeenCalledWith('/api/freemium/status')
+      expect(mocks.apiFetch).toHaveBeenCalledWith(
+        '/api/freemium/status',
+        expect.anything()
+      )
       expect(screen.queryByText(/Untranslated access failure/)).toBeNull()
       if (reason === 'freemium_exhausted') {
         expect(screen.getByTestId('voice-paywall')).toBeInTheDocument()

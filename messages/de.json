@@ -2225,7 +2225,17 @@
   },
   "premiumOffer": {
     "navLabel": "Premium",
-    "viewPremium": "Premium entdecken",
+    "viewPremium": "Premium ansehen",
+    "lastFree": {
+      "lessons": "Lerne mit Premium weiter",
+      "chat": "Du hast heute noch 1 kostenlose Nachricht.",
+      "exercise": "Du hast diese Woche noch 1 kostenlose Übung.",
+      "games": "Du hast heute noch 1 kostenlose Spielrunde.",
+      "situations": "Du hast diese Woche noch 1 kostenlose Situationsübung.",
+      "grammar_practice": "Du hast heute noch 1 kostenloses Grammatik-Set.",
+      "accountChanged": "Das aktive Konto hat sich geändert. Melde dich erneut mit dem Konto an, mit dem du gelernt hast.",
+      "newTab": "Öffnet sich in einem neuen Tab"
+    },
     "planSection": "Tarif und Abonnement",
     "viewPlans": "Tarife ansehen",
     "stayFree": "Mit dem kostenlosen Tarif fortfahren",
@@ -2324,7 +2334,7 @@
   },
   "whatsNew": {
     "title": "Neuigkeiten",
-    "version": "v1.14.90",
+    "version": "v1.15.0",
     "cta": "Verstanden",
     "entry1": {
       "label": "Lingu gibt’s jetzt für iPhone und iPad!",
@@ -2420,6 +2430,9 @@
     "tabBugs": "Fehler",
     "newFeature": "+ Neuer Vorschlag",
     "newBug": "+ Fehler melden",
+    "markFeaturesRead": "Alle als gelesen markieren",
+    "markBugsRead": "Alle als gelesen markieren",
+    "errorMarkRead": "Der Lesestatus konnte nicht aktualisiert werden. Versuche es erneut.",
     "sortBy": "Sortieren nach",
     "sortVotes": "Meiste Stimmen",
     "sortDate": "Neueste",

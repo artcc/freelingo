@@ -6,7 +6,8 @@ import asyncio
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from sqlalchemy import and_, exists, func, or_, select
+from sqlalchemy import Select, and_, case, exists, func, literal, or_, select
+from sqlalchemy.dialects import postgresql, sqlite
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
@@ -50,28 +51,33 @@ async def _get_entry_or_404(entry_id: int, db: AsyncSession) -> FeedbackEntry:
     return entry
 
 
+def _read_markers(db: AsyncSession) -> postgresql.Insert | sqlite.Insert:
+    insert = sqlite.insert if db.get_bind().dialect.name == "sqlite" else postgresql.insert
+    stmt = insert(FeedbackReadState)
+    # A concurrent individual or bulk read must never move a marker backwards.
+    previous = FeedbackReadState.last_read_at
+    incoming = stmt.excluded.last_read_at
+    return stmt.on_conflict_do_update(
+        index_elements=[FeedbackReadState.entry_id, FeedbackReadState.user_id],
+        set_={"last_read_at": case((incoming > previous, incoming), else_=previous)},
+    )
+
+
 async def _mark_entry_read(
     entry_id: int,
     user_id: int,
     db: AsyncSession,
     read_at: datetime | None = None,
-) -> FeedbackReadState:
-    now = read_at or _utcnow()
-    read_state = await db.scalar(
-        select(FeedbackReadState).where(
-            FeedbackReadState.entry_id == entry_id,
-            FeedbackReadState.user_id == user_id,
-        )
+) -> datetime:
+    stmt = (
+        _read_markers(db)
+        .values(entry_id=entry_id, user_id=user_id, last_read_at=read_at or _utcnow())
+        .returning(FeedbackReadState.last_read_at)
     )
-    if read_state:
-        read_state.last_read_at = now
-    else:
-        read_state = FeedbackReadState(entry_id=entry_id, user_id=user_id, last_read_at=now)
-        db.add(read_state)
-    return read_state
+    return (await db.execute(stmt)).scalar_one()
 
 
-async def _get_unread_count(user_id: int, db: AsyncSession) -> int:
+def _unread_entries(user_id: int) -> Select[tuple[int]]:
     read_state = FeedbackReadState
     comment_activity = exists().where(
         FeedbackComment.entry_id == FeedbackEntry.id,
@@ -85,8 +91,8 @@ async def _get_unread_count(user_id: int, db: AsyncSession) -> int:
         read_state.last_read_at.is_(None),
         FeedbackEntry.created_at > read_state.last_read_at,
     )
-    stmt = (
-        select(func.count(FeedbackEntry.id))
+    return (
+        select(FeedbackEntry.id)
         .outerjoin(
             read_state,
             (read_state.entry_id == FeedbackEntry.id) & (read_state.user_id == user_id),
@@ -98,7 +104,6 @@ async def _get_unread_count(user_id: int, db: AsyncSession) -> int:
             )
         )
     )
-    return await db.scalar(stmt) or 0
 
 
 async def _get_unread_entry_ids(
@@ -109,33 +114,7 @@ async def _get_unread_entry_ids(
     if not entry_ids:
         return set()
 
-    read_state = FeedbackReadState
-    comment_activity = exists().where(
-        FeedbackComment.entry_id == FeedbackEntry.id,
-        FeedbackComment.author_id != user_id,
-        or_(
-            read_state.last_read_at.is_(None),
-            FeedbackComment.created_at > read_state.last_read_at,
-        ),
-    )
-    entry_activity = or_(
-        read_state.last_read_at.is_(None),
-        FeedbackEntry.created_at > read_state.last_read_at,
-    )
-    stmt = (
-        select(FeedbackEntry.id)
-        .outerjoin(
-            read_state,
-            (read_state.entry_id == FeedbackEntry.id) & (read_state.user_id == user_id),
-        )
-        .where(
-            FeedbackEntry.id.in_(entry_ids),
-            or_(
-                and_(FeedbackEntry.author_id != user_id, entry_activity),
-                comment_activity,
-            ),
-        )
-    )
+    stmt = _unread_entries(user_id).where(FeedbackEntry.id.in_(entry_ids))
     return set((await db.execute(stmt)).scalars().all())
 
 
@@ -309,7 +288,38 @@ async def get_unread_summary(
     db: AsyncSession = Depends(get_db),
 ) -> FeedbackUnreadSummary:
     """Return the number of feedback threads with unread activity for the current user."""
-    return FeedbackUnreadSummary(unread_count=await _get_unread_count(current_user.id, db))
+    stmt = (
+        _unread_entries(current_user.id)
+        .with_only_columns(FeedbackEntry.type, func.count())
+        .group_by(FeedbackEntry.type)
+    )
+    counts = dict((await db.execute(stmt)).all())
+    return FeedbackUnreadSummary(
+        unread_count=sum(counts.values()),
+        unread_features=counts.get("feature", 0),
+        unread_bugs=counts.get("bug", 0),
+    )
+
+
+@router.post("/read-all", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit("60/minute")
+async def mark_all_feedback_read(
+    request: Request,
+    type: str = Query(pattern="^(feature|bug)$"),
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> None:
+    """Mark unread threads of one type across all pages and statuses."""
+    entries = (
+        _unread_entries(current_user.id)
+        .where(FeedbackEntry.type == type)
+        .add_columns(literal(current_user.id), literal(_utcnow()))
+        .order_by(FeedbackEntry.id)
+    )
+    await db.execute(
+        _read_markers(db).from_select(["entry_id", "user_id", "last_read_at"], entries)
+    )
+    await db.commit()
 
 
 # ---------------------------------------------------------------------------
@@ -431,10 +441,9 @@ async def mark_feedback_read(
 ) -> FeedbackReadResponse:
     """Mark a single feedback thread as read for the current user."""
     await _get_entry_or_404(entry_id, db)
-    read_state = await _mark_entry_read(entry_id, current_user.id, db)
+    last_read_at = await _mark_entry_read(entry_id, current_user.id, db)
     await db.commit()
-    await db.refresh(read_state)
-    return FeedbackReadResponse(entry_id=entry_id, last_read_at=read_state.last_read_at)
+    return FeedbackReadResponse(entry_id=entry_id, last_read_at=last_read_at)
 
 
 # ---------------------------------------------------------------------------

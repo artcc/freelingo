@@ -55,6 +55,7 @@ function detectLocale(req: NextRequest): Locale {
 export function middleware(req: NextRequest) {
   if (
     req.nextUrl.pathname === '/.well-known/apple-app-site-association' ||
+    req.nextUrl.pathname === '/.well-known/assetlinks.json' ||
     req.nextUrl.pathname.startsWith('/app/legal/')
   ) {
     return NextResponse.next()

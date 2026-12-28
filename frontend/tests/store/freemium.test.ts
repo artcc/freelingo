@@ -232,7 +232,9 @@ describe('freemium store', () => {
 
     await useFreemiumStore.getState().fetchStatus(true)
 
-    expect(apiFetchMock).toHaveBeenCalledWith('/api/freemium/status')
+    expect(apiFetchMock).toHaveBeenCalledWith('/api/freemium/status', {
+      signal: expect.any(AbortSignal),
+    })
     expect(useFreemiumStore.getState().status).toEqual(refreshed)
   })
 

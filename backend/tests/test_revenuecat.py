@@ -173,7 +173,10 @@ async def test_test_and_wrong_environment_events_do_not_change_access(
 
 
 @pytest.mark.parametrize("trial", [False, True])
-@pytest.mark.parametrize("store,expected_provider", [("app_store", "apple"), ("stripe", "stripe")])
+@pytest.mark.parametrize(
+    "store,expected_provider",
+    [("app_store", "apple"), ("play_store", "android"), ("stripe", "stripe")],
+)
 async def test_purchase_syncs_verified_entitlement_and_profile(
     client, db_session, test_user, provider, trial, store, expected_provider
 ):
@@ -182,7 +185,7 @@ async def test_purchase_syncs_verified_entitlement_and_profile(
     provider.payload["subscriber"]["subscriptions"]["monthly"]["store"] = store
     user.monthly_tokens_limit = 123
     await db_session.commit()
-    assert (await deliver(client, webhook(user.id))).status_code == 200
+    assert (await deliver(client, webhook(user.id, store=store.upper()))).status_code == 200
     await db_session.refresh(user)
     expected = "trialing" if trial else "active"
     assert user.subscription_status == expected

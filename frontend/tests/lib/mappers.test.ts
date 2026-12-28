@@ -119,7 +119,7 @@ describe('mapUser', () => {
     expect(user.is_verified).toBe(true)
     expect(user.bio).toBeNull()
     expect(user.learning_goals).toBeNull()
-    expect(user.subscription_status).toBe('none')
+    expect(user.subscription_status).toBeUndefined()
     expect(user.subscription_ends_at).toBeNull()
     expect(user.trial_used).toBeUndefined()
     expect(user.assessment_voice_trial_used).toBe(false)
@@ -133,16 +133,18 @@ describe('mapUser', () => {
     expect(mapUser({ id: 1 }, current).subscription_provider).toBe('apple')
     expect(mapUser({ id: 2 }, current).subscription_provider).toBeNull()
     expect(mapUser({ id: 1 }).subscription_provider).toBeNull()
-    for (const value of [null, 'unknown', 'app_store']) {
+    for (const value of [null, 'unknown', 'app_store', 'play_store']) {
       expect(
         mapUser({ id: 1, subscription_provider: value }, current)
           .subscription_provider
       ).toBeNull()
     }
-    expect(
-      mapUser({ id: 1, subscription_provider: 'stripe' }, current)
-        .subscription_provider
-    ).toBe('stripe')
+    for (const value of ['android', 'stripe']) {
+      expect(
+        mapUser({ id: 1, subscription_provider: value }, current)
+          .subscription_provider
+      ).toBe(value)
+    }
   })
 
   it('only carries confirmed marketing preferences across responses for the same account', () => {

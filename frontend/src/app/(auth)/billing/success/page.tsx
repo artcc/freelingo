@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { apiFetch, restoreAccessToken } from '@/lib/api'
+import { billingChannel } from '@/lib/billing'
 import { mapUser } from '@/lib/mappers'
 import { useAuthStore } from '@/store/auth'
 
@@ -60,7 +61,10 @@ export default function BillingSuccessPage() {
           if (!cancelled) setUser(mappedUser, preferenceRevisions)
 
           if (isPremiumStatus(mappedUser.subscription_status)) {
-            if (!cancelled) setStatus('confirmed')
+            setStatus('confirmed')
+            const channel = billingChannel(mappedUser.id)
+            channel?.postMessage('refresh')
+            channel?.close()
             return
           }
 

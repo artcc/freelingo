@@ -39,6 +39,37 @@ afterEach(() => {
   useConfigStore.setState(useConfigStore.getInitialState(), true)
 })
 
+it.each([1, 2])(
+  'checks the account restored in a new plan tab (account %i)',
+  (id) => {
+    useAuthStore.getState().setUser({
+      id,
+      username: 'learner',
+      displayName: 'Learner',
+      role: 'user',
+      subscription_status: 'none',
+      conversation_max_duration: 900,
+      conversation_inactivity_timeout: 60,
+    })
+    useConfigStore.setState({ loaded: true, stripeEnabled: true })
+    openSettings('/settings/plan#account=1')
+    if (id === 1) {
+      expect(
+        screen.getByRole('heading', { name: en.billing.section })
+      ).toBeVisible()
+      expect(window.location.hash).toBe('')
+    } else {
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        en.premiumOffer.lastFree.accountChanged
+      )
+      expect(
+        screen.queryByRole('heading', { name: en.billing.section })
+      ).toBeNull()
+      expect(screen.queryByRole('button')).toBeNull()
+    }
+  }
+)
+
 it('keeps the yearly selection through a failed config load and an explicit retry', async () => {
   const first = Promise.withResolvers<Response>()
   const retry = Promise.withResolvers<Response>()

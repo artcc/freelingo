@@ -2225,7 +2225,17 @@
   },
   "premiumOffer": {
     "navLabel": "Premium",
-    "viewPremium": "Discover Premium",
+    "viewPremium": "View Premium",
+    "lastFree": {
+      "lessons": "Keep learning with Premium",
+      "chat": "You have 1 free message left today.",
+      "exercise": "You have 1 free exercise left this week.",
+      "games": "You have 1 free game left today.",
+      "situations": "You have 1 free situation left this week.",
+      "grammar_practice": "You have 1 free practice session left today.",
+      "accountChanged": "The active account has changed. Sign in again with the account you were using to learn.",
+      "newTab": "Opens in a new tab"
+    },
     "planSection": "Plan and subscription",
     "viewPlans": "View plans",
     "stayFree": "Continue with the free plan",
@@ -2324,7 +2334,7 @@
   },
   "whatsNew": {
     "title": "What's New",
-    "version": "v1.14.90",
+    "version": "v1.15.0",
     "cta": "Got it",
     "entry1": {
       "label": "Lingu is here for iPhone and iPad!",
@@ -2420,6 +2430,9 @@
     "tabBugs": "Bug reports",
     "newFeature": "+ New suggestion",
     "newBug": "+ Report a bug",
+    "markFeaturesRead": "Mark all as read",
+    "markBugsRead": "Mark all as read",
+    "errorMarkRead": "Could not update the read status. Please try again.",
     "sortBy": "Sort by",
     "sortVotes": "Most voted",
     "sortDate": "Most recent",

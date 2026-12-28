@@ -347,6 +347,25 @@ Do not promote local state into a global store without a cross-route requirement
 focus/visibility quota refreshes. Cache lifetime, trial eligibility, and access policy are canonical in
 `subscriptions-freemium.instructions.md`.
 
+`components/billing/LastFreeOffer.tsx` shares eligibility, the inline notice and the accessible
+`PremiumPlanLink` with the lesson continuation card. `QuotaWithOffer` switches between the notice
+and `FreemiumQuotaBanner` in comprehension and Games. Situations reuses the assessment's
+`lib/voice-quota.ts` checks and discards results for replaced quota snapshots. Grammar practice
+allows one catalog retry when a positive quota conflicts with an exhausted catalog; a repeated
+conflict cannot trigger an automatic retry loop.
+
+The plan link keeps the learning page mounted. The destination compares the `#account` fragment
+with the restored profile before mounting `BillingSection`, removes it on a match and shows an alert
+on mismatch. The fragment has no authorization role. On visible return, the shell asks the freemium
+store to refresh `/api/auth/me` and `/api/freemium/status`. Only billing fields are merged into the
+current profile. Session changes and superseding requests invalidate older responses. Failed profile
+checks suppress invitations until a later return succeeds.
+
+When available, `BroadcastChannel` carries a `refresh` signal on `fl-billing-<userId>` after billing
+success confirms Premium. The signal requests fresh reads even if the learner already returned
+before confirmation. Hidden tabs defer those reads until visible. Only server responses establish
+access. Chat draft checks are described in `platform.instructions.md`.
+
 `components/billing/PremiumResultOffer.tsx` owns inline post-completion invitations. Learning pages
 mount it only for new successful results and pass whether their review prompt blocks presentation.
 The component consumes the existing auth, config, trial, and freemium stores; it does not make quota
@@ -540,6 +559,13 @@ not persisted; reloading resets all groups to expanded. Group buttons expose `ar
 `aria-controls`. When Help is collapsed, its heading shows the Feedback unread badge.
 A collapsed group containing the current route shows the active link's left accent border on its
 heading. Expanded groups show that indicator only on the active link, including nested routes.
+
+The authenticated layout loads the session's Feedback unread summary through `useFeedbackUnread`
+in `components/feedback/unread.ts`. Navigation uses the total and the community board reads the same
+summary through `FeedbackUnreadContext`. The `freelingo:feedback-read` event requests a refresh;
+bulk reads include the affected type so a mounted board can reload that category. Superseded
+requests are cancelled and results from a previous session are discarded. See
+`feedback.instructions.md` for the counting and read rules.
 
 Navigation labels are localized and use Geist Sans. Active links include nested routes and expose
 `aria-current="page"`. Premium links, trial indicators, and Feedback unread badges retain their
