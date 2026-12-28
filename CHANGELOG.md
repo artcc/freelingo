@@ -4,6 +4,13 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.16.0] - 2026-12-28
+
+### Fixed
+
+- Profile updates now reject disabled study languages with HTTP 422, including during onboarding.
+- Onboarding saves the active language and learning goals together, so a failed save leaves both unchanged.
+
 ## [1.15.0] - 2026-12-28
 
 ### Added

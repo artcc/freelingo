@@ -26,7 +26,9 @@ async def get_user_languages(db: AsyncSession, user_id: int) -> list[UserLanguag
     return list(result.scalars().all())
 
 
-async def add_language(db: AsyncSession, user_id: int, target_language: str) -> UserLanguage:
+async def add_language(
+    db: AsyncSession, user_id: int, target_language: str, *, commit: bool = True
+) -> UserLanguage:
     # Lock existing rows to serialise concurrent add/switch calls
     await db.execute(select(UserLanguage).where(UserLanguage.user_id == user_id).with_for_update())
 
@@ -47,12 +49,17 @@ async def add_language(db: AsyncSession, user_id: int, target_language: str) -> 
 
     entry = UserLanguage(user_id=user_id, target_language=target_language, is_active=True)
     db.add(entry)
-    await db.commit()
-    await db.refresh(entry)
+    if commit:
+        await db.commit()
+        await db.refresh(entry)
+    else:
+        await db.flush()
     return entry
 
 
-async def switch_language(db: AsyncSession, user_id: int, target_language: str) -> UserLanguage:
+async def switch_language(
+    db: AsyncSession, user_id: int, target_language: str, *, commit: bool = True
+) -> UserLanguage:
     # Lock existing rows to serialise concurrent add/switch calls
     await db.execute(select(UserLanguage).where(UserLanguage.user_id == user_id).with_for_update())
 
@@ -76,8 +83,11 @@ async def switch_language(db: AsyncSession, user_id: int, target_language: str) 
     )
 
     row.is_active = True
-    await db.commit()
-    await db.refresh(row)
+    if commit:
+        await db.commit()
+        await db.refresh(row)
+    else:
+        await db.flush()
     return row
 
 

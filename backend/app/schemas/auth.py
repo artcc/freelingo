@@ -86,6 +86,16 @@ def get_available_languages() -> list[str]:
     ]
 
 
+def _available_target_language(code: str) -> str:
+    available = get_available_languages()
+    if code not in available:
+        raise ValueError(f"Language not available. Choose from: {available}")
+    return code
+
+
+AvailableTargetLanguageCode = Annotated[str, AfterValidator(_available_target_language)]
+
+
 SUPPORTED_UI_LOCALES: set[str] = {
     "en",
     "es",
@@ -223,7 +233,7 @@ class UserUpdateRequest(BaseModel):
     email: EmailStr | None = None
     password: str | None = Field(default=None, min_length=10, max_length=25)
     native_language: str | None = Field(default=None, min_length=2, max_length=10)
-    target_language: TargetLanguageCode | None = None
+    target_language: AvailableTargetLanguageCode | None = None
     ui_locale: str | None = Field(default=None, min_length=2, max_length=10)
     conversation_max_duration: int | None = None
     conversation_inactivity_timeout: int | None = None
