@@ -11,7 +11,7 @@ from __future__ import annotations
 from datetime import date
 
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import event, func, select
 
 from app.core.security import create_access_token, hash_password
 from app.models.flashcard import Flashcard
@@ -790,6 +790,69 @@ class TestLanguageAPI:
         assert "pt-PT" not in languages
         assert languages["pt-BR"]["is_active"] is True
         assert languages["pt-BR"]["plan"]["id"] == plans["pt-BR"].id
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("target_exists", [False, True])
+    async def test_profile_rejects_disabled_language_before_saving(
+        self, client, db_session, monkeypatch, target_exists
+    ):
+        from app.core.config import settings
+
+        user, headers = await _make_user(db_session, language="en-GB")
+        if target_exists:
+            await _add_language(db_session, user.id, "fr-FR")
+        monkeypatch.setattr(settings, "AVAILABLE_TARGET_LANGUAGES", ["en-GB"])
+
+        response = await client.patch(
+            "/api/auth/me",
+            headers=headers,
+            json={"display_name": "Changed", "target_language": "fr-FR", "learning_goals": []},
+        )
+
+        assert response.status_code == 422
+        await db_session.refresh(user)
+        assert user.display_name == "ML User"
+        assert user.target_language == "en-GB"
+        assert user.learning_goals is None
+        languages = await client.get("/api/languages", headers=headers)
+        states = {row["target_language"]: row["is_active"] for row in languages.json()["languages"]}
+        assert states == ({"en-GB": True, "fr-FR": False} if target_exists else {"en-GB": True})
+
+    @pytest.mark.asyncio
+    @pytest.mark.parametrize("target_exists", [False, True])
+    async def test_onboarding_rolls_back_language_if_saving_goals_fails(
+        self, client, db_session, target_exists
+    ):
+        user, headers = await _make_user(db_session, language="en-GB")
+        if target_exists:
+            await _add_language(db_session, user.id, "en-US")
+        payload = {"target_language": "en-US", "learning_goals": []}
+
+        def fail_goal_write(session, flush_context):
+            if user.learning_goals is not None:
+                raise RuntimeError("Failed to save goals")
+
+        event.listen(db_session.sync_session, "after_flush", fail_goal_write)
+        try:
+            with pytest.raises(RuntimeError, match="Failed to save goals"):
+                await client.patch("/api/auth/me", headers=headers, json=payload)
+        finally:
+            event.remove(db_session.sync_session, "after_flush", fail_goal_write)
+            await db_session.rollback()
+
+        await db_session.refresh(user)
+        assert user.target_language == "en-GB"
+        assert user.learning_goals is None
+        languages = await client.get("/api/languages", headers=headers)
+        states = {row["target_language"]: row["is_active"] for row in languages.json()["languages"]}
+        assert states == ({"en-GB": True, "en-US": False} if target_exists else {"en-GB": True})
+
+        retry = await client.patch("/api/auth/me", headers=headers, json=payload)
+        assert retry.status_code == 200
+        assert retry.json()["target_language"] == "en-US"
+        assert retry.json()["learning_goals"] == []
+        active = await client.get("/api/languages/active", headers=headers)
+        assert active.json()["target_language"] == "en-US"
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize(

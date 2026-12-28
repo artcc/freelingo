@@ -13,6 +13,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - Free learners can view Premium in a new tab after their last daily lesson or with one chat message, listening or reading exercise, game, situation, or grammar practice left. Their learning page stays open and refreshes access on return.
 - The development domain now serves `/.well-known/assetlinks.json` for Android App Links and shared credentials with the Lingu debug build. Production grants no Android permissions.
 
+### Fixed
+
+- Profile updates now reject disabled study languages with HTTP 422, including during onboarding.
+- Onboarding saves the active language and learning goals together, so a failed save leaves both unchanged.
+
 ## [1.14.90] - 2026-12-26
 
 ### Added
