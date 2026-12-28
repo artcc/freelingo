@@ -2225,7 +2225,17 @@
   },
   "premiumOffer": {
     "navLabel": "Premium",
-    "viewPremium": "Upptäck Premium",
+    "viewPremium": "Se Premium",
+    "lastFree": {
+      "lessons": "Fortsätt lära dig med Premium",
+      "chat": "Du har 1 gratis meddelande kvar i dag.",
+      "exercise": "Du har 1 gratis övning kvar den här veckan.",
+      "games": "Du har 1 gratis spelomgång kvar i dag.",
+      "situations": "Du har 1 gratis situationsövning kvar den här veckan.",
+      "grammar_practice": "Du har 1 gratis övningspass kvar i dag.",
+      "accountChanged": "Det aktiva kontot har ändrats. Logga in igen med kontot du använde för att studera.",
+      "newTab": "Öppnas i en ny flik"
+    },
     "planSection": "Plan och prenumeration",
     "viewPlans": "Se planer",
     "stayFree": "Fortsätt med gratisplanen",
@@ -2324,7 +2334,7 @@
   },
   "whatsNew": {
     "title": "Nyheter",
-    "version": "v1.14.90",
+    "version": "v1.15.0",
     "cta": "Jag förstår",
     "entry1": {
       "label": "Nu finns Lingu för iPhone och iPad!",
@@ -2420,6 +2430,9 @@
     "tabBugs": "Felrapporter",
     "newFeature": "+ Nytt förslag",
     "newBug": "+ Rapportera ett fel",
+    "markFeaturesRead": "Markera alla som lästa",
+    "markBugsRead": "Markera alla som lästa",
+    "errorMarkRead": "Det gick inte att uppdatera lässtatusen. Försök igen.",
     "sortBy": "Sortera efter",
     "sortVotes": "Flest röster",
     "sortDate": "Senaste",

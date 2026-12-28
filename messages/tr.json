@@ -2225,7 +2225,17 @@
   },
   "premiumOffer": {
     "navLabel": "Premium",
-    "viewPremium": "Premium'u keşfet",
+    "viewPremium": "Premium'u görüntüle",
+    "lastFree": {
+      "lessons": "Premium ile öğrenmeye devam et",
+      "chat": "Bugün 1 ücretsiz mesaj hakkın kaldı.",
+      "exercise": "Bu hafta 1 ücretsiz alıştırma hakkın kaldı.",
+      "games": "Bugün 1 ücretsiz oyun hakkın kaldı.",
+      "situations": "Bu hafta 1 ücretsiz durum pratiği hakkın kaldı.",
+      "grammar_practice": "Bugün 1 ücretsiz pratik hakkın kaldı.",
+      "accountChanged": "Etkin hesap değişti. Öğrenim için kullandığın hesapla tekrar giriş yap.",
+      "newTab": "Yeni sekmede açılır"
+    },
     "planSection": "Plan ve abonelik",
     "viewPlans": "Planları görüntüle",
     "stayFree": "Ücretsiz planla devam et",
@@ -2324,7 +2334,7 @@
   },
   "whatsNew": {
     "title": "Yenilikler",
-    "version": "v1.14.90",
+    "version": "v1.15.0",
     "cta": "Anladım",
     "entry1": {
       "label": "Lingu artık iPhone ve iPad’de!",
@@ -2420,6 +2430,9 @@
     "tabBugs": "Hata bildirimleri",
     "newFeature": "+ Yeni öneri",
     "newBug": "+ Hata bildir",
+    "markFeaturesRead": "Tümünü okundu olarak işaretle",
+    "markBugsRead": "Tümünü okundu olarak işaretle",
+    "errorMarkRead": "Okunma durumu güncellenemedi. Tekrar deneyin.",
     "sortBy": "Sırala",
     "sortVotes": "En çok oy alan",
     "sortDate": "En yeni",

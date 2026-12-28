@@ -67,6 +67,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.unstubAllGlobals()
   vi.useRealTimers()
 })
 
@@ -104,17 +105,27 @@ describe('BillingSuccessPage', () => {
     expect(mockPush).not.toHaveBeenCalled()
   })
   it('shows confirmed Premium copy only after /me returns an active subscription', async () => {
+    const postMessage = vi.fn()
+    const close = vi.fn()
+    const channel = vi.fn(function () {
+      return { postMessage, close }
+    })
+    vi.stubGlobal('BroadcastChannel', channel)
     mockApiFetch.mockResolvedValueOnce(jsonResponse(me('active')))
 
     render(<BillingSuccessPage />)
 
     expect(screen.getByText('successCheckingTitle')).toBeDefined()
     expect(screen.queryByText('successTitle')).toBeNull()
+    expect(postMessage).not.toHaveBeenCalled()
 
     await waitFor(() => expect(screen.getByText('successTitle')).toBeDefined())
     expect(screen.getByText('successDesc')).toBeDefined()
     expect(screen.getByText('successRedirect:5')).toBeDefined()
     expect(useAuthStore.getState().user?.subscription_status).toBe('active')
+    expect(channel).toHaveBeenCalledWith('fl-billing-1')
+    expect(postMessage).toHaveBeenCalledWith('refresh')
+    expect(close).toHaveBeenCalledOnce()
   })
 
   it('refreshes the session before checking /me when the access token is missing', async () => {

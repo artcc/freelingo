@@ -14,7 +14,7 @@ import { useExerciseGeneration } from '@/hooks/useExerciseGeneration'
 import { useTrialStatus } from '@/hooks/useTrialStatus'
 import { useExerciseAnalytics } from '@/hooks/useExerciseAnalytics'
 import { useLanguageStore, waitForLanguageSwitch } from '@/store/language'
-import { FreemiumQuotaBanner } from '@/components/billing/FreemiumQuotaBanner'
+import { QuotaWithOffer } from '@/components/billing/LastFreeOffer'
 import { PaywallBanner } from '@/components/billing/PaywallBanner'
 import { PremiumResultOffer } from '@/components/billing/PremiumResultOffer'
 import { MaintenanceGate } from '@/components/billing/MaintenanceBanner'
@@ -492,6 +492,7 @@ function ReadingPage() {
                 <button
                   onClick={() => {
                     resetAnalytics()
+                    setError('')
                     setExercise(item.exercise)
                     setExerciseContext(historyContext)
                     setAnswers({})
@@ -684,7 +685,11 @@ function ReadingPage() {
           </p>
         )}
 
-        <FreemiumQuotaBanner feature="reading" className="mb-4" />
+        <QuotaWithOffer
+          feature="reading"
+          available={!needsContext && !error && !freemiumExhausted}
+          className="mb-4"
+        />
 
         {freemiumExhausted && <PaywallBanner feature="reading" compact />}
         {(needsContext || !freemiumExhausted) && (
@@ -726,7 +731,11 @@ function ReadingPage() {
         </button>
       </div>
 
-      <FreemiumQuotaBanner feature="reading" className="mb-4" />
+      <QuotaWithOffer
+        feature="reading"
+        available={!error && !freemiumExhausted}
+        className="mb-4"
+      />
 
       {freemiumExhausted && <PaywallBanner feature="reading" compact />}
       {/* Two-column on desktop, stacked on mobile */}

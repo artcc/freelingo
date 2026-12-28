@@ -2225,7 +2225,17 @@
   },
   "premiumOffer": {
     "navLabel": "Premium",
-    "viewPremium": "Tutustu Premiumiin",
+    "viewPremium": "Katso Premium",
+    "lastFree": {
+      "lessons": "Jatka oppimista Premiumilla",
+      "chat": "Sinulla on tänään jäljellä 1 ilmainen viesti.",
+      "exercise": "Sinulla on tällä viikolla jäljellä 1 ilmainen harjoitus.",
+      "games": "Sinulla on tänään jäljellä 1 ilmainen pelikerta.",
+      "situations": "Sinulla on tällä viikolla jäljellä 1 ilmainen tilanneharjoitus.",
+      "grammar_practice": "Sinulla on tänään jäljellä 1 ilmainen kielioppiharjoitus.",
+      "accountChanged": "Aktiivinen tili on vaihtunut. Kirjaudu uudelleen sisään tilillä, jota käytit opiskeluun.",
+      "newTab": "Avautuu uudella välilehdellä"
+    },
     "planSection": "Paketti ja tilaus",
     "viewPlans": "Katso paketit",
     "stayFree": "Jatka ilmaisella paketilla",
@@ -2324,7 +2334,7 @@
   },
   "whatsNew": {
     "title": "Uutta",
-    "version": "v1.14.90",
+    "version": "v1.15.0",
     "cta": "Selvä",
     "entry1": {
       "label": "Lingu on nyt saatavilla iPhonelle ja iPadille!",
@@ -2420,6 +2430,9 @@
     "tabBugs": "Virheraportit",
     "newFeature": "+ Uusi ehdotus",
     "newBug": "+ Ilmoita virheestä",
+    "markFeaturesRead": "Merkitse kaikki luetuiksi",
+    "markBugsRead": "Merkitse kaikki luetuiksi",
+    "errorMarkRead": "Lukutilan päivittäminen epäonnistui. Yritä uudelleen.",
     "sortBy": "Järjestä",
     "sortVotes": "Eniten ääniä",
     "sortDate": "Uusimmat",

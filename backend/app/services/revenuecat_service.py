@@ -17,6 +17,7 @@ from app.schemas.revenuecat import RevenueCatCustomerInfo, RevenueCatEvent, Reve
 from app.services.subscription_service import apply_subscription_quotas
 
 _API_URL = "https://api.revenuecat.com/v1"
+_PROVIDER_BY_STORE = {"app_store": "apple", "play_store": "android", "stripe": "stripe"}
 logger = get_logger(__name__)
 
 # A language-based reporting convention, not a customer's verified country.
@@ -210,7 +211,7 @@ def _access_state(
     # a mismatched snapshot grant or revoke access in this deployment.
     if not environment_matches:
         store = subscription.store if subscription else None
-        if store not in {None, "app_store", "stripe", "play_store", "test_store"}:
+        if store not in {None, "test_store"} and store not in _PROVIDER_BY_STORE:
             store = "other"
         logger.warning(
             "revenuecat.entitlement_mismatch",
@@ -234,7 +235,7 @@ def _access_state(
     canceling = bool(subscription and subscription.unsubscribe_detected_at is not None)
     provider = None
     if subscription is not None and ends_at is not None:
-        provider = {"app_store": "apple", "stripe": "stripe"}.get(subscription.store)
+        provider = _PROVIDER_BY_STORE.get(subscription.store)
     return status, ends_at, canceling, provider
 
 

@@ -18,17 +18,22 @@ interface FreemiumQuotaBannerProps {
     | 'grammar_practice'
     | 'situations'
   className?: string
+  informational?: boolean
 }
 
 export function FreemiumQuotaBanner({
   feature,
   className = '',
+  informational = false,
 }: FreemiumQuotaBannerProps) {
   const t = useTranslations('freemium')
   const tPremium = useTranslations('premiumOffer')
   const user = useAuthStore((s) => s.user)
   const stripeEnabled = useConfigStore((s) => s.stripeEnabled)
   const status = useFreemiumStore((s) => s.status)
+  const refreshing = useFreemiumStore(
+    (s) => informational && (s.refreshing || s.planVisit === 'checking')
+  )
   const { freemiumTrialActive: trial, freemiumTrialDaysLeft: trialDaysLeft } =
     useTrialStatus()
 
@@ -112,6 +117,11 @@ export function FreemiumQuotaBanner({
 
   const info = limits[feature]
   if (!info) return null
+  // Avoid flashing the old low-balance banner while the contextual offer is checked.
+  if (refreshing && info.remaining === 1 && info.limit > 0) {
+    if (feature === 'chat' || feature === 'grammar_practice') return null
+    return <div aria-hidden="true" className={`h-16 md:h-11 ${className}`} />
+  }
 
   // Feature blocked entirely for free users (limit === 0)
   if (info.limit === 0) {
@@ -140,7 +150,7 @@ export function FreemiumQuotaBanner({
           {info.remaining}/{info.limit}
         </span>
       </span>
-      {low && (
+      {low && !(informational && info.remaining > 0) && (
         <Link href="/settings/plan" className="fl-btn-text fl-btn-compact">
           {t('freeLimit')}
         </Link>

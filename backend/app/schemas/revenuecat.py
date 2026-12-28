@@ -61,8 +61,8 @@ class RevenueCatSyncRequest(BaseModel):
 
 # A new or unrecognized provider must never prevent access to the profile.
 type SubscriptionProvider = Annotated[
-    Literal["apple", "stripe"] | None,
-    BeforeValidator(lambda value: value if value in ("apple", "stripe") else None),
+    Literal["apple", "android", "stripe"] | None,
+    BeforeValidator(lambda value: value if value in ("apple", "android", "stripe") else None),
 ]
 
 

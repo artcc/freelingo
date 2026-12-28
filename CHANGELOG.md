@@ -4,6 +4,15 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.15.0] - 2026-12-28
+
+### Added
+
+- Feedback shows separate unread counts for suggestions and bug reports. Users can mark all threads in either tab as read across every page and status, including completed and declined threads.
+- Settings shows Google Play as the provider for Premium subscriptions confirmed by RevenueCat. Profile and billing sync responses identify these subscriptions with `subscription_provider: "android"`.
+- Free learners can view Premium in a new tab after their last daily lesson or with one chat message, listening or reading exercise, game, situation, or grammar practice left. Their learning page stays open and refreshes access on return.
+- The development domain now serves `/.well-known/assetlinks.json` for Android App Links and shared credentials with the Lingu debug build. Production grants no Android permissions.
+
 ## [1.14.90] - 2026-12-26
 
 ### Added

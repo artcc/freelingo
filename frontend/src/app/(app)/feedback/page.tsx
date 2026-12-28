@@ -1,6 +1,15 @@
 'use client'
 
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
+import {
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
+import { CheckCheck, LoaderCircle } from 'lucide-react'
 import { useLocale, useTranslations } from 'next-intl'
 import { apiFetch } from '@/lib/api'
 import { useAuthStore } from '@/store/auth'
@@ -9,6 +18,11 @@ import { Modal, ModalClose, ModalTitle } from '@/components/ui/modal'
 import { PageLoading } from '@/components/ui/page-loading'
 import { Pagination } from '@/components/ui/pagination'
 import { AdminAuthorBadge } from '@/components/feedback/AdminAuthorBadge'
+import {
+  FeedbackUnreadContext,
+  feedbackReadEvent,
+  refreshFeedbackUnread,
+} from '@/components/feedback/unread'
 
 // ---------------------------------------------------------------------------
 // Types
@@ -305,7 +319,7 @@ function DetailView({
       .then((r) => {
         if (r.ok) {
           onEntryRead(entry.id)
-          window.dispatchEvent(new Event('freelingo:feedback-read'))
+          refreshFeedbackUnread()
         }
       })
       .catch(() => {})
@@ -353,6 +367,8 @@ function DetailView({
       setComments((prev) => [...prev, comment])
       setEntry((e) => ({ ...e, comment_count: e.comment_count + 1 }))
       setCommentBody('')
+      onEntryRead(entry.id)
+      refreshFeedbackUnread()
     } catch {
       setError(t('errorSubmit'))
     } finally {
@@ -597,6 +613,13 @@ function FeedbackContent() {
   const isAdmin = useAuthStore((s) => s.user?.role === 'admin')
 
   const [tab, setTab] = useState<Tab>('feature')
+  const unread = useContext(FeedbackUnreadContext)
+  const counts = {
+    feature: unread?.summary?.unread_features ?? 0,
+    bug: unread?.summary?.unread_bugs ?? 0,
+  }
+  const [marking, setMarking] = useState<Tab | null>(null)
+  const [markError, setMarkError] = useState<Tab | null>(null)
   const [sort, setSort] = useState<SortOption>('votes')
   const [statusFilter, setStatusFilter] = useState<string>('')
   const [entries, setEntries] = useState<FeedbackEntry[]>([])
@@ -623,7 +646,8 @@ function FeedbackContent() {
       pageIndex: number,
       currentTab: Tab,
       currentSort: SortOption,
-      currentStatus: string
+      currentStatus: string,
+      refreshSummary = true
     ) => {
       loadController.current?.abort()
       const controller = new AbortController()
@@ -645,6 +669,7 @@ function FeedbackContent() {
       }
       setLoading(true)
       setError('')
+      if (refreshSummary) refreshFeedbackUnread()
       try {
         const params = new URLSearchParams({
           type: currentTab,
@@ -674,7 +699,15 @@ function FeedbackContent() {
 
   useEffect(() => {
     loadEntries(page, tab, sort, statusFilter)
+    // The user can leave and return while a bulk read is still in flight.
+    function onBulkRead(event: Event) {
+      if (event instanceof CustomEvent && event.detail === tab) {
+        loadEntries(page, tab, sort, statusFilter, false)
+      }
+    }
+    window.addEventListener(feedbackReadEvent, onBulkRead)
     return () => {
+      window.removeEventListener(feedbackReadEvent, onBulkRead)
       loadController.current?.abort()
       loadController.current = null
     }
@@ -702,6 +735,32 @@ function FeedbackContent() {
       entry?.id === entryId ? { ...entry, unread_by_me: false } : entry
     )
   }, [])
+
+  async function markAllRead() {
+    if (marking || !counts[tab] || unread?.status !== 'ready') return
+    const owner = loadController.current
+    const sessionVersion = useAuthStore.getState().sessionVersion
+    setMarking(tab)
+    setMarkError(null)
+    try {
+      const res = await apiFetch(`/api/feedback/read-all?type=${tab}`, {
+        method: 'POST',
+        signal: AbortSignal.timeout(20_000),
+      })
+      if (!res.ok) throw new Error()
+      if (useAuthStore.getState().sessionVersion !== sessionVersion) return
+      if (owner === loadController.current) {
+        setEntries((prev) =>
+          prev.map((entry) => ({ ...entry, unread_by_me: false }))
+        )
+      }
+      window.dispatchEvent(new CustomEvent(feedbackReadEvent, { detail: tab }))
+    } catch {
+      setMarkError(tab)
+    } finally {
+      setMarking(null)
+    }
+  }
 
   function handleEntryDeleted(entryId: number) {
     if (!loadController.current) return
@@ -787,7 +846,7 @@ function FeedbackContent() {
       </div>
 
       {/* Tabs */}
-      <div className="border-fl-border flex flex-wrap items-center border-b">
+      <div className="border-fl-border flex flex-wrap items-center gap-y-2 border-b">
         {(['feature', 'bug'] as Tab[]).map((tabOption) => (
           <button
             key={tabOption}
@@ -795,6 +854,7 @@ function FeedbackContent() {
             onClick={() => {
               setPage(0)
               setTab(tabOption)
+              setMarkError(null)
             }}
             className={`-mb-px min-h-11 border-b-2 px-4 py-2 text-sm font-semibold transition-colors ${
               tab === tabOption
@@ -803,16 +863,59 @@ function FeedbackContent() {
             }`}
           >
             {tabOption === 'feature' ? t('tabFeatures') : t('tabBugs')}
+            {counts[tabOption] > 0 && (
+              <span className="text-fl-label ml-2 inline-flex min-h-6 min-w-6 items-center justify-center rounded-full bg-red-600 px-1 font-bold text-white">
+                <span className="sr-only">{t('unread')}: </span>
+                {counts[tabOption]}
+              </span>
+            )}
           </button>
         ))}
-        <div className="flex-1" />
-        <button
-          onClick={() => setShowCreate(true)}
-          className="fl-btn-secondary fl-btn-compact"
-        >
-          {tab === 'feature' ? t('newFeature') : t('newBug')}
-        </button>
+        <div className="ml-auto flex w-full flex-wrap items-center justify-end gap-2 sm:w-auto">
+          <button
+            type="button"
+            className="fl-btn-text fl-btn-compact"
+            onClick={markAllRead}
+            disabled={
+              loading || !!marking || unread?.status !== 'ready' || !counts[tab]
+            }
+            aria-busy={marking === tab}
+          >
+            {marking === tab ? (
+              <LoaderCircle
+                size={18}
+                aria-hidden="true"
+                className="motion-safe:animate-spin"
+              />
+            ) : (
+              <CheckCheck size={18} aria-hidden="true" />
+            )}
+            {tab === 'feature' ? t('markFeaturesRead') : t('markBugsRead')}
+          </button>
+          <button
+            onClick={() => setShowCreate(true)}
+            className="fl-btn-secondary fl-btn-compact"
+          >
+            {tab === 'feature' ? t('newFeature') : t('newBug')}
+          </button>
+        </div>
       </div>
+      {markError === tab && (
+        <p role="alert" className="text-fl-error-fg text-sm">
+          {t('errorMarkRead')}
+        </p>
+      )}
+      {unread?.status === 'error' && (
+        <div role="alert" className="text-fl-error-fg text-sm">
+          {t('errorLoad')}
+          <button
+            className="fl-btn-text fl-btn-compact ml-3"
+            onClick={refreshFeedbackUnread}
+          >
+            {tCommon('retry')}
+          </button>
+        </div>
+      )}
 
       {/* Filters + sort row */}
       <div className="flex flex-wrap items-center gap-3">

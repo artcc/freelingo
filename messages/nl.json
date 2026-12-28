@@ -2225,7 +2225,17 @@
   },
   "premiumOffer": {
     "navLabel": "Premium",
-    "viewPremium": "Ontdek Premium",
+    "viewPremium": "Bekijk Premium",
+    "lastFree": {
+      "lessons": "Leer verder met Premium",
+      "chat": "Je hebt vandaag nog 1 gratis bericht over.",
+      "exercise": "Je hebt deze week nog 1 gratis oefening over.",
+      "games": "Je hebt vandaag nog 1 gratis spelronde over.",
+      "situations": "Je kunt deze week nog 1 situatie gratis oefenen.",
+      "grammar_practice": "Je hebt vandaag nog 1 gratis oefensessie over.",
+      "accountChanged": "Het actieve account is gewijzigd. Log opnieuw in met het account waarmee je aan het leren was.",
+      "newTab": "Opent in een nieuw tabblad"
+    },
     "planSection": "Plan en abonnement",
     "viewPlans": "Bekijk abonnementen",
     "stayFree": "Doorgaan met het gratis plan",
@@ -2324,7 +2334,7 @@
   },
   "whatsNew": {
     "title": "Nieuw",
-    "version": "v1.14.90",
+    "version": "v1.15.0",
     "cta": "Begrepen",
     "entry1": {
       "label": "Lingu is er nu voor iPhone en iPad!",
@@ -2420,6 +2430,9 @@
     "tabBugs": "Bugs",
     "newFeature": "+ Nieuwe suggestie",
     "newBug": "+ Bug melden",
+    "markFeaturesRead": "Alles als gelezen markeren",
+    "markBugsRead": "Alles als gelezen markeren",
+    "errorMarkRead": "De leesstatus kon niet worden bijgewerkt. Probeer het opnieuw.",
     "sortBy": "Sorteren op",
     "sortVotes": "Meeste stemmen",
     "sortDate": "Nieuwste",

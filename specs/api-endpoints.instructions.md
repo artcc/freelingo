@@ -286,8 +286,8 @@ flags are enabled:
   import configuration. Importing a caller-supplied receipt is not supported.
 
 Both sync responses and authenticated `UserResponse` profiles (GET/PATCH `/me` and avatar changes)
-include read-only `subscription_provider`: `apple`, `stripe`, or null. It is informational and may be
-null even with Premium access. `subscription_status` exposes the last
+include read-only `subscription_provider`: `apple`, `android` (Google Play), `stripe`, or null.
+It is informational and may be null even with Premium access. `subscription_status` exposes the last
 confirmed persisted state, consistently with access checks and admin reporting. A cached expiration
 date passing does not change that status; RevenueCat revocation requires successful reconciliation.
 
@@ -723,7 +723,8 @@ All endpoints require `get_current_user`. Status update requires `require_admin`
 
 - **GET `/api/feedback`** — Rate limit: 60/min. Auth: get_current_user. Returns paginated list of feedback entries. Query params: `q` (search by title, description, username, or display name; max 100 chars), `type` (`feature`\|`bug`), `status` (`pending`\|`planned`\|`in_progress`\|`done`\|`declined`), `sort` (`votes`\|`date`, default `votes`), `order` (`asc`\|`desc`, default `desc`), `skip` (default 0), `limit` (default 10, max 100). Ordering uses entry ID as a deterministic tie-breaker in the requested direction. When `status` is omitted, entries with `status=done` or `status=declined` are excluded from the public board and admin queue; each is returned only with its respective status filter. Response: `{items, total, skip, limit}`. Each item includes `voted_by_me`, `unread_by_me`, and `comment_count` fields injected server-side.
 - **POST `/api/feedback`** — Rate limit: 10/hour. Auth: get_current_user. Creates a new feature request or bug report. Body: `{type, title, description}`. Returns HTTP 201 + the created entry.
-- **GET `/unread-summary`** — Rate limit: 60/min. Auth: get_current_user. Returns `{unread_count}` for the authenticated user's unread feedback threads. Counts threads with new entries or comments from other users, including `done` entries, and does not expose read state for other users.
+- **GET `/unread-summary`** — Rate limit: 60/min. Auth: get_current_user. Returns `{unread_count, unread_features, unread_bugs}` for the authenticated user's unread threads across all statuses. Each thread counts once, including when it has multiple unread comments.
+- **POST `/read-all`** — Rate limit: 60/min. Auth: get_current_user. Required query parameter `type=feature|bug` (422 if missing or invalid). Marks the current user's unread threads of that type as read across all pages and statuses, including `done` and `declined`. Returns HTTP 204 even when none are unread.
 - **GET `/{id}`** — Rate limit: 60/min. Auth: get_current_user. Returns a single entry with its full comment thread ordered by `created_at ASC`, including `unread_by_me` for the current user.
 - **POST `/{id}/read`** — Rate limit: 60/min. Auth: get_current_user. Creates or updates the current user's read marker for that single feedback thread only. Returns `{entry_id, last_read_at}`.
 - **DELETE `/{id}`** — Rate limit: 60/min. Auth: get_current_user. Deletes an entry. Author can delete their own; admin can delete any. Cascade-deletes all votes and comments. Returns HTTP 204.

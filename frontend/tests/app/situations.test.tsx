@@ -47,9 +47,6 @@ vi.mock('@/lib/api', () => ({ apiFetch: vi.fn() }))
 vi.mock('@/components/billing/MaintenanceBanner', () => ({
   MaintenanceGate: ({ children }: { children: React.ReactNode }) => children,
 }))
-vi.mock('@/components/billing/FreemiumQuotaBanner', () => ({
-  FreemiumQuotaBanner: () => null,
-}))
 vi.mock('@/components/billing/PaywallBanner', () => ({
   PaywallBanner: ({ feature }: { feature: string }) => (
     <div data-testid="paywall">{feature}</div>
@@ -151,6 +148,84 @@ beforeEach(() => {
 afterEach(cleanup)
 
 describe('Situations catalog', () => {
+  const voice = {
+    daily_remaining_seconds: 1,
+    weekly_remaining_seconds: null,
+    sessions_this_week: 0,
+    sessions_limit: 0,
+    tokens_this_month: 20,
+    tokens_monthly_limit: 0,
+  }
+
+  it('checks voice before offering the final situation and preserves both filters', async () => {
+    useConfigStore.setState({ loaded: true })
+    useFreemiumStore.setState({
+      status: {
+        ...quota,
+        situations_remaining: 1,
+        situations_limit: 1,
+        voice_remaining_seconds: 1,
+      },
+    })
+    const check = deferred<Response>()
+    vi.mocked(apiFetch).mockImplementation(async (url) =>
+      url === '/api/auth/quota' ? check.promise : Response.json(catalog)
+    )
+    render(<SituationsCatalog />)
+    fireEvent.change(await screen.findByRole('combobox'), {
+      target: { value: 'travel' },
+    })
+    fireEvent.change(screen.getByRole('searchbox'), {
+      target: { value: 'noisy' },
+    })
+    expect(screen.queryByText('lastFree.situations')).toBeNull()
+    expect(screen.queryByText('1/1')).toBeNull()
+    await act(async () => check.resolve(Response.json(voice)))
+    fireEvent.click(screen.getByRole('link', { name: 'viewPremium' }))
+    expect(screen.getByText('lastFree.situations')).toBeVisible()
+    expect(screen.getByRole('searchbox')).toHaveValue('noisy')
+    expect(screen.getByRole('combobox')).toHaveValue('travel')
+    expect(
+      screen.getByRole('button', { name: 'start: A hotel problem' })
+    ).toBeEnabled()
+    expect(apiFetch).toHaveBeenCalledTimes(2)
+    expect(mocks.push).not.toHaveBeenCalled()
+    expect(mocks.voice).not.toHaveBeenCalled()
+  })
+
+  it.each([
+    [{ daily_remaining_seconds: 0 }, 'quotaExceededTime'],
+    [{ weekly_remaining_seconds: 0 }, 'quotaExceededWeekly'],
+    [{ sessions_this_week: 1, sessions_limit: 1 }, 'quotaExceededSessions'],
+    [{ tokens_monthly_limit: 10 }, 'quotaExceededTokens'],
+    [
+      { tokens_monthly_limit: 10, daily_remaining_seconds: 0 },
+      'quotaExceededTokens',
+    ],
+    [null, null],
+  ] as const)(
+    'prioritizes general voice limits and unknown availability: %o',
+    async (overrides, reason) => {
+      useConfigStore.setState({ loaded: true })
+      useFreemiumStore.setState({
+        status: { ...quota, situations_remaining: 1 },
+      })
+      vi.mocked(apiFetch).mockImplementation(async (url) => {
+        if (url !== '/api/auth/quota') return Response.json(catalog)
+        return overrides
+          ? Response.json({ ...voice, ...overrides })
+          : new Response(null, { status: 503 })
+      })
+      await act(async () => {
+        render(<SituationsCatalog />)
+      })
+      expect(apiFetch).toHaveBeenCalledTimes(2)
+      if (reason) expect(screen.getByText(reason)).toBeVisible()
+      expect(screen.queryByText('lastFree.situations')).toBeNull()
+      expect(screen.queryByText('freeLimit')).toBeNull()
+    }
+  )
+
   it('lists 50 cards in translated category/title order and searches descriptions', async () => {
     render(<SituationsCatalog />)
     await waitFor(() =>

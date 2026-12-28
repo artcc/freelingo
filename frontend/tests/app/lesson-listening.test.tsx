@@ -173,6 +173,7 @@ describe('Lesson listening exercises', () => {
   })
 
   it.each([200, 402, 503])('settles completion HTTP %s after a rejected language switch', async (status) => {
+    useAuthStore.getState().setUser({ ...user, subscription_status: 'none' })
     saved = detail([exercise({ score: 1, user_answer: 'À midi', feedback: 'Bravo !' })])
     useConfigStore.setState({ stripeEnabled: true })
     useProgressStore.setState({ completedToday: [] })
@@ -208,6 +209,13 @@ describe('Lesson listening exercises', () => {
       expect(useFreemiumStore.getState().status?.lessons_remaining).toBe(0)
       expect(screen.queryByRole('button', { name: 'completeLesson' })).not.toBeInTheDocument()
       expect(screen.queryByText('paywallLessonsTitle')).not.toBeInTheDocument()
+      expect(screen.getByText('lessonDone')).toBeVisible()
+      expect(screen.getByText('exerciseSummary')).toBeVisible()
+      expect(screen.getByText('lastFree.lessons')).toBeVisible()
+      expect(screen.queryByText('0/3')).toBeNull()
+      fireEvent.click(screen.getByRole('link', { name: 'viewPremium' }))
+      expect(screen.getByRole('link', { name: 'backToPlan' })).toHaveAttribute('href', '/plan')
+      expect(screen.getByRole('link', { name: 'backToDashboard' })).toHaveAttribute('href', '/dashboard')
     } else {
       expect(await screen.findByText(status === 402 ? 'paywallLessonsTitle' : 'errorMessage')).toBeVisible()
     }

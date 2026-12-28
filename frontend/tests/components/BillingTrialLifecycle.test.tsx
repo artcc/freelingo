@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   act,
   cleanup,
+  fireEvent,
   render,
   renderHook,
   screen,
@@ -29,6 +30,7 @@ const { mockApiFetch } = vi.hoisted(() => ({ mockApiFetch: vi.fn() }))
 vi.mock('@/lib/api', () => ({ apiFetch: mockApiFetch }))
 
 import { FreemiumQuotaBanner } from '@/components/billing/FreemiumQuotaBanner'
+import { QuotaWithOffer } from '@/components/billing/LastFreeOffer'
 import { useTrialStatus } from '@/hooks/useTrialStatus'
 import { useFreemiumStatusRefresh } from '@/hooks/useFreemiumStatusRefresh'
 import { isSubscribed, useAuthStore, type User } from '@/store/auth'
@@ -79,10 +81,285 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup()
+  vi.unstubAllGlobals()
   vi.useRealTimers()
 })
 
 describe('billing trial lifecycle', () => {
+  const last = { ...status, reading_remaining: 1, reading_limit: 1 }
+  const offer = () => screen.queryByRole('link', { name: 'viewPremium' })
+
+  it.each([
+    'active',
+    'trialing',
+    'incomplete',
+    'unpaid',
+    'past_due',
+    'paused',
+    undefined,
+  ] as const)(
+    'suppresses last-use invitations for %s',
+    (subscription_status) => {
+      useAuthStore.getState().setUser({ ...user, subscription_status })
+      useFreemiumStore.setState({ status: last })
+      render(<QuotaWithOffer feature="reading" available />)
+      expect(offer()).toBeNull()
+      expect(screen.queryByText('freeLimit')).toBeNull()
+    }
+  )
+
+  it('requires verified access, trial and quota and reacts to each change', async () => {
+    useFreemiumStore.setState({ status: last })
+    render(<QuotaWithOffer feature="reading" available />)
+    expect(offer()).toBeVisible()
+    act(() => useConfigStore.setState({ loaded: false }))
+    expect(offer()).toBeNull()
+    act(() => useConfigStore.setState({ loaded: true, stripeEnabled: false }))
+    expect(offer()).toBeNull()
+    act(() => {
+      useConfigStore.setState({ stripeEnabled: true })
+      useAuthStore.getState().setUser({
+        ...user,
+        freemium_trial_ends_at: new Date(Date.now() + DAY_MS).toISOString(),
+      })
+    })
+    expect(offer()).toBeNull()
+    act(() => useAuthStore.getState().setUser(user))
+    for (const snapshot of [
+      { ...last, trial_active: true },
+      { ...last, reading_limit: 0 },
+      { ...last, reading_remaining: 2, reading_limit: 10 },
+      { ...last, reading_remaining: 0 },
+      null,
+    ]) {
+      act(() => useFreemiumStore.setState({ status: snapshot }))
+      expect(offer()).toBeNull()
+    }
+    act(() => useFreemiumStore.setState({ status: last }))
+    expect(offer()).toBeVisible()
+    mockApiFetch.mockResolvedValueOnce({ ok: false })
+    await act(() => useFreemiumStore.getState().fetchStatus(true))
+    expect(offer()).toBeNull()
+  })
+
+  it.each(['none', 'active', 'incomplete', 'error'])(
+    'refreshes once on return from plans: %s',
+    async (result) => {
+      useFreemiumStore.setState({ status: last })
+      mockApiFetch.mockImplementation(async (url: string) => ({
+        ok: url !== '/api/auth/me' || result !== 'error',
+        json: async () =>
+          url === '/api/auth/me'
+            ? {
+                id: user.id,
+                subscription_status: result,
+                target_language: 'fr-FR',
+              }
+            : last,
+      }))
+      renderHook(() => useFreemiumStatusRefresh(true))
+      render(<QuotaWithOffer feature="reading" available />)
+      const link = screen.getByRole('link', { name: 'viewPremium' })
+      expect(link).toHaveAttribute('href', `/settings/plan#account=${user.id}`)
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAccessibleDescription('lastFree.newTab')
+      fireEvent.click(link)
+      expect(mockApiFetch).not.toHaveBeenCalled()
+      await act(async () => {
+        fireEvent(document, new Event('visibilitychange'))
+        fireEvent(window, new Event('focus'))
+      })
+      expect(mockApiFetch.mock.calls.map(([url]) => url).sort()).toEqual([
+        '/api/auth/me',
+        '/api/freemium/status',
+      ])
+      expect(useAuthStore.getState().user?.target_language).toBeUndefined()
+      expect(useAuthStore.getState().user?.subscription_status).toBe(
+        result === 'error' ? 'none' : result
+      )
+      expect(!!offer()).toBe(result === 'none')
+      if (result === 'error') {
+        mockApiFetch.mockImplementation(async (url: string) => ({
+          ok: true,
+          json: async () => (url === '/api/auth/me' ? user : last),
+        }))
+        await act(async () => {
+          fireEvent(window, new Event('focus'))
+        })
+        expect(offer()).toBeVisible()
+      }
+    }
+  )
+
+  it('rechecks the same account after returning before checkout completes', async () => {
+    const channel = { onmessage: vi.fn(), close: vi.fn() }
+    const open = vi.fn(function () {
+      return channel
+    })
+    vi.stubGlobal('BroadcastChannel', open)
+    useFreemiumStore.setState({ status: last })
+    let active = false
+    mockApiFetch.mockImplementation(async (url: string) => ({
+      ok: true,
+      json: async () =>
+        url === '/api/auth/me'
+          ? { id: user.id, subscription_status: active ? 'active' : 'none' }
+          : last,
+    }))
+    renderHook(() => useFreemiumStatusRefresh(true))
+    render(<QuotaWithOffer feature="reading" available />)
+    expect(open).toHaveBeenCalledWith('fl-billing-1')
+    fireEvent.click(offer()!)
+    await act(async () => {
+      fireEvent.focus(window)
+    })
+    expect(offer()).toBeVisible()
+    expect(mockApiFetch).toHaveBeenCalledTimes(2)
+    active = true
+    await act(async () => {
+      channel.onmessage({ data: 'refresh' })
+      expect(useAuthStore.getState().user?.subscription_status).toBe('none')
+    })
+    expect(mockApiFetch).toHaveBeenCalledTimes(4)
+    expect(useAuthStore.getState().user?.subscription_status).toBe('active')
+    expect(offer()).toBeNull()
+    expect(channel.close).toHaveBeenCalledOnce()
+  })
+
+  it.each(['checkout', 'session'])(
+    'ignores a delayed profile after a newer %s',
+    async (change) => {
+      const channel = { onmessage: vi.fn(), close: vi.fn() }
+      vi.stubGlobal(
+        'BroadcastChannel',
+        vi.fn(function () {
+          return channel
+        })
+      )
+      const earlier = Promise.withResolvers<Response>()
+      useFreemiumStore.setState({ status: last, planVisit: 'opened' })
+      mockApiFetch
+        .mockResolvedValueOnce(Response.json(last))
+        .mockReturnValueOnce(earlier.promise)
+        .mockResolvedValueOnce(Response.json(last))
+        .mockResolvedValueOnce(
+          Response.json({ ...user, subscription_status: 'active' })
+        )
+      renderHook(() => useFreemiumStatusRefresh(true))
+      await act(async () => {
+        fireEvent.focus(window)
+      })
+      expect(useFreemiumStore.getState().planVisit).toBe('checking')
+      await act(async () => {
+        if (change === 'checkout') channel.onmessage({ data: 'refresh' })
+        else {
+          useAuthStore.getState().startSession('new-session')
+          useAuthStore.getState().setUser({ ...user, id: 2 })
+        }
+      })
+      const current = useAuthStore.getState().user
+      expect(current?.subscription_status).toBe(
+        change === 'checkout' ? 'active' : 'none'
+      )
+      await act(async () =>
+        earlier.resolve(
+          Response.json({ ...user, subscription_status: 'paused' })
+        )
+      )
+      expect(useAuthStore.getState().user).toBe(current)
+      expect(useFreemiumStore.getState().planVisit).toBe('idle')
+    }
+  )
+
+  it('retries a failed profile while an older quota read is pending', async () => {
+    useFreemiumStore.setState({ status: last, planVisit: 'opened' })
+    const quota = Promise.withResolvers<Response>()
+    mockApiFetch
+      .mockReturnValueOnce(quota.promise)
+      .mockResolvedValueOnce({ ok: false })
+      .mockResolvedValueOnce({ ok: true, json: async () => last })
+      .mockResolvedValueOnce({ ok: true, json: async () => user })
+    renderHook(() => useFreemiumStatusRefresh(true))
+    await act(async () => {
+      fireEvent.focus(window)
+    })
+    expect(useFreemiumStore.getState().planVisit).toBe('failed')
+    await act(async () => {
+      fireEvent.focus(window)
+    })
+    expect(useFreemiumStore.getState().planVisit).toBe('idle')
+    await act(async () => quota.resolve(Response.json(status)))
+    expect(useFreemiumStore.getState().status).toBe(last)
+  })
+
+  it('honors a hidden UTC reset during a pending plan check', async () => {
+    vi.setSystemTime('2026-11-15T23:59:59.500Z')
+    useFreemiumStore.setState({
+      status: last,
+      lastFetch: Date.now(),
+      planVisit: 'opened',
+    })
+    const visibility = vi.spyOn(document, 'visibilityState', 'get')
+    const profile = Promise.withResolvers<Response>()
+    mockApiFetch
+      .mockResolvedValueOnce({ ok: true, json: async () => last })
+      .mockReturnValueOnce(profile.promise)
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ ...last, reading_remaining: 3, reading_limit: 3 }),
+      })
+    renderHook(() => useFreemiumStatusRefresh(true))
+    await act(async () => {
+      fireEvent.focus(window)
+    })
+    visibility.mockReturnValue('hidden')
+    await act(() => vi.advanceTimersByTimeAsync(500))
+    expect(mockApiFetch).toHaveBeenCalledTimes(2)
+    visibility.mockReturnValue('visible')
+    await act(async () => {
+      fireEvent(document, new Event('visibilitychange'))
+    })
+    await act(async () => profile.resolve(Response.json(user)))
+    expect(mockApiFetch).toHaveBeenCalledTimes(3)
+    expect(useFreemiumStore.getState().status?.reading_remaining).toBe(3)
+    visibility.mockRestore()
+  })
+
+  it.each(['2026-11-15', '2026-11-17'])(
+    'removes last-use notices when the UTC quota renews after %s',
+    async (date) => {
+      vi.setSystemTime(`${date}T23:59:59.500Z`)
+      const weekly = date === '2026-11-15'
+      useFreemiumStore.setState({
+        status: { ...last, games_remaining: 1 },
+        lastFetch: Date.now(),
+      })
+      mockApiFetch.mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          ...last,
+          games_remaining: 3,
+          reading_remaining: weekly ? 3 : 1,
+          reading_limit: 3,
+        }),
+      })
+      renderHook(() => useFreemiumStatusRefresh(true))
+      render(
+        <>
+          <QuotaWithOffer feature="games" available />
+          <QuotaWithOffer feature="reading" available />
+        </>
+      )
+      expect(screen.getAllByRole('link', { name: 'viewPremium' })).toHaveLength(
+        2
+      )
+      await act(() => vi.advanceTimersByTimeAsync(500))
+      expect(screen.queryByText('lastFree.games')).toBeNull()
+      expect(!!screen.queryByText('lastFree.exercise')).toBe(!weekly)
+      expect(mockApiFetch).toHaveBeenCalledTimes(1)
+    }
+  )
+
   it('links the low-quota upgrade action to the plan only while Stripe is enabled', () => {
     render(<FreemiumQuotaBanner feature="chat" />)
     expect(screen.getByRole('link', { name: 'freeLimit' })).toHaveAttribute(

@@ -32,7 +32,7 @@ Subscription fields are global user settings:
 
 - `stripe_customer_id` and `stripe_subscription_id`;
 - `subscription_status`;
-- `subscription_provider` (`apple`, `stripe`, or null), for display only;
+- `subscription_provider` (`apple`, `android`, `stripe`, or null), for display only;
 - `subscription_ends_at`;
 - `cancel_at_period_end`;
 - `revenuecat_synced_at`, nullable until the first verified RevenueCat synchronization;
@@ -307,8 +307,10 @@ The configured entitlement determines the shared snapshot:
 - a snapshot older than `revenuecat_synced_at` cannot overwrite a newer one.
 
 For a current, time-limited entitlement, the provider comes from
-`subscriber.subscriptions[entitlement.product_identifier].store` in the verified customer response:
-`app_store` maps to `apple` and `stripe` to `stripe`. Trials, grace periods and scheduled
+`subscriber.subscriptions[entitlement.product_identifier].store` in the verified
+[RevenueCat v1 customer response](https://www.revenuecat.com/docs/api-v1/customer-info-model):
+`app_store` maps to `apple`, `play_store` to `android`, and `stripe` to `stripe`.
+Trials, grace periods and scheduled
 cancellation retain the provider while the subscription remains current. Absent or expired
 entitlements, lifetime access, non-subscription purchases and missing or unknown stores yield null.
 Failed or rejected snapshots preserve the previous provider, including Apple Sandbox store mismatches.
@@ -627,9 +629,11 @@ responses, including delayed body decoding; reads overlapping confirmed consumpt
 
 `FreemiumQuotaBanner` shows active-trial time, remaining/limit values, Premium-only state for zero
 limits, and low-balance emphasis. Trial and Premium-only labels link to `/settings/plan`.
-The upgrade action appears with at most one remaining use or at most 25% of the balance; low-balance
-copy identifies daily or Monday weekly replenishment at 00:00 UTC. Zero-limit features never promise
-replenishment. `PaywallBanner` renders inline upgrade or payment-recovery actions.
+By default the upgrade action appears with at most one remaining use or at most 25% of the balance.
+Surfaces with contextual invitations use informational counters for positive balances, including
+the grammar library. Low-balance copy identifies daily or Monday weekly replenishment at 00:00 UTC.
+Zero-limit features never promise replenishment. `PaywallBanner` renders inline upgrade or payment
+recovery actions.
 There is no `PaywallGate`; each feature page adapts only the consuming controls while preserving
 readable history where backend policy permits.
 
@@ -687,7 +691,7 @@ renders the same subscription card as Settings when Stripe is enabled and the ac
 subscribed. Active and trialing subscribers can manage billing in Settings.
 
 Settings shows a localized provider label alongside the subscription status only for `active`
-or `trialing` accounts with a confirmed Apple or Stripe subscription. A no-card trial alone never
+or `trialing` accounts with a confirmed Apple, Google Play, or Stripe subscription. A no-card trial alone never
 shows it. An explicit null or unknown provider clears the label; a partial profile that omits
 the field can preserve it only for the same account.
 
@@ -725,6 +729,40 @@ balance can still show a continuation offer regardless of this soft-invitation c
 no-card trials and unknown balances never imply exhaustion. Positive limits explain replenishment,
 while zero-limit features do not. Flashcard invitations promote additional Lingu practice without
 presenting flashcards as a paid feature. No invitation adds analytics events or changes access quotas.
+
+#### Contextual invitations for the last free use
+
+The web client requires loaded, enabled billing, a known `none`, `canceled`, or `incomplete_expired`
+subscription, no active no-card trial, and a verified quota snapshot with `trial_active: false`.
+An absent subscription status is unknown. A partial profile can retain a previous status only for
+the same account. Pending payments, payment recovery, either trial and Premium suppress these
+invitations. Failed quota reads can leave informational counters visible but cannot justify an offer.
+
+With exactly one remaining use and a positive limit, a secondary Premium link replaces the counter
+where the activity is available. The link leaves the learning action primary and does not use the
+soft result invitation cooldown.
+
+- Chat shows the last daily message above the composer while idle.
+- Listening and Reading each use their own weekly balance and keep exercise preparation available.
+- Error Detective, Sentence Order and Vocabulary Pairs use the shared daily Games balance. The
+  current language and plan catalog must agree on one remaining game and offer an available mode.
+- Situations requires one weekly situation and positive free voice time. Only then does the catalog
+  check `/api/auth/quota`. Token, daily time, weekly time and session restrictions take precedence,
+  in that order. An inconclusive voice check suppresses the invitation.
+- Grammar practice shows the last daily practice beside Generate only if the topic permits
+  generation, confirms one remaining practice and has no active session. The library stays informational.
+
+Lessons instead show a continuation card after successful completion with a confirmed zero balance
+and a positive daily limit. The result captures exhaustion even when a review prompt defers display.
+A later zero balance cannot introduce the card, and replenishment removes it. Results, navigation,
+and the daily reset explanation remain available. Existing exhaustion and payment recovery controls
+still apply to subsequent attempts.
+
+These links open `/settings/plan` in a new tab by explicit user action. Visiting plans does not
+start Checkout or consume an allowance. Return and confirmation handling are described in
+`architecture-frontend.instructions.md`.
+
+#### Billing confirmation
 
 Billing success restores authentication if needed and polls the persisted profile up to five times,
 1.5 seconds apart. Only `active` or `trialing` confirms Premium and starts the five-second dashboard

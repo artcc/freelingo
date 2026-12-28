@@ -5,52 +5,13 @@ import { useLocale, useTranslations } from 'next-intl'
 import { useTrialStatus } from '@/hooks/useTrialStatus'
 import { apiFetch } from '@/lib/api'
 import { formatVoiceDuration } from '@/lib/voice-duration'
-import { onVoiceQuotaReset } from '@/lib/voice-quota'
+import { isCount, onVoiceQuotaReset, voiceAllowance } from '@/lib/voice-quota'
 import { isSubscribed, useAuthStore } from '@/store/auth'
 import { useConfigStore } from '@/store/config'
 import { useFreemiumStore } from '@/store/freemium'
 import { type QuotaStatus } from '@/types/api'
 
-function isCount(value: unknown): value is number {
-  return typeof value === 'number' && Number.isSafeInteger(value) && value >= 0
-}
-
 export type AssessmentVoiceAction = 'ordinary' | 'start-demo' | 'check-demo'
-
-function remainingTime(quota: QuotaStatus | null): number | undefined {
-  if (!quota) return
-  const {
-    daily_remaining_seconds: daily,
-    weekly_remaining_seconds: weekly,
-    sessions_this_week: sessions,
-    sessions_limit: sessionLimit,
-    tokens_this_month: tokens,
-    tokens_monthly_limit: tokenLimit,
-  } = quota
-  if (
-    daily === 0 ||
-    weekly === 0 ||
-    (isCount(sessions) &&
-      isCount(sessionLimit) &&
-      sessionLimit > 0 &&
-      sessions >= sessionLimit) ||
-    (isCount(tokens) &&
-      isCount(tokenLimit) &&
-      tokenLimit > 0 &&
-      tokens >= tokenLimit)
-  )
-    return 0
-  if (
-    !(daily === null || isCount(daily)) ||
-    !(weekly === null || isCount(weekly)) ||
-    !isCount(sessions) ||
-    !isCount(sessionLimit) ||
-    !isCount(tokens) ||
-    !isCount(tokenLimit)
-  )
-    return
-  return Math.min(daily ?? Infinity, weekly ?? Infinity)
-}
 
 export default function AssessmentVoiceOffer({
   demoSeconds,
@@ -118,7 +79,7 @@ export default function AssessmentVoiceOffer({
     return () => clearTimeout(timer)
   }, [fetchStatus, lastFetch, status])
 
-  const cap = remainingTime(quota)
+  const cap = voiceAllowance(quota)?.seconds
   const balance = status?.voice_remaining_seconds
   const sessionLimit = user?.conversation_max_duration
   let description = t('voiceOfferCheck')
