@@ -2334,7 +2334,7 @@
   },
   "whatsNew": {
     "title": "Nieuw",
-    "version": "v1.14.95",
+    "version": "v1.15.0",
     "cta": "Begrepen",
     "entry1": {
       "label": "Lingu is er nu voor iPhone en iPad!",
@@ -2430,6 +2430,9 @@
     "tabBugs": "Bugs",
     "newFeature": "+ Nieuwe suggestie",
     "newBug": "+ Bug melden",
+    "markFeaturesRead": "Alles als gelezen markeren",
+    "markBugsRead": "Alles als gelezen markeren",
+    "errorMarkRead": "De leesstatus kon niet worden bijgewerkt. Probeer het opnieuw.",
     "sortBy": "Sorteren op",
     "sortVotes": "Meeste stemmen",
     "sortDate": "Nieuwste",

@@ -2334,7 +2334,7 @@
   },
   "whatsNew": {
     "title": "Co nowego",
-    "version": "v1.14.95",
+    "version": "v1.15.0",
     "cta": "Rozumiem",
     "entry1": {
       "label": "Lingu już na iPhonie i iPadzie!",
@@ -2430,6 +2430,9 @@
     "tabBugs": "Błędy",
     "newFeature": "+ Nowa sugestia",
     "newBug": "+ Zgłoś błąd",
+    "markFeaturesRead": "Oznacz wszystkie jako przeczytane",
+    "markBugsRead": "Oznacz wszystkie jako przeczytane",
+    "errorMarkRead": "Nie udało się zaktualizować stanu przeczytania. Spróbuj ponownie.",
     "sortBy": "Sortuj według",
     "sortVotes": "Najczęściej głosowane",
     "sortDate": "Najnowsze",

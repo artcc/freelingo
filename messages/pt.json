@@ -2334,7 +2334,7 @@
   },
   "whatsNew": {
     "title": "Novidades",
-    "version": "v1.14.95",
+    "version": "v1.15.0",
     "cta": "Entendido",
     "entry1": {
       "label": "O Lingu chegou ao iPhone e ao iPad!",
@@ -2430,6 +2430,9 @@
     "tabBugs": "Bugs",
     "newFeature": "+ Nova sugestão",
     "newBug": "+ Reportar bug",
+    "markFeaturesRead": "Marcar todas como lidas",
+    "markBugsRead": "Marcar todos como lidos",
+    "errorMarkRead": "Não foi possível atualizar o status de leitura. Tente novamente.",
     "sortBy": "Ordenar por",
     "sortVotes": "Mais votados",
     "sortDate": "Mais recentes",

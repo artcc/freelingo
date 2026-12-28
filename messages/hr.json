@@ -2334,7 +2334,7 @@
   },
   "whatsNew": {
     "title": "Novosti",
-    "version": "v1.14.95",
+    "version": "v1.15.0",
     "cta": "Razumijem",
     "entry1": {
       "label": "Lingu je stigao na iPhone i iPad!",
@@ -2430,6 +2430,9 @@
     "tabBugs": "Prijave pogrešaka",
     "newFeature": "+ Novi prijedlog",
     "newBug": "+ Prijavi pogrešku",
+    "markFeaturesRead": "Označi sve kao pročitano",
+    "markBugsRead": "Označi sve kao pročitano",
+    "errorMarkRead": "Ažuriranje statusa čitanja nije uspjelo. Pokušaj ponovno.",
     "sortBy": "Poredaj po",
     "sortVotes": "Najviše glasova",
     "sortDate": "Najnovije",

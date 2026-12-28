@@ -2334,7 +2334,7 @@
   },
   "whatsNew": {
     "title": "Nyheter",
-    "version": "v1.14.95",
+    "version": "v1.15.0",
     "cta": "Jag förstår",
     "entry1": {
       "label": "Nu finns Lingu för iPhone och iPad!",
@@ -2430,6 +2430,9 @@
     "tabBugs": "Felrapporter",
     "newFeature": "+ Nytt förslag",
     "newBug": "+ Rapportera ett fel",
+    "markFeaturesRead": "Markera alla som lästa",
+    "markBugsRead": "Markera alla som lästa",
+    "errorMarkRead": "Det gick inte att uppdatera lässtatusen. Försök igen.",
     "sortBy": "Sortera efter",
     "sortVotes": "Flest röster",
     "sortDate": "Senaste",

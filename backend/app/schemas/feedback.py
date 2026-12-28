@@ -53,6 +53,8 @@ class FeedbackCommentsResponse(BaseModel):
 
 class FeedbackUnreadSummary(BaseModel):
     unread_count: int
+    unread_features: int
+    unread_bugs: int
 
 
 class FeedbackReadResponse(BaseModel):

@@ -2334,7 +2334,7 @@
   },
   "whatsNew": {
     "title": "Nouveautés",
-    "version": "v1.14.95",
+    "version": "v1.15.0",
     "cta": "Compris",
     "entry1": {
       "label": "Lingu arrive sur iPhone et iPad !",
@@ -2430,6 +2430,9 @@
     "tabBugs": "Bugs",
     "newFeature": "+ Nouvelle suggestion",
     "newBug": "+ Signaler un bug",
+    "markFeaturesRead": "Tout marquer comme lu",
+    "markBugsRead": "Tout marquer comme lu",
+    "errorMarkRead": "Impossible de mettre à jour le statut de lecture. Réessayez.",
     "sortBy": "Trier par",
     "sortVotes": "Plus votés",
     "sortDate": "Plus récents",

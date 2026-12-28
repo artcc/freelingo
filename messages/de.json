@@ -2334,7 +2334,7 @@
   },
   "whatsNew": {
     "title": "Neuigkeiten",
-    "version": "v1.14.95",
+    "version": "v1.15.0",
     "cta": "Verstanden",
     "entry1": {
       "label": "Lingu gibt’s jetzt für iPhone und iPad!",
@@ -2430,6 +2430,9 @@
     "tabBugs": "Fehler",
     "newFeature": "+ Neuer Vorschlag",
     "newBug": "+ Fehler melden",
+    "markFeaturesRead": "Alle als gelesen markieren",
+    "markBugsRead": "Alle als gelesen markieren",
+    "errorMarkRead": "Der Lesestatus konnte nicht aktualisiert werden. Versuche es erneut.",
     "sortBy": "Sortieren nach",
     "sortVotes": "Meiste Stimmen",
     "sortDate": "Neueste",

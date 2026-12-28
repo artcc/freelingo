@@ -2334,7 +2334,7 @@
   },
   "whatsNew": {
     "title": "Yenilikler",
-    "version": "v1.14.95",
+    "version": "v1.15.0",
     "cta": "Anladım",
     "entry1": {
       "label": "Lingu artık iPhone ve iPad’de!",
@@ -2430,6 +2430,9 @@
     "tabBugs": "Hata bildirimleri",
     "newFeature": "+ Yeni öneri",
     "newBug": "+ Hata bildir",
+    "markFeaturesRead": "Tümünü okundu olarak işaretle",
+    "markBugsRead": "Tümünü okundu olarak işaretle",
+    "errorMarkRead": "Okunma durumu güncellenemedi. Tekrar deneyin.",
     "sortBy": "Sırala",
     "sortVotes": "En çok oy alan",
     "sortDate": "En yeni",

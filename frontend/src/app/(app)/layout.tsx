@@ -24,6 +24,10 @@ import {
 } from '@/components/ui/page-loading-boundary'
 import LanguageSwitcher from '@/components/LanguageSwitcher'
 import { AuthAvatarImage } from '@/components/AuthAvatarImage'
+import {
+  FeedbackUnreadContext,
+  useFeedbackUnread,
+} from '@/components/feedback/unread'
 import { MarketingEmailSection } from '@/components/settings/MarketingEmailSection'
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
@@ -191,7 +195,6 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
     Record<string, boolean>
   >({})
   const [contactOpen, setContactOpen] = useState(false)
-  const [feedbackUnreadCount, setFeedbackUnreadCount] = useState(0)
 
   const PREMIUM_HREFS = new Set([
     '/chat',
@@ -207,6 +210,8 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
   const showPremiumAction = configLoaded && !!user && showPremiumBadge
   const { trialDaysLeft } = useTrialStatus()
   const shellReady = !initializing && !!user && user.learning_goals !== null
+  const feedbackUnread = useFeedbackUnread(shellReady, sessionVersion)
+  const feedbackUnreadCount = feedbackUnread?.summary?.unread_count ?? 0
   useFreemiumStatusRefresh(shellReady)
 
   // On every page load, Zustand is empty. Use the httpOnly refresh cookie
@@ -253,30 +258,6 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
-
-  useEffect(() => {
-    if (!shellReady) return
-
-    async function loadFeedbackUnreadCount() {
-      try {
-        const res = await apiFetch('/api/feedback/unread-summary')
-        if (!res.ok) return
-        const data = await res.json()
-        setFeedbackUnreadCount(data.unread_count ?? 0)
-      } catch {
-        setFeedbackUnreadCount(0)
-      }
-    }
-
-    loadFeedbackUnreadCount()
-    window.addEventListener('freelingo:feedback-read', loadFeedbackUnreadCount)
-    return () => {
-      window.removeEventListener(
-        'freelingo:feedback-read',
-        loadFeedbackUnreadCount
-      )
-    }
-  }, [shellReady])
 
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 48rem)')
@@ -507,7 +488,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <p className="text-fl-label text-fl-muted-4 font-code mb-2 tracking-wider">
-            v1.14.95
+            v1.15.0
           </p>
           <button
             onClick={logoutDialog.show}
@@ -615,7 +596,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
                 </Link>
               )}
               <p className="text-fl-label text-fl-muted-4 font-code mb-2 tracking-wider">
-                v1.14.95
+                v1.15.0
               </p>
               <button
                 onClick={() => {
@@ -640,7 +621,9 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
         {user.is_verified === false && (
           <VerificationBanner key={`${sessionVersion}:${user.id}`} />
         )}
-        <PageLoadingViewport>{children}</PageLoadingViewport>
+        <FeedbackUnreadContext.Provider value={feedbackUnread}>
+          <PageLoadingViewport>{children}</PageLoadingViewport>
+        </FeedbackUnreadContext.Provider>
       </main>
 
       <LoadingBar />

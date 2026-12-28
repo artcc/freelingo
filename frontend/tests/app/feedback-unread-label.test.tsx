@@ -23,6 +23,11 @@ vi.mock('@/lib/api', () => ({
 }))
 
 import FeedbackPage from '@/app/(app)/feedback/page'
+import {
+  FeedbackUnreadContext,
+  refreshFeedbackUnread,
+  useFeedbackUnread,
+} from '@/components/feedback/unread'
 import { useAuthStore } from '@/store/auth'
 
 function jsonResponse(data: unknown, status = 200) {
@@ -48,6 +53,17 @@ const ownedEntry = {
 const ownedList = { items: [ownedEntry], total: 1, skip: 0, limit: 20 }
 const deleteName = `deleteEntryConfirmTitle: ${ownedEntry.title}`
 
+function FeedbackWithSummary() {
+  const sessionVersion = useAuthStore((s) => s.sessionVersion)
+  const unread = useFeedbackUnread(true, sessionVersion)
+  return (
+    <FeedbackUnreadContext.Provider value={unread}>
+      <output aria-label="total">{unread?.summary?.unread_count}</output>
+      <FeedbackPage />
+    </FeedbackUnreadContext.Provider>
+  )
+}
+
 describe('FeedbackPage unread labels', () => {
   beforeEach(() => {
     mockApiFetch.mockReset()
@@ -71,6 +87,165 @@ describe('FeedbackPage unread labels', () => {
         subscription_ends_at: null,
       },
     })
+  })
+
+  it('marks a category across filters, preserving the other tab and its unread labels', async () => {
+    const pending = Promise.withResolvers<Response>()
+    const mark = vi.fn(() => pending.promise)
+    let features = 12
+    mockApiFetch.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (url === '/api/feedback/unread-summary') {
+        return jsonResponse({
+          unread_count: features + 2,
+          unread_features: features,
+          unread_bugs: 2,
+        })
+      }
+      if (init?.method === 'POST') {
+        expect(url).toBe('/api/feedback/read-all?type=feature')
+        return mark()
+      }
+      if (url.includes('type=bug')) {
+        return jsonResponse({
+          items: [
+            { ...ownedEntry, type: 'bug', title: 'Bug', unread_by_me: true },
+          ],
+          total: 1,
+        })
+      }
+      return jsonResponse({ items: [], total: 0 })
+    })
+    render(<FeedbackWithSummary />)
+    const button = screen.getByRole('button', { name: 'markFeaturesRead' })
+    await waitFor(() => expect(button).toBeEnabled())
+    expect(screen.getByText('noEntries')).toBeVisible()
+    expect(
+      screen.getByRole('button', { name: /tabFeatures/ })
+    ).toHaveTextContent('12')
+    expect(screen.getByLabelText('total')).toHaveTextContent('14')
+    fireEvent.change(screen.getByRole('combobox'), {
+      target: { value: 'done' },
+    })
+    await waitFor(() => expect(button).toBeEnabled())
+    fireEvent.click(button)
+    fireEvent.click(button)
+    expect(button).toHaveAttribute('aria-busy', 'true')
+    expect(mark).toHaveBeenCalledTimes(1)
+    fireEvent.click(screen.getByRole('button', { name: /tabBugs/ }))
+    expect(await screen.findByText('Bug')).toBeVisible()
+    features = 0
+    await act(async () => pending.resolve(new Response(null, { status: 204 })))
+    expect(screen.getByLabelText('total')).toHaveTextContent('2')
+    expect(screen.getByText('unread')).toBeVisible()
+    expect(screen.getByRole('button', { name: 'markBugsRead' })).toBeEnabled()
+    fireEvent.click(screen.getByRole('button', { name: 'tabFeatures' }))
+    await screen.findByText('noEntries')
+    expect(
+      screen.getByRole('button', { name: 'markFeaturesRead' })
+    ).toBeDisabled()
+  })
+
+  it('refreshes the current list when a bulk read finishes after leaving and returning', async () => {
+    const pending = Promise.withResolvers<Response>()
+    let read = false
+    mockApiFetch.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (init?.method === 'POST') return pending.promise
+      if (url.endsWith('/unread-summary')) {
+        return jsonResponse({
+          unread_count: read ? 0 : 1,
+          unread_features: read ? 0 : 1,
+          unread_bugs: 0,
+        })
+      }
+      return jsonResponse({
+        items: [{ ...ownedEntry, unread_by_me: !read }],
+        total: 1,
+      })
+    })
+    const first = render(<FeedbackWithSummary />)
+    const button = screen.getByRole('button', { name: 'markFeaturesRead' })
+    await waitFor(() => expect(button).toBeEnabled())
+    fireEvent.click(button)
+    first.unmount()
+    render(<FeedbackWithSummary />)
+    expect(await screen.findByText('unread')).toBeVisible()
+    read = true
+    await act(async () => pending.resolve(new Response(null, { status: 204 })))
+    expect(screen.getByLabelText('total')).toHaveTextContent('0')
+    expect(screen.queryByText('unread')).toBeNull()
+    expect(screen.getByText(ownedEntry.title)).toBeVisible()
+  })
+
+  it('keeps unread activity on failure and clears it only after a successful retry', async () => {
+    let read = false
+    const posts: string[] = []
+    mockApiFetch.mockImplementation(async (url: string, init?: RequestInit) => {
+      if (url === '/api/feedback/unread-summary') {
+        return jsonResponse({
+          unread_count: read ? 0 : 1,
+          unread_features: 0,
+          unread_bugs: read ? 0 : 1,
+        })
+      }
+      if (init?.method === 'POST') {
+        posts.push(url)
+        if (posts.length === 1) return jsonResponse({}, 503)
+        read = true
+        return new Response(null, { status: 204 })
+      }
+      return jsonResponse({
+        items: url.includes('type=bug')
+          ? [{ ...ownedEntry, type: 'bug', unread_by_me: !read }]
+          : [],
+        total: 1,
+      })
+    })
+    render(<FeedbackWithSummary />)
+    fireEvent.click(await screen.findByRole('button', { name: /tabBugs.*1/ }))
+    const button = screen.getByRole('button', { name: 'markBugsRead' })
+    await waitFor(() => expect(button).toBeEnabled())
+    fireEvent.click(button)
+    expect(await screen.findByRole('alert')).toHaveTextContent('errorMarkRead')
+    expect(screen.getByText('unread')).toBeVisible()
+    expect(screen.getByLabelText('total')).toHaveTextContent('1')
+    fireEvent.click(button)
+    await waitFor(() =>
+      expect(screen.getByLabelText('total')).toHaveTextContent('0')
+    )
+    expect(screen.queryByText('unread')).toBeNull()
+    expect(screen.queryByRole('alert')).toBeNull()
+    expect(button).toBeDisabled()
+    expect(posts).toEqual(Array(2).fill('/api/feedback/read-all?type=bug'))
+  })
+
+  it('recovers the shared counts and ignores a late summary from an earlier request', async () => {
+    const pending = Promise.withResolvers<Response>()
+    const summary = vi
+      .fn()
+      .mockReturnValueOnce(pending.promise)
+      .mockResolvedValueOnce(jsonResponse({}, 503))
+      .mockResolvedValueOnce(
+        jsonResponse({ unread_count: 3, unread_features: 3, unread_bugs: 0 })
+      )
+    mockApiFetch.mockImplementation(async (url: string) =>
+      url.endsWith('/unread-summary') ? summary() : jsonResponse(ownedList)
+    )
+    render(<FeedbackWithSummary />)
+    await screen.findByText(ownedEntry.title)
+    act(() => refreshFeedbackUnread())
+    fireEvent.click(await screen.findByRole('button', { name: 'retry' }))
+    await waitFor(() =>
+      expect(screen.getByLabelText('total')).toHaveTextContent('3')
+    )
+    await act(async () =>
+      pending.resolve(
+        jsonResponse({ unread_count: 8, unread_features: 0, unread_bugs: 8 })
+      )
+    )
+    expect(screen.getByLabelText('total')).toHaveTextContent('3')
+    expect(
+      screen.getByRole('button', { name: 'markFeaturesRead' })
+    ).toBeEnabled()
   })
 
   it('renders the unread label beside a feedback status badge', async () => {

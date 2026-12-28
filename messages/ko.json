@@ -2334,7 +2334,7 @@
   },
   "whatsNew": {
     "title": "새로운 소식",
-    "version": "v1.14.95",
+    "version": "v1.15.0",
     "cta": "확인",
     "entry1": {
       "label": "iPhone과 iPad용 Lingu가 출시됐어요!",
@@ -2430,6 +2430,9 @@
     "tabBugs": "버그 신고",
     "newFeature": "+ 기능 제안하기",
     "newBug": "+ 버그 신고하기",
+    "markFeaturesRead": "모두 읽음으로 표시",
+    "markBugsRead": "모두 읽음으로 표시",
+    "errorMarkRead": "읽음 상태를 업데이트하지 못했습니다. 다시 시도해 주세요.",
     "sortBy": "정렬 기준",
     "sortVotes": "득표순",
     "sortDate": "최신순",

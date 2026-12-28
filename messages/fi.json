@@ -2334,7 +2334,7 @@
   },
   "whatsNew": {
     "title": "Uutta",
-    "version": "v1.14.95",
+    "version": "v1.15.0",
     "cta": "Selvä",
     "entry1": {
       "label": "Lingu on nyt saatavilla iPhonelle ja iPadille!",
@@ -2430,6 +2430,9 @@
     "tabBugs": "Virheraportit",
     "newFeature": "+ Uusi ehdotus",
     "newBug": "+ Ilmoita virheestä",
+    "markFeaturesRead": "Merkitse kaikki luetuiksi",
+    "markBugsRead": "Merkitse kaikki luetuiksi",
+    "errorMarkRead": "Lukutilan päivittäminen epäonnistui. Yritä uudelleen.",
     "sortBy": "Järjestä",
     "sortVotes": "Eniten ääniä",
     "sortDate": "Uusimmat",

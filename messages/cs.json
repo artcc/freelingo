@@ -2334,7 +2334,7 @@
   },
   "whatsNew": {
     "title": "Co je nového",
-    "version": "v1.14.95",
+    "version": "v1.15.0",
     "cta": "Rozumím",
     "entry1": {
       "label": "Lingu přichází na iPhone a iPad!",
@@ -2430,6 +2430,9 @@
     "tabBugs": "Hlášení chyb",
     "newFeature": "+ Přidat návrh",
     "newBug": "+ Nahlásit chybu",
+    "markFeaturesRead": "Označit vše jako přečtené",
+    "markBugsRead": "Označit vše jako přečtené",
+    "errorMarkRead": "Stav přečtení se nepodařilo aktualizovat. Zkuste to znovu.",
     "sortBy": "Řadit podle",
     "sortVotes": "Nejvíce hlasů",
     "sortDate": "Nejnovější",

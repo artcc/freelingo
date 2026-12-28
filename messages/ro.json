@@ -2334,7 +2334,7 @@
   },
   "whatsNew": {
     "title": "Noutăți",
-    "version": "v1.14.95",
+    "version": "v1.15.0",
     "cta": "Am înțeles",
     "entry1": {
       "label": "Lingu a sosit pe iPhone și iPad!",
@@ -2430,6 +2430,9 @@
     "tabBugs": "Erori",
     "newFeature": "+ Sugestie nouă",
     "newBug": "+ Raportează o eroare",
+    "markFeaturesRead": "Marchează toate ca citite",
+    "markBugsRead": "Marchează toate ca citite",
+    "errorMarkRead": "Starea de citire nu a putut fi actualizată. Încearcă din nou.",
     "sortBy": "Sortează după",
     "sortVotes": "Cele mai votate",
     "sortDate": "Cele mai recente",

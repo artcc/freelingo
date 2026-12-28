@@ -2334,7 +2334,7 @@
   },
   "whatsNew": {
     "title": "更新内容",
-    "version": "v1.14.95",
+    "version": "v1.15.0",
     "cta": "知道了",
     "entry1": {
       "label": "Lingu 登陆 iPhone 和 iPad 啦！",
@@ -2430,6 +2430,9 @@
     "tabBugs": "问题报告",
     "newFeature": "+ 提建议",
     "newBug": "+ 报告问题",
+    "markFeaturesRead": "全部标为已读",
+    "markBugsRead": "全部标为已读",
+    "errorMarkRead": "无法更新阅读状态，请重试。",
     "sortBy": "排序方式",
     "sortVotes": "得票最多",
     "sortDate": "最新发布",

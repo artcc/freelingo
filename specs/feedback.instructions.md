@@ -148,16 +148,22 @@ The user's own entry and comments do not create unread activity for that user. V
 changes do not count. Entries in `done` or `declined` can still contribute to the summary while hidden
 by the default list filter.
 
-- `GET /api/feedback/unread-summary`: authenticated, `60/minute`; returns unread thread count.
+- `GET /api/feedback/unread-summary`: authenticated, `60/minute`; returns `unread_count` and the
+  category counts `unread_features` and `unread_bugs`, including zero values.
+- `POST /api/feedback/read-all?type=feature|bug`: authenticated, `60/minute`; marks all unread threads
+  of the required type for the current user, independent of filters or pagination. Returns `204`
+  even when there is nothing to mark. A missing or invalid type returns `422`.
 - `POST /api/feedback/{id}/read`: authenticated, `60/minute`; creates or updates only that thread's
   marker.
 
-Opening detail in the frontend calls the read endpoint, updates the local entry, and emits a browser
-event so the layout reloads its badge. There is no polling, push update, or cross-client real-time
-synchronization. The navigation badge caps presentation at `99+`.
+Opening detail calls the individual read endpoint. Successful reads and comment submissions update
+the local entry and refresh the shared summary. List loads also refresh the summary. There is no
+polling, push update, or cross-client real-time synchronization. The navigation badge caps
+presentation at `99+`.
 
-Read-marker upsert is implemented as lookup followed by insert/update and is not specifically
-serialized for simultaneous first reads.
+Individual and bulk reads use an atomic upsert keyed by entry and user, preserving the later
+timestamp on conflict. Bulk reads select unread threads in one statement with a common UTC
+timestamp. Later comments by other users make a thread unread again.
 
 ## Notifications
 
@@ -172,7 +178,11 @@ email; they rely on unread state.
 
 The community page uses local state and provides:
 
-- feature and bug tabs;
+- feature and bug tabs with per-category unread counts hidden at zero;
+- a localized mark-all-as-read action beside creation for the active category. It skips confirmation
+  and is disabled while loading, during submission or when the category has no unread activity.
+  Success refreshes the matching list and shared summary. A failed submission leaves the labels
+  intact and reports an error; a failed summary load offers a separate retry;
 - status filtering and vote/date sorting;
 - modal creation;
 - feedback creation preserves its draft on failure. After a timeout, lost response, or server error

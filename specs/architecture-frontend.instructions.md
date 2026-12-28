@@ -560,6 +560,13 @@ not persisted; reloading resets all groups to expanded. Group buttons expose `ar
 A collapsed group containing the current route shows the active link's left accent border on its
 heading. Expanded groups show that indicator only on the active link, including nested routes.
 
+The authenticated layout loads the session's Feedback unread summary through `useFeedbackUnread`
+in `components/feedback/unread.ts`. Navigation uses the total and the community board reads the same
+summary through `FeedbackUnreadContext`. The `freelingo:feedback-read` event requests a refresh;
+bulk reads include the affected type so a mounted board can reload that category. Superseded
+requests are cancelled and results from a previous session are discarded. See
+`feedback.instructions.md` for the counting and read rules.
+
 Navigation labels are localized and use Geist Sans. Active links include nested routes and expose
 `aria-current="page"`. Premium links, trial indicators, and Feedback unread badges retain their
 existing visibility rules. The desktop navigation scrolls independently of the account area; the

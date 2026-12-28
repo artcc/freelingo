@@ -2334,7 +2334,7 @@
   },
   "whatsNew": {
     "title": "新着情報",
-    "version": "v1.14.95",
+    "version": "v1.15.0",
     "cta": "閉じる",
     "entry1": {
       "label": "iPhone と iPad に Lingu が登場！",
@@ -2430,6 +2430,9 @@
     "tabBugs": "不具合の報告",
     "newFeature": "＋ 提案する",
     "newBug": "＋ 不具合を報告",
+    "markFeaturesRead": "すべて既読にする",
+    "markBugsRead": "すべて既読にする",
+    "errorMarkRead": "既読状態を更新できませんでした。もう一度お試しください。",
     "sortBy": "並べ替え",
     "sortVotes": "投票数順",
     "sortDate": "新着順",
