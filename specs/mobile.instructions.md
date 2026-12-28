@@ -1,6 +1,6 @@
 ---
-description: "FreeLingo web integration with native apps: Smart App Banner, localized legal documents and Apple Associated Domains."
-applyTo: "frontend/src/app/app/legal/**, frontend/src/app/.well-known/apple-app-site-association/**, frontend/src/lib/seo.ts, frontend/src/middleware.ts, frontend/src/i18n/catalog.ts, messages/*.json, backend/app/services/email_service.py"
+description: "FreeLingo web integration with native apps: Smart App Banner, localized legal documents, Apple Associated Domains and Android Digital Asset Links."
+applyTo: "frontend/src/app/app/legal/**, frontend/src/app/.well-known/**, frontend/src/lib/seo.ts, frontend/src/middleware.ts, frontend/src/i18n/catalog.ts, messages/*.json, backend/app/services/email_service.py"
 ---
 
 # Mobile app integration
@@ -94,3 +94,21 @@ The private homelab requires LAN or VPN access. Debug uses Apple's developer mod
 the association directly instead of through the public CDN. On a physical device, enable
 Developer Mode and Associated Domains Development and install a development-signed build
 from Xcode. A successful JSON response alone does not establish that iOS opens the app.
+
+## Android Digital Asset Links
+
+The Route Handler at `frontend/src/app/.well-known/assetlinks.json/route.ts` serves
+`/.well-known/assetlinks.json` directly over HTTPS with HTTP 200, `application/json` and
+`Cache-Control: no-store`. It requires no session and skips locale cookies and redirects.
+The reverse proxy must preserve the public `Host`. `X-Forwarded-Host` cannot enable an association.
+
+Only `freelingo.homelab.arturocarreterocalvo.com` (case-insensitive, optional `:443`) authorizes
+the debug signing certificate for `com.artcc.freelingo.android`. The `android_app` statement
+grants `delegate_permission/common.handle_all_urls` for App Links and
+`delegate_permission/common.get_login_creds` for shared credentials. The Android manifest
+and app restrict navigation to the [four email destinations](#apple-associated-domains)
+and validate the host, scheme, tokens and privacy fragment.
+
+`freelingo.app` and all other hosts return an empty statement list (`[]`). Production requires
+the SHA-256 fingerprint of the Google Play app signing certificate. Never authorize a debug
+certificate or an upload key alone on the production domain.
