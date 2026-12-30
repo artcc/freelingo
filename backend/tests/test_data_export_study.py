@@ -201,6 +201,7 @@ async def test_lesson_material_and_answered_explanations_exclude_private_json(
         question="Listen and repeat:",
         correct_answer="Ready to go",
         score=0.8,
+        explanation="Link the first two words.",
     )
     db_session.add_all([pending, answered, writing, pronunciation])
     files = await _export(db_session, user.id)
@@ -225,9 +226,58 @@ async def test_lesson_material_and_answered_explanations_exclude_private_json(
     assert text["native_explanation"] == "Texto antiguo"
     assert spoken["target_phrase"] == "Ready to go"
     assert spoken["score"] == 0.8
+    assert spoken["explanation"] == "Link the first two words."
     assert blank["question"] == "I ___ ready."
     assert blank["explanation"] is None
     assert blank["answered_at"] is None
+
+
+async def test_skipped_listening_material_is_revealed_only_in_completed_lesson_review(
+    db_session, test_user
+):
+    user, _ = test_user
+    plan = await make_study_plan(db_session, user_id=user.id, cefr_level="A1")
+    entry = {
+        "type": "listening",
+        "question": "When does the train leave?",
+        "options": ["Now", "Later"],
+        "correct": "Now",
+        "listening_text": "The train is leaving now.",
+        "native_explanation": "El tren sale ahora.",
+    }
+    lesson = Lesson(
+        study_plan_id=plan.id,
+        title="Travel",
+        lesson_type="listening",
+        cefr_level="A1",
+        week_number=1,
+        day_number=1,
+        content={"exercises": [entry]},
+    )
+    db_session.add(lesson)
+    await db_session.flush()
+    exercise = Exercise(
+        lesson_id=lesson.id,
+        exercise_type=entry["type"],
+        question=entry["question"],
+        options=entry["options"],
+        correct_answer=entry["correct"],
+        explanation="Listen for the time.",
+    )
+    db_session.add(exercise)
+    (pending,) = (await _export(db_session, user.id))["study/exercises.json"]
+    assert (
+        pending["explanation"] is pending["native_explanation"] is pending["listening_text"] is None
+    )
+
+    lesson.is_completed = True
+    lesson.completed_at = datetime(2026, 1, 1)
+    (review,) = (await _export(db_session, user.id))["study/exercises.json"]
+    assert review["explanation"] == exercise.explanation
+    assert review["native_explanation"] == entry["native_explanation"]
+    assert review["listening_text"] == entry["listening_text"]
+    assert review["score"] is review["user_answer"] is review["answered_at"] is None
+    assert "correct_answer" not in review
 
 
 async def test_export_checks_card_owner_plan_and_track_before_following_receipts(

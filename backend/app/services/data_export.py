@@ -2,7 +2,7 @@
 
 import base64
 import json
-from collections.abc import Awaitable, Callable
+from collections.abc import Callable
 from datetime import datetime
 from typing import BinaryIO
 from zipfile import ZIP_DEFLATED, ZipFile
@@ -230,7 +230,7 @@ async def build_export(
     avatar: tuple[str, bytes] | None,
     output: BinaryIO,
     exported_at: datetime,
-    disconnected: Callable[[], Awaitable[bool]],
+    disconnected: Callable[[], bool],
 ) -> str:
     with ZipFile(output, "w", compression=ZIP_DEFLATED, compresslevel=3) as zip_file:
         archive = ExportArchive(zip_file, exported_at, disconnected)

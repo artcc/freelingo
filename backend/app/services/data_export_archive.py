@@ -1,7 +1,7 @@
 """Write a private, versioned ZIP without materializing whole collections in memory."""
 
 import json
-from collections.abc import Awaitable, Callable
+from collections.abc import Callable
 from datetime import UTC, date, datetime
 from zipfile import ZipFile
 
@@ -52,7 +52,7 @@ class ExportArchive:
         self,
         zip_file: ZipFile,
         exported_at: datetime,
-        disconnected: Callable[[], Awaitable[bool]] | None = None,
+        disconnected: Callable[[], bool] | None = None,
     ):
         self.zip = zip_file
         self.exported_at = exported_at
@@ -70,6 +70,10 @@ class ExportArchive:
         )
         self._record(path, description, 1)
 
+    def _check_connected(self) -> None:
+        if self.disconnected and self.disconnected():
+            raise ConnectionAbortedError
+
     async def collection(
         self,
         path: str,
@@ -78,6 +82,7 @@ class ExportArchive:
         stmt: Select,
         project: Callable | None = None,
     ) -> None:
+        self._check_connected()
         result = await db.stream(stmt.execution_options(yield_per=64))
         count = 0
         try:
@@ -91,8 +96,7 @@ class ExportArchive:
                         output.write(_encode(project(*row) if project else dict(row._mapping)))
 
                 async for batch in result.partitions(64):
-                    if self.disconnected and await self.disconnected():
-                        raise ConnectionAbortedError
+                    self._check_connected()
                     await run_in_threadpool(write_batch, batch, count)
                     count += len(batch)
                 output.write(b"]")

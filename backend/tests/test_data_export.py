@@ -1,3 +1,4 @@
+import asyncio
 import base64
 import json
 import re
@@ -13,6 +14,7 @@ from sqlalchemy import text
 
 from app.core.config import settings
 from app.core.limiter import limiter
+from app.main import app
 from app.models.chat_history import ChatHistory
 from app.models.conversation import Conversation
 from app.models.feedback import FeedbackComment, FeedbackEntry, FeedbackReadState, FeedbackVote
@@ -258,16 +260,43 @@ async def test_export_conflict_failure_cleanup_and_retry(client, test_user, monk
     unpack(await client.post(URL, headers=headers, json=BODY))
 
 
-async def test_export_stops_on_disconnect(db_session, test_user):
-    with pytest.raises(ConnectionAbortedError):
-        await data_export.build_export(
-            db_session,
-            test_user[0],
-            None,
-            BytesIO(),
-            datetime(2026, 1, 1),
-            AsyncMock(return_value=True),
-        )
+async def test_export_stops_on_disconnect_and_allows_retry(client, test_user, monkeypatch):
+    _, headers = test_user
+    request = client.build_request("POST", URL, headers=headers, json=BODY)
+    scope = {
+        "type": "http",
+        "method": "POST",
+        "path": URL,
+        "query_string": b"",
+        "headers": [(key.lower(), value) for key, value in request.headers.raw],
+    }
+    started = asyncio.Event()
+    body = {"type": "http.request", "body": request.content, "more_body": False}
+    output = None
+    write_study = data_export.write_study
+
+    async def start_study(db, user_id, archive):
+        nonlocal output
+        output = archive.zip.fp
+        started.set()
+        await write_study(db, user_id, archive)
+
+    async def receive():
+        nonlocal body
+        if body is not None:
+            message, body = body, None
+            return message
+        await started.wait()
+        return {"type": "http.disconnect"}
+
+    with monkeypatch.context() as patch:
+        patch.setattr(data_export, "write_study", start_study)
+        practice = AsyncMock(wraps=data_export.write_practice)
+        patch.setattr(data_export, "write_practice", practice)
+        await app(scope, receive, AsyncMock())
+        assert output is not None and output.closed
+        practice.assert_not_awaited()
+    unpack(await client.post(URL, headers=headers, json=BODY))
 
 
 async def test_postgres_snapshot_and_per_account_lock(postgres_sessions):
@@ -313,7 +342,7 @@ async def test_postgres_conversation_continues_across_successive_plans(postgres_
             None,
             output,
             datetime(2026, 1, 1),
-            AsyncMock(return_value=False),
+            lambda: False,
         )
     with ZipFile(output) as archive:
         root = name.removesuffix(".zip")

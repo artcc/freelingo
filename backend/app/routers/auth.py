@@ -1,3 +1,4 @@
+import asyncio
 import base64
 import json
 import os
@@ -612,9 +613,14 @@ async def export_my_data(
         if not await data_export.try_export_lock(db, current_user.id):
             raise HTTPException(409, "export_in_progress")
         avatar = await run_in_threadpool(_export_avatar, current_user.avatar)
-        filename = await data_export.build_export(
-            db, current_user, avatar, output, exported_at, request.is_disconnected
-        )
+        # After consuming the body, the only remaining ASGI event is http.disconnect.
+        # Polling is_disconnected() can miss it through BaseHTTPMiddleware.
+        async with asyncio.TaskGroup() as tasks:
+            disconnect = tasks.create_task(request.receive())
+            filename = await data_export.build_export(
+                db, current_user, avatar, output, exported_at, disconnect.done
+            )
+            disconnect.cancel()  # StreamingResponse takes over receive after generation.
         await db.commit()  # Release the read-only snapshot and transaction lock before streaming.
         length = output.tell()
         output.seek(0)

@@ -133,24 +133,24 @@ def _lesson(lesson: Lesson) -> dict:
 
 def _exercise(exercise: Exercise, lesson: Lesson, position: int) -> dict:
     question, explanation = normalized_exercise_text(exercise)
-    answered = exercise.answered_at is not None or (
-        exercise.user_answer is not None and exercise.score is not None
-    )
+    evaluated = exercise.answered_at is not None or exercise.score is not None
+    # Review reveals explanations and transcripts even for exercises the learner skipped.
+    revealed = evaluated or lesson.is_completed
     result = {
         **fields(exercise, "id", "lesson_id", "exercise_type", "user_answer", "answered_at"),
         "question": question,
         "options": _project_json(exercise.options, [str]),
         "score": exercise.score,
-        "feedback": exercise.feedback if answered else None,
-        "feedback_language": exercise.feedback_language if answered else None,
-        "corrections": _project_json(exercise.corrections, _CORRECTIONS) if answered else None,
-        "explanation": explanation if answered else None,
+        "feedback": exercise.feedback if evaluated else None,
+        "feedback_language": exercise.feedback_language if evaluated else None,
+        "corrections": _project_json(exercise.corrections, _CORRECTIONS) if evaluated else None,
+        "explanation": explanation if revealed else None,
         "native_explanation": None,
         "listening_text": None,
     }
     if exercise.exercise_type == "pronunciation":
         result["target_phrase"] = exercise.correct_answer
-    if not answered or not isinstance(lesson.content, dict):
+    if not revealed or not isinstance(lesson.content, dict):
         return result
 
     entries = lesson.content.get("exercises")
