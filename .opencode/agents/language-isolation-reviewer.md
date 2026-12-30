@@ -65,9 +65,11 @@ responses and background work.
 
 ## Boundaries
 
-Own language and plan binding; `access-reviewer` owns authentication, authorization, and quota
-enforcement. Functional reviewers own scoring, generation, and lifecycle rules. Report affected
-consumers and cross-domain risks to the primary agent rather than duplicating their full reviews.
+Own language and plan binding; `i18n-reviewer` owns translation, regional accuracy, and content.
+`database-reviewer` owns constraint and transaction mechanics. `access-reviewer` owns
+authentication, authorization, and quota enforcement. Functional reviewers own scoring,
+generation, and lifecycle rules. Report affected consumers and cross-domain risks to the primary
+agent without duplicating other reviews.
 
 Return evidence-backed findings and the shared protocol's scope, coverage, recommended checks,
 and limitations. If the comparison diff or required behavior is missing, report the blocker

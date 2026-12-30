@@ -399,6 +399,11 @@
       "hr-HR": "Bok!",
       "fi-FI": "Hei!",
       "ro-RO": "Bună!",
+      "el-GR": "Γεια σου!",
+      "sk-SK": "Ahoj!",
+      "sl-SI": "Živjo!",
+      "bg-BG": "Здравей!",
+      "et-EE": "Tere!",
       "en-US": "Hello!",
       "en-GB": "Hello!",
       "de-DE": "Hallo!",
@@ -740,6 +745,18 @@
     "termsOfService": "Uvjeti korištenja",
     "privacyPolicy": "Pravila privatnosti",
     "contactLink": "Kontakt",
+    "dataExport": {
+      "title": "Izvezi moje podatke",
+      "description": "ZIP arhiva sadrži JSON datoteke s tvojim profilom, podacima o učenju svih jezika koje učiš, tvojim privatnim razgovorima i uspomenama koje je Lingu spremio. Uključuje i tvoju profilnu sliku ako je dostupna.",
+      "warning": "ZIP arhiva nije šifrirana. Spremi je na sigurno mjesto kojem samo ti imaš pristup.",
+      "password": "Trenutačna lozinka",
+      "download": "Preuzmi ZIP",
+      "preparing": "Priprema ZIP arhive…",
+      "invalidPassword": "Trenutačna lozinka nije točna. Pokušaj ponovno.",
+      "inProgress": "Već je u pripremi drugi izvoz. Pokušaj ponovno kasnije.",
+      "rateLimited": "Previše pokušaja. Pokušaj ponovno kasnije.",
+      "failed": "Nije moguće pripremiti ili preuzeti ZIP arhivu. Pokušaj ponovno."
+    },
     "deleteAccount": "Izbriši račun",
     "deleteAccountTitle": "Izbriši račun",
     "deleteAccountMessage": "Tvoj račun i svi podaci bit će trajno izbrisani. Ovu radnju nije moguće poništiti.",
@@ -816,7 +833,7 @@
     "terms": {
       "pageTitle": "Uvjeti korištenja",
       "seoDescription": "Pročitaj uvjete FreeLinga o računima, dopuštenoj upotrebi, besplatnom pristupu i pretplatama na platformu za učenje jezika.",
-      "updated": "Posljednje ažuriranje: 9. prosinca 2026.",
+      "updated": "Posljednje ažuriranje: 30. prosinca 2026.",
       "s1Title": "1. O FreeLingu",
       "s1Body": "FreeLingo je platforma otvorenog koda za učenje jezika uz AI, dostupna na dva načina: (1) samostalnim hostanjem, kada je besplatno pokrećeš na vlastitoj infrastrukturi, i (2) kao hostirana usluga kojom upravlja tim FreeLingo, s besplatnim i plaćenim planovima. Korištenjem usluge na bilo koji od tih načina prihvaćaš ove Uvjete korištenja.",
       "s2Title": "2. Dopuštena upotreba",
@@ -835,7 +852,7 @@
       "s6Title": "6. Pretplata i naplata",
       "s6Body": "Besplatan plan pruža ograničen pristup AI funkcijama i, kada je ponuđena, početnu probnu upotrebu Premiuma za nove korisnike bez načina plaćanja, tijekom razdoblja navedenog na tvojem računu. Premium uklanja kvote besplatnog plana; opća ograničenja računa i dalje vrijede, uključujući tijekom probne upotrebe. Plaćene pretplate dostupne su mjesečno ili godišnje i automatski se obnavljaju ako ih prethodno ne otkažeš. Pretplatu možeš otkazati u bilo kojem trenutku u Postavkama; otkazivanje stupa na snagu krajem tekućeg razdoblja. Upravitelj također može otkazati obnove ili pretplate ako se usluga promijeni ili zatvori. Ako usluga prestane prije isteka plaćenog razdoblja, primjenjuje se povrat koji zahtijeva zakon o zaštiti potrošača. Pravo na odustajanje i važeće cijene prikazuju se i obrađuju u skladu s važećim zakonom.",
       "s7Title": "7. Dostupnost",
-      "s7Body": "Hostirana usluga pruža se bez jamstva neprekidnog rada ili dostupnosti. Upravitelj je može promijeniti, privremeno obustaviti ili zatvoriti u bilo kojem trenutku zbog tehničkih, financijskih ili drugih razloga. Planirana zatvaranja objavit će se u aplikaciji ili e-poštom kada je to razumno moguće. Nakon objavljenog datuma računi i operativni podaci mogu se nepovratno izbrisati. FreeLingo ne pruža uslugu sigurnosnog kopiranja ni automatizirani alat za izvoz.",
+      "s7Body": "Hostirana usluga pruža se bez jamstva neprekidnog rada ili dostupnosti. Upravitelj je može promijeniti, privremeno obustaviti ili zatvoriti u bilo kojem trenutku zbog tehničkih, financijskih ili drugih razloga. Planirana zatvaranja objavit će se u aplikaciji ili e-poštom kada je to razumno moguće. Nakon objavljenog datuma računi i operativni podaci mogu se nepovratno izbrisati. U Postavkama web-verzije možeš preuzeti ZIP arhivu s podacima o svojem računu i učenju. FreeLingo ne pruža uslugu sigurnosnog kopiranja.",
       "s8Title": "8. Ograničenje odgovornosti",
       "s8Body": "FreeLingo i njegovi suradnici ne odgovaraju za izravnu, neizravnu, slučajnu ili posljedičnu štetu nastalu korištenjem ove usluge ili nemogućnošću njezina korištenja. U najvećoj mjeri dopuštenoj mjerodavnim pravom, ukupna odgovornost ne može biti veća od iznosa koji si platio tijekom tri mjeseca prije podnošenja zahtjeva. Obvezuješ se obeštetiti FreeLingo i njegove suradnike te ih zaštititi od zahtjeva trećih osoba, štete ili troškova proizašlih iz tvojeg korištenja usluge protivno ovim uvjetima.",
       "s9Title": "9. Mjerodavno pravo",
@@ -852,7 +869,7 @@
     "privacy": {
       "pageTitle": "Pravila privatnosti",
       "seoDescription": "Saznaj kako FreeLingo obrađuje osobne podatke, pohranu preglednika i anonimnu statistiku te kako ostvariti svoja prava na privatnost.",
-      "updated": "Posljednje ažuriranje: 20. prosinca 2026.",
+      "updated": "Posljednje ažuriranje: 30. prosinca 2026.",
       "s1Title": "1. Pregled",
       "s1Body": "FreeLingo je dostupan kao aplikacija za samostalno hostanje i kao hostirana usluga. Pri samostalnom hostanju svi se podaci pohranjuju isključivo na poslužitelju upravitelja i autori projekta FreeLingo nemaju pristup njima. Za hostiranu uslugu tim FreeLingo voditelj je obrade podataka; ova pravila objašnjavaju kako se tvoji osobni podaci prikupljaju, koriste i štite.",
       "s2Title": "2. Podaci koje prikupljamo",
@@ -887,7 +904,7 @@
       "s6Firebase": "Koristimo Googleove usluge Firebase. Firebase Analytics bilježi događaje kako bismo razumjeli kako se aplikacija koristi. Crashlytics prikuplja izvješća o rušenju aplikacije i dijagnostičke podatke radi otklanjanja pogrešaka. Remote Config ažurira obavijesti i postavke aplikacije. Te usluge mogu obrađivati identifikatore instalacije, model uređaja te verzije aplikacije i operacijskog sustava.",
       "s6Purchases": "Apple obrađuje plaćanja u trgovini App Store. RevenueCat obrađuje identifikator tvog računa FreeLingo, podatke o transakcijama i status pretplate radi provjere i obnove kupnji te održavanja pristupa usluzi Premium. FreeLingo ne prima podatke o tvojoj kartici.",
       "s7Title": "7. Tvoja prava (GDPR)",
-      "s7Body": "Ako si u Europskom gospodarskom prostoru, prema GDPR-u imaš pravo na pristup, ispravak, brisanje, prigovor i prenosivost podataka. Račun možeš izbrisati u Postavkama. Ostali zahtjevi obrađuju se ručno putem kontakta iz odjeljka 9; FreeLingo nema automatizirani alat za izvoz. Podatke obrađujemo radi pružanja usluge (čl. 6. st. 1. t. b GDPR-a). Apple, Google, RevenueCat, OpenAI i Stripe mogu obrađivati podatke u SAD-u uz zaštitne mjere primjenjive na međunarodne prijenose. Možeš podnijeti pritužbu španjolskom tijelu za zaštitu podataka (aepd.es) ili lokalnom nadzornom tijelu.",
+      "s7Body": "Ako si u Europskom gospodarskom prostoru, prema GDPR-u imaš pravo na pristup, ispravak, brisanje, prigovor i prenosivost podataka. Račun možeš izbrisati u Postavkama. U Postavkama web-verzije možeš i preuzeti ZIP arhivu s podacima o svojem računu i učenju. Ostali zahtjevi obrađuju se ručno putem kontakta iz odjeljka 9. Podatke obrađujemo radi pružanja usluge (čl. 6. st. 1. t. b GDPR-a). Apple, Google, RevenueCat, OpenAI i Stripe mogu obrađivati podatke u SAD-u uz zaštitne mjere primjenjive na međunarodne prijenose. Možeš podnijeti pritužbu španjolskom tijelu za zaštitu podataka (aepd.es) ili lokalnom nadzornom tijelu.",
       "s8Title": "8. Čuvanje i brisanje podataka",
       "s8Body": "Operativni podaci čuvaju se dok tvoj račun postoji i hostirana usluga radi. U Postavkama možeš izbrisati uspomene, jezike ili cijeli račun. Upravitelj također može izbrisati sve račune i podatke pri zatvaranju usluge, uz razumnu najavu kada je moguća. Brisanje se ne može poništiti. Nakon brisanja sustava i kopija pod upraviteljevom kontrolom FreeLingo više ne čuva osobne podatke. Stripe može zadržati podatke o plaćanjima i transakcijama u skladu sa svojim pravilima i zakonskim obvezama.",
       "s9Title": "9. Kontakt",
@@ -1962,6 +1979,21 @@
     "supportedLanguages": "Dostupni jezici"
   },
   "targetLanguages": {
+    "et-EE": "Estonski (Estonija)",
+    "et": "Estonski",
+    "et-EE-description": "Estonski jezik kojim se govori u Estoniji.",
+    "bg-BG": "Bugarski (Bugarska)",
+    "bg": "Bugarski",
+    "bg-BG-description": "Bugarski jezik kojim se govori u Bugarskoj.",
+    "sl-SI": "Slovenski (Slovenija)",
+    "sl": "Slovenski",
+    "sl-SI-description": "Slovenski jezik kojim se govori u Sloveniji.",
+    "sk-SK": "Slovački (Slovačka)",
+    "sk": "Slovački",
+    "sk-SK-description": "Slovački jezik kojim se govori u Slovačkoj.",
+    "el-GR": "Novogrčki (Grčka)",
+    "el": "Grčki",
+    "el-GR-description": "Suvremeni grčki jezik kojim se govori u Grčkoj.",
     "ro-RO": "Rumunjski (Rumunjska)",
     "ro": "Rumunjski",
     "ro-RO-description": "Rumunjski kakav se govori u Rumunjskoj.",
@@ -2334,17 +2366,25 @@
   },
   "whatsNew": {
     "title": "Novosti",
-    "version": "v1.16.0",
+    "version": "v1.17.0",
     "cta": "Razumijem",
     "entry1": {
       "label": "Lingu je stigao na iPhone i iPad!",
       "desc": "FreeLingo sada možeš koristiti na iPhoneu i iPadu. Nastavi s lekcijama, vježbaj razgovor i ponavljaj riječi gdje god se nalaziš. FreeLingo Cloud sinkronizira tvoj napredak na svim uređajima. Potraži <bold>Lingu by FreeLingo</bold> u App Storeu ili preuzmi aplikaciju s naslovnice naše web-stranice."
     },
     "entry2": {
+      "label": "Sada možeš učiti 25 jezika!",
+      "desc": "Dodali smo pet novih jezika: <bold>bugarski, estonski, novogrčki, slovački i slovenski</bold>. Za svaki su ti jezik dostupni cjeloviti planovi učenja od razine A1 do C2, vokabular, gramatika i razgovori s Linguom. Dodaj jezik u odjeljku <bold>Postavke → Učenje → Moji jezici</bold> i počni učiti vlastitim tempom."
+    },
+    "entry3": {
+      "label": "Tvoji podaci, uvijek uz tebe",
+      "desc": "Sada možeš preuzeti svoje podatke s FreeLinga u jednoj ZIP datoteci. U njoj su tvoj profil, planovi učenja, napredak, kartice, razgovori s Linguom i još mnogo toga za sve jezike koje učiš. Ovu opciju pronaći ćeš pod <bold>Postavke → Račun i privatnost</bold>."
+    },
+    "entry4": {
       "label": "Uvjeti korištenja i privatnost",
       "desc": "Ažurirali smo uvjete korištenja i pravila privatnosti."
     },
-    "entry3": {
+    "entry5": {
       "label": "Ugodnije iskustvo",
       "desc": "Ispravili smo i manje pogreške te doradili pojedinosti kako bi svakodnevno učenje uz FreeLingo bilo ugodnije."
     }

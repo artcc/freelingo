@@ -13,7 +13,10 @@ import FlashcardsPage from '@/app/(app)/flashcards/page'
 import { useLanguageStore } from '@/store/language'
 import { useAuthStore } from '@/store/auth'
 import { getLanguageByCode } from '@/lib/target-languages'
-import { maskFlashcardExample } from '@/lib/flashcard-review'
+import {
+  maskFlashcardExample,
+  normalizeFlashcardSpeech,
+} from '@/lib/flashcard-review'
 import type { Flashcard } from '@/components/flashcards/types'
 
 const { api, speechCallbacks } = vi.hoisted(() => ({
@@ -402,5 +405,40 @@ describe('speaking example masking', () => {
     ['The weather.', 'he', null],
   ])('masks safely in %s', (example, word, expected) => {
     expect(maskFlashcardExample(example, word)).toBe(expected)
+  })
+
+  it('accepts equivalent Greek stress encodings but keeps distinct stress positions', () => {
+    expect(normalizeFlashcardSpeech('Πο\u0301τε;')).toBe('πότε')
+    expect(normalizeFlashcardSpeech('ποτέ')).not.toBe(
+      normalizeFlashcardSpeech('πότε')
+    )
+  })
+
+  it('accepts equivalent Slovak diacritics but preserves vowel length', () => {
+    expect(normalizeFlashcardSpeech('Su\u0301d!')).toBe('súd')
+    expect(normalizeFlashcardSpeech('sud')).not.toBe(
+      normalizeFlashcardSpeech('súd')
+    )
+  })
+
+  it('accepts equivalent Slovenian diacritics but distinguishes s and š', () => {
+    expect(normalizeFlashcardSpeech('Kos\u030c!')).toBe('koš')
+    expect(normalizeFlashcardSpeech('kos')).not.toBe(
+      normalizeFlashcardSpeech('koš')
+    )
+  })
+
+  it('accepts equivalent Bulgarian encodings of ѝ but distinguishes и', () => {
+    expect(normalizeFlashcardSpeech('и\u0300')).toBe('ѝ')
+    expect(normalizeFlashcardSpeech('и')).not.toBe(
+      normalizeFlashcardSpeech('ѝ')
+    )
+  })
+
+  it('accepts equivalent Estonian diacritics but distinguishes o and õ', () => {
+    expect(normalizeFlashcardSpeech('Ko\u0303rv!')).toBe('kõrv')
+    expect(normalizeFlashcardSpeech('korv')).not.toBe(
+      normalizeFlashcardSpeech('kõrv')
+    )
   })
 })

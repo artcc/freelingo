@@ -111,6 +111,16 @@ The `zh-Hans` interface locale requests mainland Mandarin for tour narration; `z
 Taiwan Mandarin. `ja` requests standard Japanese from Japan and resolves to `ja-JP` for Gemini.
 `ko` requests standard Korean from South Korea and resolves to `ko-KR` for Gemini.
 `cs` requests Czech as spoken in Czechia and resolves to `cs-CZ` for Gemini.
+`el` requests standard Modern Greek from Greece and resolves to `el-GR` for Gemini. Recognition
+uses `el`. The Greek question mark (`;` or U+037E) ends a spoken chat list item without an extra stop.
+`sk` resolves to `sk-SK` for Gemini. Slovak pronunciation guidance distinguishes first-syllable
+stress from vowel length and covers diphthongs, syllabic consonants and rhythmic shortening.
+`sl` resolves to `sl-SI` for Gemini. Slovenian guidance covers stress, vowel quality, contextual
+pronunciation of v and l, and dual endings.
+`bg` resolves to `bg-BG` for Gemini. Bulgarian guidance treats ъ as a vowel and щ as шт and
+requests native lexical stress, vowel reduction and final devoicing.
+`et` resolves to `et-EE` for Gemini. Estonian guidance distinguishes õ from ö and requests short,
+long and overlong quantity, including contrasts that spelling alone does not mark.
 Without a language argument, instructions do not impose a regional accent. Conversation, Listening, and
 Phrasebook supply their full target-language code; the tour supplies its UI locale. Kokoro ignores
 this argument. Instructions do not change the text or voice.

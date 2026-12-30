@@ -137,12 +137,15 @@ class Settings(BaseSettings):
 
     # Multi-language — operator-configured subset of supported target languages.
     AVAILABLE_TARGET_LANGUAGES: list[str] = [
+        "bg-BG",
         "cs-CZ",
         "da-DK",
         "de-DE",
+        "el-GR",
         "en-GB",
         "en-US",
         "es-ES",
+        "et-EE",
         "fi-FI",
         "fr-FR",
         "hr-HR",
@@ -155,6 +158,8 @@ class Settings(BaseSettings):
         "pt-PT",
         "ro-RO",
         "ru-RU",
+        "sk-SK",
+        "sl-SI",
         "sv-SE",
         "zh-CN",
     ]

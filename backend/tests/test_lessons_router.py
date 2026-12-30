@@ -907,6 +907,62 @@ async def test_answer_fill_blank_wrong(client, test_user, db_session):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("exercise_type", ["fill_blank", "pronunciation"])
+@pytest.mark.parametrize(
+    ("language", "correct_answer", "answer", "score"),
+    [
+        ("el-GR", "πότε", "Πο\u0301τε;", 1.0),
+        ("el-GR", "πότε", "πότε\u037e", 1.0),
+        ("el-GR", "πότε", "ποτέ", 0.0),
+        ("sk-SK", "súd", "Su\u0301d?", 1.0),
+        ("sk-SK", "súd", "sud", 0.0),
+        ("sk-SK", "ľad", "l\u030cad", 1.0),
+        ("sk-SK", "ľad", "lad", 0.0),
+        ("sl-SI", "čas", "C\u030cas?", 1.0),
+        ("sl-SI", "čas", "cas", 0.0),
+        ("sl-SI", "šola", "s\u030cola", 1.0),
+        ("sl-SI", "šola", "sola", 0.0),
+        ("sl-SI", "žal", "z\u030cal", 1.0),
+        ("sl-SI", "žal", "zal", 0.0),
+        ("bg-BG", "кой", "Кои\u0306?", 1.0),
+        ("bg-BG", "кой", "кои", 0.0),
+        ("bg-BG", "ѝ", "И\u0300", 1.0),
+        ("bg-BG", "ѝ", "и", 0.0),
+        ("bg-BG", "път", "пат", 0.0),
+        ("et-EE", "võti", "Vo\u0303ti?", 1.0),
+        ("et-EE", "võti", "voti", 0.0),
+        ("et-EE", "käsi", "ka\u0308si", 1.0),
+        ("et-EE", "käsi", "kasi", 0.0),
+        ("et-EE", "öö", "o\u0308o\u0308", 1.0),
+        ("et-EE", "öö", "oo", 0.0),
+        ("et-EE", "küla", "ku\u0308la", 1.0),
+        ("et-EE", "küla", "kula", 0.0),
+        ("et-EE", "kooli", "koli", 0.0),
+    ],
+)
+async def test_answer_fallback_preserves_distinctive_diacritics(
+    client, test_user, db_session, exercise_type, language, correct_answer, answer, score
+):
+    user, headers = test_user
+    _, exercise = await _create_lesson_with_exercise(
+        db_session,
+        user.id,
+        target_language=language,
+        exercise_type=exercise_type,
+        options=None,
+        correct_answer=correct_answer,
+    )
+    with patch(
+        f"app.routers.lessons.evaluate_{exercise_type}", side_effect=LLMTimeoutError("timeout")
+    ):
+        response = await client.post(
+            f"/api/lessons/exercises/{exercise.id}/answer", headers=headers, json={"answer": answer}
+        )
+    assert response.status_code == 200
+    assert response.json()["score"] == score
+
+
+@pytest.mark.asyncio
 async def test_answer_fill_blank_llm_fallback_correct(client, test_user, db_session):
     """When LLM fails, fallback string comparison marks correct answer."""
     user, headers = test_user

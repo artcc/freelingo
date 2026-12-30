@@ -165,6 +165,14 @@ omitting it or sending `null` leaves it unchanged. Strings and numbers are rejec
 - **POST `/me/avatar`** — Rate limit: 60/min. Uploads the authenticated user's profile avatar (JPEG/PNG, max 2 MB). Validates the declared content type, image signature, and minimal image structure, stores the image on disk under `/app/avatars` using a non-predictable UUID filename, and returns the user profile with `avatar` set to a cache-busted internal reference (`/api/avatars/{uuid}.{ext}?v={ms}`). The file reference is not publicly served.
 - **GET `/me/avatar-file`** — Rate limit: 60/min. Authenticated current-user avatar retrieval endpoint. Returns only the authenticated user's own avatar file; this is the supported image retrieval path used by the frontend. Responses are marked `Cache-Control: private, no-store`; client-side avatar reuse is handled by the frontend blob cache keyed by the stored avatar reference.
 - **DELETE `/me/avatar`** — Rate limit: 60/min. Removes profile avatar (sets to null)
+- **POST `/me/export`** — Rate limit: 5/min. Active bearer session and `application/json` body
+  `{"current_password":"…"}` (1–25 characters, maximum body 4096 bytes). No extra fields or query
+  parameters. Returns `200 application/zip` with `Content-Length`, `Cache-Control: private, no-store`
+  and `Content-Disposition: attachment; filename="freelingo-export-YYYYMMDDTHHMMSSZ.zip"` (UTC).
+  `401` requires authentication. Other errors use string `detail`: `403 invalid_current_password`,
+  `409 export_in_progress`, `422 invalid_export_request` (no echoed inputs), `503 export_unavailable`.
+  `429` uses the standard limiter response. See [Account data export](data-export.instructions.md)
+  for ownership, retry behavior and the versioned archive.
 - **DELETE `/me`** — Rate limit: 5/min. Deletes own account and all associated data (CASCADE), returning 204. Forbidden for admin accounts. Requires the shared billing precondition below; it never cancels provider billing automatically.
 - **GET `/quota`** — Rate limit: 60/min. Returns the authenticated user's conversation usage, limits and token usage. `daily_remaining_seconds` and `weekly_remaining_seconds` are exact relative to recorded usage: `null` for unlimited, `0` for exhausted. Reading the balance does not reserve or consume time.
 - **GET `/verify-email`** — Rate limit: 60/min. Verifies email via one-time token (query param `token`, TTL 24h in Redis)

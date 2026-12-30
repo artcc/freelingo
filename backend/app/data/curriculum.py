@@ -30,10 +30,13 @@ _LESSON_TYPES: tuple[str, ...] = get_args(LessonType)
 _LANG_MODULES: dict[str, str] = {
     "en-GB": "app.data.en_GB.curriculum",
     "en-US": "app.data.en_US.curriculum",
+    "bg": "app.data.bg.curriculum",
     "cs": "app.data.cs.curriculum",
     "da": "app.data.da.curriculum",
     "de": "app.data.de.curriculum",
+    "el": "app.data.el.curriculum",
     "es": "app.data.es.curriculum",
+    "et": "app.data.et.curriculum",
     "fi": "app.data.fi.curriculum",
     "fr": "app.data.fr.curriculum",
     "hr": "app.data.hr.curriculum",
@@ -42,6 +45,8 @@ _LANG_MODULES: dict[str, str] = {
     "nl": "app.data.nl.curriculum",
     "ro": "app.data.ro.curriculum",
     "ru": "app.data.ru.curriculum",
+    "sk": "app.data.sk.curriculum",
+    "sl": "app.data.sl.curriculum",
     "sv": "app.data.sv.curriculum",
     "ja": "app.data.ja.curriculum",
     "ko": "app.data.ko.curriculum",
@@ -53,6 +58,51 @@ _LANG_MODULES: dict[str, str] = {
 _CACHE: dict[str, object] = {}
 
 _I18N = {
+    "et-EE": {
+        "lesson_title": "{title} – Tund {n}",
+        "test_unit_title": "Taseme {level} lõputest",
+        "test_title": "Taseme {level} lõputest",
+        "test_objectives": [
+            "Korda selle taseme grammatikat ja sõnavara",
+            "Tee lõputest ja hinda oma edusamme",
+        ],
+    },
+    "bg-BG": {
+        "lesson_title": "{title} – Урок {n}",
+        "test_unit_title": "Заключителен тест за ниво {level}",
+        "test_title": "Заключителен тест за ниво {level}",
+        "test_objectives": [
+            "Преговори граматиката и лексиката за това ниво",
+            "Реши заключителния тест и оцени напредъка си",
+        ],
+    },
+    "sl-SI": {
+        "lesson_title": "{title} – Lekcija {n}",
+        "test_unit_title": "Zaključni preizkus za raven {level}",
+        "test_title": "Zaključni preizkus za raven {level}",
+        "test_objectives": [
+            "Ponovi slovnico in besedišče te ravni",
+            "Opravi zaključni preizkus in oceni svoj napredek",
+        ],
+    },
+    "sk-SK": {
+        "lesson_title": "{title} – Lekcia {n}",
+        "test_unit_title": "Záverečný test úrovne {level}",
+        "test_title": "Záverečný test úrovne {level}",
+        "test_objectives": [
+            "Zopakuj si gramatiku a slovnú zásobu tejto úrovne",
+            "Vypracuj záverečný test a zhodnoť svoj pokrok",
+        ],
+    },
+    "el-GR": {
+        "lesson_title": "{title} – Μάθημα {n}",
+        "test_unit_title": "Τελικό τεστ επιπέδου {level}",
+        "test_title": "Τελικό τεστ επιπέδου {level}",
+        "test_objectives": [
+            "Κάνε επανάληψη στη γραμματική και το λεξιλόγιο του επιπέδου",
+            "Ολοκλήρωσε το τελικό τεστ και αξιολόγησε την πρόοδό σου",
+        ],
+    },
     "ro-RO": {
         "lesson_title": "{title} – Lecția {n}",
         "test_unit_title": "Test final de nivel {level}",

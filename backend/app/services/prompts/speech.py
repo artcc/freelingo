@@ -9,6 +9,8 @@ _SPEECH_LANGUAGES = {
     "pt": "European Portuguese from Portugal",
     "pt-BR": "Brazilian Portuguese from Brazil",
     "de": "Standard German from Germany",
+    "el": "Standard Modern Greek from Greece",
+    "et": "Estonian from Estonia",
     "it": "Standard Italian from Italy",
     "ja": "Standard Japanese from Japan",
     "ko": "Standard Korean from South Korea",
@@ -18,6 +20,9 @@ _SPEECH_LANGUAGES = {
     "nl": "Dutch from the Netherlands",
     "ro": "Romanian from Romania",
     "ru": "Russian from Russia",
+    "bg": "Bulgarian from Bulgaria",
+    "sk": "Slovak from Slovakia",
+    "sl": "Slovenian from Slovenia",
     "tr": "Turkish from Turkey",
     "sv": "Swedish from Sweden",
     "da": "Danish from Denmark",
@@ -56,6 +61,11 @@ _PRONUNCIATION_GUIDANCE = {
     "de": (
         "Preserve German vowel length, umlauts, ich and ach sounds, and final devoicing. "
         "Use native German word stress and consonants rather than English approximations."
+    ),
+    "el": (
+        "Follow the written tonos for lexical stress and respect vowel separation marked by "
+        "diaeresis. Use modern Greek vowels, fricatives β, γ, δ, θ and χ, and the contextual "
+        "voicing of αυ and ευ. Read the Greek question mark (;) with natural question intonation."
     ),
     "it": (
         "Use pure Italian vowels, meaningful double-consonant length, native r, and correct word stress. "
@@ -96,6 +106,26 @@ _PRONUNCIATION_GUIDANCE = {
     "tr": (
         "Preserve Turkish i and ı, rounded vowels, consonant quality, and natural word stress. "
         "Keep native vowel sounds clear rather than replacing them with English diphthongs."
+    ),
+    "et": (
+        "Keep Estonian õ distinct from ö, and preserve ä, ü and native diphthongs. "
+        "Use natural first-syllable stress with lexical exceptions. Distinguish short, long "
+        "and overlong quantity by the rhythm of the whole foot, even when the spelling is identical."
+    ),
+    "bg": (
+        "Pronounce Bulgarian ъ as a vowel and щ as шт. Use native Bulgarian lexical stress, "
+        "natural unstressed vowel reduction and final devoicing. Preserve the sound of й and "
+        "the distinction between hard and soft consonants without imposing Russian pronunciation."
+    ),
+    "sk": (
+        "Use natural Slovak first-syllable stress, vowel length and rhythmic shortening. "
+        "Preserve the diphthongs ia, ie, iu and ô, syllabic l and r with their long forms ĺ and ŕ, "
+        "and the soft consonants ď, ť, ň and ľ. Use native voicing assimilation and final devoicing."
+    ),
+    "sl": (
+        "Use natural Slovenian mobile stress and vowel quality, including open and close e and o "
+        "and the schwa. Keep č, š and ž distinct, and pronounce v and syllable-final l according "
+        "to their context. Preserve the endings of dual forms in connected speech."
     ),
     "sv": (
         "Use native Swedish vowel quality, vowel-consonant length contrasts, and natural pitch accents. "

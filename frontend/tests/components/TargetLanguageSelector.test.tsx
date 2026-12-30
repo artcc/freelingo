@@ -59,7 +59,7 @@ describe('TargetLanguageSelector', () => {
       />
     )
 
-    expect(screen.getAllByRole('radio')).toHaveLength(20)
+    expect(screen.getAllByRole('radio')).toHaveLength(catalogCodes.length)
   })
 
   it('renders nothing when availableCodes is empty', () => {
@@ -115,10 +115,9 @@ describe('TargetLanguageSelector', () => {
         availableCodes={['pt-BR', 'pt-PT']}
       />
     )
-    expect(screen.getAllByRole('img').map((img) => img.getAttribute('src'))).toEqual([
-      '/flags/brazil.jpg',
-      '/flags/portugal.jpg',
-    ])
+    expect(
+      screen.getAllByRole('img').map((img) => img.getAttribute('src'))
+    ).toEqual(['/flags/brazil.jpg', '/flags/portugal.jpg'])
     fireEvent.click(screen.getByRole('radio', { name: 'pt-BR' }))
     expect(onChange).toHaveBeenCalledWith('pt-BR')
     rerender(
@@ -161,29 +160,37 @@ describe('TargetLanguageSelector', () => {
     ['hr-HR', '/flags/croatia.jpg'],
     ['fi-FI', '/flags/finland.jpg'],
     ['ro-RO', '/flags/romania.jpg'],
-  ])('selects %s with its flag only while enabled by the backend', (code, flag) => {
-    const onChange = vi.fn()
-    const { rerender } = render(
-      <TargetLanguageSelector
-        value="en-GB"
-        onChange={onChange}
-        availableCodes={['en-GB', code, 'xx-XX']}
-      />
-    )
-    expect(screen.getAllByRole('radio')).toHaveLength(2)
-    expect(screen.getByAltText(code)).toHaveAttribute('src', flag)
-    fireEvent.click(screen.getByRole('radio', { name: code }))
-    expect(onChange).toHaveBeenCalledWith(code)
-    rerender(
-      <TargetLanguageSelector
-        value="en-GB"
-        onChange={onChange}
-        availableCodes={['en-GB']}
-      />
-    )
-    expect(screen.queryByRole('radio', { name: code })).toBeNull()
-    expect(screen.getAllByRole('radio')).toHaveLength(1)
-  })
+    ['el-GR', '/flags/greece.jpg'],
+    ['sk-SK', '/flags/slovakia.jpg'],
+    ['sl-SI', '/flags/slovenia.jpg'],
+    ['bg-BG', '/flags/bulgaria.jpg'],
+    ['et-EE', '/flags/estonia.jpg'],
+  ])(
+    'selects %s with its flag only while enabled by the backend',
+    (code, flag) => {
+      const onChange = vi.fn()
+      const { rerender } = render(
+        <TargetLanguageSelector
+          value="en-GB"
+          onChange={onChange}
+          availableCodes={['en-GB', code, 'xx-XX']}
+        />
+      )
+      expect(screen.getAllByRole('radio')).toHaveLength(2)
+      expect(screen.getByAltText(code)).toHaveAttribute('src', flag)
+      fireEvent.click(screen.getByRole('radio', { name: code }))
+      expect(onChange).toHaveBeenCalledWith(code)
+      rerender(
+        <TargetLanguageSelector
+          value="en-GB"
+          onChange={onChange}
+          availableCodes={['en-GB']}
+        />
+      )
+      expect(screen.queryByRole('radio', { name: code })).toBeNull()
+      expect(screen.getAllByRole('radio')).toHaveLength(1)
+    }
+  )
 
   it('shows active state for the selected language', () => {
     render(
@@ -194,7 +201,9 @@ describe('TargetLanguageSelector', () => {
       />
     )
 
-    expect(screen.getByRole('radio', { checked: true })).toHaveAccessibleName('es-ES')
+    expect(screen.getByRole('radio', { checked: true })).toHaveAccessibleName(
+      'es-ES'
+    )
   })
 
   it('calls onChange with the clicked code', () => {
@@ -238,26 +247,9 @@ describe('TargetLanguageSelector', () => {
       />
     )
 
-    const images = screen.getAllByRole('img')
-    const srcs = images.map((img) => img.getAttribute('src'))
-
-    expect(srcs).toContain('/flags/usa.jpg')
-    expect(srcs).toContain('/flags/uk.jpg')
-    expect(srcs).toContain('/flags/spain.jpg')
-    expect(srcs).toContain('/flags/italy.jpg')
-    expect(srcs).toContain('/flags/portugal.jpg')
-    expect(srcs).toContain('/flags/france.jpg')
-    expect(srcs).toContain('/flags/germany.jpg')
-    expect(srcs).toContain('/flags/netherlands.jpg')
-    expect(srcs).toContain('/flags/russia.jpg')
-    expect(srcs).toContain('/flags/denmark.jpg')
-    expect(srcs).toContain('/flags/czech_republic.jpg')
-    expect(srcs).toContain('/flags/croatia.jpg')
-    expect(srcs).toContain('/flags/finland.jpg')
-    expect(srcs).toContain('/flags/romania.jpg')
-    expect(srcs).toContain('/flags/japan.jpg')
-    expect(srcs).toContain('/flags/south_korea.jpg')
-    expect(srcs).toContain('/flags/china.jpg')
+    for (const { code, flagPath } of TARGET_LANGUAGE_CATALOG) {
+      expect(screen.getByAltText(code)).toHaveAttribute('src', flagPath)
+    }
   })
 
   it('displays translated names from targetLanguages namespace', () => {

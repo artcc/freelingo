@@ -289,7 +289,7 @@ describe('AppLayout session restoration after a full reload', () => {
   )
 
   it.each([true, false])(
-    'lets an unfinished account withdraw email consent without mounting app content (existing token: %s)',
+    'exposes email consent and export only during onboarding (existing token: %s)',
     async (existingToken) => {
       window.history.replaceState(null, '', '/settings/account#privacy')
       if (existingToken) useAuthStore.getState().startSession('active-token')
@@ -309,6 +309,13 @@ describe('AppLayout session restoration after a full reload', () => {
       expect(checkbox).toBeChecked()
       expect(screen.queryByText('Restricted content')).not.toBeInTheDocument()
       expect(screen.getByRole('link')).toHaveAttribute('href', '/onboarding')
+      fireEvent.click(screen.getByRole('button', { name: 'title' }))
+      const dialog = within(screen.getByRole('dialog'))
+      expect(dialog.getByLabelText('password')).toHaveAttribute(
+        'autocomplete',
+        'current-password'
+      )
+      fireEvent.click(dialog.getByRole('button', { name: 'cancel' }))
       await act(async () => fireEvent.click(checkbox))
       expect(fetch).toHaveBeenCalledWith(
         '/api/auth/me',
@@ -330,6 +337,7 @@ describe('AppLayout session restoration after a full reload', () => {
       })
       expect(navigation.replace).toHaveBeenCalledWith('/onboarding')
       expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'title' })).toBeNull()
       expect(screen.queryByText('Restricted content')).not.toBeInTheDocument()
     }
   )
@@ -347,6 +355,7 @@ describe('AppLayout session restoration after a full reload', () => {
       })
       expect(navigation.replace).toHaveBeenCalledWith('/onboarding')
       expect(screen.queryByRole('checkbox')).not.toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: 'title' })).toBeNull()
       expect(screen.queryByText('Restricted content')).not.toBeInTheDocument()
     }
   )

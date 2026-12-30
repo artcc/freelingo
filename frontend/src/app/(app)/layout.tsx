@@ -29,6 +29,7 @@ import {
   useFeedbackUnread,
 } from '@/components/feedback/unread'
 import { MarketingEmailSection } from '@/components/settings/MarketingEmailSection'
+import { DataExportSection } from '@/components/settings/DataExportSection'
 
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -51,16 +52,17 @@ function PendingOnboarding() {
     subscribeToHashChange,
     () => window.location.hash
   )
-  const showPreference = pathname + hash === accountPrivacyHref
+  const showPrivacy = pathname + hash === accountPrivacyHref
 
   useEffect(() => {
-    if (!showPreference) router.replace('/onboarding')
-  }, [router, showPreference])
+    if (!showPrivacy) router.replace('/onboarding')
+  }, [router, showPrivacy])
 
-  if (!showPreference) return null
+  if (!showPrivacy) return null
   return (
     <main id="privacy" className="mx-auto max-w-lg space-y-4 p-6">
       <MarketingEmailSection />
+      <DataExportSection />
       <Link href="/onboarding" className="text-fl-accent underline">
         {t('title')}
       </Link>
@@ -488,7 +490,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <p className="text-fl-label text-fl-muted-4 font-code mb-2 tracking-wider">
-            v1.16.0
+            v1.17.0
           </p>
           <button
             onClick={logoutDialog.show}
@@ -596,7 +598,7 @@ function AppLayoutContent({ children }: { children: React.ReactNode }) {
                 </Link>
               )}
               <p className="text-fl-label text-fl-muted-4 font-code mb-2 tracking-wider">
-                v1.16.0
+                v1.17.0
               </p>
               <button
                 onClick={() => {

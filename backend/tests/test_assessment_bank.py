@@ -6,27 +6,11 @@ from collections import Counter, defaultdict
 
 import pytest
 
+from app.schemas.auth import SUPPORTED_TARGET_LANGUAGES
+
 
 @pytest.mark.parametrize(
-    "language",
-    [
-        "fr-FR",
-        "it-IT",
-        "pt-BR",
-        "pt-PT",
-        "pl-PL",
-        "nl-NL",
-        "ja-JP",
-        "ko-KR",
-        "zh-CN",
-        "ru-RU",
-        "sv-SE",
-        "da-DK",
-        "cs-CZ",
-        "hr-HR",
-        "fi-FI",
-        "ro-RO",
-    ],
+    "language", sorted(SUPPORTED_TARGET_LANGUAGES - {"de-DE", "en-GB", "en-US", "es-ES"})
 )
 def test_reviewed_banks_have_valid_answers_references_and_balanced_positions(language):
     from app.data.assessment_bank import get_assessment_bank

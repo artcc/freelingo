@@ -399,6 +399,11 @@
       "hr-HR": "Bok!",
       "fi-FI": "Hei!",
       "ro-RO": "Bună!",
+      "el-GR": "Γεια σου!",
+      "sk-SK": "Ahoj!",
+      "sl-SI": "Živjo!",
+      "bg-BG": "Здравей!",
+      "et-EE": "Tere!",
       "en-US": "Hello!",
       "en-GB": "Hello!",
       "de-DE": "Hallo!",
@@ -740,6 +745,18 @@
     "termsOfService": "Brugervilkår",
     "privacyPolicy": "Privatlivspolitik",
     "contactLink": "Kontakt",
+    "dataExport": {
+      "title": "Eksportér mine data",
+      "description": "ZIP-filen indeholder JSON-filer med din profil, læringsdata for alle dine sprog, dine private samtaler og det, Lingu har gemt i sin hukommelse. Dit profilbillede er også med, hvis det er tilgængeligt.",
+      "warning": "ZIP-filen er ikke krypteret. Gem den et sikkert sted, hvor kun du har adgang til den.",
+      "password": "Nuværende adgangskode",
+      "download": "Download ZIP-fil",
+      "preparing": "Klargør ZIP-fil…",
+      "invalidPassword": "Din nuværende adgangskode er forkert. Prøv igen.",
+      "inProgress": "En anden eksport er allerede ved at blive klargjort. Prøv igen senere.",
+      "rateLimited": "For mange forsøg. Prøv igen senere.",
+      "failed": "ZIP-filen kunne ikke klargøres eller downloades. Prøv igen."
+    },
     "deleteAccount": "Slet konto",
     "deleteAccountTitle": "Slet konto",
     "deleteAccountMessage": "Dette sletter din konto og alle dine data permanent. Handlingen kan ikke fortrydes.",
@@ -816,7 +833,7 @@
     "terms": {
       "pageTitle": "Brugervilkår",
       "seoDescription": "Læs FreeLingos vilkår om konti, tilladt brug, gratis adgang og abonnementer på platformen til sprogindlæring.",
-      "updated": "Senest opdateret: 9. december 2026",
+      "updated": "Senest opdateret: 30. december 2026",
       "s1Title": "1. Om FreeLingo",
       "s1Body": "FreeLingo er en open source-platform til sprogindlæring med AI, som kan bruges på to måder: (1) ved selvhosting, hvor du kører tjenesten på din egen infrastruktur uden omkostninger, og (2) som en hostet tjeneste drevet af FreeLingo-teamet med et gratis abonnement og betalte abonnementer. Ved at bruge tjenesten på en af disse måder accepterer du disse brugervilkår.",
       "s2Title": "2. Tilladt brug",
@@ -835,7 +852,7 @@
       "s6Title": "6. Abonnement og betaling",
       "s6Body": "Det gratis abonnement giver begrænset adgang til AI-funktioner og, når den tilbydes, en indledende Premium-prøveperiode for nye brugere uden betalingsmetode i den periode, der er angivet på din konto. Premium fjerner det gratis abonnements kvoter; generelle kontogrænser gælder fortsat, også i prøveperioden. Betalte abonnementer tilbydes månedligt eller årligt og fornyes automatisk, medmindre de opsiges inden da. Du kan til enhver tid opsige dit abonnement under Indstillinger; opsigelsen træder i kraft ved udgangen af den aktuelle periode. Operatøren kan også stoppe fornyelser eller abonnementer, hvis tjenesten ændres eller lukkes. Hvis tjenesten ophører, før en betalt periode slutter, gælder enhver tilbagebetaling, som forbrugerlovgivningen kræver. Fortrydelsesret og gældende priser vises og håndteres i overensstemmelse med gældende lovgivning.",
       "s7Title": "7. Tilgængelighed",
-      "s7Body": "Den hostede tjeneste leveres uden garanti for kontinuitet eller tilgængelighed. Operatøren kan til enhver tid ændre, suspendere eller lukke den af tekniske, økonomiske eller andre årsager. Planlagte lukninger annonceres via appen eller e-mail, når det er rimeligt muligt. Efter den annoncerede dato kan konti og driftsdata blive slettet uden mulighed for gendannelse. FreeLingo tilbyder ingen sikkerhedskopieringstjeneste eller automatisk eksportfunktion.",
+      "s7Body": "Den hostede tjeneste leveres uden garanti for kontinuitet eller tilgængelighed. Operatøren kan til enhver tid ændre, suspendere eller lukke den af tekniske, økonomiske eller andre årsager. Planlagte lukninger annonceres via appen eller e-mail, når det er rimeligt muligt. Efter den annoncerede dato kan konti og driftsdata blive slettet uden mulighed for gendannelse. Under Indstillinger i webversionen kan du downloade en ZIP-fil med dine konto- og læringsdata. FreeLingo tilbyder ingen sikkerhedskopieringstjeneste.",
       "s8Title": "8. Ansvarsbegrænsning",
       "s8Body": "FreeLingo og dets bidragydere er ikke ansvarlige for direkte, indirekte, hændelige eller følgeskader, der opstår som følge af din brug af eller manglende mulighed for at bruge tjenesten. I det omfang gældende lovgivning tillader det, kan det samlede ansvar ikke overstige det beløb, du har betalt i de tre måneder før kravet. Du accepterer at holde FreeLingo og dets bidragydere skadesløse for krav, skader eller udgifter fra tredjeparter, der opstår som følge af din brug af tjenesten i strid med disse vilkår.",
       "s9Title": "9. Lovvalg",
@@ -852,7 +869,7 @@
     "privacy": {
       "pageTitle": "Privatlivspolitik",
       "seoDescription": "Læs, hvordan FreeLingo behandler personoplysninger, browserlagring og anonym statistik, og hvordan du kan udøve dine privatlivsrettigheder.",
-      "updated": "Senest opdateret: 20. december 2026",
+      "updated": "Senest opdateret: 30. december 2026",
       "s1Title": "1. Overblik",
       "s1Body": "FreeLingo tilbydes som en selvhostet app og som en hostet tjeneste. Ved selvhosting opbevares alle data udelukkende på operatørens server, og FreeLingo-projektets ophavspersoner har ikke adgang til dem. For den hostede tjeneste er FreeLingo-teamet dataansvarlig, og denne politik beskriver, hvordan dine personoplysninger indsamles, bruges og beskyttes.",
       "s2Title": "2. Oplysninger, vi indsamler",
@@ -887,7 +904,7 @@
       "s6Firebase": "Vi bruger Firebase fra Google. Firebase Analytics registrerer hændelser, så vi kan forstå, hvordan appen bruges. Crashlytics indsamler nedbrudsrapporter og diagnosedata, så vi kan rette fejl. Remote Config opdaterer meddelelser og indstillinger i appen. Tjenesterne kan behandle installations-id’er, enhedsmodel og versioner af appen og styresystemet.",
       "s6Purchases": "Apple håndterer betalinger i App Store. RevenueCat behandler dit FreeLingo-konto-id, transaktionsdata og abonnementsstatus for at bekræfte og gendanne køb og opretholde din adgang til Premium. FreeLingo modtager ikke dine kortoplysninger.",
       "s7Title": "7. Dine rettigheder (GDPR)",
-      "s7Body": "Hvis du befinder dig i Det Europæiske Økonomiske Samarbejdsområde, har du efter GDPR ret til indsigt, berigtigelse, sletning, indsigelse og dataportabilitet. Du kan selv slette din konto under Indstillinger. Andre anmodninger behandles manuelt via kontakten i afsnit 9; FreeLingo tilbyder ikke et automatisk eksportværktøj. Vi behandler personoplysninger for at levere tjenesten (GDPR artikel 6, stk. 1, litra b). Apple, Google, RevenueCat, OpenAI og Stripe kan behandle oplysninger i USA under de sikkerhedsforanstaltninger, der gælder for internationale overførsler. Du kan klage til den spanske databeskyttelsesmyndighed (aepd.es) eller din lokale tilsynsmyndighed.",
+      "s7Body": "Hvis du befinder dig i Det Europæiske Økonomiske Samarbejdsområde, har du efter GDPR ret til indsigt, berigtigelse, sletning, indsigelse og dataportabilitet. Du kan selv slette din konto under Indstillinger. Under Indstillinger i webversionen kan du også downloade en ZIP-fil med dine konto- og læringsdata. Andre anmodninger behandles manuelt via kontakten i afsnit 9. Vi behandler personoplysninger for at levere tjenesten (GDPR artikel 6, stk. 1, litra b). Apple, Google, RevenueCat, OpenAI og Stripe kan behandle oplysninger i USA under de sikkerhedsforanstaltninger, der gælder for internationale overførsler. Du kan klage til den spanske databeskyttelsesmyndighed (aepd.es) eller din lokale tilsynsmyndighed.",
       "s8Title": "8. Opbevaring og sletning af oplysninger",
       "s8Body": "Driftsdata gemmes, så længe din konto findes, og den hostede tjeneste er aktiv. Du kan slette hukommelser, sprog eller hele din konto under Indstillinger. Operatøren kan også slette alle konti og oplysninger, hvis tjenesten lukkes, efter et rimeligt varsel, når det er muligt. Sletning kan ikke fortrydes. Når systemer og kopier under operatørens kontrol er slettet, opbevarer FreeLingo ingen personoplysninger. Stripe kan opbevare betalings- og transaktionsoplysninger i henhold til sine egne regler og lovmæssige forpligtelser.",
       "s9Title": "9. Kontakt",
@@ -1962,6 +1979,21 @@
     "supportedLanguages": "Tilgængelige sprog"
   },
   "targetLanguages": {
+    "et-EE": "Estisk (Estland)",
+    "et": "Estisk",
+    "et-EE-description": "Estisk som det tales i Estland.",
+    "bg-BG": "Bulgarsk (Bulgarien)",
+    "bg": "Bulgarsk",
+    "bg-BG-description": "Bulgarsk som det tales i Bulgarien.",
+    "sl-SI": "Slovensk (Slovenien)",
+    "sl": "Slovensk",
+    "sl-SI-description": "Slovensk som det tales i Slovenien.",
+    "sk-SK": "Slovakisk (Slovakiet)",
+    "sk": "Slovakisk",
+    "sk-SK-description": "Slovakisk som det tales i Slovakiet.",
+    "el-GR": "Nygræsk (Grækenland)",
+    "el": "Græsk",
+    "el-GR-description": "Moderne græsk som det tales i Grækenland.",
     "ro-RO": "Rumænsk (Rumænien)",
     "ro": "Rumænsk",
     "ro-RO-description": "Rumænsk som det tales i Rumænien.",
@@ -2334,17 +2366,25 @@
   },
   "whatsNew": {
     "title": "Nyheder",
-    "version": "v1.16.0",
+    "version": "v1.17.0",
     "cta": "Forstået",
     "entry1": {
       "label": "Lingu er nu tilgængelig på iPhone og iPad!",
       "desc": "Nu kan du bruge FreeLingo på din iPhone og iPad. Fortsæt med dine lektioner, øv dig i at føre samtaler, og gentag gloser, uanset hvor du er. FreeLingo Cloud synkroniserer alle dine fremskridt. Søg efter <bold>Lingu by FreeLingo</bold> i App Store, eller hent appen fra forsiden af vores hjemmeside."
     },
     "entry2": {
+      "label": "Nu kan du lære 25 sprog!",
+      "desc": "Vi har tilføjet fem nye sprog: <bold>bulgarsk, estisk, nygræsk, slovakisk og slovensk</bold>. For hvert sprog får du komplette studieplaner fra A1 til C2, ordforråd, grammatik og samtaler med Lingu. Tilføj et sprog under <bold>Indstillinger → Studier → Mine sprog</bold>, og lær i dit eget tempo."
+    },
+    "entry3": {
+      "label": "Dine data, altid lige ved hånden",
+      "desc": "Nu kan du downloade dine data fra FreeLingo i én ZIP-fil. Den indeholder din profil, dine studieplaner, dine fremskridt, flashcards, samtaler med Lingu og meget mere for alle dine sprog. Du finder muligheden under <bold>Indstillinger → Konto og privatliv</bold>."
+    },
+    "entry4": {
       "label": "Vilkår og privatliv",
       "desc": "Vi har opdateret vores brugervilkår og privatlivspolitik."
     },
-    "entry3": {
+    "entry5": {
       "label": "En mere smidig oplevelse",
       "desc": "Vi har også rettet mindre fejl og forbedret nogle detaljer, så du får endnu mere glæde af din daglige læring med FreeLingo."
     }

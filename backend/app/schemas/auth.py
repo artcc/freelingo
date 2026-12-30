@@ -45,12 +45,15 @@ SUPPORTED_LANGUAGES = {
 }
 
 SUPPORTED_TARGET_LANGUAGES: set[str] = {
+    "bg-BG",
     "cs-CZ",
     "da-DK",
     "en-US",
     "en-GB",
     "de-DE",
+    "el-GR",
     "es-ES",
+    "et-EE",
     "fi-FI",
     "fr-FR",
     "hr-HR",
@@ -59,6 +62,8 @@ SUPPORTED_TARGET_LANGUAGES: set[str] = {
     "nl-NL",
     "ro-RO",
     "ru-RU",
+    "sk-SK",
+    "sl-SI",
     "sv-SE",
     "ja-JP",
     "ko-KR",
@@ -157,6 +162,12 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=1, max_length=25)
+
+
+class DataExportRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    current_password: str = Field(min_length=1, max_length=25, repr=False)
 
 
 class TokenResponse(BaseModel):

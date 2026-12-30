@@ -399,6 +399,11 @@
       "hr-HR": "Bok!",
       "fi-FI": "Hei!",
       "ro-RO": "Bună!",
+      "el-GR": "Γεια σου!",
+      "sk-SK": "Ahoj!",
+      "sl-SI": "Živjo!",
+      "bg-BG": "Здравей!",
+      "et-EE": "Tere!",
       "en-US": "Hello!",
       "en-GB": "Hello!",
       "de-DE": "Hallo!",
@@ -740,6 +745,18 @@
     "termsOfService": "Termini di servizio",
     "privacyPolicy": "Informativa sulla privacy",
     "contactLink": "Contatto",
+    "dataExport": {
+      "title": "Esporta i miei dati",
+      "description": "L’archivio ZIP contiene file JSON con il tuo profilo, i dati di apprendimento di tutte le lingue che studi, le tue conversazioni private e i ricordi di Lingu. Include anche la tua foto del profilo, se disponibile.",
+      "warning": "L’archivio ZIP non è cifrato. Conservalo in un luogo sicuro a cui solo tu puoi accedere.",
+      "password": "Password attuale",
+      "download": "Scarica ZIP",
+      "preparing": "Preparazione dello ZIP…",
+      "invalidPassword": "La password attuale non è corretta. Riprova.",
+      "inProgress": "È già in preparazione un’altra esportazione. Riprova più tardi.",
+      "rateLimited": "Troppi tentativi. Riprova più tardi.",
+      "failed": "Impossibile preparare o scaricare lo ZIP. Riprova."
+    },
     "deleteAccount": "Elimina account",
     "deleteAccountTitle": "Elimina account",
     "deleteAccountMessage": "Questa azione eliminerà definitivamente il tuo account e tutti i tuoi dati. Questa azione non può essere annullata.",
@@ -816,7 +833,7 @@
     "terms": {
       "pageTitle": "Termini di servizio",
       "seoDescription": "Consulta i termini di FreeLingo su account, uso consentito, accesso gratuito e abbonamenti alla piattaforma per l'apprendimento delle lingue.",
-      "updated": "Ultimo aggiornamento: 9 dicembre 2026",
+      "updated": "Ultimo aggiornamento: 30 dicembre 2026",
       "s1Title": "1. Informazioni su FreeLingo",
       "s1Body": "FreeLingo è una piattaforma open source per l'apprendimento delle lingue con IA, disponibile in due modalità: (1) self-hosted, dove la esegui sulla tua infrastruttura senza costi, e (2) come servizio ospitato gestito dal team FreeLingo, con un piano gratuito e abbonamenti a pagamento. Utilizzando il servizio in entrambe le modalità, accetti questi Termini di servizio.",
       "s2Title": "2. Utilizzo accettabile",
@@ -835,7 +852,7 @@
       "s6Title": "6. Abbonamento e fatturazione",
       "s6Body": "Il piano gratuito offre accesso limitato alle funzioni IA e, quando viene offerta, una prova iniziale di Premium per i nuovi utenti senza metodo di pagamento, per il periodo indicato nel tuo account. Premium rimuove le quote del piano gratuito; i limiti generali dell'account restano validi, anche durante la prova. Gli abbonamenti a pagamento sono mensili o annuali e si rinnovano automaticamente salvo disdetta preventiva. Puoi annullare dalle Impostazioni con effetto alla fine del periodo corrente. L'operatore può inoltre annullare rinnovi o abbonamenti se il servizio viene modificato o chiuso. Se il servizio termina prima della fine di un periodo già pagato, si applica il rimborso richiesto dalla normativa sui consumatori.",
       "s7Title": "7. Disponibilità",
-      "s7Body": "Il servizio ospitato è fornito senza garanzie di continuità o disponibilità. L'operatore può modificarlo, sospenderlo o chiuderlo in qualsiasi momento per motivi tecnici, economici o di altra natura. Ove ragionevolmente possibile, le chiusure pianificate saranno comunicate nell'applicazione o via e-mail. Dopo la data annunciata, account e dati operativi potranno essere eliminati senza recupero. FreeLingo non offre un servizio di backup né uno strumento automatico di esportazione.",
+      "s7Body": "Il servizio ospitato è fornito senza garanzie di continuità o disponibilità. L'operatore può modificarlo, sospenderlo o chiuderlo in qualsiasi momento per motivi tecnici, economici o di altra natura. Ove ragionevolmente possibile, le chiusure pianificate saranno comunicate nell'applicazione o via e-mail. Dopo la data annunciata, account e dati operativi potranno essere eliminati senza recupero. Dalle Impostazioni della versione web puoi scaricare un archivio ZIP con i dati del tuo account e del tuo apprendimento. FreeLingo non offre un servizio di backup.",
       "s8Title": "8. Limitazione di responsabilità",
       "s8Body": "FreeLingo e i suoi collaboratori non sono responsabili per danni diretti, indiretti, incidentali o consequenziali derivanti dall'uso o dall'impossibilità di utilizzo di questo servizio. Nella misura massima consentita dalla legge applicabile, la responsabilità totale non supererà l'importo pagato nei tre mesi precedenti alla richiesta. Accetti di manlevare e tenere indenne FreeLingo e i suoi collaboratori da qualsiasi reclamo, danno o spesa di terzi derivante dall'uso del servizio in violazione dei presenti termini.",
       "s9Title": "9. Legge applicabile",
@@ -852,7 +869,7 @@
     "privacy": {
       "pageTitle": "Informativa sulla privacy",
       "seoDescription": "Scopri come FreeLingo tratta dati personali, archiviazione del browser e statistiche anonime e come esercitare i tuoi diritti sulla privacy.",
-      "updated": "Ultimo aggiornamento: 20 dicembre 2026",
+      "updated": "Ultimo aggiornamento: 30 dicembre 2026",
       "s1Title": "1. Panoramica",
       "s1Body": "FreeLingo è disponibile come applicazione self-hosted e come servizio ospitato. Per le installazioni self-hosted, tutti i dati sono memorizzati esclusivamente sul server dell'operatore e gli autori del progetto FreeLingo non vi hanno accesso. Per il servizio ospitato, il team FreeLingo agisce come titolare del trattamento dei dati e questa informativa descrive come i tuoi dati personali vengono raccolti, utilizzati e protetti.",
       "s2Title": "2. Dati raccolti",
@@ -887,7 +904,7 @@
       "s6Firebase": "Usiamo Firebase di Google. Firebase Analytics registra eventi per capire come viene usata l’app. Crashlytics raccoglie segnalazioni di arresti anomali e dati diagnostici per correggere gli errori. Remote Config aggiorna avvisi e impostazioni dell’app. Questi servizi possono trattare identificativi di installazione, modello del dispositivo e versioni dell’app e del sistema operativo.",
       "s6Purchases": "Apple gestisce i pagamenti sull’App Store. RevenueCat tratta l’ID del tuo account FreeLingo, i dati delle transazioni e lo stato dell’abbonamento per verificare e ripristinare gli acquisti e mantenere il tuo accesso a Premium. FreeLingo non riceve i dati della tua carta.",
       "s7Title": "7. I tuoi diritti (GDPR)",
-      "s7Body": "Nello Spazio Economico Europeo hai i diritti GDPR di accesso, rettifica, cancellazione, opposizione e portabilità. Puoi eliminare l'account dalle Impostazioni. Le altre richieste vengono gestite manualmente tramite il contatto della sezione 9; FreeLingo non offre uno strumento automatico di esportazione. I dati sono trattati per fornire il servizio (Art. 6(1)(b) GDPR). Apple, Google, RevenueCat, OpenAI e Stripe possono trattare dati negli USA con le garanzie applicabili ai trasferimenti internazionali. Puoi presentare reclamo all'autorità di controllo competente.",
+      "s7Body": "Nello Spazio Economico Europeo hai i diritti GDPR di accesso, rettifica, cancellazione, opposizione e portabilità. Puoi eliminare l'account dalle Impostazioni. Dalle Impostazioni della versione web puoi anche scaricare un archivio ZIP con i dati del tuo account e del tuo apprendimento. Le altre richieste vengono gestite manualmente tramite il contatto della sezione 9. I dati sono trattati per fornire il servizio (Art. 6(1)(b) GDPR). Apple, Google, RevenueCat, OpenAI e Stripe possono trattare dati negli USA con le garanzie applicabili ai trasferimenti internazionali. Puoi presentare reclamo all'autorità di controllo competente.",
       "s8Title": "8. Conservazione ed eliminazione dei dati",
       "s8Body": "I dati operativi sono conservati finché esiste l'account e il servizio ospitato rimane attivo. Puoi eliminare ricordi, lingue o l'intero account dalle Impostazioni. Alla chiusura del servizio, l'operatore può eliminare tutti gli account e i dati dopo il ragionevole preavviso possibile. L'eliminazione è irreversibile. Dopo l'eliminazione dei sistemi e delle copie sotto il controllo dell'operatore, FreeLingo non conserverà dati personali. Stripe potrà conservare informazioni su pagamenti e transazioni secondo la propria informativa e gli obblighi di legge.",
       "s9Title": "9. Contatti",
@@ -1962,6 +1979,21 @@
     "supportedLanguages": "Lingue disponibili"
   },
   "targetLanguages": {
+    "et-EE": "Estone (Estonia)",
+    "et": "Estone",
+    "et-EE-description": "Estone parlato in Estonia.",
+    "bg-BG": "Bulgaro (Bulgaria)",
+    "bg": "Bulgaro",
+    "bg-BG-description": "Bulgaro parlato in Bulgaria.",
+    "sl-SI": "Sloveno (Slovenia)",
+    "sl": "Sloveno",
+    "sl-SI-description": "Sloveno parlato in Slovenia.",
+    "sk-SK": "Slovacco (Slovacchia)",
+    "sk": "Slovacco",
+    "sk-SK-description": "Slovacco parlato in Slovacchia.",
+    "el-GR": "Greco moderno (Grecia)",
+    "el": "Greco",
+    "el-GR-description": "Greco moderno parlato in Grecia.",
     "ro-RO": "Rumeno (Romania)",
     "ro": "Rumeno",
     "ro-RO-description": "Rumeno parlato in Romania.",
@@ -2334,17 +2366,25 @@
   },
   "whatsNew": {
     "title": "Novità",
-    "version": "v1.16.0",
+    "version": "v1.17.0",
     "cta": "Capito",
     "entry1": {
       "label": "Lingu arriva su iPhone e iPad!",
       "desc": "Ora puoi usare FreeLingo sul tuo iPhone e sul tuo iPad. Riprendi le lezioni, fai pratica di conversazione e ripassa i vocaboli ovunque tu sia. FreeLingo Cloud mantiene sincronizzati tutti i tuoi progressi. Cerca <bold>Lingu by FreeLingo</bold> sull’App Store o scarica l’app dalla pagina iniziale del nostro sito."
     },
     "entry2": {
+      "label": "Ora puoi imparare 25 lingue!",
+      "desc": "Abbiamo aggiunto cinque nuove lingue al catalogo: <bold>bulgaro, estone, greco moderno, slovacco e sloveno</bold>. Per ciascuna trovi piani di studio completi dal livello A1 al C2, vocabolario, grammatica e conversazioni con Lingu. Aggiungi una lingua da <bold>Impostazioni → Studio → Le mie lingue</bold> e inizia a imparare al tuo ritmo."
+    },
+    "entry3": {
+      "label": "I tuoi dati, sempre con te",
+      "desc": "Ora puoi scaricare i tuoi dati di FreeLingo in un unico file ZIP. Include il tuo profilo, i piani di studio, i progressi, le schede, le conversazioni con Lingu e molto altro per tutte le lingue che studi. Trovi questa opzione in <bold>Impostazioni → Account e privacy</bold>."
+    },
+    "entry4": {
       "label": "Termini di servizio e privacy",
       "desc": "Abbiamo aggiornato i termini di servizio e l’informativa sulla privacy."
     },
-    "entry3": {
+    "entry5": {
       "label": "Un'esperienza più fluida",
       "desc": "Abbiamo anche corretto piccoli errori e curato alcuni dettagli per rendere ancora più piacevole imparare ogni giorno con FreeLingo."
     }

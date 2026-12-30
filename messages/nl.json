@@ -399,6 +399,11 @@
       "hr-HR": "Bok!",
       "fi-FI": "Hei!",
       "ro-RO": "Bună!",
+      "el-GR": "Γεια σου!",
+      "sk-SK": "Ahoj!",
+      "sl-SI": "Živjo!",
+      "bg-BG": "Здравей!",
+      "et-EE": "Tere!",
       "en-US": "Hello!",
       "en-GB": "Hello!",
       "de-DE": "Hallo!",
@@ -740,6 +745,18 @@
     "termsOfService": "Gebruiksvoorwaarden",
     "privacyPolicy": "Privacybeleid",
     "contactLink": "Contact",
+    "dataExport": {
+      "title": "Mijn gegevens exporteren",
+      "description": "Het ZIP-bestand bevat JSON-bestanden met je profiel, je leergegevens voor alle talen die je leert, je privégesprekken en de herinneringen van Lingu. Je profielfoto wordt ook toegevoegd als die beschikbaar is.",
+      "warning": "Het ZIP-bestand is niet versleuteld. Bewaar het op een veilige plek waar alleen jij bij kunt.",
+      "password": "Huidig wachtwoord",
+      "download": "ZIP downloaden",
+      "preparing": "ZIP-bestand voorbereiden…",
+      "invalidPassword": "Je huidige wachtwoord is onjuist. Probeer het opnieuw.",
+      "inProgress": "Er wordt al een andere export voorbereid. Probeer het later opnieuw.",
+      "rateLimited": "Te veel pogingen. Probeer het later opnieuw.",
+      "failed": "Het voorbereiden of downloaden van het ZIP-bestand is mislukt. Probeer het opnieuw."
+    },
     "deleteAccount": "Account verwijderen",
     "deleteAccountTitle": "Account verwijderen",
     "deleteAccountMessage": "Dit verwijdert je account en alle bijbehorende gegevens permanent. Deze actie kan niet ongedaan worden gemaakt.",
@@ -816,7 +833,7 @@
     "terms": {
       "pageTitle": "Gebruiksvoorwaarden",
       "seoDescription": "Lees de voorwaarden van FreeLingo over accounts, toegestaan gebruik, gratis toegang en abonnementen op het platform voor het leren van talen.",
-      "updated": "Laatst bijgewerkt: 9 december 2026",
+      "updated": "Laatst bijgewerkt: 30 december 2026",
       "s1Title": "1. Over FreeLingo",
       "s1Body": "FreeLingo is een open-source AI-gestuurd taalleerleerplatform dat beschikbaar is in twee modi: (1) zelf gehost, waarbij je het op je eigen infrastructuur uitvoert zonder kosten, en (2) als een gehoste service die wordt beheerd door het FreeLingo-team, met een gratis abonnement en betaalde abonnementen. Door deze service in een van beide modi te gebruiken, ga je akkoord met deze Gebruiksvoorwaarden.",
       "s2Title": "2. Toegestaan gebruik",
@@ -835,7 +852,7 @@
       "s6Title": "6. Abonnement en facturering",
       "s6Body": "Het gratis abonnement biedt beperkte toegang tot AI-functies en, indien aangeboden, een eerste Premium-proefperiode voor nieuwe gebruikers zonder betaalmethode, voor de periode die in je account wordt vermeld. Premium heft de quota van het gratis abonnement op; algemene accountlimieten blijven gelden, ook tijdens de proefperiode. Betaalde abonnementen zijn maandelijks of jaarlijks en worden automatisch verlengd tenzij ze vooraf worden opgezegd. Je kunt via Instellingen opzeggen aan het einde van de lopende periode. De operator kan verlengingen of abonnementen ook beëindigen als de service wordt gewijzigd of gesloten. Eindigt de service vóór een betaalde periode, dan geldt de terugbetaling die het consumentenrecht vereist.",
       "s7Title": "7. Beschikbaarheid",
-      "s7Body": "De gehoste service wordt zonder garanties voor continuïteit of beschikbaarheid aangeboden. De operator kan deze op elk moment om technische, financiële of andere redenen wijzigen, opschorten of sluiten. Geplande sluitingen worden waar redelijk mogelijk via de applicatie of e-mail aangekondigd. Daarna kunnen accounts en operationele gegevens zonder herstel worden verwijderd. FreeLingo biedt geen back-upservice of automatische exporttool.",
+      "s7Body": "De gehoste service wordt zonder garanties voor continuïteit of beschikbaarheid aangeboden. De operator kan deze op elk moment om technische, financiële of andere redenen wijzigen, opschorten of sluiten. Geplande sluitingen worden waar redelijk mogelijk via de applicatie of e-mail aangekondigd. Daarna kunnen accounts en operationele gegevens zonder herstel worden verwijderd. Via Instellingen in de webversie kun je je account- en leergegevens als ZIP-bestand downloaden. FreeLingo biedt geen back-upservice.",
       "s8Title": "8. Beperking van aansprakelijkheid",
       "s8Body": "FreeLingo en zijn bijdragers zijn niet aansprakelijk voor directe, indirecte, incidentele of gevolgschade die voortvloeit uit je gebruik van of onvermogen om deze service te gebruiken. Je vrijwaart FreeLingo en zijn bijdragers van alle aanspraken, schade of kosten van derden die voortvloeien uit jouw gebruik van de dienst in strijd met deze voorwaarden.",
       "s9Title": "9. Toepasselijk recht",
@@ -852,7 +869,7 @@
     "privacy": {
       "pageTitle": "Privacybeleid",
       "seoDescription": "Lees hoe FreeLingo omgaat met persoonsgegevens, browseropslag en anonieme statistieken en hoe je je privacyrechten kunt uitoefenen.",
-      "updated": "Laatst bijgewerkt: 20 december 2026",
+      "updated": "Laatst bijgewerkt: 30 december 2026",
       "s1Title": "1. Overzicht",
       "s1Body": "FreeLingo is beschikbaar als zelf gehoste applicatie en als gehoste service. Voor zelf gehoste implementaties worden alle gegevens uitsluitend opgeslagen op de server van de operator en hebben de auteurs van het FreeLingo-project er geen toegang toe.",
       "s2Title": "2. Gegevens die we verzamelen",
@@ -887,7 +904,7 @@
       "s6Firebase": "We gebruiken Firebase van Google. Firebase Analytics registreert gebeurtenissen om inzicht te krijgen in het gebruik van de app. Crashlytics verzamelt crashrapporten en diagnostische gegevens om fouten te verhelpen. Remote Config werkt meldingen en appinstellingen bij. Deze diensten kunnen installatie-ID’s, het apparaatmodel en versies van de app en het besturingssysteem verwerken.",
       "s6Purchases": "Apple verwerkt betalingen in de App Store. RevenueCat verwerkt je FreeLingo-account-ID, transactiegegevens en abonnementsstatus om aankopen te verifiëren en te herstellen en je toegang tot Premium te behouden. FreeLingo ontvangt geen betaalkaartgegevens.",
       "s7Title": "7. Jouw rechten (AVG)",
-      "s7Body": "In de Europese Economische Ruimte heb je AVG-rechten op inzage, correctie, verwijdering, bezwaar en overdraagbaarheid. Je kunt je account verwijderen via Instellingen. Andere verzoeken worden handmatig afgehandeld via het contact in sectie 9; FreeLingo biedt geen automatische exporttool. Gegevens worden verwerkt om de service te leveren (Art. 6(1)(b) AVG). Apple, Google, RevenueCat, OpenAI en Stripe kunnen gegevens in de VS verwerken onder de toepasselijke waarborgen voor internationale doorgiften. Je kunt een klacht indienen bij de bevoegde toezichthouder.",
+      "s7Body": "In de Europese Economische Ruimte heb je AVG-rechten op inzage, correctie, verwijdering, bezwaar en overdraagbaarheid. Je kunt je account verwijderen via Instellingen. Via Instellingen in de webversie kun je ook je account- en leergegevens als ZIP-bestand downloaden. Andere verzoeken worden handmatig afgehandeld via het contact in sectie 9. Gegevens worden verwerkt om de service te leveren (Art. 6(1)(b) AVG). Apple, Google, RevenueCat, OpenAI en Stripe kunnen gegevens in de VS verwerken onder de toepasselijke waarborgen voor internationale doorgiften. Je kunt een klacht indienen bij de bevoegde toezichthouder.",
       "s8Title": "8. Bewaring en verwijdering van gegevens",
       "s8Body": "Operationele gegevens worden bewaard zolang je account bestaat en de gehoste service actief is. Je kunt herinneringen, talen of je volledige account via Instellingen verwijderen. Bij sluiting kan de operator na een redelijk mogelijke kennisgeving alle accounts en gegevens verwijderen. Verwijdering is onomkeerbaar. Na verwijdering van de systemen en kopieën onder beheer van de operator bewaart FreeLingo geen persoonsgegevens. Stripe kan betalings- en transactiegegevens bewaren volgens het eigen beleid en wettelijke verplichtingen.",
       "s9Title": "9. Contact",
@@ -1962,6 +1979,21 @@
     "supportedLanguages": "Beschikbare talen"
   },
   "targetLanguages": {
+    "et-EE": "Estisch (Estland)",
+    "et": "Estisch",
+    "et-EE-description": "Estisch zoals het in Estland wordt gesproken.",
+    "bg-BG": "Bulgaars (Bulgarije)",
+    "bg": "Bulgaars",
+    "bg-BG-description": "Bulgaars zoals het in Bulgarije wordt gesproken.",
+    "sl-SI": "Sloveens (Slovenië)",
+    "sl": "Sloveens",
+    "sl-SI-description": "Sloveens zoals het in Slovenië wordt gesproken.",
+    "sk-SK": "Slowaaks (Slowakije)",
+    "sk": "Slowaaks",
+    "sk-SK-description": "Slowaaks zoals het in Slowakije wordt gesproken.",
+    "el-GR": "Modern Grieks (Griekenland)",
+    "el": "Grieks",
+    "el-GR-description": "Modern Grieks zoals het in Griekenland wordt gesproken.",
     "ro-RO": "Roemeens (Roemenië)",
     "ro": "Roemeens",
     "ro-RO-description": "Roemeens zoals gesproken in Roemenië.",
@@ -2334,17 +2366,25 @@
   },
   "whatsNew": {
     "title": "Nieuw",
-    "version": "v1.16.0",
+    "version": "v1.17.0",
     "cta": "Begrepen",
     "entry1": {
       "label": "Lingu is er nu voor iPhone en iPad!",
       "desc": "Je kunt FreeLingo nu gebruiken op je iPhone en iPad. Ga verder met je lessen, oefen gesprekken en herhaal woordjes, waar je ook bent. FreeLingo Cloud houdt je voortgang op al je apparaten synchroon. Zoek in de App Store naar <bold>Lingu by FreeLingo</bold> of download de app via de startpagina van onze website."
     },
     "entry2": {
+      "label": "Je kunt nu 25 talen leren!",
+      "desc": "We hebben vijf nieuwe talen toegevoegd: <bold>Bulgaars, Estisch, Modern Grieks, Sloveens en Slowaaks</bold>. Voor elke taal krijg je volledige studieplannen van A1 tot en met C2, woordenschat, grammatica en gesprekken met Lingu. Voeg een taal toe via <bold>Instellingen → Studie → Mijn talen</bold> en leer in je eigen tempo."
+    },
+    "entry3": {
+      "label": "Je gegevens, altijd bij de hand",
+      "desc": "Je kunt je FreeLingo-gegevens nu in één ZIP-bestand downloaden. Het bevat je profiel, studieplannen, voortgang, flashcards, gesprekken met Lingu en nog veel meer voor alle talen die je leert. Je vindt deze optie onder <bold>Instellingen → Account en privacy</bold>."
+    },
+    "entry4": {
       "label": "Gebruiksvoorwaarden en privacy",
       "desc": "We hebben onze gebruiksvoorwaarden en ons privacybeleid bijgewerkt."
     },
-    "entry3": {
+    "entry5": {
       "label": "Een soepelere ervaring",
       "desc": "We hebben ook kleine fouten opgelost en een paar details verbeterd, zodat je elke dag met nog meer plezier leert met FreeLingo."
     }

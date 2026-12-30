@@ -9,6 +9,21 @@ from app.models.user_language import UserLanguage
 from app.schemas.lessons import ExerciseContent, LessonContent
 from tests.conftest import deactivate_active_plans, make_study_plan
 
+PLAN_LANGUAGES = (
+    "ru-RU",
+    "sv-SE",
+    "da-DK",
+    "cs-CZ",
+    "hr-HR",
+    "fi-FI",
+    "ro-RO",
+    "el-GR",
+    "sk-SK",
+    "sl-SI",
+    "bg-BG",
+    "et-EE",
+)
+
 
 @pytest.mark.asyncio
 async def test_get_current_plan_empty(client, test_user):
@@ -65,28 +80,8 @@ async def test_get_current_plan_after_generate(client, test_user):
     "target_language",
     [
         "xx-XX",
-        "ru",
-        "ru-ru",
         "",
-        "ru-RU",
-        "sv",
-        "sv-se",
-        "sv-SE",
-        "da",
-        "da-dk",
-        "da-DK",
-        "cs",
-        "cs-cz",
-        "cs-CZ",
-        "hr",
-        "hr-hr",
-        "hr-HR",
-        "fi",
-        "fi-fi",
-        "fi-FI",
-        "ro",
-        "ro-ro",
-        "ro-RO",
+        *(form for code in PLAN_LANGUAGES for form in (code[:2], code.lower(), code)),
     ],
 )
 @pytest.mark.parametrize("language_source", ["explicit", "active", "profile"])
@@ -141,9 +136,7 @@ async def test_generate_rejects_unavailable_language_without_state_changes(
         ("profile", True),
     ],
 )
-@pytest.mark.parametrize(
-    "target_language", ["ru-RU", "sv-SE", "da-DK", "cs-CZ", "hr-HR", "fi-FI", "ro-RO"]
-)
+@pytest.mark.parametrize("target_language", PLAN_LANGUAGES)
 async def test_generate_uses_available_language_from_each_source(
     client, test_user, db_session, monkeypatch, language_source, explicit_null, target_language
 ):

@@ -36,6 +36,7 @@ vi.mock('next-intl/server', () => ({
 vi.mock('next/font/google', () => ({
   Geist: () => ({ variable: 'geist' }),
   Geist_Mono: () => ({ variable: 'mono' }),
+  Noto_Sans: () => ({ variable: 'greek' }),
   Noto_Sans_JP: () => ({ variable: 'ja' }),
   Noto_Sans_KR: () => ({ variable: 'ko' }),
   Noto_Sans_SC: () => ({ variable: 'zh' }),

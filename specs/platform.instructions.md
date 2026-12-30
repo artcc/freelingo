@@ -158,6 +158,10 @@ loads the user, and requires the account to remain active.
 
 Email verification and password reset use independent Redis-backed tokens with their own expirations.
 
+[Account data export](data-export.instructions.md) requires the active session and the current
+password for each download. A rejected password leaves authentication intact. Export is available
+across roles and subscription states, including in the restricted onboarding privacy view.
+
 Account deletion requires explicit confirmation and a successful backend response before local logout
 or navigation. Billing conflicts and provider-verification failures leave the session and confirmation
 available for recovery. Self-deletion is forbidden for administrators. The shared self/admin billing

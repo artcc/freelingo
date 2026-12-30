@@ -371,6 +371,15 @@ quota value of zero means unlimited.
 Checking and recording are separate. The Redis increment/TTL operation is atomic, but the complete
 check-then-use flow is not one atomic transaction. A freemium feature limit of zero means blocked.
 
+## Account data export
+
+`data_export.py` coordinates a read-only PostgreSQL snapshot and a transaction-scoped advisory lock
+per account. `data_export_archive.py` writes ordered query batches to a ZIP and records file counts
+in its manifest. `data_export_study.py` and `data_export_practice.py` select retained learning data
+without running the corresponding interactive workflows. Only explicit projections enter the
+[archive](data-export.instructions.md#zip-format-version-1). The auth router owns password verification,
+avatar validation, the temporary file lifetime and HTTP delivery.
+
 ## Email
 
 `email_service.py` renders escaped localized HTML and sends mail only when email is enabled. Public

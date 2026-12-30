@@ -109,9 +109,12 @@ export default function OnboardingPage() {
       if (obsolete()) return
       if (!loaded) throw new Error('Language lookup failed')
       const codes = useLanguageStore.getState().availableLanguageCodes
-      setTargetLanguage((current) =>
-        codes.length > 0 && !codes.includes(current) ? codes[0] : current
-      )
+      setTargetLanguage((current) => {
+        if (codes.includes(current)) return current
+        if (codes.includes(DEFAULT_TARGET_LANGUAGE))
+          return DEFAULT_TARGET_LANGUAGE
+        return codes[0] ?? current
+      })
     } catch {
       if (!obsolete()) setLanguagesError(true)
     } finally {

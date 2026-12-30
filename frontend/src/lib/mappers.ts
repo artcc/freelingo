@@ -43,7 +43,7 @@ export function mapUser(
     learning_goals: data.learning_goals ?? current?.learning_goals ?? null,
     subscription_status:
       'subscription_status' in data
-        ? data.subscription_status ?? undefined
+        ? (data.subscription_status ?? undefined)
         : current?.id === data.id
           ? current?.subscription_status
           : undefined,

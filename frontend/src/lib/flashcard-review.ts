@@ -1,5 +1,6 @@
 export function normalizeFlashcardSpeech(value: string): string {
   return value
+    .normalize('NFC')
     .trim()
     .toLowerCase()
     .replace(/[\p{P}\p{S}\s]+/gu, '')

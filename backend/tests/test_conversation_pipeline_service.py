@@ -14,6 +14,7 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
+from app.schemas.auth import SUPPORTED_TARGET_LANGUAGES
 from app.services.conversation_pipeline import (
     ConversationPipeline,
     _build_conversation_system_prompt,
@@ -122,6 +123,10 @@ def test_pipeline_humanizes_native_language_code_in_system_prompt() -> None:
         ("pt-BR", "German"),
         ("fi-FI", "Spanish"),
         ("ro-RO", "Spanish"),
+        ("sk-SK", "Spanish"),
+        ("sl-SI", "Spanish"),
+        ("bg-BG", "Spanish"),
+        ("et-EE", "Spanish"),
     ],
 )
 def test_voice_prompt_limits_native_support_and_scopes_language_overlay(
@@ -1350,7 +1355,7 @@ async def test_process_discards_partial_text_after_tool_stream_reset() -> None:
     assert ws.types().count("memory_updated") == 1
 
 
-@pytest.mark.parametrize("language", ["en-GB", "en-US", "pt-PT"])
+@pytest.mark.parametrize("language", sorted(SUPPORTED_TARGET_LANGUAGES))
 async def test_tts_preserves_regional_language_while_stt_uses_iso(language):
     pipeline = _make_pipeline(target_language=language)
     pipeline.tts.synthesize = AsyncMock(return_value=b"audio")

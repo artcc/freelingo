@@ -48,7 +48,8 @@ the changed function.
 ## Review focus
 
 - Check assessment-to-plan creation, deterministic scheduling, capacity validation, curriculum
-  coverage, and compatibility with existing persisted plans.
+  coverage, and compatibility with existing persisted plans. For new study languages, trace
+  prerequisite order, resource links, review units, and level transitions across the curriculum.
 - Inspect lazy generation, repeated requests, partial failures, and concurrent completion for
   duplicate lessons, inconsistent state, or rewards granted more than once.
 - Check day progression, skipped and pending lessons, prerequisites, and completion-test eligibility
@@ -62,7 +63,8 @@ the changed function.
 ## Boundaries
 
 Standalone practice activity generation, scoring, and history belong to `practice-reviewer`; review
-their integration with plan progress here. Conversation and speech behavior belongs to
+their integration with plan progress here. `i18n-reviewer` owns linguistic accuracy and answer
+wording; `ai-reviewer` owns shared prompt and adapter behavior. Conversation and speech belong to
 `conversation-reviewer`. Flag ownership/isolation concerns for `language-isolation-reviewer`
 and access/quota concerns for `access-reviewer` through the primary agent.
 
