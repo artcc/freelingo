@@ -25,20 +25,25 @@ logger = logging.getLogger(__name__)
 
 def apply_to_live(row: LLMSetting) -> None:
     provider = row.provider.strip().lower()
-    settings.LLM_PROVIDER = provider  # type: ignore[assignment]
-    setattr(settings, f"{provider.upper()}_MODEL", row.model.strip())
-    if row.base_url.strip():
-        if provider == "ollama":
-            settings.OLLAMA_BASE_URL = row.base_url.strip()
-        elif provider == "openai":
-            settings.OPENAI_BASE_URL = row.base_url.strip()
-    if row.api_key:
-        if provider in ("ollama", "openai"):
-            settings.OPENAI_API_KEY = row.api_key
-        elif provider == "anthropic":
-            settings.ANTHROPIC_API_KEY = row.api_key
-        elif provider == "deepseek":
-            settings.DEEPSEEK_API_KEY = row.api_key
+    # NOTE: LLMAdapter holds its own model_copy() of settings taken at import,
+    # so mutations must be applied to BOTH objects or the adapter keeps
+    # serving the stale env values (found via a 401 against api.openai.com).
+    targets = [settings, llm_adapter._settings]
+    for target in targets:
+        target.LLM_PROVIDER = provider  # type: ignore[assignment]
+        setattr(target, f"{provider.upper()}_MODEL", row.model.strip())
+        if row.base_url.strip():
+            if provider == "ollama":
+                target.OLLAMA_BASE_URL = row.base_url.strip()
+            elif provider == "openai":
+                target.OPENAI_BASE_URL = row.base_url.strip()
+        if row.api_key:
+            if provider in ("ollama", "openai"):
+                target.OPENAI_API_KEY = row.api_key
+            elif provider == "anthropic":
+                target.ANTHROPIC_API_KEY = row.api_key
+            elif provider == "deepseek":
+                target.DEEPSEEK_API_KEY = row.api_key
     llm_adapter.provider = provider
     llm_adapter.__dict__.pop("client", None)
     llm_adapter.__dict__.pop("model", None)
@@ -145,12 +150,13 @@ def masked(row: LLMSetting | None) -> dict:
             "api_key_last4": env_key[-4:] if len(env_key) >= 4 else "",
             "source": "env",
         }
+    effective_key = row.api_key or _effective_key(row.provider, None)
     return {
         "provider": row.provider,
         "base_url": row.base_url,
         "model": row.model,
-        "api_key_set": bool(row.api_key),
-        "api_key_last4": row.api_key[-4:] if len(row.api_key) >= 4 else "",
+        "api_key_set": bool(effective_key),
+        "api_key_last4": effective_key[-4:] if len(effective_key) >= 4 else "",
         "source": "db",
         "updated_at": row.updated_at.isoformat() if row.updated_at else None,
     }
