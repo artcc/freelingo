@@ -37,6 +37,8 @@ export default function AdminLLMPage() {
   const [models, setModels] = useState<string[]>([])
   const [loadingModels, setLoadingModels] = useState(false)
 
+  const [customModel, setCustomModel] = useState(false)
+
   useEffect(() => {
     apiFetch('/api/admin/llm-settings')
       .then(async (res) => {
@@ -46,6 +48,15 @@ export default function AdminLLMPage() {
         setProvider(data.provider)
         setBaseUrl(data.base_url)
         setModel(data.model)
+        // Pre-load the provider's model list so the dropdown is populated
+        const qs = new URLSearchParams({ provider: data.provider, base_url: data.base_url })
+        apiFetch(`/api/admin/llm-settings/models?${qs}`)
+          .then(async (r) => {
+            if (!r.ok) return
+            const d = await r.json()
+            setModels(d.models ?? [])
+          })
+          .catch(() => {})
       })
       .catch((e) => setError(e instanceof Error ? e.message : 'Failed to load'))
   }, [])
@@ -147,20 +158,35 @@ export default function AdminLLMPage() {
           <label className="text-sm">
             Model{' '}
             <button type="button" onClick={loadModels} disabled={loadingModels} className="text-fl-accent underline disabled:opacity-50">
-              {loadingModels ? 'loading…' : 'load from provider'}
+              {loadingModels ? 'loading…' : 'refresh from provider'}
             </button>
-            <input
+            <select
               className={inputCls}
-              value={model}
-              onChange={(e) => setModel(e.target.value)}
-              placeholder="muse-ember-1.1"
-              list="llm-models"
-            />
-            <datalist id="llm-models">
+              value={customModel ? '__custom__' : model}
+              onChange={(e) => {
+                if (e.target.value === '__custom__') setCustomModel(true)
+                else {
+                  setCustomModel(false)
+                  setModel(e.target.value)
+                }
+              }}
+            >
+              {model && !models.includes(model) && !customModel && <option value={model}>{model} (current)</option>}
               {models.map((m) => (
-                <option key={m} value={m} />
+                <option key={m} value={m}>
+                  {m}
+                </option>
               ))}
-            </datalist>
+              <option value="__custom__">Custom…</option>
+            </select>
+            {customModel && (
+              <input
+                className={inputCls}
+                value={model}
+                onChange={(e) => setModel(e.target.value)}
+                placeholder="muse-ember-1.1"
+              />
+            )}
           </label>
           {settings.usage_7d && settings.usage_7d.length > 0 && (
             <label className="text-sm text-fl-muted">
