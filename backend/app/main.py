@@ -26,6 +26,7 @@ _TTS_PREVIEWS_DIR = "/app/tts_previews"
 from app.routers import (
     admin,
     admin_analytics,
+    admin_llm_settings,
     admin_dashboard_banner,
     admin_marketing,
     admin_marketing_content,
@@ -85,6 +86,16 @@ async def lifespan(app: FastAPI):  # noqa: ANN201
     settings.validate_revenuecat()
     llm_adapter.initialize()
     await asyncio.to_thread(_run_migrations)
+
+    # Fork addition: DB-stored LLM settings (Admin > LLM) override env config.
+    try:
+        from app.core.database import AsyncSessionLocal
+        from app.services.llm_settings_service import load_and_apply
+
+        async with AsyncSessionLocal() as _db:
+            await load_and_apply(_db)
+    except Exception:
+        pass
 
     # Ensure the avatars directory exists on startup (persisted via Docker volume)
     os.makedirs(_AVATARS_DIR, exist_ok=True)
@@ -159,6 +170,7 @@ app.add_middleware(AnalyticsMiddleware)
 app.include_router(auth.router)
 app.include_router(analytics.router)
 app.include_router(admin.router)
+app.include_router(admin_llm_settings.router)
 app.include_router(admin_analytics.router)
 app.include_router(admin_dashboard_banner.router)
 app.include_router(admin_marketing.router)

@@ -627,7 +627,7 @@ class _CompatibleChatClient(AsyncOpenAI):
         super().__init__(**options)
         # The SDK reads OPENAI_CUSTOM_HEADERS even with an explicit base URL.
         # with_options() constructs the same class, so copies are isolated as well.
-        self._custom_headers = {}
+        self._custom_headers = {"x-opencode-session": "freelingo-french-stack"}
         self.organization = None
         self.project = None
         self.admin_api_key = None
@@ -677,11 +677,19 @@ class LLMAdapter:
         if self.provider == "ollama":
             return _CompatibleChatClient(
                 base_url=f"{self._settings.OLLAMA_BASE_URL}/v1",
-                api_key="ollama",
+                api_key=self._settings.OPENAI_API_KEY or "ollama",
+                # opencode-go (zen) requires a session routing header
+                default_headers={"x-opencode-session": "freelingo-french-stack"},
             )
         if self.provider == "openai":
             # The SDK checks static keys before loading OPENAI_CUSTOM_HEADERS.
             # initialize() checks the resulting inference headers instead.
+            if self._settings.OPENAI_BASE_URL:
+                return _CompatibleChatClient(
+                    base_url=self._settings.OPENAI_BASE_URL,
+                    api_key=self._settings.OPENAI_API_KEY,
+                    _enforce_credentials=False,
+                )
             return AsyncOpenAI(api_key=self._settings.OPENAI_API_KEY, _enforce_credentials=False)
         if self.provider == "deepseek":
             api_key = self._settings.DEEPSEEK_API_KEY.strip()

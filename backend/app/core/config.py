@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     EXERCISE_GENERATION_TIMEOUT_SECONDS: int = Field(default=600, ge=1)
     OPENAI_API_KEY: str = ""
     OPENAI_MODEL: str = ""
+    OPENAI_BASE_URL: str = ""
     OPENAI_REASONING_EFFORT: Literal[
         "", "none", "minimal", "low", "medium", "high", "xhigh", "max"
     ] = ""

@@ -14,6 +14,7 @@ from app.models.grammar_practice import (
 )
 from app.models.lesson import Exercise, Lesson
 from app.models.listening import ListeningAttempt, ListeningExercise
+from app.models.llm_setting import LLMSetting
 from app.models.llm_usage import LLMUsage
 from app.models.memory import Memory
 from app.models.progress import Progress
