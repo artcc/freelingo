@@ -590,6 +590,8 @@ backend authorization.
 - Russian learned-language text uses the explicit `cyrillic` capability and `font-target-cyrillic`,
   backed by Geist Sans with its Cyrillic subset. It retains word spacing and relaxed line height;
   Cyrillic does not require romanization or CJK typography.
+- Modern Greek uses the `greek` capability and `font-target-greek` with Noto Sans loaded on demand
+  via `next/font`. Learned text retains word spacing and relaxed line height.
 - Use Geist Mono through `font-code` for branding, version labels, and technical text.
 - Preserve CJK font configuration and readable learned-language sizing through
   `TargetLanguageText`. Interface and native-help text tagged `ja`, `ko`, `zh-Hans`, or `zh-Hant`

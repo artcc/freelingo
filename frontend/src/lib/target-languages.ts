@@ -13,6 +13,7 @@ export interface TargetLanguage {
 export type TargetLanguageScript =
   | 'latin'
   | 'cyrillic'
+  | 'greek'
   | 'hiragana-katakana-kanji'
   | 'hangul'
   | 'simplified-hanzi'
@@ -53,6 +54,11 @@ export const TARGET_LANGUAGE_CAPABILITIES: Record<
   'hr-HR': LATIN_LANGUAGE_CAPABILITY,
   'fi-FI': LATIN_LANGUAGE_CAPABILITY,
   'ro-RO': LATIN_LANGUAGE_CAPABILITY,
+  'el-GR': {
+    script: 'greek',
+    fontClass: 'font-target-greek',
+    usesWordSpacing: true,
+  },
   'ru-RU': {
     script: 'cyrillic',
     fontClass: 'font-target-cyrillic',
@@ -209,6 +215,13 @@ export const TARGET_LANGUAGE_CATALOG: TargetLanguage[] = [
     iso639: 'ro',
   }),
   withCapabilities({
+    code: 'el-GR',
+    name: 'Ελληνικά',
+    nameEn: 'Modern Greek (Greece)',
+    flagPath: '/flags/greece.jpg',
+    iso639: 'el',
+  }),
+  withCapabilities({
     code: 'ja-JP',
     name: '日本語',
     nameEn: 'Japanese',
@@ -250,7 +263,7 @@ export function getTargetLanguageCapability(
 
 export function getTargetLanguageTextClass(code: string): string {
   const capability = getTargetLanguageCapability(code)
-  if (capability.script === 'latin' || capability.script === 'cyrillic') {
+  if (['latin', 'cyrillic', 'greek'].includes(capability.script)) {
     return `${capability.fontClass} text-base leading-relaxed tracking-normal normal-case`
   }
   return `${capability.fontClass} text-base leading-loose tracking-normal normal-case`

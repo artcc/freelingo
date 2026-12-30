@@ -399,6 +399,7 @@
       "hr-HR": "Bok!",
       "fi-FI": "Hei!",
       "ro-RO": "Bună!",
+      "el-GR": "Γεια σου!",
       "en-US": "Hello!",
       "en-GB": "Hello!",
       "de-DE": "Hallo!",
@@ -1974,6 +1975,9 @@
     "supportedLanguages": "Langues disponibles"
   },
   "targetLanguages": {
+    "el-GR": "Grec moderne (Grèce)",
+    "el": "Grec",
+    "el-GR-description": "Grec moderne tel qu’il est parlé en Grèce.",
     "ro-RO": "Roumain (Roumanie)",
     "ro": "Roumain",
     "ro-RO-description": "Roumain tel qu’il est parlé en Roumanie.",

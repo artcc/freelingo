@@ -269,9 +269,9 @@ and [.env.example](.env.example).
 
 ### Study languages
 
-FreeLingo includes 20 study-language variants. You can learn one or several of the languages enabled
-on your installation. Each has its own A1–C2 curriculum, placement test, grammar reference, vocabulary
-and phrasebook.
+FreeLingo offers 21 study languages, counting regional varieties separately. You can learn one or
+several of the languages enabled on your installation. Each has its own A1–C2 curriculum, placement
+test, grammar reference, vocabulary and phrasebook.
 
 - **Chinese:** Mainland Mandarin, in simplified characters (`zh-CN`).
 - **Croatian:** Croatia (`hr-HR`).
@@ -282,6 +282,7 @@ and phrasebook.
 - **Finnish:** Finland (`fi-FI`).
 - **French** (`fr-FR`).
 - **German** (`de-DE`).
+- **Greek:** Modern Greek as spoken in Greece (`el-GR`).
 - **Italian** (`it-IT`).
 - **Japanese** (`ja-JP`).
 - **Korean:** South Korea (`ko-KR`).

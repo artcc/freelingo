@@ -146,6 +146,7 @@ describe('My Plan unit progression', () => {
     'hr-HR',
     'fi-FI',
     'ro-RO',
+    'el-GR',
     'da-DK',
     'de-DE',
     'en-GB',

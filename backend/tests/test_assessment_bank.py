@@ -26,6 +26,7 @@ import pytest
         "hr-HR",
         "fi-FI",
         "ro-RO",
+        "el-GR",
     ],
 )
 def test_reviewed_banks_have_valid_answers_references_and_balanced_positions(language):

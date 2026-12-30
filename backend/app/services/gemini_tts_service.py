@@ -25,6 +25,7 @@ _LOCALE_ALIASES = {
     "fr": "fr-FR",
     "pt": "pt-PT",
     "de": "de-DE",
+    "el": "el-GR",
     "it": "it-IT",
     "ja": "ja-JP",
     "ko": "ko-KR",

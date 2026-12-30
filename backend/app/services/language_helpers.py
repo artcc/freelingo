@@ -24,6 +24,12 @@ _LANGUAGE_INFO: dict[str, dict[str, str]] = {
     "cs-CZ": {"name": "Czech", "self_name": "Čeština", "iso639": "cs", "flag": "🇨🇿"},
     "da-DK": {"name": "Danish", "self_name": "Dansk", "iso639": "da", "flag": "🇩🇰"},
     "de-DE": {"name": "German", "self_name": "Deutsch", "iso639": "de", "flag": "🇩🇪"},
+    "el-GR": {
+        "name": "Modern Greek (Greece)",
+        "self_name": "Ελληνικά",
+        "iso639": "el",
+        "flag": "🇬🇷",
+    },
     "es-ES": {
         "name": "Spanish (Spain)",
         "self_name": "Español (España)",
@@ -77,6 +83,12 @@ _LANGUAGE_INFO: dict[str, dict[str, str]] = {
 }
 
 _LANGUAGE_CAPABILITIES: dict[str, dict[str, str | bool]] = {
+    "el-GR": {
+        "script": "greek",
+        "romanization": "",
+        "uses_word_spacing": True,
+        "reading_length_unit": "words",
+    },
     "ro-RO": {
         "script": "latin",
         "romanization": "",
@@ -200,6 +212,7 @@ _LANGUAGE_CAPABILITIES: dict[str, dict[str, str | bool]] = {
 }
 
 _LANGUAGE_CAPABILITY_ALIASES: dict[str, str] = {
+    "el": "el-GR",
     "ro": "ro-RO",
     "fi": "fi-FI",
     "hr": "hr-HR",

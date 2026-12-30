@@ -33,6 +33,7 @@ _LANG_MODULES: dict[str, str] = {
     "cs": "app.data.cs.curriculum",
     "da": "app.data.da.curriculum",
     "de": "app.data.de.curriculum",
+    "el": "app.data.el.curriculum",
     "es": "app.data.es.curriculum",
     "fi": "app.data.fi.curriculum",
     "fr": "app.data.fr.curriculum",
@@ -53,6 +54,15 @@ _LANG_MODULES: dict[str, str] = {
 _CACHE: dict[str, object] = {}
 
 _I18N = {
+    "el-GR": {
+        "lesson_title": "{title} – Μάθημα {n}",
+        "test_unit_title": "Τελικό τεστ επιπέδου {level}",
+        "test_title": "Τελικό τεστ επιπέδου {level}",
+        "test_objectives": [
+            "Κάνε επανάληψη στη γραμματική και το λεξιλόγιο του επιπέδου",
+            "Ολοκλήρωσε το τελικό τεστ και αξιολόγησε την πρόοδό σου",
+        ],
+    },
     "ro-RO": {
         "lesson_title": "{title} – Lecția {n}",
         "test_unit_title": "Test final de nivel {level}",

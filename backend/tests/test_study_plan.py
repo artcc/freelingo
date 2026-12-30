@@ -87,6 +87,9 @@ async def test_get_current_plan_after_generate(client, test_user):
         "ro",
         "ro-ro",
         "ro-RO",
+        "el",
+        "el-gr",
+        "el-GR",
     ],
 )
 @pytest.mark.parametrize("language_source", ["explicit", "active", "profile"])
@@ -142,7 +145,7 @@ async def test_generate_rejects_unavailable_language_without_state_changes(
     ],
 )
 @pytest.mark.parametrize(
-    "target_language", ["ru-RU", "sv-SE", "da-DK", "cs-CZ", "hr-HR", "fi-FI", "ro-RO"]
+    "target_language", ["ru-RU", "sv-SE", "da-DK", "cs-CZ", "hr-HR", "fi-FI", "ro-RO", "el-GR"]
 )
 async def test_generate_uses_available_language_from_each_source(
     client, test_user, db_session, monkeypatch, language_source, explicit_null, target_language

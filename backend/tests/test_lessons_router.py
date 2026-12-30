@@ -907,6 +907,33 @@ async def test_answer_fill_blank_wrong(client, test_user, db_session):
 
 
 @pytest.mark.asyncio
+@pytest.mark.parametrize("exercise_type", ["fill_blank", "pronunciation"])
+@pytest.mark.parametrize(
+    ("answer", "score"), [("Πο\u0301τε;", 1.0), ("πότε\u037e", 1.0), ("ποτέ", 0.0)]
+)
+async def test_greek_fallback_preserves_lexical_stress(
+    client, test_user, db_session, exercise_type, answer, score
+):
+    user, headers = test_user
+    _, exercise = await _create_lesson_with_exercise(
+        db_session,
+        user.id,
+        target_language="el-GR",
+        exercise_type=exercise_type,
+        options=None,
+        correct_answer="πότε",
+    )
+    with patch(
+        f"app.routers.lessons.evaluate_{exercise_type}", side_effect=LLMTimeoutError("timeout")
+    ):
+        response = await client.post(
+            f"/api/lessons/exercises/{exercise.id}/answer", headers=headers, json={"answer": answer}
+        )
+    assert response.status_code == 200
+    assert response.json()["score"] == score
+
+
+@pytest.mark.asyncio
 async def test_answer_fill_blank_llm_fallback_correct(client, test_user, db_session):
     """When LLM fails, fallback string comparison marks correct answer."""
     user, headers = test_user

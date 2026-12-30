@@ -399,6 +399,7 @@
       "hr-HR": "Bok!",
       "fi-FI": "Hei!",
       "ro-RO": "Bună!",
+      "el-GR": "Γεια σου!",
       "en-US": "Hello!",
       "en-GB": "Hello!",
       "de-DE": "Hallo!",
@@ -1974,6 +1975,9 @@
     "supportedLanguages": "학습할 수 있는 언어"
   },
   "targetLanguages": {
+    "el-GR": "현대 그리스어(그리스)",
+    "el": "그리스어",
+    "el-GR-description": "그리스에서 사용하는 현대 그리스어입니다.",
     "ro-RO": "루마니아어(루마니아)",
     "ro": "루마니아어",
     "ro-RO-description": "루마니아에서 사용하는 루마니아어입니다.",

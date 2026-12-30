@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import {
   Geist,
   Geist_Mono,
+  Noto_Sans,
   Noto_Sans_JP,
   Noto_Sans_KR,
   Noto_Sans_SC,
@@ -23,6 +24,12 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: '--font-geist-mono',
   subsets: ['latin'],
+})
+
+const notoSansGreek = Noto_Sans({
+  variable: '--font-noto-greek',
+  subsets: ['greek'],
+  preload: false,
 })
 
 const notoSansJP = Noto_Sans_JP({
@@ -88,7 +95,7 @@ export default async function RootLayout({
     <html
       suppressHydrationWarning
       lang={locale}
-      className={`${geistSans.variable} ${geistMono.variable} ${notoSansJP.variable} ${notoSansKR.variable} ${notoSansSC.variable} ${notoSansTC.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${notoSansGreek.variable} ${notoSansJP.variable} ${notoSansKR.variable} ${notoSansSC.variable} ${notoSansTC.variable} h-full antialiased`}
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />

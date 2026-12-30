@@ -50,6 +50,7 @@ SUPPORTED_TARGET_LANGUAGES: set[str] = {
     "en-US",
     "en-GB",
     "de-DE",
+    "el-GR",
     "es-ES",
     "fi-FI",
     "fr-FR",

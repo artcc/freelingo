@@ -23,6 +23,14 @@ ANTHROPIC_SYSTEM_ONLY_TRIGGER = "Generate the content as specified."
 TUTOR_DISPLAY_NAME = "Lingu"
 
 _LANGUAGE_PROMPT_OVERLAYS: dict[str, str] = {
+    "el-GR": """
+Language-specific guidance:
+- Use standard Modern Greek from Greece in the Greek alphabet. Use monotonic spelling, preserving τόνος, διαλυτικά, final ς and the Greek question mark (;). Distinguish πότε from ποτέ and πού from που. Avoid Greeklish, Ancient Greek and polytonic spelling in ordinary modern text. Keep technical option keys A–D in ASCII.
+- Introduce letters, digraphs, stress and sound contrasts before extended production. Teach nouns with their articles, gender, case and number; show adjective agreement, vocatives and contractions such as στο. Use natural subject omission and distinguish singular εσύ from plural or polite εσείς.
+- Build aspect contrasts in context (έγραφα/έγραψα, να γράφω/να γράψω, θα γράφω/θα γράψω). Distinguish δεν and μην, active and mediopassive uses, and weak pronoun placement before finite verbs and after affirmative imperatives. Include additional stress with enclitics where required.
+- Match register to the relationship and situation. Recognize valid conversational and regional alternatives. In advanced mediation, humour and reported speech preserve speakers, scope, conditions and degree of certainty. Give enough context for one defensible answer in each assessment item.
+- Draw on everyday life across mainland and island communities, local services, work, transport, music and contemporary writing in Greece.
+""".strip(),
     "ro-RO": """
 Language-specific guidance:
 - Use contemporary standard Romanian from Romania. Preserve ă, â, î, ș and ț with comma-below ș/ț, current â/î spelling and meaningful hyphens. Distinguish standard, conversational and regional usage without treating every valid alternative as an error or substituting another Romance language.
@@ -183,6 +191,7 @@ Target-language passages only (including examples and quoted exercise text):
 
 _LANGUAGE_PROMPT_OVERLAY_ALIASES: dict[str, str] = {
     "ro": "ro-RO",
+    "el": "el-GR",
     "fi": "fi-FI",
     "hr": "hr-HR",
     "cs": "cs-CZ",

@@ -243,19 +243,38 @@ class TestReadingGenerationService:
         assert mock_structured.await_args.args[1] is ReadingGenerationResponse
 
     @pytest.mark.asyncio
-    async def test_romanian_generation_keeps_overlay_culture_and_word_lengths(self, db_session):
+    @pytest.mark.parametrize(
+        ("code", "topic", "text", "markers"),
+        [
+            (
+                "ro-RO",
+                "Viața în oraș",
+                "Astăzi merg la bibliotecă.",
+                ("standard Romanian from Romania", "ă, â, î, ș and ț", "clitic"),
+            ),
+            (
+                "el-GR",
+                "Στην πόλη",
+                "Σήμερα πάω στη βιβλιοθήκη.",
+                ("standard Modern Greek from Greece", "τόνος", "διαλυτικά"),
+            ),
+        ],
+    )
+    async def test_generation_keeps_overlay_culture_and_word_lengths(
+        self, db_session, code, topic, text, markers
+    ):
         from app.schemas.reading import ReadingGenerationResponse
         from app.services.prompts.common import get_language_prompt_overlay
         from app.services.reading_service import _get_cultural_topics, generate_and_save_exercise
 
-        topics = _get_cultural_topics("ro-RO")
+        topics = _get_cultural_topics(code)
         assert topics
-        assert topics == _get_cultural_topics("ro")
+        assert topics == _get_cultural_topics(code.split("-")[0])
         assert set(topics).isdisjoint(_get_cultural_topics("en-GB"))
         assert set(topics).isdisjoint(_get_cultural_topics("it-IT"))
         response = ReadingGenerationResponse(
-            topic="Viața în oraș",
-            text="Astăzi merg la bibliotecă.",
+            topic=topic,
+            text=text,
             questions=_QUESTIONS,
         )
 
@@ -270,18 +289,18 @@ class TestReadingGenerationService:
         ):
             exercise = await generate_and_save_exercise(
                 level="A1",
-                target_language="ro-RO",
+                target_language=code,
                 db=db_session,
             )
 
         prompt = mock_structured.await_args.args[0][0]["content"]
-        overlay = get_language_prompt_overlay("ro-RO")
+        overlay = get_language_prompt_overlay(code)
         assert overlay and overlay in prompt
-        for marker in ("standard Romanian from Romania", "ă, â, î, ș and ț", "clitic"):
+        for marker in markers:
             assert marker in prompt
         assert f"Topic area: {topics[-1]}" in prompt
         assert "Length: approximately 80 words" in prompt
-        assert exercise.target_language == "ro-RO"
+        assert exercise.target_language == code
         assert exercise.text == response.text
         assert mock_structured.await_args.args[1] is ReadingGenerationResponse
 

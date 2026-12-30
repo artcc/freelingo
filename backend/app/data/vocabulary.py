@@ -17,6 +17,7 @@ _LANG_MODULES: dict[str, str] = {
     "cs": "app.data.cs.vocabulary",
     "da": "app.data.da.vocabulary",
     "de": "app.data.de.vocabulary",
+    "el": "app.data.el.vocabulary",
     "es": "app.data.es.vocabulary",
     "fi": "app.data.fi.vocabulary",
     "fr": "app.data.fr.vocabulary",

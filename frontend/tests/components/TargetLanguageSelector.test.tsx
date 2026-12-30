@@ -59,7 +59,7 @@ describe('TargetLanguageSelector', () => {
       />
     )
 
-    expect(screen.getAllByRole('radio')).toHaveLength(20)
+    expect(screen.getAllByRole('radio')).toHaveLength(21)
   })
 
   it('renders nothing when availableCodes is empty', () => {
@@ -161,6 +161,7 @@ describe('TargetLanguageSelector', () => {
     ['hr-HR', '/flags/croatia.jpg'],
     ['fi-FI', '/flags/finland.jpg'],
     ['ro-RO', '/flags/romania.jpg'],
+    ['el-GR', '/flags/greece.jpg'],
   ])('selects %s with its flag only while enabled by the backend', (code, flag) => {
     const onChange = vi.fn()
     const { rerender } = render(

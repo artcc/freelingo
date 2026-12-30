@@ -64,6 +64,12 @@ _TOPICS_BY_LEVEL: dict[str, list[str]] = {
 }
 
 _CULTURAL_TOPICS: dict[str, list[str]] = {
+    "el": [
+        "neighbourhood markets, public transport and community life in Athens and Thessaloniki",
+        "contemporary Greek literature, cinema, theatre, rebetiko and local music festivals",
+        "ferry links, school life and year-round work on the Aegean and Ionian islands",
+        "water management, mountain villages in Epirus and sustainable tourism in Greece",
+    ],
     "ro": [
         "daily life, public transport, libraries and local services in Romania",
         "Romanian literature, cinema, theatre, music and contemporary regional cultural life",

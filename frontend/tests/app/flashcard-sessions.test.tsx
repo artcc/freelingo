@@ -13,7 +13,10 @@ import FlashcardsPage from '@/app/(app)/flashcards/page'
 import { useLanguageStore } from '@/store/language'
 import { useAuthStore } from '@/store/auth'
 import { getLanguageByCode } from '@/lib/target-languages'
-import { maskFlashcardExample } from '@/lib/flashcard-review'
+import {
+  maskFlashcardExample,
+  normalizeFlashcardSpeech,
+} from '@/lib/flashcard-review'
 import type { Flashcard } from '@/components/flashcards/types'
 
 const { api, speechCallbacks } = vi.hoisted(() => ({
@@ -402,5 +405,12 @@ describe('speaking example masking', () => {
     ['The weather.', 'he', null],
   ])('masks safely in %s', (example, word, expected) => {
     expect(maskFlashcardExample(example, word)).toBe(expected)
+  })
+
+  it('accepts equivalent Greek stress encodings but keeps distinct stress positions', () => {
+    expect(normalizeFlashcardSpeech('Πο\u0301τε;')).toBe('πότε')
+    expect(normalizeFlashcardSpeech('ποτέ')).not.toBe(
+      normalizeFlashcardSpeech('πότε')
+    )
   })
 })

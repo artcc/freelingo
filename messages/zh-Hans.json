@@ -399,6 +399,7 @@
       "hr-HR": "Bok!",
       "fi-FI": "Hei!",
       "ro-RO": "Bună!",
+      "el-GR": "Γεια σου!",
       "en-US": "Hello!",
       "en-GB": "Hello!",
       "de-DE": "Hallo!",
@@ -1974,6 +1975,9 @@
     "supportedLanguages": "可选语言"
   },
   "targetLanguages": {
+    "el-GR": "现代希腊语（希腊）",
+    "el": "希腊语",
+    "el-GR-description": "希腊当地使用的现代希腊语。",
     "ro-RO": "罗马尼亚语（罗马尼亚）",
     "ro": "罗马尼亚语",
     "ro-RO-description": "罗马尼亚当地使用的罗马尼亚语。",

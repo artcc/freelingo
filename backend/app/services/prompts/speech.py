@@ -9,6 +9,7 @@ _SPEECH_LANGUAGES = {
     "pt": "European Portuguese from Portugal",
     "pt-BR": "Brazilian Portuguese from Brazil",
     "de": "Standard German from Germany",
+    "el": "Standard Modern Greek from Greece",
     "it": "Standard Italian from Italy",
     "ja": "Standard Japanese from Japan",
     "ko": "Standard Korean from South Korea",
@@ -56,6 +57,11 @@ _PRONUNCIATION_GUIDANCE = {
     "de": (
         "Preserve German vowel length, umlauts, ich and ach sounds, and final devoicing. "
         "Use native German word stress and consonants rather than English approximations."
+    ),
+    "el": (
+        "Follow the written tonos for lexical stress and respect vowel separation marked by "
+        "diaeresis. Use modern Greek vowels, fricatives β, γ, δ, θ and χ, and the contextual "
+        "voicing of αυ and ευ. Read the Greek question mark (;) with natural question intonation."
     ),
     "it": (
         "Use pure Italian vowels, meaningful double-consonant length, native r, and correct word stress. "

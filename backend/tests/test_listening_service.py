@@ -290,16 +290,33 @@ class TestGenerateAndSaveExercise:
         assert mock_structured.await_args.args[1] is ListeningGenerationResponse
 
     @pytest.mark.asyncio
-    async def test_romanian_generation_keeps_overlay_word_lengths_and_tts_locale(
-        self, db_session, tmp_path
+    @pytest.mark.parametrize(
+        ("code", "topic", "text", "markers"),
+        [
+            (
+                "ro-RO",
+                "Viața de zi cu zi",
+                "Astăzi merg la școală.",
+                ("standard Romanian from Romania", "ă, â, î, ș and ț", "clitic"),
+            ),
+            (
+                "el-GR",
+                "Στο λιμάνι",
+                "Πού είναι το καΐκι;",
+                ("standard Modern Greek from Greece", "τόνος", "διαλυτικά"),
+            ),
+        ],
+    )
+    async def test_generation_keeps_overlay_word_lengths_and_tts_locale(
+        self, db_session, tmp_path, code, topic, text, markers
     ):
         from app.schemas.listening import ListeningGenerationResponse
         from app.services.listening_service import generate_and_save_exercise
         from app.services.prompts.common import get_language_prompt_overlay
 
         response = ListeningGenerationResponse(
-            topic="Viața de zi cu zi",
-            text="Astăzi merg la școală.",
+            topic=topic,
+            text=text,
             questions=_QUESTIONS,
         )
         tts = _FakeTTS()
@@ -309,21 +326,21 @@ class TestGenerateAndSaveExercise:
         ) as mock_structured:
             exercise = await generate_and_save_exercise(
                 level="A1",
-                target_language="ro-RO",
+                target_language=code,
                 db=db_session,
                 tts_service=tts,
                 storage_path=str(tmp_path),
             )
 
         prompt = mock_structured.await_args.args[0][0]["content"]
-        overlay = get_language_prompt_overlay("ro-RO")
+        overlay = get_language_prompt_overlay(code)
         assert overlay and overlay in prompt
-        for marker in ("standard Romanian from Romania", "ă, â, î, ș and ț", "clitic"):
+        for marker in markers:
             assert marker in prompt
         assert "Length: approximately 80 words" in prompt
-        assert exercise.target_language == "ro-RO"
+        assert exercise.target_language == code
         assert exercise.text == response.text
-        tts.synthesize.assert_awaited_once_with(response.text, None, language="ro-RO")
+        tts.synthesize.assert_awaited_once_with(response.text, None, language=code)
         assert mock_structured.await_args.args[1] is ListeningGenerationResponse
 
     @pytest.mark.asyncio

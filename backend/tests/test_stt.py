@@ -12,6 +12,7 @@ LANGUAGE_CASES = [
     ("en-US", "en"),
     ("en-GB", "en"),
     ("de-DE", "de"),
+    ("el-GR", "el"),
     ("es-ES", "es"),
     ("fr-FR", "fr"),
     ("it-IT", "it"),
@@ -137,7 +138,7 @@ async def test_stt_rejects_invalid_study_plan_id(
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("target_language", ["it-IT", "ro-RO"])
+@pytest.mark.parametrize("target_language", ["it-IT", "ro-RO", "el-GR"])
 async def test_stt_rejects_study_plan_owned_by_another_user(
     client,
     test_user,

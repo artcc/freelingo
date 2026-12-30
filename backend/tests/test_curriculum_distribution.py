@@ -33,6 +33,7 @@ LANGUAGES = (
     "en-GB",
     "en-US",
     "de-DE",
+    "el-GR",
     "es-ES",
     "fr-FR",
     "it-IT",

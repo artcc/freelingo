@@ -72,6 +72,8 @@ async def test_realtime_skips_blank_text(service, realtime):
         ("nl-NL", "Dutch from the Netherlands"),
         ("ro", "Romanian from Romania"),
         ("ro-RO", "Romanian from Romania"),
+        ("el", "Standard Modern Greek from Greece"),
+        ("el-GR", "Standard Modern Greek from Greece"),
         ("ru", "Russian from Russia"),
         ("ru-RU", "Russian from Russia"),
         ("tr", "Turkish from Turkey"),

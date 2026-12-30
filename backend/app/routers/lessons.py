@@ -2,6 +2,7 @@ import asyncio
 import copy
 import json
 import re
+import unicodedata
 from datetime import UTC, datetime
 from typing import Annotated, Literal
 
@@ -690,9 +691,16 @@ async def answer_exercise(
             exercise.feedback = eval_result.feedback
         except LLMTimeoutError, LLMUnavailableError, LLMError:
             # Fallback: normalised string comparison
-            ua = data.answer.strip().lower().rstrip(".,!?")
-            ca = exercise.correct_answer.strip().lower().rstrip(".,!?")
-            alternatives = [a.strip().lower() for a in ca.split("/")]
+            # NFC also maps the Greek question mark (U+037E) to a semicolon.
+            endings = ".,!?;" if target_language == "el-GR" else ".,!?"
+            ua = unicodedata.normalize("NFC", data.answer).strip().lower().rstrip(endings)
+            ca = (
+                unicodedata.normalize("NFC", exercise.correct_answer)
+                .strip()
+                .lower()
+                .rstrip(endings)
+            )
+            alternatives = [a.strip() for a in ca.split("/")]
             is_correct = ua == ca or ua in alternatives
             exercise.score = 1.0 if is_correct else 0.0
             exercise.feedback = (
@@ -718,8 +726,10 @@ async def answer_exercise(
             exercise.feedback = eval_result.feedback
         except LLMTimeoutError, LLMUnavailableError, LLMError:
             # Fallback: normalised comparison stripping punctuation
-            norm_target = re.sub(r"[^\w\s]", "", exercise.correct_answer).strip().lower()
-            norm_answer = re.sub(r"[^\w\s]", "", transcription).strip().lower()
+            target = unicodedata.normalize("NFC", exercise.correct_answer)
+            answer = unicodedata.normalize("NFC", transcription)
+            norm_target = re.sub(r"[^\w\s]", "", target).strip().lower()
+            norm_answer = re.sub(r"[^\w\s]", "", answer).strip().lower()
             is_close = (
                 norm_target == norm_answer
                 or norm_target in norm_answer

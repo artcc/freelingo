@@ -127,6 +127,8 @@ async def test_request_contract_returns_original_wav(service, mock_http, voice, 
         ("nl", "nl-NL"),
         ("ro", "ro-RO"),
         ("ro-RO", "ro-RO"),
+        ("el", "el-GR"),
+        ("el-GR", "el-GR"),
         ("ru", "ru-RU"),
         ("tr", "tr-TR"),
         ("sv", "sv-SE"),
@@ -171,6 +173,7 @@ async def test_language_context_preserves_regions(service, mock_http, language, 
         ("pl-PL", "Polish from Poland", "sibilant distinctions"),
         ("nl-NL", "Dutch from the Netherlands", "including ui and eu"),
         ("ro-RO", "Romanian from Romania", "ă, and â/î"),
+        ("el-GR", "Standard Modern Greek from Greece", "tonos for lexical stress"),
         ("ru-RU", "Russian from Russia", "hard-soft consonant contrasts"),
         ("tr-TR", "Turkish from Turkey", "Turkish i and ı"),
         ("sv-SE", "Swedish from Sweden", "natural pitch accents"),
@@ -183,7 +186,7 @@ async def test_language_context_preserves_regions(service, mock_http, language, 
 async def test_regional_pronunciation_is_style_not_spoken_text(
     service, mock_http, locale, spoken_language, articulation, voice
 ):
-    text = "Hola. Hello. Bonjour."
+    text = "Hola. Hello. Bonjour. Πού είναι το καΐκι;"
 
     def handler(request):
         payload = json.loads(request.content)

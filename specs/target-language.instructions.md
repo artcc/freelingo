@@ -17,8 +17,8 @@ Active-language lifecycle, plan isolation, and language deletion belong to
 
 ## Supported codes
 
-The application recognizes 20 study languages, counting each regional variant separately:
-`en-GB`, `en-US`, `cs-CZ`, `da-DK`, `de-DE`, `es-ES`, `fi-FI`, `fr-FR`, `hr-HR`, `it-IT`, `nl-NL`,
+The application recognizes 21 study languages, counting each regional variant separately:
+`en-GB`, `en-US`, `cs-CZ`, `da-DK`, `de-DE`, `el-GR`, `es-ES`, `fi-FI`, `fr-FR`, `hr-HR`, `it-IT`, `nl-NL`,
 `pl-PL`, `pt-BR`, `pt-PT`, `ja-JP`, `ko-KR`, `ro-RO`, `ru-RU`, `sv-SE`, and `zh-CN`.
 
 Backend `SUPPORTED_TARGET_LANGUAGES` and the frontend catalog must represent the same canonical set.
@@ -104,8 +104,8 @@ Prompt builders receive an explicit target-language name and shared overlay. Cur
 British/American English, Spanish from Spain, Brazilian and European Portuguese, French from France, German from
 Germany, standard Italian, standard Dutch from the Netherlands, standard Polish, contemporary Russian in Cyrillic, Japanese kanji/kana, South Korean Hangul, and Mainland
 Mandarin with simplified characters, standard Swedish from Sweden, standard Danish from Denmark,
-standard Czech from Czechia, standard Croatian from Croatia, standard Finnish from Finland, and
-standard Romanian from Romania.
+standard Czech from Czechia, standard Croatian from Croatia, standard Finnish from Finland,
+standard Romanian from Romania and standard Modern Greek from Greece.
 
 Chat, voice, assessment, lessons, flashcards, Listening, and Reading consume these instructions where
 their prompt builders require them. There is no legacy `american`/`british` conversion contract.
@@ -193,8 +193,18 @@ scope and certainty in reformulations. Shared speech guidance requests Romanian 
 native r and lexical stress. OpenAI TTS, Gemini `gemini-3.8-flash-tts` and
 `gemini-3.8-flash-lite-tts`, and Whisper list Romanian support.
 
-Comprehension length guidance uses characters for Japanese and Mainland Chinese and words for the
-other current languages, including Croatian, Czech, Danish, Finnish, Polish, Romanian, Russian and Swedish.
+`el-GR` resolves to `backend/app/data/el/`. Accounts and plans use the full code. The short `el`
+identifies the package, capabilities, prompt overlay and recognition language. The catalog displays
+Ελληνικά with the Greek flag. Modern Greek uses the Greek alphabet, monotonic spelling, visible word
+spacing and no required romanization. The curriculum starts with letters, sounds, stress and final
+sigma before introducing agreement, cases, aspect, voice, clitics and advanced interaction.
+Prompts request tonos, diaeresis and the Greek question mark (`;`). Lesson fallback grading and
+spoken flashcard comparisons normalize canonically equivalent spellings to NFC while preserving
+stress contrasts. Speech guidance covers lexical stress, vowel separation, fricatives and the
+pronunciation of αυ and ευ. OpenAI TTS, Gemini `gemini-3.8-flash-tts` and Whisper list Greek support.
+
+Comprehension length guidance uses characters for Japanese and Mainland Chinese and words for all
+other current languages.
 
 ## Speech recognition
 

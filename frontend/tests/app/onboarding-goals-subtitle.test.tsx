@@ -168,6 +168,7 @@ describe('onboarding goals subtitle', () => {
     ['hr-HR', 'Croatian'],
     ['fi-FI', 'Finnish'],
     ['ro-RO', 'Romanian'],
+    ['el-GR', 'Greek'],
     ['pt-BR', 'Portuguese'],
     ['pt-PT', 'Portuguese'],
     ['ja-JP', 'Japanese'],

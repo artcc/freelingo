@@ -10,8 +10,8 @@ import {
 } from '@/lib/target-languages'
 
 describe('SUPPORTED_TARGET_LANGUAGES', () => {
-  it('contains exactly 20 languages', () => {
-    expect(SUPPORTED_TARGET_LANGUAGES).toHaveLength(20)
+  it('contains exactly 21 languages', () => {
+    expect(SUPPORTED_TARGET_LANGUAGES).toHaveLength(21)
   })
 
   const expectedCodes = [
@@ -28,6 +28,7 @@ describe('SUPPORTED_TARGET_LANGUAGES', () => {
     'hr-HR',
     'fi-FI',
     'ro-RO',
+    'el-GR',
     'pt-BR',
     'pt-PT',
     'fr-FR',
@@ -72,6 +73,7 @@ describe('SUPPORTED_TARGET_LANGUAGES', () => {
     expect(paths).toContain('/flags/croatia.jpg')
     expect(paths).toContain('/flags/finland.jpg')
     expect(paths).toContain('/flags/romania.jpg')
+    expect(paths).toContain('/flags/greece.jpg')
     expect(paths).toContain('/flags/brazil.jpg')
     expect(paths).toContain('/flags/portugal.jpg')
     expect(paths).toContain('/flags/france.jpg')
@@ -111,7 +113,9 @@ describe('SUPPORTED_TARGET_LANGUAGES', () => {
     expect(
       SUPPORTED_TARGET_LANGUAGES.filter((l) => l.iso639 === 'ro')
     ).toHaveLength(1)
-    expect(SUPPORTED_TARGET_LANGUAGES.filter((l) => l.iso639 === 'nl')).toHaveLength(1)
+    expect(
+      SUPPORTED_TARGET_LANGUAGES.filter((l) => l.iso639 === 'nl')
+    ).toHaveLength(1)
     expect(
       SUPPORTED_TARGET_LANGUAGES.filter((l) => l.iso639 === 'ru')
     ).toHaveLength(1)
@@ -126,7 +130,7 @@ describe('SUPPORTED_TARGET_LANGUAGES', () => {
 
 describe('TARGET_LANGUAGE_CATALOG', () => {
   it('contains the current supported languages plus CJK catalog entries', () => {
-    expect(TARGET_LANGUAGE_CATALOG).toHaveLength(20)
+    expect(TARGET_LANGUAGE_CATALOG).toHaveLength(21)
     expect(TARGET_LANGUAGE_CATALOG.map((l) => l.code)).toEqual([
       'en-US',
       'en-GB',
@@ -145,11 +149,30 @@ describe('TARGET_LANGUAGE_CATALOG', () => {
       'hr-HR',
       'fi-FI',
       'ro-RO',
+      'el-GR',
       'ja-JP',
       'ko-KR',
       'zh-CN',
     ])
   })
+
+  it.each(['el-GR', 'EL-gr', 'el-gr'])(
+    'resolves Modern Greek for %s',
+    (code) => {
+      expect(getLanguageByCode(code)).toMatchObject({
+        code: 'el-GR',
+        name: 'Ελληνικά',
+        nameEn: 'Modern Greek (Greece)',
+        flagPath: '/flags/greece.jpg',
+        iso639: 'el',
+        script: 'greek',
+        fontClass: 'font-target-greek',
+        usesWordSpacing: true,
+      })
+      expect(getTargetLanguageCapability(code).romanization).toBeUndefined()
+      expect(getTargetLanguageTextClass(code)).toContain('leading-relaxed')
+    }
+  )
 
   it('keeps canonical Brazilian metadata distinct from Portugal', () => {
     expect(getLanguageByCode('PT-br')).toMatchObject({
@@ -196,21 +219,24 @@ describe('TARGET_LANGUAGE_CATALOG', () => {
     expect(getLanguageByCode('ru-RU')?.romanization).toBeUndefined()
   })
 
-  it.each(['sv-SE', 'SV-se', 'sv-se'])('resolves Swedish metadata for %s', (code) => {
-    expect(getLanguageByCode(code)).toEqual({
-      code: 'sv-SE',
-      name: 'Svenska',
-      nameEn: 'Swedish',
-      flagPath: '/flags/sweden.jpg',
-      iso639: 'sv',
-      script: 'latin',
-      fontClass: 'font-target-latin',
-      usesWordSpacing: true,
-    })
-    expect(getTargetLanguageTextClass(code)).toContain('font-target-latin')
-    expect(getTargetLanguageTextClass(code)).toContain('leading-relaxed')
-    expect(getLanguageByCode('sv')).toBeUndefined()
-  })
+  it.each(['sv-SE', 'SV-se', 'sv-se'])(
+    'resolves Swedish metadata for %s',
+    (code) => {
+      expect(getLanguageByCode(code)).toEqual({
+        code: 'sv-SE',
+        name: 'Svenska',
+        nameEn: 'Swedish',
+        flagPath: '/flags/sweden.jpg',
+        iso639: 'sv',
+        script: 'latin',
+        fontClass: 'font-target-latin',
+        usesWordSpacing: true,
+      })
+      expect(getTargetLanguageTextClass(code)).toContain('font-target-latin')
+      expect(getTargetLanguageTextClass(code)).toContain('leading-relaxed')
+      expect(getLanguageByCode('sv')).toBeUndefined()
+    }
+  )
 
   it.each(['da-DK', 'DA-dk', 'da-dk'])(
     'resolves Danish metadata and Latin typography for %s',

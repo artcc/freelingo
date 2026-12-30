@@ -90,7 +90,7 @@ async def test_assessment_voice_rechecks_the_expected_plan_before_admission(
         assert (await db_session.scalars(select(Conversation))).all() == []
 
 
-@pytest.mark.parametrize("active_language", ["ru-RU", None])
+@pytest.mark.parametrize("active_language", ["ru-RU", "el-GR", None])
 @pytest.mark.parametrize("language_payload", [{}, {"target_language": None}])
 async def test_voice_without_requested_language_or_plan_uses_active_or_default_language(
     db_session, voice_runtime, active_language, language_payload
@@ -115,7 +115,9 @@ async def test_voice_without_requested_language_or_plan_uses_active_or_default_l
     assert context["study_plan_id"] is None
 
 
-@pytest.mark.parametrize("target_language", ["ru", "ru-ru", "xx-XX", "", 42, True, [], {}])
+@pytest.mark.parametrize(
+    "target_language", ["ru", "ru-ru", "el", "el-gr", "xx-XX", "", 42, True, [], {}]
+)
 async def test_voice_rejects_invalid_explicit_language_before_quotas_and_persistence(
     db_session, voice_runtime, target_language
 ):

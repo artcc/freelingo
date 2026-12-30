@@ -17,6 +17,7 @@ _LANG_MODULES: dict[str, str] = {
     "cs": "app.data.cs.grammar",
     "da": "app.data.da.grammar",
     "de": "app.data.de.grammar",
+    "el": "app.data.el.grammar",
     "es": "app.data.es.grammar",
     "fi": "app.data.fi.grammar",
     "fr": "app.data.fr.grammar",

@@ -399,6 +399,7 @@
       "hr-HR": "Bok!",
       "fi-FI": "Hei!",
       "ro-RO": "Bună!",
+      "el-GR": "Γεια σου!",
       "en-US": "Hello!",
       "en-GB": "Hello!",
       "de-DE": "Hallo!",
@@ -1974,6 +1975,9 @@
     "supportedLanguages": "Dostupni jezici"
   },
   "targetLanguages": {
+    "el-GR": "Novogrčki (Grčka)",
+    "el": "Grčki",
+    "el-GR-description": "Suvremeni grčki jezik kojim se govori u Grčkoj.",
     "ro-RO": "Rumunjski (Rumunjska)",
     "ro": "Rumunjski",
     "ro-RO-description": "Rumunjski kakav se govori u Rumunjskoj.",

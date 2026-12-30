@@ -399,6 +399,7 @@
       "hr-HR": "Bok!",
       "fi-FI": "Hei!",
       "ro-RO": "Bună!",
+      "el-GR": "Γεια σου!",
       "en-US": "Hello!",
       "en-GB": "Hello!",
       "de-DE": "Hallo!",
@@ -1974,6 +1975,9 @@
     "supportedLanguages": "Kullanılabilir diller"
   },
   "targetLanguages": {
+    "el-GR": "Modern Yunanca (Yunanistan)",
+    "el": "Yunanca",
+    "el-GR-description": "Yunanistan'da konuşulan modern Yunanca.",
     "ro-RO": "Rumence (Romanya)",
     "ro": "Rumence",
     "ro-RO-description": "Romanya'da konuşulan Rumence.",

@@ -405,6 +405,7 @@ class TestLanguageAPI:
         assert "hr-HR" in data["all_supported_languages"]
         assert "fi-FI" in data["all_supported_languages"]
         assert "ro-RO" in data["all_supported_languages"]
+        assert "el-GR" in data["all_supported_languages"]
         assert "zh-CN" in data["all_supported_languages"]
 
     @pytest.mark.asyncio
@@ -500,40 +501,43 @@ class TestLanguageAPI:
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("enabled", [False, True])
-    async def test_romanian_availability_follows_operator_configuration(
-        self, client, db_session, monkeypatch, enabled
+    @pytest.mark.parametrize("code", ["ro-RO", "el-GR"])
+    async def test_availability_follows_operator_configuration(
+        self, client, db_session, monkeypatch, enabled, code
     ):
         from app.core.config import settings
 
         _user, headers = await _make_user(db_session, language="en-GB")
-        available = ["en-GB", "ro-RO"] if enabled else ["en-GB"]
-        monkeypatch.setattr(settings, "AVAILABLE_TARGET_LANGUAGES", available + ["ro", "ro-ro"])
+        available = ["en-GB", code] if enabled else ["en-GB"]
+        monkeypatch.setattr(
+            settings, "AVAILABLE_TARGET_LANGUAGES", available + [code[:2], code.lower()]
+        )
 
         response = await client.get("/api/languages", headers=headers)
 
         assert response.status_code == 200
         assert response.json()["all_supported_languages"] == available
-        added = await client.post(
-            "/api/languages", headers=headers, json={"target_language": "ro-RO"}
-        )
+        added = await client.post("/api/languages", headers=headers, json={"target_language": code})
         assert added.status_code == (201 if enabled else 422)
         active = await client.get("/api/languages/active", headers=headers)
         assert active.status_code == 200
-        assert active.json()["target_language"] == ("ro-RO" if enabled else "en-GB")
+        assert active.json()["target_language"] == (code if enabled else "en-GB")
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("enabled", [False, True])
-    @pytest.mark.parametrize("language", ["ro", "ro-ro", "ro-RO"])
-    async def test_romanian_switch_requires_canonical_enabled_code(
-        self, client, db_session, monkeypatch, enabled, language
+    @pytest.mark.parametrize("code", ["ro-RO", "el-GR"])
+    @pytest.mark.parametrize("form", ["iso", "lowercase", "canonical"])
+    async def test_switch_requires_canonical_enabled_code(
+        self, client, db_session, monkeypatch, enabled, code, form
     ):
         from app.core.config import settings
 
         user, headers = await _make_user(db_session, language="en-GB")
-        await _add_language(db_session, user.id, "ro-RO")
-        available = ["en-GB", "ro-RO"] if enabled else ["en-GB"]
+        await _add_language(db_session, user.id, code)
+        available = ["en-GB", code] if enabled else ["en-GB"]
         monkeypatch.setattr(settings, "AVAILABLE_TARGET_LANGUAGES", available)
-        accepted = enabled and language == "ro-RO"
+        language = {"iso": code[:2], "lowercase": code.lower(), "canonical": code}[form]
+        accepted = enabled and form == "canonical"
 
         response = await client.put(
             "/api/languages/active", headers=headers, json={"target_language": language}
@@ -542,9 +546,9 @@ class TestLanguageAPI:
         assert response.status_code == (200 if accepted else 422)
         active = await client.get("/api/languages/active", headers=headers)
         assert active.status_code == 200
-        assert active.json()["target_language"] == ("ro-RO" if accepted else "en-GB")
+        assert active.json()["target_language"] == (code if accepted else "en-GB")
         await db_session.refresh(user)
-        assert user.target_language == ("ro-RO" if accepted else "en-GB")
+        assert user.target_language == (code if accepted else "en-GB")
 
     @pytest.mark.asyncio
     async def test_remove_language_cascades(self, client, db_session):
@@ -621,6 +625,8 @@ class TestLanguageAPI:
             "fi-fi",
             "ro",
             "ro-ro",
+            "el",
+            "el-gr",
         ],
     )
     async def test_supported_languages_validation(self, client, db_session, language):
@@ -660,7 +666,8 @@ class TestLanguageAPI:
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize(
-        "language", ["nl-NL", "ru-RU", "sv-SE", "da-DK", "cs-CZ", "hr-HR", "fi-FI", "ro-RO"]
+        "language",
+        ["nl-NL", "ru-RU", "sv-SE", "da-DK", "cs-CZ", "hr-HR", "fi-FI", "ro-RO", "el-GR"],
     )
     async def test_add_plan_switch_and_remove_preserve_other_language(
         self, client, db_session, language

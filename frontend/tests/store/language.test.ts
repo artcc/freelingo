@@ -44,7 +44,7 @@ describe('useLanguageStore — initial state', () => {
     expect(useLanguageStore.getState().supportedLanguages).toEqual(
       SUPPORTED_TARGET_LANGUAGES
     )
-    expect(useLanguageStore.getState().supportedLanguages.length).toBe(20)
+    expect(useLanguageStore.getState().supportedLanguages.length).toBe(21)
   })
 
   it('starts with empty availableLanguageCodes', () => {
@@ -733,6 +733,7 @@ describe('useLanguageStore — addLanguage', () => {
     ['hr-HR', '/flags/croatia.jpg'],
     ['fi-FI', '/flags/finland.jpg'],
     ['ro-RO', '/flags/romania.jpg'],
+    ['el-GR', '/flags/greece.jpg'],
   ])(
     'adds, switches, and removes %s while retaining English',
     async (code, flagPath) => {

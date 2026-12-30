@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 ### Added
 
 - Download your account data and learning history across all languages as a ZIP from Settings → Account and privacy after confirming your password.
+- Learn Modern Greek (`el-GR`) with an A1–C2 study plan, placement test, grammar reference, vocabulary, phrasebook, flashcards and voice practice with Lingu.
 
 ## [1.16.0] - 2026-12-28
 
