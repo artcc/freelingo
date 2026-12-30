@@ -501,6 +501,7 @@ async def chat(
                             LLMUsage(
                                 user_id=current_user.id,
                                 source="chat",
+                                model=llm_adapter.model,
                                 prompt_tokens=stream.prompt_tokens,
                                 completion_tokens=stream.completion_tokens,
                                 total_tokens=stream.total_tokens,

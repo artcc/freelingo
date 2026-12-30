@@ -1494,6 +1494,7 @@
     "feedback": "Feedback",
     "reviews": "Reviews",
     "system": "System",
+    "llm": "LLM Settings",
     "invites": "Invite Links",
     "createUser": "Create User",
     "createInvite": "Generate Invite",

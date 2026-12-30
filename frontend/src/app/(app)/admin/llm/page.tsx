@@ -19,7 +19,7 @@ interface LLMSettings {
   api_key_last4: string
   source: string
   updated_at?: string | null
-  usage_7d?: { source: string; calls: number; tokens: number }[]
+  usage_7d?: { source: string; model?: string | null; calls: number; tokens: number }[]
 }
 
 const PROVIDERS = ['ollama', 'openai', 'anthropic', 'deepseek'] as const
@@ -61,11 +61,14 @@ export default function AdminLLMPage() {
       .catch((e) => setError(e instanceof Error ? e.message : 'Failed to load'))
   }, [])
 
-  async function loadModels() {
+  async function loadModels(overrides?: { provider?: string; baseUrl?: string }) {
     setLoadingModels(true)
     setError(null)
     try {
-      const qs = new URLSearchParams({ provider, base_url: baseUrl })
+      const qs = new URLSearchParams({
+        provider: overrides?.provider ?? provider,
+        base_url: overrides?.baseUrl ?? baseUrl,
+      })
       const res = await apiFetch(`/api/admin/llm-settings/models?${qs}`)
       if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`)
       const data = await res.json()
@@ -143,7 +146,14 @@ export default function AdminLLMPage() {
           </label>
           <label className="text-sm">
             Provider
-            <select className={inputCls} value={provider} onChange={(e) => setProvider(e.target.value)}>
+            <select
+              className={inputCls}
+              value={provider}
+              onChange={(e) => {
+                setProvider(e.target.value)
+                void loadModels({ provider: e.target.value })
+              }}
+            >
               {PROVIDERS.map((p) => (
                 <option key={p} value={p}>
                   {p}
@@ -157,7 +167,7 @@ export default function AdminLLMPage() {
           </label>
           <label className="text-sm">
             Model{' '}
-            <button type="button" onClick={loadModels} disabled={loadingModels} className="text-fl-accent underline disabled:opacity-50">
+            <button type="button" onClick={() => loadModels()} disabled={loadingModels} className="text-fl-accent underline disabled:opacity-50">
               {loadingModels ? 'loading…' : 'refresh from provider'}
             </button>
             <select
@@ -190,7 +200,7 @@ export default function AdminLLMPage() {
           </label>
           {settings.usage_7d && settings.usage_7d.length > 0 && (
             <label className="text-sm text-fl-muted">
-              Usage (7d): {settings.usage_7d.map((u) => `${u.source} — ${u.calls} calls, ${u.tokens.toLocaleString()} tokens`).join(' · ')}
+              Usage (7d): {settings.usage_7d.map((u) => `${u.source}/${u.model ?? 'unknown'} — ${u.calls} calls, ${u.tokens.toLocaleString()} tokens`).join(' · ')}
             </label>
           )}
           <label className="text-sm">

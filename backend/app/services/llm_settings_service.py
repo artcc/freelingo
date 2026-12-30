@@ -131,12 +131,19 @@ async def usage_summary(db: AsyncSession, days: int = 7) -> list[dict]:
     # llm_usage.created_at is TIMESTAMP WITHOUT TIME ZONE: use naive UTC
     since = datetime.now(UTC).replace(tzinfo=None) - timedelta(days=days)
     stmt = (
-        select(LLMUsage.source, func.count(LLMUsage.id), func.coalesce(func.sum(LLMUsage.total_tokens), 0))
+        select(
+            LLMUsage.source,
+            LLMUsage.model,
+            func.count(LLMUsage.id),
+            func.coalesce(func.sum(LLMUsage.total_tokens), 0),
+        )
         .where(LLMUsage.created_at >= since)
-        .group_by(LLMUsage.source)
+        .group_by(LLMUsage.source, LLMUsage.model)
     )
     rows = (await db.execute(stmt)).all()
-    return [{"source": s, "calls": int(c), "tokens": int(t)} for s, c, t in rows]
+    return [
+        {"source": s, "model": m or "unknown", "calls": int(c), "tokens": int(t)} for s, m, c, t in rows
+    ]
 
 
 def masked(row: LLMSetting | None) -> dict:

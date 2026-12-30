@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useLocale, useTranslations } from 'next-intl'
 import {
+  Bot,
   ChartNoAxesColumn,
   Mail,
   MessageSquareText,
@@ -19,6 +20,7 @@ const sections = [
   { href: '/admin/reviews', key: 'reviews', icon: Star },
   { href: '/admin/marketing', key: 'marketing', icon: Mail },
   { href: '/admin/system', key: 'system', icon: Settings },
+  { href: '/admin/llm', key: 'llm', icon: Bot },
 ] as const
 
 export function AdminNav() {

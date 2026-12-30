@@ -24,6 +24,8 @@ class LLMUsage(Base):
     )
     # "chat" (tutor chat) or "conversation" (real-time voice pipeline)
     source: Mapped[str] = mapped_column(String(20), nullable=False, index=True)
+    # Model that served the call (fork addition; null for pre-existing rows)
+    model: Mapped[str | None] = mapped_column(String(200), nullable=True, index=True)
     prompt_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
     completion_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
     total_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)

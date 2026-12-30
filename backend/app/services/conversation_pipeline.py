@@ -18,6 +18,7 @@ from app.services.language_helpers import (
 from app.services.learning_analytics import record_lingu_practice
 from app.services.llm_adapter import (
     LLMError,
+    llm_adapter,
     LLMStream,
     LLMStreamReset,
     LLMTimeoutError,
@@ -871,6 +872,7 @@ class ConversationPipeline:
                     LLMUsage(
                         user_id=self._user_id,
                         source="conversation",
+                        model=llm_adapter.model,
                         prompt_tokens=stream.prompt_tokens,
                         completion_tokens=stream.completion_tokens,
                         total_tokens=stream.total_tokens,
