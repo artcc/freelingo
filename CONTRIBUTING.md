@@ -1,6 +1,9 @@
 # Contributing to FreeLingo
 
-Thank you for your interest in contributing. Bug reports, feature suggestions, documentation improvements, and pull requests are welcome. Please read these guidelines before contributing.
+Thank you for your interest in contributing. **The preferred way to contribute to FreeLingo is
+by reporting bugs and suggesting improvements through issues.** The repository owner generally
+handles implementation. External pull requests are only welcome for issues the repository owner
+has explicitly marked as `accepted`.
 
 ## Code of Conduct
 
