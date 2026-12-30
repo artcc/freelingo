@@ -740,6 +740,18 @@
     "termsOfService": "Termeni și condiții",
     "privacyPolicy": "Politică de confidențialitate",
     "contactLink": "Contact",
+    "dataExport": {
+      "title": "Exportă datele mele",
+      "description": "Arhiva ZIP conține fișiere JSON cu profilul tău, datele de învățare pentru toate limbile pe care le studiezi, conversațiile tale private și amintirile lui Lingu. Include și fotografia ta de profil, dacă este disponibilă.",
+      "warning": "Arhiva ZIP nu este criptată. Păstreaz-o într-un loc sigur, la care ai acces doar tu.",
+      "password": "Parola actuală",
+      "download": "Descarcă arhiva ZIP",
+      "preparing": "Se pregătește arhiva ZIP…",
+      "invalidPassword": "Parola actuală este incorectă. Încearcă din nou.",
+      "inProgress": "Se pregătește deja un alt export. Încearcă din nou mai târziu.",
+      "rateLimited": "Prea multe încercări. Încearcă din nou mai târziu.",
+      "failed": "Nu s-a putut pregăti sau descărca arhiva ZIP. Încearcă din nou."
+    },
     "deleteAccount": "Șterge contul",
     "deleteAccountTitle": "Șterge contul",
     "deleteAccountMessage": "Acest lucru va șterge permanent contul tău și toate datele asociate. Această acțiune nu poate fi anulată.",
@@ -816,7 +828,7 @@
     "terms": {
       "pageTitle": "Termeni și condiții",
       "seoDescription": "Consultă termenii FreeLingo privind conturile, utilizarea acceptabilă, accesul gratuit și abonamentele la platforma de învățare a limbilor.",
-      "updated": "Ultima actualizare: 9 decembrie 2026",
+      "updated": "Ultima actualizare: 30 decembrie 2026",
       "s1Title": "1. Despre FreeLingo",
       "s1Body": "FreeLingo este o platformă de învățare a limbilor bazată pe AI, disponibilă în două moduri: (1) auto-găzduită, pe care o poți rula pe propria infrastructură fără costuri, și (2) ca serviciu găzduit gestionat de echipa FreeLingo, cu un plan gratuit și abonamente plătite.",
       "s2Title": "2. Utilizare permisă",
@@ -835,7 +847,7 @@
       "s6Title": "6. Abonament și facturare",
       "s6Body": "Planul gratuit oferă acces limitat la funcțiile AI și, atunci când este oferită, o perioadă inițială de probă Premium pentru utilizatorii noi fără metodă de plată, pentru durata indicată în contul tău. Premium elimină cotele planului gratuit; limitele generale ale contului rămân valabile, inclusiv în perioada de probă. Abonamentele plătite sunt lunare sau anuale și se reînnoiesc automat dacă nu sunt anulate în prealabil. Le poți anula din Setări, cu efect la sfârșitul perioadei curente. Operatorul poate anula reînnoirile sau abonamentele dacă serviciul este modificat sau închis. Dacă serviciul se încheie înaintea unei perioade plătite, se aplică rambursarea impusă de legislația consumatorilor.",
       "s7Title": "7. Disponibilitate",
-      "s7Body": "Serviciul găzduit este oferit fără garanții de continuitate sau disponibilitate. Operatorul îl poate modifica, suspenda sau închide oricând din motive tehnice, financiare sau de altă natură. Când este rezonabil posibil, închiderile planificate vor fi anunțate în aplicație sau prin e-mail. După data anunțată, conturile și datele operaționale pot fi șterse fără recuperare. FreeLingo nu oferă servicii de backup sau un instrument automat de export.",
+      "s7Body": "Serviciul găzduit este oferit fără garanții de continuitate sau disponibilitate. Operatorul îl poate modifica, suspenda sau închide oricând din motive tehnice, financiare sau de altă natură. Când este rezonabil posibil, închiderile planificate vor fi anunțate în aplicație sau prin e-mail. După data anunțată, conturile și datele operaționale pot fi șterse fără recuperare. Din secțiunea Setări a versiunii web poți descărca o arhivă ZIP cu datele contului tău și datele de învățare. FreeLingo nu oferă servicii de backup.",
       "s8Title": "8. Limitarea răspunderii",
       "s8Body": "FreeLingo și contribuitorii săi nu sunt răspunzători pentru daune directe, indirecte, incidentale sau consequente rezultate din utilizarea sau incapacitatea de a utiliza acest serviciu. Sunteți de acord să despăgubiți și să exonerați de răspundere FreeLingo și colaboratorii săi față de orice reclamații, daune sau cheltuieli ale terților care decurg din utilizarea de către dvs. a serviciului cu încălcarea acestor termeni.",
       "s9Title": "9. Legea aplicabilă",
@@ -852,7 +864,7 @@
     "privacy": {
       "pageTitle": "Politică de confidențialitate",
       "seoDescription": "Află cum gestionează FreeLingo datele personale, stocarea în browser și statisticile anonime și cum îți poți exercita drepturile de confidențialitate.",
-      "updated": "Ultima actualizare: 20 decembrie 2026",
+      "updated": "Ultima actualizare: 30 decembrie 2026",
       "s1Title": "1. Prezentare generală",
       "s1Body": "FreeLingo este disponibil ca aplicație auto-găzduită și ca serviciu găzduit. Pentru implementările auto-găzduite, toate datele sunt stocate exclusiv pe serverul operatorului.",
       "s2Title": "2. Date pe care le colectăm",
@@ -887,7 +899,7 @@
       "s6Firebase": "Folosim serviciile Firebase de la Google. Firebase Analytics înregistrează evenimente pentru a înțelege cum este folosită aplicația. Crashlytics colectează rapoarte de blocare și date de diagnosticare pentru remedierea erorilor. Remote Config actualizează anunțurile și setările aplicației. Aceste servicii pot prelucra identificatorii de instalare, modelul dispozitivului și versiunile aplicației și ale sistemului de operare.",
       "s6Purchases": "Apple procesează plățile din App Store. RevenueCat prelucrează identificatorul contului tău FreeLingo, datele tranzacțiilor și starea abonamentului pentru a verifica și restabili achizițiile și a menține accesul la Premium. FreeLingo nu primește datele cardului tău.",
       "s7Title": "7. Drepturile tale (GDPR)",
-      "s7Body": "În Spațiul Economic European ai drepturile GDPR de acces, rectificare, ștergere, opoziție și portabilitate. Îți poți șterge contul din Setări. Alte cereri sunt gestionate manual prin contactul din secțiunea 9; FreeLingo nu oferă un instrument automat de export. Datele sunt prelucrate pentru furnizarea serviciului (Art. 6(1)(b) GDPR). Apple, Google, RevenueCat, OpenAI și Stripe pot prelucra date în SUA cu garanțiile aplicabile transferurilor internaționale. Poți depune o plângere la autoritatea de supraveghere competentă.",
+      "s7Body": "În Spațiul Economic European ai drepturile GDPR de acces, rectificare, ștergere, opoziție și portabilitate. Îți poți șterge contul din Setări. Din secțiunea Setări a versiunii web poți descărca și o arhivă ZIP cu datele contului tău și datele de învățare. Alte cereri sunt gestionate manual prin contactul din secțiunea 9. Datele sunt prelucrate pentru furnizarea serviciului (Art. 6(1)(b) GDPR). Apple, Google, RevenueCat, OpenAI și Stripe pot prelucra date în SUA cu garanțiile aplicabile transferurilor internaționale. Poți depune o plângere la autoritatea de supraveghere competentă.",
       "s8Title": "8. Retenția și ștergerea datelor",
       "s8Body": "Datele operaționale sunt păstrate cât timp există contul și serviciul găzduit este activ. Poți șterge amintiri, limbi sau întregul cont din Setări. La închiderea serviciului, operatorul poate șterge toate conturile și datele după notificarea rezonabil posibilă. Ștergerea este ireversibilă. După ștergerea sistemelor și copiilor aflate sub controlul operatorului, FreeLingo nu va păstra date personale. Stripe poate păstra informații despre plăți și tranzacții conform propriei politici și obligațiilor legale.",
       "s9Title": "9. Contact",
@@ -2334,17 +2346,21 @@
   },
   "whatsNew": {
     "title": "Noutăți",
-    "version": "v1.16.0",
+    "version": "v1.17.0",
     "cta": "Am înțeles",
     "entry1": {
       "label": "Lingu a sosit pe iPhone și iPad!",
       "desc": "Acum poți folosi FreeLingo pe iPhone și iPad. Continuă lecțiile, exersează conversații și recapitulează vocabularul oriunde te-ai afla. FreeLingo Cloud îți sincronizează întregul progres. Caută <bold>Lingu by FreeLingo</bold> în App Store sau descarcă aplicația de pe pagina principală a site-ului nostru."
     },
     "entry2": {
+      "label": "Datele tale, mereu cu tine",
+      "desc": "Acum îți poți descărca datele din FreeLingo într-un singur fișier ZIP. Acesta include profilul tău, planurile de studiu, progresul, cardurile flash, conversațiile cu Lingu și multe altele, pentru toate limbile pe care le înveți. Găsești această opțiune în <bold>Setări → Cont și confidențialitate</bold>."
+    },
+    "entry3": {
       "label": "Termeni și confidențialitate",
       "desc": "Am actualizat termenii de utilizare și politica de confidențialitate."
     },
-    "entry3": {
+    "entry4": {
       "label": "O experiență mai fluidă",
       "desc": "Am corectat și mici erori și am finisat câteva detalii, ca învățarea de zi cu zi cu FreeLingo să fie și mai plăcută."
     }

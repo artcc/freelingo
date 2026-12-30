@@ -12,6 +12,7 @@ import { useBillingPortal } from '@/hooks/useBillingPortal'
 import { ProfileSection } from '@/components/settings/ProfileSection'
 import { MemoriesSection } from '@/components/settings/MemoriesSection'
 import { PrivacySection } from '@/components/settings/PrivacySection'
+import { DataExportSection } from '@/components/settings/DataExportSection'
 
 export default function AccountSettingsPage() {
   const t = useTranslations('settings')
@@ -131,6 +132,7 @@ export default function AccountSettingsPage() {
           </button>
         </div>
       </div>
+      {user && <DataExportSection />}
       {user && user.role !== 'admin' && (
         <div className="border-fl-error/40 bg-fl-surface border p-6">
           <button

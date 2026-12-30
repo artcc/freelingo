@@ -4,7 +4,10 @@ labels: [bug]
 body:
   - type: markdown
     attributes:
-      value: Please write the issue title and your answers in English. Keep quoted error messages and logs in their original language.
+      value: |
+        Please write the issue title and your answers in English. Keep quoted error messages and logs in their original language.
+
+        **Want to contribute a fix?** Wait for the repository owner to add the `accepted` label to this issue before opening a pull request. Link this issue in your PR.
   - type: textarea
     id: description
     attributes:

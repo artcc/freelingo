@@ -740,6 +740,18 @@
     "termsOfService": "Podmínky používání",
     "privacyPolicy": "Zásady ochrany osobních údajů",
     "contactLink": "Kontakt",
+    "dataExport": {
+      "title": "Exportovat moje údaje",
+      "description": "Archiv ZIP obsahuje soubory JSON s vaším profilem, údaji o studiu všech vašich jazyků, soukromými konverzacemi a záznamy z paměti tutora Lingu. Pokud je k dispozici vaše profilová fotka, najdete ji v archivu také.",
+      "warning": "Archiv ZIP není šifrovaný. Uložte ho na bezpečné místo, kam máte přístup jen vy.",
+      "password": "Současné heslo",
+      "download": "Stáhnout ZIP",
+      "preparing": "Připravujeme ZIP…",
+      "invalidPassword": "Současné heslo není správné. Zkuste to znovu.",
+      "inProgress": "Už se připravuje jiný export. Zkuste to znovu později.",
+      "rateLimited": "Příliš mnoho pokusů. Zkuste to znovu později.",
+      "failed": "Archiv ZIP se nepodařilo připravit nebo stáhnout. Zkuste to znovu."
+    },
     "deleteAccount": "Smazat účet",
     "deleteAccountTitle": "Smazat účet?",
     "deleteAccountMessage": "Váš účet se trvale smaže a přijdete o svůj studijní pokrok. Tuto akci nelze vrátit zpět.",
@@ -816,7 +828,7 @@
     "terms": {
       "pageTitle": "Podmínky používání",
       "seoDescription": "Seznamte se s podmínkami používání jazykové platformy FreeLingo. Najdete zde pravidla pro účty, používání služby, bezplatný přístup i placené předplatné.",
-      "updated": "Poslední aktualizace: 9. prosince 2026",
+      "updated": "Poslední aktualizace: 30. prosince 2026",
       "s1Title": "1. O platformě FreeLingo",
       "s1Body": "FreeLingo je platforma s otevřeným zdrojovým kódem pro výuku jazyků s pomocí umělé inteligence. Je k dispozici ve dvou podobách: (1) jako bezplatný software, který provozujete na vlastní infrastruktuře, a (2) jako hostovaná služba, kterou provozuje tým FreeLingo a která nabízí bezplatný tarif i placené předplatné. Používáním služby v kterékoli z těchto podob vyjadřujete souhlas s těmito podmínkami používání.",
       "s2Title": "2. Pravidla používání",
@@ -835,7 +847,7 @@
       "s6Title": "6. Předplatné a platby",
       "s6Body": "Bezplatný tarif poskytuje omezený přístup k funkcím AI. Pokud je novým uživatelům nabídnuto zkušební období Premium, mohou jej využít bez zadání platební metody po dobu uvedenou v účtu. V tarifu Premium se limity bezplatného tarifu neuplatňují, obecné limity účtu však nadále platí, a to i během zkušebního období. Placené předplatné se sjednává na měsíc nebo na rok a automaticky se obnovuje, pokud je předem nezrušíte. Předplatné můžete kdykoli zrušit v nastavení s účinností ke konci aktuálního období. Při změně nebo ukončení služby může obnovování nebo samotné předplatné zrušit také provozovatel. Skončí-li služba před koncem zaplaceného období, bude vám vrácena částka, na kterou máte nárok podle právních předpisů na ochranu spotřebitele. O právu na odstoupení od smlouvy a o platných cenách vás informujeme v souladu s platnými právními předpisy a podle nich také postupujeme.",
       "s7Title": "7. Dostupnost",
-      "s7Body": "U hostované služby nezaručujeme nepřetržitý provoz ani dostupnost. Provozovatel může službu z technických, finančních či jiných důvodů kdykoli změnit, pozastavit nebo ukončit. Pokud je to za daných okolností rozumně možné, oznámíme plánované ukončení předem v aplikaci nebo e-mailem. Po oznámeném datu mohou být účty a provozní údaje smazány bez možnosti obnovení. FreeLingo neposkytuje službu zálohování ani nástroj pro automatický export.",
+      "s7Body": "U hostované služby nezaručujeme nepřetržitý provoz ani dostupnost. Provozovatel může službu z technických, finančních či jiných důvodů kdykoli změnit, pozastavit nebo ukončit. Pokud je to za daných okolností rozumně možné, oznámíme plánované ukončení předem v aplikaci nebo e-mailem. Po oznámeném datu mohou být účty a provozní údaje smazány bez možnosti obnovení. V nastavení webové verze si můžete stáhnout archiv ZIP s údaji o svém účtu a studiu. FreeLingo neposkytuje službu zálohování.",
       "s8Title": "8. Omezení odpovědnosti",
       "s8Body": "FreeLingo ani přispěvatelé projektu neodpovídají za přímé, nepřímé, vedlejší ani následné škody vzniklé v důsledku toho, že službu používáte nebo ji nemůžete používat. V nejširším rozsahu povoleném příslušnými právními předpisy nepřesáhne celková výše náhrady škody částku, kterou jste zaplatili za tři měsíce před uplatněním nároku. Zavazujete se odškodnit FreeLingo a přispěvatele projektu a zbavit je odpovědnosti za nároky třetích stran, škody nebo náklady vzniklé v důsledku toho, že službu používáte v rozporu s těmito podmínkami.",
       "s9Title": "9. Rozhodné právo",
@@ -852,7 +864,7 @@
     "privacy": {
       "pageTitle": "Zásady ochrany osobních údajů",
       "seoDescription": "Zjistěte, jak FreeLingo nakládá s osobními údaji, jak využívá úložiště prohlížeče a anonymní statistiky a jak můžete uplatnit svá práva v oblasti ochrany osobních údajů.",
-      "updated": "Poslední aktualizace: 20. prosince 2026",
+      "updated": "Poslední aktualizace: 30. prosince 2026",
       "s1Title": "1. Přehled",
       "s1Body": "FreeLingo je k dispozici jako aplikace pro provoz na vlastní infrastruktuře i jako hostovaná služba. Při provozu na vlastní infrastruktuře spravuje úložiště aplikace provozovatel. Autoři projektu FreeLingo nemají k údajům této instalace automaticky přístup. U hostované služby je správcem osobních údajů tým FreeLingo. Tyto zásady popisují, jak vaše osobní údaje shromažďujeme, používáme a chráníme.",
       "s2Title": "2. Jaké údaje shromažďujeme",
@@ -887,7 +899,7 @@
       "s6Firebase": "Používáme služby Firebase od Googlu. Firebase Analytics zaznamenává události, abychom porozuměli používání aplikace. Crashlytics shromažďuje hlášení o pádech a diagnostické údaje pro opravu chyb. Remote Config aktualizuje oznámení a nastavení aplikace. Tyto služby mohou zpracovávat identifikátory instalace, model zařízení a verze aplikace a operačního systému.",
       "s6Purchases": "Platby v App Store zpracovává Apple. RevenueCat zpracovává identifikátor vašeho účtu FreeLingo, údaje o transakcích a stav předplatného, aby mohl ověřovat a obnovovat nákupy a zachovat váš přístup k Premium. FreeLingo neobdrží údaje o vaší kartě.",
       "s7Title": "7. Vaše práva podle GDPR",
-      "s7Body": "Pokud se nacházíte v Evropském hospodářském prostoru, máte podle GDPR právo na přístup k osobním údajům, jejich opravu, výmaz a přenositelnost a právo vznést námitku proti jejich zpracování. Účet můžete smazat přímo v nastavení. Ostatní žádosti vyřizujeme individuálně prostřednictvím kontaktu uvedeného v oddílu 9. FreeLingo neposkytuje nástroj pro automatický export. Údaje zpracováváme za účelem poskytování služby podle čl. 6 odst. 1 písm. b) GDPR. Apple, Google, RevenueCat, OpenAI a Stripe mohou údaje zpracovávat v USA při dodržení záruk vztahujících se na mezinárodní předávání údajů. Stížnost můžete podat u španělského úřadu pro ochranu osobních údajů (aepd.es) nebo u místního dozorového úřadu.",
+      "s7Body": "Pokud se nacházíte v Evropském hospodářském prostoru, máte podle GDPR právo na přístup k osobním údajům, jejich opravu, výmaz a přenositelnost a právo vznést námitku proti jejich zpracování. Účet můžete smazat přímo v nastavení. V nastavení webové verze si také můžete stáhnout archiv ZIP s údaji o svém účtu a studiu. Ostatní žádosti vyřizujeme individuálně prostřednictvím kontaktu uvedeného v oddílu 9. Údaje zpracováváme za účelem poskytování služby podle čl. 6 odst. 1 písm. b) GDPR. Apple, Google, RevenueCat, OpenAI a Stripe mohou údaje zpracovávat v USA při dodržení záruk vztahujících se na mezinárodní předávání údajů. Stížnost můžete podat u španělského úřadu pro ochranu osobních údajů (aepd.es) nebo u místního dozorového úřadu.",
       "s8Title": "8. Uchovávání a výmaz údajů",
       "s8Body": "Provozní údaje uchováváme po dobu existence vašeho účtu a provozu hostované služby. V nastavení můžete smazat záznamy z paměti, studované jazyky nebo celý účet. Při ukončení služby může provozovatel smazat všechny účty i jejich údaje poté, co na to uživatele v rámci rozumných možností předem upozorní. Smazání nelze vrátit zpět. Po odstranění systémů a kopií pod kontrolou provozovatele nebude FreeLingo uchovávat osobní údaje. Stripe může uchovávat údaje o platbách a transakcích podle vlastních zásad a zákonných povinností.",
       "s9Title": "9. Kontakt",
@@ -2334,17 +2346,21 @@
   },
   "whatsNew": {
     "title": "Co je nového",
-    "version": "v1.16.0",
+    "version": "v1.17.0",
     "cta": "Rozumím",
     "entry1": {
       "label": "Lingu přichází na iPhone a iPad!",
       "desc": "FreeLingo teď můžete používat i na iPhonu a iPadu. Pokračujte v lekcích, procvičujte konverzaci a opakujte si slovíčka, ať jste kdekoli. FreeLingo Cloud synchronizuje váš pokrok na všech zařízeních. Vyhledejte v App Storu <bold>Lingu by FreeLingo</bold> nebo si aplikaci stáhněte z úvodní stránky našeho webu."
     },
     "entry2": {
+      "label": "Vaše data vždy po ruce",
+      "desc": "Teď si můžete stáhnout svá data z aplikace FreeLingo v jediném souboru ZIP. Najdete v něm svůj profil, studijní plány, pokrok, kartičky, konverzace s Lingu a spoustu dalšího pro všechny jazyky, které se učíte. Tuto možnost najdete v části <bold>Nastavení → Účet a soukromí</bold>."
+    },
+    "entry3": {
       "label": "Podmínky a soukromí",
       "desc": "Aktualizovali jsme podmínky používání a zásady ochrany osobních údajů."
     },
-    "entry3": {
+    "entry4": {
       "label": "Příjemnější učení",
       "desc": "Opravili jsme také drobné chyby a doladili několik detailů, aby se vám s FreeLingo každý den učilo příjemněji."
     }

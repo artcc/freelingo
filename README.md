@@ -7,7 +7,7 @@
 ![Next.js](https://img.shields.io/badge/next.js-16-black?style=flat-square)
 ![Python](https://img.shields.io/badge/python-3.14-blue?style=flat-square)
 [![Self-hosted](https://img.shields.io/badge/self--hosted-yes-orange?style=flat-square)](#quick-start)
-![Version](https://img.shields.io/badge/version-1.16.0-brightgreen?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.17.0-brightgreen?style=flat-square)
 
 <img src="assets/logo_large.png" alt="FreeLingo — language learning with Lingu, your voice conversation partner" width="900" />
 
@@ -52,6 +52,9 @@ Alongside the plan:
   lessons, reviews, meaningful tutor participation, and unit/level completion; activity uses UTC dates.
 - **Learn multiple languages:** keep separate plans, progress, flashcards, and learning attempts for
   each study language. Account settings, subscription, quotas, and tutor memories remain global.
+- **Export your data:** in the web app, open Settings → Account and privacy and confirm your password
+  to download a [ZIP of your account and learning history](specs/data-export.instructions.md)
+  across all languages. The archive includes private conversations and is unencrypted. Store it securely.
 
 [Architecture](#architecture) · [Quick start](#quick-start) · [Configuration](#operational-notes) · [Speech setup](#configuring-tts--stt)
 
@@ -401,6 +404,10 @@ macOS and glibc-based Linux. It covers setup, focused tests, static checks, and 
 ## Contributing
 
 Bug reports, feature suggestions, documentation improvements, and code contributions are welcome.
+
+**Before opening a pull request as an external contributor**, find or create an issue for the change
+and wait for the repository owner to approve it by applying the `accepted` label. Link the approved
+issue in your pull request.
 
 - [Contribution guide](CONTRIBUTING.md) — read before opening an issue or pull request.
 - [Code of conduct](CODE_OF_CONDUCT.md) — community expectations.

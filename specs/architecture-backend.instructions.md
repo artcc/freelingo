@@ -105,6 +105,10 @@ RevenueCat, Redis, and database operations exposed to the frontend.
 Provider adapters normalize contracts and errors, but HTTP mapping remains feature-specific at router
 boundaries. Detailed interfaces live in `services.instructions.md` and the relevant domain specs.
 
+[Account export](services.instructions.md#account-data-export) reads the authenticated account and
+its resources in a single transaction. It closes the snapshot before streaming the completed ZIP.
+No background worker, persistent archive store or provider call is involved.
+
 `get_tts_audio_format()` resolves the selected adapter's audio MIME type and extension. OpenAI Realtime
 uses a backend-only WebSocket per synthesis and returns WAV; Gemini returns WAV via REST Interactions.
 Kokoro returns MP3. Routers and persistent audio
