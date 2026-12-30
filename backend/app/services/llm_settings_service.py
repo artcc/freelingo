@@ -123,7 +123,8 @@ async def fetch_models(provider: str, base_url: str, row: LLMSetting | None) -> 
 
 
 async def usage_summary(db: AsyncSession, days: int = 7) -> list[dict]:
-    since = datetime.now(UTC) - timedelta(days=days)
+    # llm_usage.created_at is TIMESTAMP WITHOUT TIME ZONE: use naive UTC
+    since = datetime.now(UTC).replace(tzinfo=None) - timedelta(days=days)
     stmt = (
         select(LLMUsage.source, func.count(LLMUsage.id), func.coalesce(func.sum(LLMUsage.total_tokens), 0))
         .where(LLMUsage.created_at >= since)
