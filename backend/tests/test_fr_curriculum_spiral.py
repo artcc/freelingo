@@ -61,6 +61,19 @@ class TestFrenchSpiralDistribution:
         assert "temps-narratifs" in a2u7.grammar_points
         assert "temps-narratifs" in b1u3.grammar_points
 
+    def test_a2_plan_includes_advanced_tenses(self):
+        # User decision (ADR 0001 follow-up): plus-que-parfait, conditionnel
+        # passé, futur antérieur, subjonctif passé and passé simple
+        # production (via temps-narratifs) are in the A2 plan, not deferred.
+        from app.data.curriculum import get_curriculum_units
+
+        a2 = {u.id: u for u in get_curriculum_units("A2", "fr-FR")}
+        for slug in ("plus-que-parfait", "conditionnel-passe", "futur-anterieur"):
+            assert slug in a2["a2-unit-6"].grammar_points
+        assert "subjonctif-passe" in a2["a2-unit-7"].grammar_points
+        assert "temps-narratifs" in a2["a2-unit-7"].grammar_points
+        assert any("passé simple" in c for c in a2["a2-unit-7"].competency_checklist)
+
     def test_a1_spiral_includes_passe_compose_early(self):
         slots = _slots(level="A1", weeks=8, days=4)
         a1_w4 = [s for s in slots if s["unit_id"] == "a1-unit-4"]
