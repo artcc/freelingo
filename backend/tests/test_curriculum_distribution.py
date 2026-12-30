@@ -119,14 +119,22 @@ def test_matrix_invariants(language: str, level: str, weeks: int, days: int) -> 
     assert [counts[uid] for uid in unit_ids] == expected
     assert max(counts.values()) - min(counts.values()) <= 1
 
-    # Unit blocks are contiguous (no interleaving between units).
-    blocks: list[list] = []
+    # Unit introduction order follows curriculum order. Blocks are contiguous
+    # for most languages; French (fr*) deliberately spirals units within a
+    # sliding window, so contiguity only asserted there via first-appearance.
+    first_seen: list[str] = []
     for uid in [s["unit_id"] for s in slots[:-1]]:
-        if not blocks or blocks[-1][0] != uid:
-            blocks.append([uid, 0])
-        blocks[-1][1] += 1
-    assert [b[0] for b in blocks] == unit_ids
-    assert [b[1] for b in blocks] == expected
+        if uid not in first_seen:
+            first_seen.append(uid)
+    assert first_seen == unit_ids
+    if not language.startswith("fr"):
+        blocks: list[list] = []
+        for uid in [s["unit_id"] for s in slots[:-1]]:
+            if not blocks or blocks[-1][0] != uid:
+                blocks.append([uid, 0])
+            blocks[-1][1] += 1
+        assert [b[0] for b in blocks] == unit_ids
+        assert [b[1] for b in blocks] == expected
 
     # Each unit schedules only its own types, as a cyclic rotation of its cycle.
     for unit in units:

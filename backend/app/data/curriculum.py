@@ -423,6 +423,7 @@ def distribute_units(
     rotations = _select_rotations(units, quotas)
     slots: list[dict] = []
     level = units[0].level
+    per_unit_slots: list[list[dict]] = []
     for unit_index, unit in enumerate(units):
         quota = quotas[unit_index]
         rotation = rotations[unit_index]
@@ -431,23 +432,53 @@ def distribute_units(
         gps = unit.grammar_points or []
         checklist = unit.competency_checklist or []
         vocab_ids = unit.vocabulary_set_ids or []
+        unit_slots: list[dict] = []
         for per_unit_index in range(quota):
             lt = lt_list[(rotation + per_unit_index) % cycle]
-            slot = len(slots)
-            slots.append(
+            unit_slots.append(
                 {
-                    "week": slot // days_per_week + 1,
-                    "day": slot % days_per_week + 1,
+                    "week": 0,  # assigned during interleaving below
+                    "day": 0,
                     "unit_id": unit.id,
                     "unit_title": unit.title,
                     "lesson_type": lt,
                     "title": i18n["lesson_title"].format(title=unit.title, n=per_unit_index + 1),
                     "objectives": checklist[:2],
                     "estimated_minutes": 25,
-                    "grammar_points": gps[:2],
+                    "grammar_points": list(gps) if target_language.startswith("fr") else gps[:2],
                     "vocabulary_set_ids": vocab_ids[:1],
                 }
             )
+        per_unit_slots.append(unit_slots)
+
+    # Spiral layout (fork, French only): interleave units within a sliding
+    # window of the first few incomplete units (least-used first) instead of
+    # finishing one unit — and its tense/theme — before starting the next.
+    # Quotas and rotations are unchanged; only slot ordering (hence week/day)
+    # differs. Introduction order still follows curriculum order. Other
+    # languages keep the upstream contiguous layout exactly.
+    spiral = target_language.startswith("fr")
+    if not spiral:
+        for unit_slots in per_unit_slots:
+            for slot in unit_slots:
+                slot["week"] = len(slots) // days_per_week + 1
+                slot["day"] = len(slots) % days_per_week + 1
+                slots.append(slot)
+    else:
+        counts = [0] * len(units)
+        for _ in range(teaching_slots):
+            remaining = teaching_slots - len(slots)
+            unstarted = sum(1 for c in counts if c == 0)
+            window = len(units) if remaining <= 2 * unstarted else 3
+            eligible = [i for i in range(len(units)) if counts[i] < quotas[i]][:window]
+            if not eligible:
+                break
+            unit_index = min(eligible, key=lambda i: (counts[i], i))
+            slot = per_unit_slots[unit_index][counts[unit_index]]
+            slot["week"] = len(slots) // days_per_week + 1
+            slot["day"] = len(slots) % days_per_week + 1
+            slots.append(slot)
+            counts[unit_index] += 1
 
     slots.append(
         {
