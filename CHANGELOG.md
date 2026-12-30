@@ -16,6 +16,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 
 - Grammar Practice now re-enables the Generate button when the daily quota resets, without requiring a page reload.
 
+### Security
+
+- Updated both affected copies of `minimatch` to 11.0.31 to prevent excessive CPU usage when compiling certain glob patterns (CVE-2026-162207).
+
 ## [1.16.0] - 2026-12-28
 
 ### Fixed
