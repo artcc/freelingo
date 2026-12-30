@@ -138,6 +138,7 @@ A2_UNITS: list[CurriculumUnit] = [
             "connecteurs-temporels",
             "style-indirect-present",
             "relatifs-simples",
+            "temps-narratifs",
         ],
         vocabulary_set_ids=["histoires_fr_a2", "anecdotes_fr_a2"],
         lesson_types=["grammar", "vocabulary", "listening", "reading", "writing", "review"],

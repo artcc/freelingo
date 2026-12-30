@@ -427,3 +427,7 @@ See `voice-conversation.instructions.md` for prompt lifecycle and history titles
 - `database-models.instructions.md`: exact persisted fields and constraints.
 - `api-endpoints.instructions.md`: endpoint contracts and errors.
 - `prompts.instructions.md`: lesson generation/evaluation prompt composition.
+
+## Spiralled tense layout — French (fork addition, ADR 0001)
+
+For `fr*` target languages, `distribute_units` lays slots out with a sliding window over the first incomplete units, preferring tense-bearing units (grammar-point slugs containing passé composé/imparfait/futur/conditionnel/subjonctif/temps-narratifs markers) least-used first. Quotas, lesson-type rotations, determinism, and the completion-test slot are unchanged; introduction order still follows curriculum order. Other languages keep the contiguous layout. French slots carry the unit's full `grammar_points` (not truncated to 2) so mixed tenses reach lesson generation. Level determines exposure vs production per the ADR matrix (e.g. passé simple receptive via `temps-narratifs` from A2, productive only at C1; subjunctive production limited to high-frequency triggers until B2).

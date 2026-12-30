@@ -44,6 +44,23 @@ class TestFrenchSpiralDistribution:
                 first_seen_order.append(s["unit_id"])
         assert first_seen_order == sorted(first_seen_order, key=lambda u: int(u.rsplit("-", 1)[1]))
 
+    def test_futur_unit_reaches_plan_by_week_7(self):
+        # Tense-biased window pulls the futur/conditionnel unit (A2 unit 6)
+        # well before its sequential position (week 9).
+        slots = _slots()
+        first_futur_week = min(s["week"] for s in slots if s["unit_id"] == "a2-unit-6")
+        assert first_futur_week <= 7
+
+    def test_passe_simple_exposure_via_temps_narratifs(self):
+        # Passé simple is recognition-only early: it enters via the
+        # temps-narratifs topic in A2 narration and B1 plus-que-parfait units.
+        from app.data.curriculum import get_curriculum_units
+
+        a2u7 = next(u for u in get_curriculum_units("A2", "fr-FR") if u.id == "a2-unit-7")
+        b1u3 = next(u for u in get_curriculum_units("B1", "fr-FR") if u.id == "b1-unit-3")
+        assert "temps-narratifs" in a2u7.grammar_points
+        assert "temps-narratifs" in b1u3.grammar_points
+
     def test_a1_spiral_includes_passe_compose_early(self):
         slots = _slots(level="A1", weeks=8, days=4)
         a1_w4 = [s for s in slots if s["unit_id"] == "a1-unit-4"]

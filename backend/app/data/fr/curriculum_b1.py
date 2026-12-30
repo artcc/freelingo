@@ -58,6 +58,7 @@ B1_UNITS: list[CurriculumUnit] = [
             "accord-participe-avoir",
             "plus-que-parfait",
             "concordance-temps",
+            "temps-narratifs",
         ],
         vocabulary_set_ids=["experiences_fr_b1", "reussites_fr_b1"],
         lesson_types=["grammar", "vocabulary", "listening", "reading", "writing", "review"],

@@ -157,6 +157,7 @@ A1_UNITS: list[CurriculumUnit] = [
             "imparfait",
             "passe-compose-vs-imparfait",
             "futur-simple",
+            "conditionnel-present",
         ],
         vocabulary_set_ids=["transport_fr_a1", "meteo_fr_a1", "dates_fr_a1"],
         lesson_types=["grammar", "vocabulary", "listening", "reading", "writing", "review"],

@@ -465,15 +465,36 @@ def distribute_units(
                 slot["day"] = len(slots) % days_per_week + 1
                 slots.append(slot)
     else:
+        # Tense-bearing units are preferred within the window so core tenses
+        # are exposed early and recur (ADR 0001). Markers are slug substrings;
+        # other languages can opt in by adding their markers here.
+        tense_markers = ("passe-compose", "imparfait", "futur", "conditionnel", "subjonctif", "temps-narratifs", "plus-que-parfait")
+        tense_units = {
+            i for i, u in enumerate(units) if any(m in gp for gp in u.grammar_points for m in tense_markers)
+        }
         counts = [0] * len(units)
         for _ in range(teaching_slots):
             remaining = teaching_slots - len(slots)
             unstarted = sum(1 for c in counts if c == 0)
-            window = len(units) if remaining <= 2 * unstarted else 3
-            eligible = [i for i in range(len(units)) if counts[i] < quotas[i]][:window]
+            incomplete = [i for i in range(len(units)) if counts[i] < quotas[i]]
+            if not incomplete:
+                break
+            if remaining <= 2 * unstarted:
+                eligible = incomplete
+            else:
+                # Window = first incomplete unit (base) plus the next three:
+                # introductions advance with the base, so later tense units
+                # enter the window weeks before their sequential position.
+                base = incomplete[0]
+                eligible = [i for i in incomplete if i < base + 4]
             if not eligible:
                 break
-            unit_index = min(eligible, key=lambda i: (counts[i], i))
+            # Tense units get a one-slot head start in the least-used race,
+            # so they recur early without starving non-tense units entirely.
+            unit_index = min(
+                eligible,
+                key=lambda i: (counts[i] - (1 if i in tense_units else 0), counts[i], i),
+            )
             slot = per_unit_slots[unit_index][counts[unit_index]]
             slot["week"] = len(slots) // days_per_week + 1
             slot["day"] = len(slots) % days_per_week + 1
