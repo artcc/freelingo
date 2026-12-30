@@ -9,12 +9,15 @@ until an admin saves a row.
 from __future__ import annotations
 
 import logging
+from datetime import UTC, datetime, timedelta
 
-from sqlalchemy import select
+import httpx
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.models.llm_setting import LLMSetting
+from app.models.llm_usage import LLMUsage
 from app.services.llm_adapter import llm_adapter
 
 logger = logging.getLogger(__name__)
@@ -67,6 +70,67 @@ async def save_and_apply(
     await db.refresh(row)
     apply_to_live(row)
     return row
+
+
+DEFAULT_BASE_URLS = {
+    "openai": "https://api.openai.com/v1",
+    "deepseek": "https://api.deepseek.com/v1",
+    "anthropic": "https://api.anthropic.com/v1",
+}
+
+
+def _effective_key(provider: str, row: LLMSetting | None) -> str:
+    if row is not None and row.api_key:
+        return row.api_key
+    return {
+        "ollama": settings.OPENAI_API_KEY,
+        "openai": settings.OPENAI_API_KEY,
+        "anthropic": settings.ANTHROPIC_API_KEY,
+        "deepseek": settings.DEEPSEEK_API_KEY,
+    }.get(provider, "")
+
+
+async def fetch_models(provider: str, base_url: str, row: LLMSetting | None) -> list[str]:
+    """List models from the provider's OpenAI-compatible /models endpoint.
+
+    Server-side only; the key never leaves the backend. Anthropic uses its
+    native models API; ollama/openai/deepseek share the OpenAI shape.
+    """
+    base = (base_url or "").rstrip("/")
+    if not base:
+        if provider == "ollama":
+            base = settings.OLLAMA_BASE_URL.rstrip("/")
+        else:
+            base = DEFAULT_BASE_URLS.get(provider, "")
+    key = _effective_key(provider, row)
+    headers: dict[str, str] = {}
+    if provider == "anthropic":
+        headers = {"x-api-key": key, "anthropic-version": "2023-06-01"}
+    else:
+        headers = {"Authorization": f"Bearer {key}"}
+        # opencode-go zen routing header (same as chat path)
+        headers["x-opencode-session"] = "freelingo-french-stack"
+    if not base.endswith("/v1"):
+        base = f"{base}/v1"
+    url = f"{base}/models"
+    async with httpx.AsyncClient(timeout=20) as client:
+        resp = await client.get(url, headers=headers)
+        resp.raise_for_status()
+        data = resp.json()
+    items = data.get("data") or data.get("models") or []
+    ids = [str(m.get("id")) for m in items if isinstance(m, dict) and m.get("id")]
+    return sorted(ids)
+
+
+async def usage_summary(db: AsyncSession, days: int = 7) -> list[dict]:
+    since = datetime.now(UTC) - timedelta(days=days)
+    stmt = (
+        select(LLMUsage.source, func.count(LLMUsage.id), func.coalesce(func.sum(LLMUsage.total_tokens), 0))
+        .where(LLMUsage.created_at >= since)
+        .group_by(LLMUsage.source)
+    )
+    rows = (await db.execute(stmt)).all()
+    return [{"source": s, "calls": int(c), "tokens": int(t)} for s, c, t in rows]
 
 
 def masked(row: LLMSetting | None) -> dict:

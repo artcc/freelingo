@@ -19,6 +19,7 @@ interface LLMSettings {
   api_key_last4: string
   source: string
   updated_at?: string | null
+  usage_7d?: { source: string; calls: number; tokens: number }[]
 }
 
 const PROVIDERS = ['ollama', 'openai', 'anthropic', 'deepseek'] as const
@@ -33,6 +34,8 @@ export default function AdminLLMPage() {
   const [testing, setTesting] = useState(false)
   const [message, setMessage] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const [models, setModels] = useState<string[]>([])
+  const [loadingModels, setLoadingModels] = useState(false)
 
   useEffect(() => {
     apiFetch('/api/admin/llm-settings')
@@ -46,6 +49,23 @@ export default function AdminLLMPage() {
       })
       .catch((e) => setError(e instanceof Error ? e.message : 'Failed to load'))
   }, [])
+
+  async function loadModels() {
+    setLoadingModels(true)
+    setError(null)
+    try {
+      const qs = new URLSearchParams({ provider, base_url: baseUrl })
+      const res = await apiFetch(`/api/admin/llm-settings/models?${qs}`)
+      if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`)
+      const data = await res.json()
+      setModels(data.models ?? [])
+      setMessage(`Loaded ${data.models?.length ?? 0} models from provider.`)
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Failed to load models')
+    } finally {
+      setLoadingModels(false)
+    }
+  }
 
   async function save() {
     setSaving(true)
@@ -125,9 +145,28 @@ export default function AdminLLMPage() {
             <input className={inputCls} value={baseUrl} onChange={(e) => setBaseUrl(e.target.value)} placeholder="https://opencode.ai/zen/go" />
           </label>
           <label className="text-sm">
-            Model
-            <input className={inputCls} value={model} onChange={(e) => setModel(e.target.value)} placeholder="muse-ember-1.1" />
+            Model{' '}
+            <button type="button" onClick={loadModels} disabled={loadingModels} className="text-fl-accent underline disabled:opacity-50">
+              {loadingModels ? 'loading…' : 'load from provider'}
+            </button>
+            <input
+              className={inputCls}
+              value={model}
+              onChange={(e) => setModel(e.target.value)}
+              placeholder="muse-ember-1.1"
+              list="llm-models"
+            />
+            <datalist id="llm-models">
+              {models.map((m) => (
+                <option key={m} value={m} />
+              ))}
+            </datalist>
           </label>
+          {settings.usage_7d && settings.usage_7d.length > 0 && (
+            <label className="text-sm text-fl-muted">
+              Usage (7d): {settings.usage_7d.map((u) => `${u.source} — ${u.calls} calls, ${u.tokens.toLocaleString()} tokens`).join(' · ')}
+            </label>
+          )}
           <label className="text-sm">
             API key{' '}
             <span className="text-fl-muted">

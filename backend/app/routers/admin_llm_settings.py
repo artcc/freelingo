@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.database import get_db
 from app.core.deps import require_admin
+from app.models.llm_setting import LLMSetting
 from app.models.user import User
 from app.services import llm_settings_service
 from app.services.llm_adapter import LLMError, llm_adapter
@@ -36,7 +37,24 @@ async def get_llm_settings(
     _admin: User = Depends(require_admin),
 ) -> dict:
     row = await llm_settings_service.load_and_apply(db)
-    return llm_settings_service.masked(row)
+    result = llm_settings_service.masked(row)
+    result["usage_7d"] = await llm_settings_service.usage_summary(db)
+    return result
+
+
+@router.get("/models")
+async def list_llm_models(
+    provider: Provider = "ollama",
+    base_url: str = "",
+    db: AsyncSession = Depends(get_db),
+    _admin: User = Depends(require_admin),
+) -> dict:
+    row = await db.get(LLMSetting, 1)
+    try:
+        models = await llm_settings_service.fetch_models(provider, base_url, row)
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Model list failed: {exc}") from exc
+    return {"provider": provider, "models": models}
 
 
 @router.put("")
