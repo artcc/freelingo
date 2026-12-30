@@ -399,6 +399,11 @@
       "hr-HR": "Bok!",
       "fi-FI": "Hei!",
       "ro-RO": "Bună!",
+      "el-GR": "Γεια σου!",
+      "sk-SK": "Ahoj!",
+      "sl-SI": "Živjo!",
+      "bg-BG": "Здравей!",
+      "et-EE": "Tere!",
       "en-US": "Hello!",
       "en-GB": "Hello!",
       "de-DE": "Hallo!",
@@ -1974,6 +1979,21 @@
     "supportedLanguages": "Verfügbare Sprachen"
   },
   "targetLanguages": {
+    "et-EE": "Estnisch (Estland)",
+    "et": "Estnisch",
+    "et-EE-description": "Estnisch, wie es in Estland gesprochen wird.",
+    "bg-BG": "Bulgarisch (Bulgarien)",
+    "bg": "Bulgarisch",
+    "bg-BG-description": "Bulgarisch, wie es in Bulgarien gesprochen wird.",
+    "sl-SI": "Slowenisch (Slowenien)",
+    "sl": "Slowenisch",
+    "sl-SI-description": "Slowenisch, wie es in Slowenien gesprochen wird.",
+    "sk-SK": "Slowakisch (Slowakei)",
+    "sk": "Slowakisch",
+    "sk-SK-description": "Slowakisch, wie es in der Slowakei gesprochen wird.",
+    "el-GR": "Neugriechisch (Griechenland)",
+    "el": "Griechisch",
+    "el-GR-description": "Neugriechisch, wie es in Griechenland gesprochen wird.",
     "ro-RO": "Rumänisch (Rumänien)",
     "ro": "Rumänisch",
     "ro-RO-description": "Rumänisch, wie es in Rumänien gesprochen wird.",
@@ -2353,14 +2373,18 @@
       "desc": "Du kannst FreeLingo jetzt auf deinem iPhone und iPad nutzen. Setze deine Lektionen fort, übe Gespräche und wiederhole Vokabeln, wo immer du bist. FreeLingo Cloud synchronisiert deinen gesamten Lernfortschritt. Suche im App Store nach <bold>Lingu by FreeLingo</bold> oder lade die App über die Startseite unserer Website herunter."
     },
     "entry2": {
+      "label": "Jetzt kannst du 25 Sprachen lernen!",
+      "desc": "Fünf neue Sprachen sind dazugekommen: <bold>Bulgarisch, Estnisch, Neugriechisch, Slowakisch und Slowenisch</bold>. Für jede Sprache gibt es vollständige Lernpläne von A1 bis C2, Wortschatz, Grammatik und Gespräche mit Lingu. Füge unter <bold>Einstellungen → Lernen → Meine Sprachen</bold> eine Sprache hinzu und lerne in deinem eigenen Tempo."
+    },
+    "entry3": {
       "label": "Deine Daten, immer dabei",
       "desc": "Du kannst deine FreeLingo-Daten jetzt in einer einzigen ZIP-Datei herunterladen. Sie enthält dein Profil, deine Lernpläne, deine Fortschritte, Karteikarten, Gespräche mit Lingu und vieles mehr für alle Sprachen, die du lernst. Du findest die Option unter <bold>Einstellungen → Konto und Datenschutz</bold>."
     },
-    "entry3": {
+    "entry4": {
       "label": "Nutzungsbedingungen und Datenschutz",
       "desc": "Wir haben unsere Nutzungsbedingungen und unsere Datenschutzerklärung aktualisiert."
     },
-    "entry4": {
+    "entry5": {
       "label": "Ein flüssigeres Erlebnis",
       "desc": "Außerdem haben wir kleine Fehler behoben und an einigen Details gefeilt, damit dir das tägliche Lernen mit FreeLingo noch mehr Freude macht."
     }

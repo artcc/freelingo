@@ -399,6 +399,11 @@
       "hr-HR": "Bok!",
       "fi-FI": "Hei!",
       "ro-RO": "Bună!",
+      "el-GR": "Γεια σου!",
+      "sk-SK": "Ahoj!",
+      "sl-SI": "Živjo!",
+      "bg-BG": "Здравей!",
+      "et-EE": "Tere!",
       "en-US": "Hello!",
       "en-GB": "Hello!",
       "de-DE": "Hallo!",
@@ -1974,6 +1979,21 @@
     "supportedLanguages": "Tilgængelige sprog"
   },
   "targetLanguages": {
+    "et-EE": "Estisk (Estland)",
+    "et": "Estisk",
+    "et-EE-description": "Estisk som det tales i Estland.",
+    "bg-BG": "Bulgarsk (Bulgarien)",
+    "bg": "Bulgarsk",
+    "bg-BG-description": "Bulgarsk som det tales i Bulgarien.",
+    "sl-SI": "Slovensk (Slovenien)",
+    "sl": "Slovensk",
+    "sl-SI-description": "Slovensk som det tales i Slovenien.",
+    "sk-SK": "Slovakisk (Slovakiet)",
+    "sk": "Slovakisk",
+    "sk-SK-description": "Slovakisk som det tales i Slovakiet.",
+    "el-GR": "Nygræsk (Grækenland)",
+    "el": "Græsk",
+    "el-GR-description": "Moderne græsk som det tales i Grækenland.",
     "ro-RO": "Rumænsk (Rumænien)",
     "ro": "Rumænsk",
     "ro-RO-description": "Rumænsk som det tales i Rumænien.",
@@ -2353,14 +2373,18 @@
       "desc": "Nu kan du bruge FreeLingo på din iPhone og iPad. Fortsæt med dine lektioner, øv dig i at føre samtaler, og gentag gloser, uanset hvor du er. FreeLingo Cloud synkroniserer alle dine fremskridt. Søg efter <bold>Lingu by FreeLingo</bold> i App Store, eller hent appen fra forsiden af vores hjemmeside."
     },
     "entry2": {
+      "label": "Nu kan du lære 25 sprog!",
+      "desc": "Vi har tilføjet fem nye sprog: <bold>bulgarsk, estisk, nygræsk, slovakisk og slovensk</bold>. For hvert sprog får du komplette studieplaner fra A1 til C2, ordforråd, grammatik og samtaler med Lingu. Tilføj et sprog under <bold>Indstillinger → Studier → Mine sprog</bold>, og lær i dit eget tempo."
+    },
+    "entry3": {
       "label": "Dine data, altid lige ved hånden",
       "desc": "Nu kan du downloade dine data fra FreeLingo i én ZIP-fil. Den indeholder din profil, dine studieplaner, dine fremskridt, flashcards, samtaler med Lingu og meget mere for alle dine sprog. Du finder muligheden under <bold>Indstillinger → Konto og privatliv</bold>."
     },
-    "entry3": {
+    "entry4": {
       "label": "Vilkår og privatliv",
       "desc": "Vi har opdateret vores brugervilkår og privatlivspolitik."
     },
-    "entry4": {
+    "entry5": {
       "label": "En mere smidig oplevelse",
       "desc": "Vi har også rettet mindre fejl og forbedret nogle detaljer, så du får endnu mere glæde af din daglige læring med FreeLingo."
     }

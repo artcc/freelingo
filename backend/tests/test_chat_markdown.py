@@ -11,6 +11,7 @@ from app.services.chat_markdown import chat_markdown_to_speech
         ("Hello.\n\nHow are you?", "Hello.\n\nHow are you?"),
         ("First line\nsecond line.  \nThird line.", "First line\nsecond line.\nThird line."),
         ("- I went home.\n- She went shopping.", "I went home.\nShe went shopping."),
+        ("- Πού πας;\n- Πότε γυρίζεις\u037e", "Πού πας;\nΠότε γυρίζεις\u037e"),
         ("3. **Go** home\n4. *Stay* here", "Go home.\nStay here."),
         (
             "Examples:\n\n- Hello!\n- Goodbye\n\nYour turn.",

@@ -96,18 +96,20 @@ describe('Landing FAQ', () => {
 
   it('changes the list order when the page language changes', async () => {
     const spanish = (await import('../../../messages/es.json')).default
-    const { container, rerender } = render(<FAQ />)
+    const { container, rerender } = render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <LandingFAQ />
+      </NextIntlClientProvider>
+    )
     const answer = () => container.querySelector('[id$="-languages-answer"]')
 
-    expect(answer()?.textContent).toMatch(
-      /^American English, British English, Chinese/
-    )
+    expect(answer()?.textContent).toMatch(/Bulgarian.*German/)
     rerender(
       <NextIntlClientProvider locale="es" messages={spanish}>
         <LandingFAQ />
       </NextIntlClientProvider>
     )
-    expect(answer()?.textContent).toMatch(/^Alemán/)
+    expect(answer()?.textContent).toMatch(/Alemán.*Búlgaro/)
     await waitFor(() => expect(useConfigStore.getState().loaded).toBe(true))
   })
 

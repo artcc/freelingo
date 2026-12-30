@@ -304,6 +304,10 @@
     sans-serif;
 }
 
+@utility font-target-greek {
+  font-family: var(--font-noto-greek), system-ui, sans-serif;
+}
+
 @utility font-target-ja {
   font-family:
     var(--font-noto-ja), 'Hiragino Sans', 'Yu Gothic', Meiryo, system-ui,

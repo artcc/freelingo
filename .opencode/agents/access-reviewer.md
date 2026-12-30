@@ -1,5 +1,5 @@
 ---
-description: Reviews FreeLingo authentication, authorization, subscriptions, quotas, and rate limits. Use across domains when access decisions or accounting change.
+description: Reviews FreeLingo authentication, authorization, entitlement enforcement, quotas, and rate limits. Use across domains when access decisions or accounting change.
 mode: subagent
 permissions:
   - action: "*"
@@ -32,7 +32,7 @@ run commands. Report in Spanish.
 ## Scope and sources
 
 Own authentication and session lifecycle, backend authorization, subscription entitlements,
-billing transitions, quotas, conversation limits, and rate limiting across feature boundaries.
+freemium trials, quotas, conversation limits, and rate limiting across feature boundaries.
 
 Start with `specs/platform.instructions.md`, `specs/subscriptions-freemium.instructions.md`,
 or `specs/rate-limiting.instructions.md` for the assigned concern. Consult
@@ -49,9 +49,9 @@ lookup and side effect; a frontend guard is not authorization evidence.
   against the platform contract. Never suggest weakening auth to resolve a failure.
 - Inspect unauthenticated, wrong-user, insufficient-role, and insufficient-entitlement paths,
   including HTTP, streaming, and WebSocket entry points where affected.
-- Check subscription changes and billing callbacks for trusted verification, duplicate/out-of-order
-  events, configured Stripe/RevenueCat authority, persisted entitlement consistency, and frontend
-  recovery after state changes. Include account-deletion billing preconditions when affected.
+- Trace the effective entitlement from persisted subscription and trial state through backend
+  admission, paywalls, and client recovery. Check maintenance and billing-disabled behavior,
+  expiration boundaries, and stale account or quota snapshots.
 - Trace quota reservation, consumption, release, retries, and concurrent requests. Check the
   applicable time boundaries, keys, failure policy, and global user scope against canonical rules.
 - Check rate-limit identity and enforcement, error responses, and accidental bypasses introduced
@@ -61,9 +61,10 @@ lookup and side effect; a frontend guard is not authorization evidence.
 
 ## Boundaries
 
-Review access and accounting across domains; leave activity scoring, plan progression, and
-conversation semantics to their functional reviewers. Own who may access a resource;
-`language-isolation-reviewer` owns which persisted language/plan that resource belongs to.
+Own who may access a resource and how usage counts. `billing-reviewer` owns checkout, provider
+events, subscription reconciliation, and billing preconditions for deletion. `security-reviewer`
+owns sensitive data handling. `language-isolation-reviewer` owns the persisted language and plan.
+Leave scoring, progression, and conversation semantics to their functional reviewers.
 Report joint risks to the primary agent without launching another reviewer.
 
 Return evidence-backed findings and the shared protocol's scope, coverage, recommended checks,

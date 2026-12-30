@@ -4,11 +4,21 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [1.17.0] - Unreleased
+## [1.17.0] - 2026-12-30
 
 ### Added
 
 - Download your account data and learning history across all languages as a ZIP from Settings → Account and privacy after confirming your password.
+- Learn Modern Greek (`el-GR`), Slovak (`sk-SK`), Slovenian (`sl-SI`), Bulgarian (`bg-BG`) and Estonian (`et-EE`) with A1–C2 study plans, placement tests, grammar references, vocabulary, phrasebooks, flashcards and voice practice with Lingu.
+- Added 10 read-only OpenCode reviewers, bringing the total to 15. OpenCode selects specialists based on the risks of each change and runs independent reviews in parallel.
+
+### Fixed
+
+- Grammar Practice now re-enables the Generate button when the daily quota resets, without requiring a page reload.
+
+### Security
+
+- Updated both affected copies of `minimatch` to 11.0.31 to prevent excessive CPU usage when compiling certain glob patterns (CVE-2026-162207).
 
 ## [1.16.0] - 2026-12-28
 

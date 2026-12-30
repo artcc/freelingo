@@ -64,6 +64,36 @@ _TOPICS_BY_LEVEL: dict[str, list[str]] = {
 }
 
 _CULTURAL_TOPICS: dict[str, list[str]] = {
+    "et": [
+        "everyday life in Tallinn and Tartu, local transport, libraries and digital services",
+        "Estonian literature, music, theatre and the song and dance celebrations",
+        "ferry travel, fishing communities and changing seasons on Saaremaa and Hiiumaa",
+        "bog walks, forest conservation and coastal life in Lahemaa National Park",
+    ],
+    "bg": [
+        "public transport, neighbourhood markets and student life in Sofia and Plovdiv",
+        "contemporary Bulgarian literature, theatre, choral music and cinema",
+        "travel, wildlife and conservation in the Danube wetlands and along the Black Sea",
+        "village life, crafts, hiking and local festivals in the Rhodopes",
+    ],
+    "sl": [
+        "markets, cycling, libraries and student life in Ljubljana and Maribor",
+        "Slovenian poetry, illustration, theatre and contemporary music",
+        "beekeeping, village traditions and life in Prekmurje and the Karst",
+        "travel along the Slovenian coast and conservation in the Julian Alps and the Soča valley",
+    ],
+    "sk": [
+        "everyday life in Bratislava and Košice, local markets and public transport",
+        "Slovak literature, contemporary theatre, film and regional music festivals",
+        "hiking, mountain rescue and conservation in the High Tatras and Slovak Paradise",
+        "rail travel, village life and multilingual communities in southern Slovakia",
+    ],
+    "el": [
+        "neighbourhood markets, public transport and community life in Athens and Thessaloniki",
+        "contemporary Greek literature, cinema, theatre, rebetiko and local music festivals",
+        "ferry links, school life and year-round work on the Aegean and Ionian islands",
+        "water management, mountain villages in Epirus and sustainable tourism in Greece",
+    ],
     "ro": [
         "daily life, public transport, libraries and local services in Romania",
         "Romanian literature, cinema, theatre, music and contemporary regional cultural life",

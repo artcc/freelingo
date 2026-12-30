@@ -141,29 +141,6 @@ function Catalog({
   }, [accessDenied])
 
   useEffect(() => {
-    const controller = new AbortController()
-    const unsubscribe = useFreemiumStore.subscribe((state, previous) => {
-      if (state.status === previous.status || state.lastFetch <= 0) return
-      if ((state.status?.grammar_practice_remaining ?? 0) <= 0) {
-        quotaReconciled.current = false
-        return
-      }
-      if (!data?.limited || data.quota.remaining > 0 || quotaReconciled.current)
-        return
-      // The catalog can be exhausted even if an older global balance was positive.
-      // Permit one retry, never a loop of conflicting catalog and quota reads.
-      quotaReconciled.current = true
-      void settlePractice(scope, controller.signal).then((current) => {
-        if (current) setRetry((n) => n + 1)
-      })
-    })
-    return () => {
-      controller.abort()
-      unsubscribe()
-    }
-  }, [data, scope])
-
-  useEffect(() => {
     if (retryAt <= Date.now()) return
     const timer = setTimeout(() => setClock(Date.now()), retryAt - Date.now())
     return () => clearTimeout(timer)
@@ -185,6 +162,21 @@ function Catalog({
         /* Recovery remains available through the session URL. */
       }
     }
+    // A confirmed refill can arrive before React commits the catalog result.
+    let exhausted = false
+    const unsubscribe = useFreemiumStore.subscribe((state, previous) => {
+      if (state.status === previous.status || state.lastFetch <= 0) return
+      if ((state.status?.grammar_practice_remaining ?? 0) <= 0) {
+        quotaReconciled.current = false
+        return
+      }
+      if (!exhausted || quotaReconciled.current) return
+      // Permit one retry, never a loop of conflicting catalog and quota reads.
+      quotaReconciled.current = true
+      void settlePractice(scope, controller.signal).then((current) => {
+        if (current) setRetry((n) => n + 1)
+      })
+    })
     void practiceRequest<PracticeLibrary | PracticeHistory>(
       topicId
         ? `/topics/${encodeURIComponent(topicId)}?skip=${page * 10}&limit=10`
@@ -195,6 +187,7 @@ function Catalog({
         if (!(await settlePractice(scope, controller.signal))) return
         if (!topicId && result.target_language !== language)
           throw new PracticeRequestError(409, 'study_context_changed')
+        exhausted = result.limited && result.quota.remaining <= 0
         if (result.quota.remaining > 0) quotaReconciled.current = false
         setConflictingSession(null)
         setData(result)
@@ -213,7 +206,10 @@ function Catalog({
         if (e instanceof PracticeRequestError && e.retryAfter)
           setRetryAt(Date.now() + e.retryAfter * 1000)
       })
-    return () => controller.abort()
+    return () => {
+      controller.abort()
+      unsubscribe()
+    }
   }, [topicId, language, scope, page, retry, common, t])
 
   async function start(recovery?: PendingPractice) {

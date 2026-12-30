@@ -399,6 +399,11 @@
       "hr-HR": "Bok!",
       "fi-FI": "Hei!",
       "ro-RO": "Bună!",
+      "el-GR": "Γεια σου!",
+      "sk-SK": "Ahoj!",
+      "sl-SI": "Živjo!",
+      "bg-BG": "Здравей!",
+      "et-EE": "Tere!",
       "en-US": "Hello!",
       "en-GB": "Hello!",
       "de-DE": "Hallo!",
@@ -1974,6 +1979,21 @@
     "supportedLanguages": "Tillgängliga språk"
   },
   "targetLanguages": {
+    "et-EE": "Estniska (Estland)",
+    "et": "Estniska",
+    "et-EE-description": "Estniska som talas i Estland.",
+    "bg-BG": "Bulgariska (Bulgarien)",
+    "bg": "Bulgariska",
+    "bg-BG-description": "Bulgariska som talas i Bulgarien.",
+    "sl-SI": "Slovenska (Slovenien)",
+    "sl": "Slovenska",
+    "sl-SI-description": "Slovenska som talas i Slovenien.",
+    "sk-SK": "Slovakiska (Slovakien)",
+    "sk": "Slovakiska",
+    "sk-SK-description": "Slovakiska som talas i Slovakien.",
+    "el-GR": "Nygrekiska (Grekland)",
+    "el": "Grekiska",
+    "el-GR-description": "Modern grekiska som talas i Grekland.",
     "ro-RO": "Rumänska (Rumänien)",
     "ro": "Rumänska",
     "ro-RO-description": "Rumänska som talas i Rumänien.",
@@ -2353,14 +2373,18 @@
       "desc": "Nu kan du använda FreeLingo på din iPhone och iPad. Fortsätt med dina lektioner, öva på samtal och repetera glosor var du än är. FreeLingo Cloud synkroniserar alla dina framsteg. Sök efter <bold>Lingu by FreeLingo</bold> i App Store eller ladda ner appen från startsidan på vår webbplats."
     },
     "entry2": {
+      "label": "Nu kan du lära dig 25 språk!",
+      "desc": "Vi har lagt till fem nya språk: <bold>bulgariska, estniska, nygrekiska, slovakiska och slovenska</bold>. För varje språk finns kompletta studieplaner från A1 till C2, ordförråd, grammatik och samtal med Lingu. Lägg till ett språk under <bold>Inställningar → Studier → Mina språk</bold> och börja lära dig i din egen takt."
+    },
+    "entry3": {
       "label": "Dina data, alltid nära till hands",
       "desc": "Nu kan du ladda ner dina data från FreeLingo i en enda ZIP-fil. Den innehåller din profil, dina studieplaner, dina framsteg, gloskort, samtal med Lingu och mycket mer för alla språk du lär dig. Du hittar alternativet under <bold>Inställningar → Konto och integritet</bold>."
     },
-    "entry3": {
+    "entry4": {
       "label": "Villkor och integritet",
       "desc": "Vi har uppdaterat våra användarvillkor och vår integritetspolicy."
     },
-    "entry4": {
+    "entry5": {
       "label": "En smidigare upplevelse",
       "desc": "Vi har också rättat mindre fel och förbättrat några detaljer så att det blir ännu roligare att lära sig med FreeLingo varje dag."
     }

@@ -399,6 +399,11 @@
       "hr-HR": "Bok!",
       "fi-FI": "Hei!",
       "ro-RO": "Bună!",
+      "el-GR": "Γεια σου!",
+      "sk-SK": "Ahoj!",
+      "sl-SI": "Živjo!",
+      "bg-BG": "Здравей!",
+      "et-EE": "Tere!",
       "en-US": "Hello!",
       "en-GB": "Hello!",
       "de-DE": "Hallo!",
@@ -1974,6 +1979,21 @@
     "supportedLanguages": "Lingue disponibili"
   },
   "targetLanguages": {
+    "et-EE": "Estone (Estonia)",
+    "et": "Estone",
+    "et-EE-description": "Estone parlato in Estonia.",
+    "bg-BG": "Bulgaro (Bulgaria)",
+    "bg": "Bulgaro",
+    "bg-BG-description": "Bulgaro parlato in Bulgaria.",
+    "sl-SI": "Sloveno (Slovenia)",
+    "sl": "Sloveno",
+    "sl-SI-description": "Sloveno parlato in Slovenia.",
+    "sk-SK": "Slovacco (Slovacchia)",
+    "sk": "Slovacco",
+    "sk-SK-description": "Slovacco parlato in Slovacchia.",
+    "el-GR": "Greco moderno (Grecia)",
+    "el": "Greco",
+    "el-GR-description": "Greco moderno parlato in Grecia.",
     "ro-RO": "Rumeno (Romania)",
     "ro": "Rumeno",
     "ro-RO-description": "Rumeno parlato in Romania.",
@@ -2353,14 +2373,18 @@
       "desc": "Ora puoi usare FreeLingo sul tuo iPhone e sul tuo iPad. Riprendi le lezioni, fai pratica di conversazione e ripassa i vocaboli ovunque tu sia. FreeLingo Cloud mantiene sincronizzati tutti i tuoi progressi. Cerca <bold>Lingu by FreeLingo</bold> sull’App Store o scarica l’app dalla pagina iniziale del nostro sito."
     },
     "entry2": {
+      "label": "Ora puoi imparare 25 lingue!",
+      "desc": "Abbiamo aggiunto cinque nuove lingue al catalogo: <bold>bulgaro, estone, greco moderno, slovacco e sloveno</bold>. Per ciascuna trovi piani di studio completi dal livello A1 al C2, vocabolario, grammatica e conversazioni con Lingu. Aggiungi una lingua da <bold>Impostazioni → Studio → Le mie lingue</bold> e inizia a imparare al tuo ritmo."
+    },
+    "entry3": {
       "label": "I tuoi dati, sempre con te",
       "desc": "Ora puoi scaricare i tuoi dati di FreeLingo in un unico file ZIP. Include il tuo profilo, i piani di studio, i progressi, le schede, le conversazioni con Lingu e molto altro per tutte le lingue che studi. Trovi questa opzione in <bold>Impostazioni → Account e privacy</bold>."
     },
-    "entry3": {
+    "entry4": {
       "label": "Termini di servizio e privacy",
       "desc": "Abbiamo aggiornato i termini di servizio e l’informativa sulla privacy."
     },
-    "entry4": {
+    "entry5": {
       "label": "Un'esperienza più fluida",
       "desc": "Abbiamo anche corretto piccoli errori e curato alcuni dettagli per rendere ancora più piacevole imparare ogni giorno con FreeLingo."
     }

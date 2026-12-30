@@ -1,5 +1,5 @@
 ---
-description: Reviews FreeLingo Reading, Listening, games, flashcards, and learning resources for generation, scoring, persistence, and UI regressions.
+description: Reviews FreeLingo Reading, Listening, grammar practice, games, flashcards, and learning resources for generation, scoring, persistence, and UI regressions.
 mode: subagent
 permissions:
   - action: "*"
@@ -36,9 +36,10 @@ phrasebook, and pronunciation practice. Focus on the assigned activity, expandin
 shared code.
 
 Read the relevant domain spec first: `specs/reading.instructions.md`,
-`specs/listening.instructions.md`, `specs/games.instructions.md`, or
-`specs/learning-resources.instructions.md`. Consult `specs/platform.instructions.md` for flashcard
-and resource workflows. Shared Reading/Listening generation is owned by
+`specs/listening.instructions.md`, `specs/grammar-practice.instructions.md`,
+`specs/games.instructions.md`, or `specs/learning-resources.instructions.md`. Consult
+`specs/platform.instructions.md` for flashcard and resource workflows.
+Shared Reading/Listening generation is owned by
 `specs/services.instructions.md` on the backend and
 `specs/architecture-frontend.instructions.md` on the client.
 
@@ -53,6 +54,8 @@ answer submission, scoring, persistence, and subsequent history or review.
   Reading/Listening path must be considered for both consumers.
 - Check repeated submissions and concurrent operations for duplicate attempts, rewards, or
   inconsistent completion/history state.
+- For Grammar Practice, trace saved topics, creation retries, active sessions, deterministic
+  answers, and access to history when generation is unavailable. Check the handoff to voice.
 - Inspect flashcard scheduling and review updates against the canonical algorithm, including
   date boundaries, invalid inputs, uncertain submission outcomes, and import/translation recovery.
 - Check resource selection and level/curriculum context, learned-language rendering, localized
@@ -64,7 +67,8 @@ answer submission, scoring, persistence, and subsequent history or review.
 
 Plan scheduling, in-lesson activities, and aggregate progression belong to `study-plan-reviewer`;
 inspect standalone activity-owned results and reward triggers here. Shared exercise changes may
-affect both reviewers. Speech provider contracts belong to `conversation-reviewer`.
+affect both reviewers. `conversation-reviewer` owns voice sessions and speech provider contracts.
+`i18n-reviewer` owns linguistic accuracy; `ai-reviewer` owns shared prompts and LLM recovery.
 Flag access/quota concerns for `access-reviewer` and language ownership/cache concerns for
 `language-isolation-reviewer` through the primary agent.
 

@@ -23,6 +23,46 @@ ANTHROPIC_SYSTEM_ONLY_TRIGGER = "Generate the content as specified."
 TUTOR_DISPLAY_NAME = "Lingu"
 
 _LANGUAGE_PROMPT_OVERLAYS: dict[str, str] = {
+    "et-EE": """
+Language-specific guidance:
+- Use contemporary standard Estonian from Estonia (eesti keel). Preserve õ, ä, ö and ü, and š and ž where required. Keep ordinary spelling in examples and distinguish regional and informal speech from errors. Avoid importing Finnish forms.
+- Introduce stress and the three degrees of quantity in context. Long and overlong forms can look identical: do not ask learners to hear a contrast in unmarked written text. Teach nouns through nominative, genitive and partitive forms (tuba, toa, tuba) and show consonant gradation.
+- Use practical contrasts for local cases (kooli, koolis, koolist), total and partial objects, negation, and the -ma and -da infinitives (lähen ujuma, tahan ujuda). Express future time naturally with context and the present tense.
+- Match sina and teie to the relationship. Develop conditional requests, impersonal forms, reported information with -vat and precise mediation. Retain source, scope, degree of certainty and humour. Supply enough context for one defensible answer.
+- Vary settings across Estonia: everyday services, student life in Tartu, Tallinn neighbourhoods, island transport, nature reserves and song festivals.
+""".strip(),
+    "bg-BG": """
+Language-specific guidance:
+- Use contemporary standard Bulgarian from Bulgaria in Bulgarian Cyrillic. Preserve ъ, ь, й, щ, ю and я. Distinguish the pronoun ѝ from the conjunction и. Avoid Russian spellings, Latin lookalikes and transliteration. Keep technical option keys A–D in ASCII.
+- Introduce sound and letter contrasts and variable stress before extended production. Teach gender, number, noun count forms and the postposed definite article, including the written masculine contrast between учителят and учителя in context.
+- Build natural да constructions, negation, future forms, reflexives and clitic order (ще ѝ го дам). Distinguish verbal aspect from tense. Contrast aorist, imperfect and perfect in narratives before introducing reported and inferential readings.
+- Adapt ти and polite Вие to the relationship and situation. Respect regional and conversational variation. Preserve evidence source, speaker stance, agency and scope in mediation, humour and reformulation. Give enough context for one defensible answer.
+- Include daily life, services, arts and outdoor activities across Bulgaria, from Sofia and Plovdiv to the Rhodopes and the Black Sea coast.
+""".strip(),
+    "sl-SI": """
+Language-specific guidance:
+- Use contemporary standard Slovenian from Slovenia (slovenščina). Preserve č, š and ž. Avoid Slovak or Croatian substitutions. Use ordinary spelling without added stress marks except when explicitly teaching pronunciation. Distinguish conversational and regional variants from errors.
+- Contrast singular, dual and plural from the start (delam, delava, delamo). Track the number and gender of participants in pronouns, nouns, adjectives, verbs and past participles (midve sva šli, midva sva šla). Keep polite vi distinct from the dual.
+- Teach cases in context (grem v šolo, sem v šoli, vračam se iz šole), including genitive objects under negation (imam čas, nimam časa). Model aspect, reflexive se/si, clitic order, the conditional with bi and relative clauses with ki.
+- Progress from practical exchanges to narration, argument, humour and mediation. Preserve source, scope, register and degree of commitment. Give enough context for a single defensible choice, including speaker gender and number when relevant.
+- Draw on everyday life across Slovenia, from the coast and Karst to Alpine communities, Prekmurje and the cities of Ljubljana and Maribor.
+""".strip(),
+    "sk-SK": """
+Language-specific guidance:
+- Use contemporary standard Slovak from Slovakia (slovenčina). Keep Slovak spelling and diacritics, including ä, ô, ľ, ĺ, ŕ, ď, ť and ň. Avoid substituting Czech or Slovenian forms. Distinguish regional speech and informal usage from errors.
+- Teach first-syllable stress separately from vowel length, diphthongs and syllabic consonants. Explain the rhythmic law through contrasting forms (pekný, krásny) and introduce exceptions in context.
+- Build gender, animacy and agreement through practical case contrasts such as idem do školy, som v škole and vraciam sa zo školy. Keep ty/vy, past-tense agreement, reflexives sa/si and clitic order consistent with speaker and situation.
+- Show verbal aspect in context (písal som list/napísal som list, budem písať/napíšem). Develop conditional requests, narration, negotiation, humour and precise attribution. Preserve agency, scope, conditions and certainty in reformulations. Provide enough context for a single defensible answer.
+- Use varied settings across Slovakia, including town and village life, train travel, public services, contemporary arts and the Tatras.
+""".strip(),
+    "el-GR": """
+Language-specific guidance:
+- Use standard Modern Greek from Greece in the Greek alphabet. Use monotonic spelling, preserving τόνος, διαλυτικά, final ς and the Greek question mark (;). Distinguish πότε from ποτέ and πού from που. Avoid Greeklish, Ancient Greek and polytonic spelling in ordinary modern text. Keep technical option keys A–D in ASCII.
+- Introduce letters, digraphs, stress and sound contrasts before extended production. Teach nouns with their articles, gender, case and number; show adjective agreement, vocatives and contractions such as στο. Use natural subject omission and distinguish singular εσύ from plural or polite εσείς.
+- Build aspect contrasts in context (έγραφα/έγραψα, να γράφω/να γράψω, θα γράφω/θα γράψω). Distinguish δεν and μην, active and mediopassive uses, and weak pronoun placement before finite verbs and after affirmative imperatives. Include additional stress with enclitics where required.
+- Match register to the relationship and situation. Recognize valid conversational and regional alternatives. In advanced mediation, humour and reported speech preserve speakers, scope, conditions and degree of certainty. Give enough context for one defensible answer in each assessment item.
+- Draw on everyday life across mainland and island communities, local services, work, transport, music and contemporary writing in Greece.
+""".strip(),
     "ro-RO": """
 Language-specific guidance:
 - Use contemporary standard Romanian from Romania. Preserve ă, â, î, ș and ț with comma-below ș/ț, current â/î spelling and meaningful hyphens. Distinguish standard, conversational and regional usage without treating every valid alternative as an error or substituting another Romance language.
@@ -182,7 +222,12 @@ Target-language passages only (including examples and quoted exercise text):
 }
 
 _LANGUAGE_PROMPT_OVERLAY_ALIASES: dict[str, str] = {
+    "bg": "bg-BG",
+    "et": "et-EE",
+    "sk": "sk-SK",
+    "sl": "sl-SI",
     "ro": "ro-RO",
+    "el": "el-GR",
     "fi": "fi-FI",
     "hr": "hr-HR",
     "cs": "cs-CZ",

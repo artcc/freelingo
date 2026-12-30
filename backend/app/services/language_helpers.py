@@ -9,6 +9,12 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 _LANGUAGE_INFO: dict[str, dict[str, str]] = {
+    "bg-BG": {
+        "name": "Bulgarian (Bulgaria)",
+        "self_name": "Български",
+        "iso639": "bg",
+        "flag": "🇧🇬",
+    },
     "en-US": {
         "name": "English (US)",
         "self_name": "English (US)",
@@ -24,6 +30,12 @@ _LANGUAGE_INFO: dict[str, dict[str, str]] = {
     "cs-CZ": {"name": "Czech", "self_name": "Čeština", "iso639": "cs", "flag": "🇨🇿"},
     "da-DK": {"name": "Danish", "self_name": "Dansk", "iso639": "da", "flag": "🇩🇰"},
     "de-DE": {"name": "German", "self_name": "Deutsch", "iso639": "de", "flag": "🇩🇪"},
+    "el-GR": {
+        "name": "Modern Greek (Greece)",
+        "self_name": "Ελληνικά",
+        "iso639": "el",
+        "flag": "🇬🇷",
+    },
     "es-ES": {
         "name": "Spanish (Spain)",
         "self_name": "Español (España)",
@@ -31,6 +43,12 @@ _LANGUAGE_INFO: dict[str, dict[str, str]] = {
         "flag": "🇪🇸",
     },
     "fr-FR": {"name": "French", "self_name": "Français", "iso639": "fr", "flag": "🇫🇷"},
+    "et-EE": {
+        "name": "Estonian (Estonia)",
+        "self_name": "Eesti",
+        "iso639": "et",
+        "flag": "🇪🇪",
+    },
     "fi-FI": {"name": "Finnish", "self_name": "Suomi", "iso639": "fi", "flag": "🇫🇮"},
     "hr-HR": {"name": "Croatian", "self_name": "Hrvatski", "iso639": "hr", "flag": "🇭🇷"},
     "it-IT": {"name": "Italian", "self_name": "Italiano", "iso639": "it", "flag": "🇮🇹"},
@@ -42,6 +60,18 @@ _LANGUAGE_INFO: dict[str, dict[str, str]] = {
         "flag": "🇷🇴",
     },
     "ru-RU": {"name": "Russian", "self_name": "Русский", "iso639": "ru", "flag": "🇷🇺"},
+    "sk-SK": {
+        "name": "Slovak (Slovakia)",
+        "self_name": "Slovenčina",
+        "iso639": "sk",
+        "flag": "🇸🇰",
+    },
+    "sl-SI": {
+        "name": "Slovenian (Slovenia)",
+        "self_name": "Slovenščina",
+        "iso639": "sl",
+        "flag": "🇸🇮",
+    },
     "sv-SE": {"name": "Swedish", "self_name": "Svenska", "iso639": "sv", "flag": "🇸🇪"},
     "nl-NL": {
         "name": "Dutch (Netherlands)",
@@ -77,6 +107,36 @@ _LANGUAGE_INFO: dict[str, dict[str, str]] = {
 }
 
 _LANGUAGE_CAPABILITIES: dict[str, dict[str, str | bool]] = {
+    "bg-BG": {
+        "script": "cyrillic",
+        "romanization": "",
+        "uses_word_spacing": True,
+        "reading_length_unit": "words",
+    },
+    "et-EE": {
+        "script": "latin",
+        "romanization": "",
+        "uses_word_spacing": True,
+        "reading_length_unit": "words",
+    },
+    "sl-SI": {
+        "script": "latin",
+        "romanization": "",
+        "uses_word_spacing": True,
+        "reading_length_unit": "words",
+    },
+    "sk-SK": {
+        "script": "latin",
+        "romanization": "",
+        "uses_word_spacing": True,
+        "reading_length_unit": "words",
+    },
+    "el-GR": {
+        "script": "greek",
+        "romanization": "",
+        "uses_word_spacing": True,
+        "reading_length_unit": "words",
+    },
     "ro-RO": {
         "script": "latin",
         "romanization": "",
@@ -200,6 +260,11 @@ _LANGUAGE_CAPABILITIES: dict[str, dict[str, str | bool]] = {
 }
 
 _LANGUAGE_CAPABILITY_ALIASES: dict[str, str] = {
+    "bg": "bg-BG",
+    "et": "et-EE",
+    "sk": "sk-SK",
+    "sl": "sl-SI",
+    "el": "el-GR",
     "ro": "ro-RO",
     "fi": "fi-FI",
     "hr": "hr-HR",

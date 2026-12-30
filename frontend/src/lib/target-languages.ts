@@ -13,6 +13,7 @@ export interface TargetLanguage {
 export type TargetLanguageScript =
   | 'latin'
   | 'cyrillic'
+  | 'greek'
   | 'hiragana-katakana-kanji'
   | 'hangul'
   | 'simplified-hanzi'
@@ -30,6 +31,12 @@ interface TargetLanguageCapability {
 const LATIN_LANGUAGE_CAPABILITY: TargetLanguageCapability = {
   script: 'latin',
   fontClass: 'font-target-latin',
+  usesWordSpacing: true,
+}
+
+const CYRILLIC_LANGUAGE_CAPABILITY: TargetLanguageCapability = {
+  script: 'cyrillic',
+  fontClass: 'font-target-cyrillic',
   usesWordSpacing: true,
 }
 
@@ -53,11 +60,16 @@ export const TARGET_LANGUAGE_CAPABILITIES: Record<
   'hr-HR': LATIN_LANGUAGE_CAPABILITY,
   'fi-FI': LATIN_LANGUAGE_CAPABILITY,
   'ro-RO': LATIN_LANGUAGE_CAPABILITY,
-  'ru-RU': {
-    script: 'cyrillic',
-    fontClass: 'font-target-cyrillic',
+  'el-GR': {
+    script: 'greek',
+    fontClass: 'font-target-greek',
     usesWordSpacing: true,
   },
+  'sk-SK': LATIN_LANGUAGE_CAPABILITY,
+  'sl-SI': LATIN_LANGUAGE_CAPABILITY,
+  'bg-BG': CYRILLIC_LANGUAGE_CAPABILITY,
+  'et-EE': LATIN_LANGUAGE_CAPABILITY,
+  'ru-RU': CYRILLIC_LANGUAGE_CAPABILITY,
   'ja-JP': {
     script: 'hiragana-katakana-kanji',
     fontClass: 'font-target-ja',
@@ -209,6 +221,41 @@ export const TARGET_LANGUAGE_CATALOG: TargetLanguage[] = [
     iso639: 'ro',
   }),
   withCapabilities({
+    code: 'el-GR',
+    name: 'Ελληνικά',
+    nameEn: 'Modern Greek (Greece)',
+    flagPath: '/flags/greece.jpg',
+    iso639: 'el',
+  }),
+  withCapabilities({
+    code: 'sk-SK',
+    name: 'Slovenčina',
+    nameEn: 'Slovak (Slovakia)',
+    flagPath: '/flags/slovakia.jpg',
+    iso639: 'sk',
+  }),
+  withCapabilities({
+    code: 'sl-SI',
+    name: 'Slovenščina',
+    nameEn: 'Slovenian (Slovenia)',
+    flagPath: '/flags/slovenia.jpg',
+    iso639: 'sl',
+  }),
+  withCapabilities({
+    code: 'bg-BG',
+    name: 'Български',
+    nameEn: 'Bulgarian (Bulgaria)',
+    flagPath: '/flags/bulgaria.jpg',
+    iso639: 'bg',
+  }),
+  withCapabilities({
+    code: 'et-EE',
+    name: 'Eesti',
+    nameEn: 'Estonian (Estonia)',
+    flagPath: '/flags/estonia.jpg',
+    iso639: 'et',
+  }),
+  withCapabilities({
     code: 'ja-JP',
     name: '日本語',
     nameEn: 'Japanese',
@@ -250,7 +297,7 @@ export function getTargetLanguageCapability(
 
 export function getTargetLanguageTextClass(code: string): string {
   const capability = getTargetLanguageCapability(code)
-  if (capability.script === 'latin' || capability.script === 'cyrillic') {
+  if (['latin', 'cyrillic', 'greek'].includes(capability.script)) {
     return `${capability.fontClass} text-base leading-relaxed tracking-normal normal-case`
   }
   return `${capability.fontClass} text-base leading-loose tracking-normal normal-case`
