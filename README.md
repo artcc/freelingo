@@ -127,15 +127,19 @@ See [the architecture specification](specs/architecture.instructions.md) for sys
 
 ```text
 freelingo/
+├── .github/                         # Workflows, issue forms, and pull request template
+├── .opencode/                       # Project reviewers and validation skills
 ├── assets/                          # Logos and static assets
 ├── backend/                         # FastAPI (Python)
 ├── blender/                         # Lingu source model and animations
-├── data/                            # Shared data files
 ├── docs/                            # GitHub Pages landing site
 ├── frontend/                        # Next.js (React)
 ├── messages/                        # Interface translation catalogs
-├── scripts/                         # Local toolchain, formatting, and validation
+├── scripts/                         # Local toolchain, checks, formatting, and model export
 ├── specs/                           # Specification files
+├── .env.dev                         # Development Compose settings
+├── .env.example                     # Self-hosting configuration template
+├── .gitignore                       # Files excluded from version control
 ├── AGENTS.md                        # AI assistant instructions
 ├── CHANGELOG.md                     # Version history
 ├── CODE_OF_CONDUCT.md               # Community guidelines
@@ -269,16 +273,18 @@ and [.env.example](.env.example).
 
 ### Study languages
 
-FreeLingo offers 21 study languages, counting regional varieties separately. You can learn one or
+FreeLingo offers 25 study languages, counting regional varieties separately. You can learn one or
 several of the languages enabled on your installation. Each has its own A1–C2 curriculum, placement
 test, grammar reference, vocabulary and phrasebook.
 
+- **Bulgarian:** Bulgaria (`bg-BG`).
 - **Chinese:** Mainland Mandarin, in simplified characters (`zh-CN`).
 - **Croatian:** Croatia (`hr-HR`).
 - **Czech:** Czechia (`cs-CZ`).
 - **Danish:** Denmark (`da-DK`).
 - **Dutch:** Netherlands (`nl-NL`).
 - **English:** British (`en-GB`) and American (`en-US`).
+- **Estonian:** Estonia (`et-EE`).
 - **Finnish:** Finland (`fi-FI`).
 - **French** (`fr-FR`).
 - **German** (`de-DE`).
@@ -290,12 +296,17 @@ test, grammar reference, vocabulary and phrasebook.
 - **Portuguese:** Brazilian (`pt-BR`) and European (`pt-PT`).
 - **Romanian:** Romania (`ro-RO`).
 - **Russian** (`ru-RU`).
+- **Slovak:** Slovakia (`sk-SK`).
+- **Slovenian:** Slovenia (`sl-SI`).
 - **Spanish:** Spain (`es-ES`).
 - **Swedish:** Sweden (`sv-SE`).
 
 Choose your first language during onboarding, then add more from **Settings → Studies → My Languages**.
 Your plans, progress and flashcards stay separate for each language, including regional variants.
-On self-hosted installations, `AVAILABLE_TARGET_LANGUAGES` controls which options are available.
+If you self-host, `AVAILABLE_TARGET_LANGUAGES` controls which options appear. To enable more languages
+after an upgrade, add their codes to the JSON list in your `.env` or Portainer stack and redeploy.
+See [.env.example](.env.example) for the full list and check [speech support](#configuring-tts--stt)
+for each language you enable.
 
 Your native language is a separate choice made during registration. It is used for translations,
 explanations and tutor feedback to support you while you learn.
@@ -356,9 +367,10 @@ TTS_PROVIDER=local
 STT_PROVIDER=local
 ```
 
-`TTS_VOICE` selects the Kokoro voice. FreeLingo does not automatically select a Kokoro voice from
-the study language. OpenAI TTS supports the language-aware pronunciation guidance described in the
-[speech specification](specs/speech-services.instructions.md).
+`TTS_VOICE` selects one Kokoro voice for all study languages. An English-only voice cannot pronounce
+the other languages correctly. For multilingual installations, check that your chosen provider and
+model cover the languages you enable. OpenAI and Gemini TTS receive language-specific pronunciation
+guidance as described in the [speech specification](specs/speech-services.instructions.md).
 
 For CPU inference, use CPU images and remove the GPU reservations from the local speech services.
 The `kokoro` and `whisper` comments in [docker-compose.yml](docker-compose.yml) describe the changes,

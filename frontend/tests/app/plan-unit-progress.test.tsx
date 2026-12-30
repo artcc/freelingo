@@ -2,7 +2,10 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import React from 'react'
 import { useLanguageStore } from '@/store/language'
-import { getLanguageByCode } from '@/lib/target-languages'
+import {
+  getLanguageByCode,
+  TARGET_LANGUAGE_CATALOG,
+} from '@/lib/target-languages'
 
 const { mockApiFetch, mockPush } = vi.hoisted(() => ({
   mockApiFetch: vi.fn(),
@@ -141,29 +144,7 @@ describe('My Plan unit progression', () => {
     mockPush.mockReset()
   })
 
-  it.each([
-    'cs-CZ',
-    'hr-HR',
-    'fi-FI',
-    'ro-RO',
-    'el-GR',
-    'da-DK',
-    'de-DE',
-    'en-GB',
-    'en-US',
-    'es-ES',
-    'fr-FR',
-    'it-IT',
-    'ja-JP',
-    'ko-KR',
-    'nl-NL',
-    'pl-PL',
-    'pt-BR',
-    'pt-PT',
-    'ru-RU',
-    'sv-SE',
-    'zh-CN',
-  ])(
+  it.each(TARGET_LANGUAGE_CATALOG.map(({ code }) => code))(
     'moves the active card and review access to unit 2 in %s',
     async (language) => {
       scenario(language)
@@ -445,9 +426,8 @@ describe('My Plan unit progression', () => {
     expect(mockPush).not.toHaveBeenCalled()
     fireEvent.click(summary)
     expect(pendingSection).toHaveAttribute('open')
-    expect(within(pendingSection).getByRole('link', { name: 'resume' })).toHaveAttribute(
-      'href',
-      '/lesson/1'
-    )
+    expect(
+      within(pendingSection).getByRole('link', { name: 'resume' })
+    ).toHaveAttribute('href', '/lesson/1')
   })
 })

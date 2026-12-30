@@ -169,6 +169,10 @@ describe('onboarding goals subtitle', () => {
     ['fi-FI', 'Finnish'],
     ['ro-RO', 'Romanian'],
     ['el-GR', 'Greek'],
+    ['sk-SK', 'Slovak'],
+    ['sl-SI', 'Slovenian'],
+    ['bg-BG', 'Bulgarian'],
+    ['et-EE', 'Estonian'],
     ['pt-BR', 'Portuguese'],
     ['pt-PT', 'Portuguese'],
     ['ja-JP', 'Japanese'],
@@ -187,6 +191,19 @@ describe('onboarding goals subtitle', () => {
           `Language: ${name}. What do you want to use it for? Select all that apply.`
         )
       ).toBeInTheDocument()
+    }
+  )
+
+  it.each(['unknown-language', 'et-EE'])(
+    'prefers British English to the first enabled code when %s is unavailable',
+    async (code) => {
+      searchParams.set('language', code)
+      apiFetch.mockResolvedValueOnce(languageResponse(['bg-BG', 'en-GB']))
+      renderOnboarding()
+
+      expect(
+        await screen.findByRole('radio', { name: 'British English' })
+      ).toBeChecked()
     }
   )
 

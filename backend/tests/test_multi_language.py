@@ -20,7 +20,10 @@ from app.models.progress import Progress
 from app.models.study_plan import StudyPlan
 from app.models.user import User
 from app.models.user_language import UserLanguage
+from app.schemas.auth import SUPPORTED_TARGET_LANGUAGES
 from app.services.memory_service import get_user_memories
+
+OPERATOR_LANGUAGE_CASES = ("ro-RO", "el-GR", "sk-SK", "sl-SI", "bg-BG", "et-EE")
 
 # ═════════════════════════════════════════════════════════════════════════════
 # Helpers
@@ -406,6 +409,10 @@ class TestLanguageAPI:
         assert "fi-FI" in data["all_supported_languages"]
         assert "ro-RO" in data["all_supported_languages"]
         assert "el-GR" in data["all_supported_languages"]
+        assert "sk-SK" in data["all_supported_languages"]
+        assert "sl-SI" in data["all_supported_languages"]
+        assert "bg-BG" in data["all_supported_languages"]
+        assert "et-EE" in data["all_supported_languages"]
         assert "zh-CN" in data["all_supported_languages"]
 
     @pytest.mark.asyncio
@@ -501,7 +508,7 @@ class TestLanguageAPI:
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("enabled", [False, True])
-    @pytest.mark.parametrize("code", ["ro-RO", "el-GR"])
+    @pytest.mark.parametrize("code", OPERATOR_LANGUAGE_CASES)
     async def test_availability_follows_operator_configuration(
         self, client, db_session, monkeypatch, enabled, code
     ):
@@ -525,7 +532,7 @@ class TestLanguageAPI:
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("enabled", [False, True])
-    @pytest.mark.parametrize("code", ["ro-RO", "el-GR"])
+    @pytest.mark.parametrize("code", OPERATOR_LANGUAGE_CASES)
     @pytest.mark.parametrize("form", ["iso", "lowercase", "canonical"])
     async def test_switch_requires_canonical_enabled_code(
         self, client, db_session, monkeypatch, enabled, code, form
@@ -623,10 +630,7 @@ class TestLanguageAPI:
             "hr-hr",
             "fi",
             "fi-fi",
-            "ro",
-            "ro-ro",
-            "el",
-            "el-gr",
+            *(form for code in OPERATOR_LANGUAGE_CASES for form in (code[:2], code.lower())),
         ],
     )
     async def test_supported_languages_validation(self, client, db_session, language):
@@ -665,10 +669,7 @@ class TestLanguageAPI:
         assert res.json()["target_language"] == "pl-PL"
 
     @pytest.mark.asyncio
-    @pytest.mark.parametrize(
-        "language",
-        ["nl-NL", "ru-RU", "sv-SE", "da-DK", "cs-CZ", "hr-HR", "fi-FI", "ro-RO", "el-GR"],
-    )
+    @pytest.mark.parametrize("language", sorted(SUPPORTED_TARGET_LANGUAGES - {"en-GB"}))
     async def test_add_plan_switch_and_remove_preserve_other_language(
         self, client, db_session, language
     ):
@@ -771,10 +772,16 @@ class TestLanguageAPI:
         assert english.is_active is True
 
     @pytest.mark.asyncio
-    async def test_portuguese_variants_have_independent_lifecycles(self, client, db_session):
+    @pytest.mark.parametrize(
+        ("keep", "remove"),
+        [("pt-BR", "pt-PT"), ("sk-SK", "sl-SI"), ("ru-RU", "bg-BG"), ("fi-FI", "et-EE")],
+    )
+    async def test_study_languages_have_independent_lifecycles(
+        self, client, db_session, keep, remove
+    ):
         user, headers = await _make_user(db_session)
         plans = {}
-        for code in ("pt-BR", "pt-PT"):
+        for code in (keep, remove):
             added = await client.post(
                 "/api/languages", headers=headers, json={"target_language": code}
             )
@@ -782,21 +789,21 @@ class TestLanguageAPI:
             assert added.json()["target_language"] == code
             plans[code] = await _make_plan(db_session, user.id, language=code)
 
-        assert plans["pt-BR"].user_language_id != plans["pt-PT"].user_language_id
-        assert plans["pt-BR"].is_active and plans["pt-PT"].is_active
+        assert plans[keep].user_language_id != plans[remove].user_language_id
+        assert plans[keep].is_active and plans[remove].is_active
         switched = await client.put(
-            "/api/languages/active", headers=headers, json={"target_language": "pt-BR"}
+            "/api/languages/active", headers=headers, json={"target_language": keep}
         )
         assert switched.status_code == 200
-        assert switched.json()["target_language"] == "pt-BR"
+        assert switched.json()["target_language"] == keep
 
-        removed = await client.delete("/api/languages/pt-PT", headers=headers)
+        removed = await client.delete(f"/api/languages/{remove}", headers=headers)
         assert removed.status_code == 204
         listed = await client.get("/api/languages", headers=headers)
         languages = {entry["target_language"]: entry for entry in listed.json()["languages"]}
-        assert "pt-PT" not in languages
-        assert languages["pt-BR"]["is_active"] is True
-        assert languages["pt-BR"]["plan"]["id"] == plans["pt-BR"].id
+        assert remove not in languages
+        assert languages[keep]["is_active"] is True
+        assert languages[keep]["plan"]["id"] == plans[keep].id
 
     @pytest.mark.asyncio
     @pytest.mark.parametrize("target_exists", [False, True])

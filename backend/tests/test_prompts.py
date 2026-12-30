@@ -110,18 +110,13 @@ def test_regional_language_names_and_hints_are_prompt_ready() -> None:
     assert get_language_name("hr-HR") == "Croatian"
     assert get_language_name("fi-FI") == "Finnish"
     assert get_language_name("ro-RO") == "Romanian (Romania)"
+    assert get_language_name("sk-SK") == "Slovak (Slovakia)"
+    assert get_language_name("sl-SI") == "Slovenian (Slovenia)"
+    assert get_language_name("bg-BG") == "Bulgarian (Bulgaria)"
+    assert get_language_name("et-EE") == "Estonian (Estonia)"
     assert get_language_name("zh-CN") == "Chinese (Mainland China)"
-    assert _get_lang_hint("es-ES") == get_language_prompt_overlay("es-ES")
-    assert _get_lang_hint("pl-PL") == get_language_prompt_overlay("pl-PL")
-    assert _get_lang_hint("nl-NL") == get_language_prompt_overlay("nl-NL")
-    assert _get_lang_hint("ru-RU") == get_language_prompt_overlay("ru-RU")
-    assert _get_lang_hint("da-DK") == get_language_prompt_overlay("da-DK")
-    assert _get_lang_hint("cs-CZ") == get_language_prompt_overlay("cs-CZ")
-    assert _get_lang_hint("hr-HR") == get_language_prompt_overlay("hr-HR")
-    assert _get_lang_hint("fi-FI") == get_language_prompt_overlay("fi-FI")
-    assert _get_lang_hint("ro-RO") == get_language_prompt_overlay("ro-RO")
-    assert _get_lang_hint("el-GR") == get_language_prompt_overlay("el-GR")
-    assert _get_lang_hint("pt-PT") == get_language_prompt_overlay("pt-PT")
+    for language in sorted(SUPPORTED_TARGET_LANGUAGES):
+        assert _get_lang_hint(language) == get_language_prompt_overlay(language)
 
 
 def test_cjk_language_metadata_is_prompt_ready() -> None:
@@ -195,6 +190,10 @@ def test_language_prompt_overlays_cover_supported_learning_languages() -> None:
         "fi-FI": "standard Finnish",
         "ro-RO": "standard Romanian from Romania",
         "el-GR": "standard Modern Greek from Greece",
+        "sk-SK": "standard Slovak from Slovakia",
+        "sl-SI": "standard Slovenian from Slovenia",
+        "bg-BG": "standard Bulgarian from Bulgaria",
+        "et-EE": "standard Estonian from Estonia",
         "zh-CN": "Mainland China Standard Mandarin",
     }
 
@@ -305,9 +304,7 @@ def test_tutor_prompts_use_central_tutor_display_name() -> None:
     assert "named FreeLingo" not in conversation_prompt
 
 
-@pytest.mark.parametrize(
-    "language", ["pt-PT", "ru-RU", "sv-SE", "da-DK", "cs-CZ", "hr-HR", "fi-FI", "ro-RO", "el-GR"]
-)
+@pytest.mark.parametrize("language", sorted(SUPPORTED_TARGET_LANGUAGES))
 def test_tutor_prompt_can_include_language_overlay(language) -> None:
     overlay = get_language_prompt_overlay(language)
     prompt = build_tutor_system_prompt(
@@ -331,9 +328,7 @@ def test_tutor_prompt_can_include_language_overlay(language) -> None:
         assert "Avoid Brazilian Portuguese" in prompt
 
 
-@pytest.mark.parametrize(
-    "language", ["es-ES", "ru-RU", "sv-SE", "da-DK", "cs-CZ", "hr-HR", "fi-FI", "ro-RO", "el-GR"]
-)
+@pytest.mark.parametrize("language", sorted(SUPPORTED_TARGET_LANGUAGES))
 def test_conversation_prompt_can_include_language_overlay(language) -> None:
     overlay = get_language_prompt_overlay(language)
     prompt = build_conversation_system_prompt(
@@ -386,9 +381,7 @@ def test_lesson_generation_prompt_uses_target_language_and_schema() -> None:
     assert "partitive-articles, present-tense" in prompt
 
 
-@pytest.mark.parametrize(
-    "language", ["de-DE", "ru-RU", "sv-SE", "da-DK", "cs-CZ", "hr-HR", "fi-FI", "ro-RO", "el-GR"]
-)
+@pytest.mark.parametrize("language", sorted(SUPPORTED_TARGET_LANGUAGES))
 def test_lesson_prompts_can_include_language_overlay(language) -> None:
     overlay = get_language_prompt_overlay(language)
     generation = build_lesson_generation_prompt(
@@ -493,9 +486,7 @@ def test_lesson_evaluation_prompts_delimit_dynamic_data() -> None:
     assert "French phrase aloud" in pronunciation
 
 
-@pytest.mark.parametrize(
-    "language", ["es-ES", "ru-RU", "sv-SE", "da-DK", "cs-CZ", "hr-HR", "fi-FI", "ro-RO", "el-GR"]
-)
+@pytest.mark.parametrize("language", sorted(SUPPORTED_TARGET_LANGUAGES))
 def test_flashcard_prompts_use_language_and_data_delimiters(language) -> None:
     overlay = get_language_prompt_overlay(language)
     name = get_language_name(language)
@@ -527,9 +518,7 @@ def test_flashcard_prompts_use_language_and_data_delimiters(language) -> None:
     assert '"word": "<clean target-language term>"' in lookup
 
 
-@pytest.mark.parametrize(
-    "language", ["de-DE", "ru-RU", "sv-SE", "da-DK", "cs-CZ", "hr-HR", "fi-FI", "ro-RO", "el-GR"]
-)
+@pytest.mark.parametrize("language", sorted(SUPPORTED_TARGET_LANGUAGES - {"ja-JP", "zh-CN"}))
 def test_comprehension_prompts_use_target_language(language) -> None:
     overlay = get_language_prompt_overlay(language)
     name = get_language_name(language)
@@ -606,9 +595,7 @@ def test_comprehension_prompts_accept_language_aware_length_guidance() -> None:
     assert "Use romaji only as a short support aid" in reading
 
 
-@pytest.mark.parametrize(
-    "language", ["pt-PT", "ru-RU", "sv-SE", "da-DK", "cs-CZ", "hr-HR", "fi-FI", "ro-RO", "el-GR"]
-)
+@pytest.mark.parametrize("language", sorted(SUPPORTED_TARGET_LANGUAGES))
 def test_assessment_prompts_use_language_schema_and_delimiters(language) -> None:
     overlay = get_language_prompt_overlay(language)
     name = get_language_name(language)
@@ -722,7 +709,18 @@ def test_finnish_game_generation_and_review_prompts_include_language_overlay(
     assert overlay in review
 
 
-@pytest.mark.parametrize("language", ["ro", "ro-RO", "el", "el-GR"])
+@pytest.mark.parametrize(
+    ("code", "expected"),
+    [
+        ("ro-RO", "standard Romanian from Romania"),
+        ("el-GR", "standard Modern Greek from Greece"),
+        ("sk-SK", "standard Slovak from Slovakia"),
+        ("sl-SI", "standard Slovenian from Slovenia"),
+        ("bg-BG", "standard Bulgarian from Bulgaria"),
+        ("et-EE", "standard Estonian from Estonia"),
+    ],
+)
+@pytest.mark.parametrize("use_alias", [False, True])
 @pytest.mark.parametrize(
     ("builder", "review_builder"),
     [
@@ -732,20 +730,16 @@ def test_finnish_game_generation_and_review_prompts_include_language_overlay(
     ],
 )
 def test_game_generation_and_review_prompts_include_language_overlay(
-    language, builder, review_builder
+    code, expected, use_alias, builder, review_builder
 ) -> None:
+    language = code.split("-")[0] if use_alias else code
     overlay = get_language_prompt_overlay(language)
     generation = builder(language, "es", "A2", "review", {"sources": []})
     review = review_builder(generation, {"challenges": []})
 
     assert overlay and overlay in generation
-    expected = (
-        "standard Modern Greek from Greece"
-        if language.startswith("el")
-        else "standard Romanian from Romania"
-    )
     assert expected in generation
-    if "-" in language:
+    if not use_alias:
         assert get_language_name(language) in generation
     assert "Spanish" in generation
     assert overlay in review

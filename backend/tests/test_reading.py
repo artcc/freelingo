@@ -258,6 +258,30 @@ class TestReadingGenerationService:
                 "Σήμερα πάω στη βιβλιοθήκη.",
                 ("standard Modern Greek from Greece", "τόνος", "διαλυτικά"),
             ),
+            (
+                "sk-SK",
+                "Život v meste",
+                "Dnes idem do knižnice.",
+                ("standard Slovak from Slovakia", "ä, ô, ľ, ĺ, ŕ", "rhythmic law"),
+            ),
+            (
+                "sl-SI",
+                "Življenje v mestu",
+                "Danes grem v knjižnico.",
+                ("standard Slovenian from Slovenia", "č, š and ž", "dual"),
+            ),
+            (
+                "bg-BG",
+                "Живот в града",
+                "Днес отивам в библиотеката.",
+                ("standard Bulgarian from Bulgaria", "ъ, ь, й, щ, ю and я", "postposed"),
+            ),
+            (
+                "et-EE",
+                "Elu linnas",
+                "Täna lähen raamatukokku.",
+                ("standard Estonian from Estonia", "õ, ä, ö and ü", "quantity"),
+            ),
         ],
     )
     async def test_generation_keeps_overlay_culture_and_word_lengths(

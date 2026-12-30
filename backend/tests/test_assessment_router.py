@@ -1157,6 +1157,10 @@ async def test_complete_with_language_in_session(
         "fi-FI",
         "ro-RO",
         "el-GR",
+        "sk-SK",
+        "sl-SI",
+        "bg-BG",
+        "et-EE",
     ],
 )
 @pytest.mark.parametrize("session_scope", ["profile", "legacy", "requested"])
@@ -1255,6 +1259,18 @@ async def test_complete_without_explicit_language_preserves_quiz_fallback(
         "el",
         "el-gr",
         "el-GR",
+        "sk",
+        "sk-sk",
+        "sk-SK",
+        "sl",
+        "sl-si",
+        "sl-SI",
+        "bg",
+        "bg-bg",
+        "bg-BG",
+        "et",
+        "et-ee",
+        "et-EE",
     ],
 )
 @pytest.mark.parametrize("language_source", ["explicit", "scoped", "legacy", "profile"])

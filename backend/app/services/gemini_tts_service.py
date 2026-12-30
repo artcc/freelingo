@@ -19,6 +19,7 @@ logger = get_logger(__name__)
 _BASE_URL = "https://generativelanguage.googleapis.com/v1beta"
 _SAMPLE_RATE = 24000
 _LOCALE_ALIASES = {
+    "bg": "bg-BG",
     "cs": "cs-CZ",
     "en": "en-GB",
     "es": "es-ES",
@@ -26,6 +27,7 @@ _LOCALE_ALIASES = {
     "pt": "pt-PT",
     "de": "de-DE",
     "el": "el-GR",
+    "et": "et-EE",
     "it": "it-IT",
     "ja": "ja-JP",
     "ko": "ko-KR",
@@ -36,6 +38,8 @@ _LOCALE_ALIASES = {
     "nl": "nl-NL",
     "ro": "ro-RO",
     "ru": "ru-RU",
+    "sk": "sk-SK",
+    "sl": "sl-SI",
     "tr": "tr-TR",
     "sv": "sv-SE",
     "da": "da-DK",

@@ -129,6 +129,14 @@ async def test_request_contract_returns_original_wav(service, mock_http, voice, 
         ("ro-RO", "ro-RO"),
         ("el", "el-GR"),
         ("el-GR", "el-GR"),
+        ("sk", "sk-SK"),
+        ("sk-SK", "sk-SK"),
+        ("sl", "sl-SI"),
+        ("sl-SI", "sl-SI"),
+        ("bg", "bg-BG"),
+        ("bg-BG", "bg-BG"),
+        ("et", "et-EE"),
+        ("et-EE", "et-EE"),
         ("ru", "ru-RU"),
         ("tr", "tr-TR"),
         ("sv", "sv-SE"),
@@ -174,6 +182,10 @@ async def test_language_context_preserves_regions(service, mock_http, language, 
         ("nl-NL", "Dutch from the Netherlands", "including ui and eu"),
         ("ro-RO", "Romanian from Romania", "ă, and â/î"),
         ("el-GR", "Standard Modern Greek from Greece", "tonos for lexical stress"),
+        ("sk-SK", "Slovak from Slovakia", "rhythmic shortening"),
+        ("sl-SI", "Slovenian from Slovenia", "mobile stress"),
+        ("bg-BG", "Bulgarian from Bulgaria", "Bulgarian ъ"),
+        ("et-EE", "Estonian from Estonia", "Estonian õ"),
         ("ru-RU", "Russian from Russia", "hard-soft consonant contrasts"),
         ("tr-TR", "Turkish from Turkey", "Turkish i and ı"),
         ("sv-SE", "Swedish from Sweden", "natural pitch accents"),
@@ -186,7 +198,10 @@ async def test_language_context_preserves_regions(service, mock_http, language, 
 async def test_regional_pronunciation_is_style_not_spoken_text(
     service, mock_http, locale, spoken_language, articulation, voice
 ):
-    text = "Hola. Hello. Bonjour. Πού είναι το καΐκι;"
+    text = (
+        "Hola. Hello. Bonjour. Πού είναι το καΐκι; Kde je môj kľúč? Kje je moj ključ? "
+        "Къде е ключът ми? Kus on mu võti?"
+    )
 
     def handler(request):
         payload = json.loads(request.content)

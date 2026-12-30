@@ -6,31 +6,8 @@ import httpx
 import pytest
 
 from app.main import app
+from app.schemas.auth import SUPPORTED_TARGET_LANGUAGES
 from app.services.stt_service import OpenAISTTService, WhisperSTTService
-
-LANGUAGE_CASES = [
-    ("en-US", "en"),
-    ("en-GB", "en"),
-    ("de-DE", "de"),
-    ("el-GR", "el"),
-    ("es-ES", "es"),
-    ("fr-FR", "fr"),
-    ("it-IT", "it"),
-    ("pl-PL", "pl"),
-    ("nl-NL", "nl"),
-    ("ru-RU", "ru"),
-    ("sv-SE", "sv"),
-    ("da-DK", "da"),
-    ("cs-CZ", "cs"),
-    ("hr-HR", "hr"),
-    ("fi-FI", "fi"),
-    ("ro-RO", "ro"),
-    ("ja-JP", "ja"),
-    ("ko-KR", "ko"),
-    ("pt-BR", "pt"),
-    ("pt-PT", "pt"),
-    ("zh-CN", "zh"),
-]
 
 
 async def _make_plan(db_session, user_id: int, target_language: str):
@@ -68,7 +45,7 @@ def mock_stt_service():
         app.state.stt_service = previous_service
 
 
-@pytest.mark.parametrize(("target_language", "expected_language"), LANGUAGE_CASES)
+@pytest.mark.parametrize("target_language", sorted(SUPPORTED_TARGET_LANGUAGES))
 @pytest.mark.asyncio
 async def test_stt_uses_owned_study_plan_language(
     client,
@@ -76,7 +53,6 @@ async def test_stt_uses_owned_study_plan_language(
     db_session,
     mock_stt_service,
     target_language,
-    expected_language,
 ) -> None:
     user, headers = test_user
     plan = await _make_plan(db_session, user.id, target_language)
@@ -94,7 +70,7 @@ async def test_stt_uses_owned_study_plan_language(
         b"audio-bytes",
         "recording.wav",
         mime_type="audio/wav",
-        language=expected_language,
+        language=target_language.split("-")[0],
     )
 
 
@@ -138,7 +114,9 @@ async def test_stt_rejects_invalid_study_plan_id(
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("target_language", ["it-IT", "ro-RO", "el-GR"])
+@pytest.mark.parametrize(
+    "target_language", ["it-IT", "ro-RO", "el-GR", "sk-SK", "sl-SI", "bg-BG", "et-EE"]
+)
 async def test_stt_rejects_study_plan_owned_by_another_user(
     client,
     test_user,

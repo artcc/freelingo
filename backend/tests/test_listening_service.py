@@ -305,6 +305,30 @@ class TestGenerateAndSaveExercise:
                 "Πού είναι το καΐκι;",
                 ("standard Modern Greek from Greece", "τόνος", "διαλυτικά"),
             ),
+            (
+                "sk-SK",
+                "Doma",
+                "Kde je môj kľúč?",
+                ("standard Slovak from Slovakia", "ä, ô, ľ, ĺ, ŕ", "rhythmic law"),
+            ),
+            (
+                "sl-SI",
+                "Doma",
+                "Kje je moj ključ?",
+                ("standard Slovenian from Slovenia", "č, š and ž", "dual"),
+            ),
+            (
+                "bg-BG",
+                "У дома",
+                "Къде е ключът ми?",
+                ("standard Bulgarian from Bulgaria", "ъ, ь, й, щ, ю and я", "postposed"),
+            ),
+            (
+                "et-EE",
+                "Kodus",
+                "Kus on mu võti?",
+                ("standard Estonian from Estonia", "õ, ä, ö and ü", "quantity"),
+            ),
         ],
     )
     async def test_generation_keeps_overlay_word_lengths_and_tts_locale(

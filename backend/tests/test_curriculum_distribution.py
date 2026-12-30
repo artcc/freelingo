@@ -27,31 +27,10 @@ from app.data._types import CurriculumUnit
 from app.data.curriculum import CEFR_LEVELS, distribute_units, get_curriculum_units
 from app.models.study_plan import StudyPlan
 from app.models.user_language import UserLanguage
+from app.schemas.auth import SUPPORTED_TARGET_LANGUAGES
 from app.services.study_plan_generator import PlanCapacityError, assert_plan_capacity
 
-LANGUAGES = (
-    "en-GB",
-    "en-US",
-    "de-DE",
-    "el-GR",
-    "es-ES",
-    "fr-FR",
-    "it-IT",
-    "pl-PL",
-    "nl-NL",
-    "ru-RU",
-    "sv-SE",
-    "da-DK",
-    "cs-CZ",
-    "hr-HR",
-    "fi-FI",
-    "ro-RO",
-    "pt-BR",
-    "pt-PT",
-    "ja-JP",
-    "ko-KR",
-    "zh-CN",
-)
+LANGUAGES = sorted(SUPPORTED_TARGET_LANGUAGES)
 SHAPES = ((4, 5), (8, 5), (12, 4), (16, 3))
 MATRIX = tuple(
     (language, level, weeks, days)

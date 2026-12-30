@@ -102,6 +102,18 @@ Modern Greek (`el-GR`, internal alias `el`) uses the writing conventions in
 `target-language.instructions.md`. Prompts distinguish imperfective and perfective aspect, clitic
 placement, polite address and conversational register. Technical answer keys A–D stay in ASCII.
 
+Slovak (`sk-SK`, alias `sk`) prompts distinguish standard Slovak from Czech and Slovenian, teach
+the rhythmic law with exceptions and preserve case, aspect and register in context.
+
+Slovenian (`sl-SI`, alias `sl`) prompts track dual agreement, distinguish polite address, and
+contrast case selection for movement, location and negated objects.
+
+Bulgarian (`bg-BG`, alias `bg`) prompts preserve Bulgarian Cyrillic, distinguish ѝ from и, and
+cover the postposed article, да constructions, verbal aspect and the source of reported information.
+
+Estonian (`et-EE`, alias `et`) prompts distinguish sound quantity from spelling, teach case forms
+in context and preserve the distinction between firsthand information and reported claims.
+
 `MEMORY_SYSTEM_INSTRUCTION_BASE` and `get_memory_system_instruction()` advertise the native
 `save_user_memory` tool only when the request actually offers that tool. No-tools fallbacks may retain
 escaped memory context but must not instruct the model to call an unavailable tool.

@@ -45,6 +45,7 @@ SUPPORTED_LANGUAGES = {
 }
 
 SUPPORTED_TARGET_LANGUAGES: set[str] = {
+    "bg-BG",
     "cs-CZ",
     "da-DK",
     "en-US",
@@ -52,6 +53,7 @@ SUPPORTED_TARGET_LANGUAGES: set[str] = {
     "de-DE",
     "el-GR",
     "es-ES",
+    "et-EE",
     "fi-FI",
     "fr-FR",
     "hr-HR",
@@ -60,6 +62,8 @@ SUPPORTED_TARGET_LANGUAGES: set[str] = {
     "nl-NL",
     "ro-RO",
     "ru-RU",
+    "sk-SK",
+    "sl-SI",
     "sv-SE",
     "ja-JP",
     "ko-KR",

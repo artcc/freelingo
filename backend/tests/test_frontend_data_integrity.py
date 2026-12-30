@@ -12,6 +12,7 @@ Validates that:
 from __future__ import annotations
 
 import re
+from importlib import import_module
 from pathlib import Path
 
 import pytest
@@ -98,23 +99,7 @@ def test_language_package_meets_per_level_coverage_minimums(language, level, min
 
 @pytest.mark.parametrize(
     "language",
-    [
-        "fr-FR",
-        "it-IT",
-        "pt-BR",
-        "pt-PT",
-        "pl-PL",
-        "nl-NL",
-        "ja-JP",
-        "ru-RU",
-        "sv-SE",
-        "da-DK",
-        "cs-CZ",
-        "hr-HR",
-        "fi-FI",
-        "ro-RO",
-        "el-GR",
-    ],
+    sorted(SUPPORTED_TARGET_LANGUAGES - {"de-DE", "en-GB", "en-US", "es-ES", "ko-KR", "zh-CN"}),
 )
 def test_reviewed_grammar_explanations_have_renderable_line_breaks(language) -> None:
     from app.data.grammar import get_grammar_topics
@@ -178,57 +163,21 @@ def _check_language_vocab_refs(lang: str, curriculum: dict, vocab_sets: list) ->
     )
 
 
-def test_curriculum_vocab_refs_all_defined() -> None:
+@pytest.mark.parametrize("language", sorted(SUPPORTED_TARGET_LANGUAGES))
+def test_curriculum_vocab_refs_all_defined(language) -> None:
     """Every vocabulary_set_ids reference in every language's curriculum must exist
     in that language's vocabulary data."""
-    import app.data.cs.curriculum as cs_curriculum
-    import app.data.cs.vocabulary as cs_vocabulary
-    import app.data.el.curriculum as el_curriculum
-    import app.data.el.vocabulary as el_vocabulary
-    import app.data.en_GB.curriculum as en_curriculum
-    import app.data.en_GB.vocabulary as en_vocabulary
-    import app.data.es.curriculum as es_curriculum
-    import app.data.es.vocabulary as es_vocabulary
-    import app.data.fi.curriculum as fi_curriculum
-    import app.data.fi.vocabulary as fi_vocabulary
-    import app.data.fr.curriculum as fr_curriculum
-    import app.data.fr.vocabulary as fr_vocabulary
-    import app.data.hr.curriculum as hr_curriculum
-    import app.data.hr.vocabulary as hr_vocabulary
-    import app.data.it.curriculum as it_curriculum
-    import app.data.it.vocabulary as it_vocabulary
-    import app.data.ja.curriculum as ja_curriculum
-    import app.data.ja.vocabulary as ja_vocabulary
-    import app.data.ko.curriculum as ko_curriculum
-    import app.data.ko.vocabulary as ko_vocabulary
-    import app.data.pl.curriculum as pl_curriculum
-    import app.data.pl.vocabulary as pl_vocabulary
-    import app.data.pt.curriculum as pt_curriculum
-    import app.data.pt.vocabulary as pt_vocabulary
-    import app.data.ro.curriculum as ro_curriculum
-    import app.data.ro.vocabulary as ro_vocabulary
-    import app.data.ru.curriculum as ru_curriculum
-    import app.data.ru.vocabulary as ru_vocabulary
-    import app.data.zh.curriculum as zh_curriculum
-    import app.data.zh.vocabulary as zh_vocabulary
+    from app.data.curriculum import get_curriculum
+    from app.data.vocabulary import get_vocabulary_sets
 
-    _check_language_vocab_refs("Czech", cs_curriculum.CURRICULUM, cs_vocabulary.VOCABULARY_SETS)
-    _check_language_vocab_refs("Greek", el_curriculum.CURRICULUM, el_vocabulary.VOCABULARY_SETS)
-    _check_language_vocab_refs("English", en_curriculum.CURRICULUM, en_vocabulary.VOCABULARY_SETS)
-    _check_language_vocab_refs("Spanish", es_curriculum.CURRICULUM, es_vocabulary.VOCABULARY_SETS)
-    _check_language_vocab_refs("Finnish", fi_curriculum.CURRICULUM, fi_vocabulary.VOCABULARY_SETS)
-    _check_language_vocab_refs("French", fr_curriculum.CURRICULUM, fr_vocabulary.VOCABULARY_SETS)
-    _check_language_vocab_refs("Croatian", hr_curriculum.CURRICULUM, hr_vocabulary.VOCABULARY_SETS)
-    _check_language_vocab_refs("Italian", it_curriculum.CURRICULUM, it_vocabulary.VOCABULARY_SETS)
-    _check_language_vocab_refs("Polish", pl_curriculum.CURRICULUM, pl_vocabulary.VOCABULARY_SETS)
-    _check_language_vocab_refs("Japanese", ja_curriculum.CURRICULUM, ja_vocabulary.VOCABULARY_SETS)
-    _check_language_vocab_refs("Korean", ko_curriculum.CURRICULUM, ko_vocabulary.VOCABULARY_SETS)
-    _check_language_vocab_refs(
-        "Portuguese", pt_curriculum.CURRICULUM, pt_vocabulary.VOCABULARY_SETS
-    )
-    _check_language_vocab_refs("Chinese", zh_curriculum.CURRICULUM, zh_vocabulary.VOCABULARY_SETS)
-    _check_language_vocab_refs("Russian", ru_curriculum.CURRICULUM, ru_vocabulary.VOCABULARY_SETS)
-    _check_language_vocab_refs("Romanian", ro_curriculum.CURRICULUM, ro_vocabulary.VOCABULARY_SETS)
+    # Check the authored package independently so two English fallbacks cannot pass together.
+    regional = {"en-GB": "en_GB", "en-US": "en_US", "pt-BR": "pt_BR"}
+    package = regional.get(language, language.split("-")[0])
+    curriculum = import_module(f"app.data.{package}.curriculum").CURRICULUM
+    vocabulary = import_module(f"app.data.{package}.vocabulary").VOCABULARY_SETS
+    assert get_curriculum(language) is curriculum
+    assert get_vocabulary_sets(language) is vocabulary
+    _check_language_vocab_refs(language, curriculum, vocabulary)
 
 
 def test_grammar_related_refs_all_defined() -> None:
@@ -244,52 +193,24 @@ def test_grammar_related_refs_all_defined() -> None:
         )
 
 
-def test_vocabulary_export_completeness() -> None:
+@pytest.mark.parametrize("lang", sorted(SUPPORTED_TARGET_LANGUAGES))
+def test_vocabulary_export_completeness(lang) -> None:
     """Every vocabulary set ID in the backend data must belong to exactly one CEFR level."""
-    from app.data.cs.vocabulary import VOCABULARY_SETS as cs_sets
-    from app.data.el.vocabulary import VOCABULARY_SETS as el_sets
-    from app.data.en_GB.vocabulary import VOCABULARY_SETS as en_sets
-    from app.data.es.vocabulary import VOCABULARY_SETS as es_sets
-    from app.data.fi.vocabulary import VOCABULARY_SETS as fi_sets
-    from app.data.hr.vocabulary import VOCABULARY_SETS as hr_sets
-    from app.data.it.vocabulary import VOCABULARY_SETS as it_sets
-    from app.data.ja.vocabulary import VOCABULARY_SETS as ja_sets
-    from app.data.ko.vocabulary import VOCABULARY_SETS as ko_sets
-    from app.data.pl.vocabulary import VOCABULARY_SETS as pl_sets
-    from app.data.pt.vocabulary import VOCABULARY_SETS as pt_sets
-    from app.data.ro.vocabulary import VOCABULARY_SETS as ro_sets
-    from app.data.ru.vocabulary import VOCABULARY_SETS as ru_sets
-    from app.data.zh.vocabulary import VOCABULARY_SETS as zh_sets
+    from app.data.vocabulary import get_vocabulary_sets
 
-    for lang, sets in [
-        ("cs", cs_sets),
-        ("el", el_sets),
-        ("en", en_sets),
-        ("es", es_sets),
-        ("fi", fi_sets),
-        ("hr", hr_sets),
-        ("it", it_sets),
-        ("pl", pl_sets),
-        ("ja", ja_sets),
-        ("ko", ko_sets),
-        ("pt", pt_sets),
-        ("ro", ro_sets),
-        ("ru", ru_sets),
-        ("zh", zh_sets),
-    ]:
-        for s in sets:
-            assert s.level in (
-                "A1",
-                "A2",
-                "B1",
-                "B2",
-                "C1",
-                "C2",
-            ), f"{lang} set {s.id}: invalid level {s.level}"
-            assert s.id, f"{lang}: set with empty id"
-            assert s.topic, f"{lang} {s.id}: empty topic"
-            assert s.unit_ref, f"{lang} {s.id}: empty unit_ref"
-            assert len(s.words) > 0, f"{lang} {s.id}: no words"
+    for s in get_vocabulary_sets(lang):
+        assert s.level in (
+            "A1",
+            "A2",
+            "B1",
+            "B2",
+            "C1",
+            "C2",
+        ), f"{lang} set {s.id}: invalid level {s.level}"
+        assert s.id, f"{lang}: set with empty id"
+        assert s.topic, f"{lang} {s.id}: empty topic"
+        assert s.unit_ref, f"{lang} {s.id}: empty unit_ref"
+        assert len(s.words) > 0, f"{lang} {s.id}: no words"
 
 
 def test_grammar_slug_uniqueness() -> None:
@@ -310,48 +231,20 @@ def test_grammar_slug_uniqueness() -> None:
         )
 
 
-def test_vocabulary_id_uniqueness() -> None:
+@pytest.mark.parametrize("lang", sorted(SUPPORTED_TARGET_LANGUAGES))
+def test_vocabulary_id_uniqueness(lang) -> None:
     """No vocabulary set ID should be duplicated within a single language."""
-    from app.data.cs.vocabulary import VOCABULARY_SETS as cs_sets
-    from app.data.el.vocabulary import VOCABULARY_SETS as el_sets
-    from app.data.en_GB.vocabulary import VOCABULARY_SETS as en_sets
-    from app.data.es.vocabulary import VOCABULARY_SETS as es_sets
-    from app.data.fi.vocabulary import VOCABULARY_SETS as fi_sets
-    from app.data.hr.vocabulary import VOCABULARY_SETS as hr_sets
-    from app.data.it.vocabulary import VOCABULARY_SETS as it_sets
-    from app.data.ja.vocabulary import VOCABULARY_SETS as ja_sets
-    from app.data.ko.vocabulary import VOCABULARY_SETS as ko_sets
-    from app.data.pl.vocabulary import VOCABULARY_SETS as pl_sets
-    from app.data.pt.vocabulary import VOCABULARY_SETS as pt_sets
-    from app.data.ro.vocabulary import VOCABULARY_SETS as ro_sets
-    from app.data.ru.vocabulary import VOCABULARY_SETS as ru_sets
-    from app.data.zh.vocabulary import VOCABULARY_SETS as zh_sets
+    from app.data.vocabulary import get_vocabulary_sets
 
-    for lang, sets in [
-        ("cs", cs_sets),
-        ("el", el_sets),
-        ("en", en_sets),
-        ("es", es_sets),
-        ("fi", fi_sets),
-        ("hr", hr_sets),
-        ("it", it_sets),
-        ("pl", pl_sets),
-        ("ja", ja_sets),
-        ("ko", ko_sets),
-        ("pt", pt_sets),
-        ("ro", ro_sets),
-        ("ru", ru_sets),
-        ("zh", zh_sets),
-    ]:
-        seen: set[str] = set()
-        duplicates: list[str] = []
-        for s in sets:
-            if s.id in seen:
-                duplicates.append(s.id)
-            seen.add(s.id)
-        assert not duplicates, f"{lang}: duplicate vocabulary set ID(s):\n" + "\n".join(
-            f"  - {d}" for d in sorted(duplicates)
-        )
+    seen: set[str] = set()
+    duplicates: list[str] = []
+    for s in get_vocabulary_sets(lang):
+        if s.id in seen:
+            duplicates.append(s.id)
+        seen.add(s.id)
+    assert not duplicates, f"{lang}: duplicate vocabulary set ID(s):\n" + "\n".join(
+        f"  - {d}" for d in sorted(duplicates)
+    )
 
 
 def test_en_us_curriculum_vocab_refs_all_defined() -> None:

@@ -17,9 +17,10 @@ Active-language lifecycle, plan isolation, and language deletion belong to
 
 ## Supported codes
 
-The application recognizes 21 study languages, counting each regional variant separately:
-`en-GB`, `en-US`, `cs-CZ`, `da-DK`, `de-DE`, `el-GR`, `es-ES`, `fi-FI`, `fr-FR`, `hr-HR`, `it-IT`, `nl-NL`,
-`pl-PL`, `pt-BR`, `pt-PT`, `ja-JP`, `ko-KR`, `ro-RO`, `ru-RU`, `sv-SE`, and `zh-CN`.
+The application recognizes 25 study languages, counting each regional variant separately:
+`en-GB`, `en-US`, `bg-BG`, `cs-CZ`, `da-DK`, `de-DE`, `el-GR`, `es-ES`, `et-EE`, `fi-FI`, `fr-FR`,
+`hr-HR`, `it-IT`, `ja-JP`, `ko-KR`, `nl-NL`, `pl-PL`, `pt-BR`, `pt-PT`, `ro-RO`, `ru-RU`, `sk-SK`,
+`sl-SI`, `sv-SE`, and `zh-CN`.
 
 Backend `SUPPORTED_TARGET_LANGUAGES` and the frontend catalog must represent the same canonical set.
 Validated account flows compare exact canonical strings; there is no general backend BCP-47 parser or
@@ -73,7 +74,8 @@ The current frontend registration form does not send target language. Onboarding
 
 1. Loads the operator-enabled language set.
 2. Filters the frontend catalog.
-3. Selects `en-GB` by default unless a valid query choice is provided.
+3. Keeps an enabled query choice, otherwise selects `en-GB` if enabled or the first enabled code
+   returned by the backend. Without an enabled language, onboarding cannot advance.
 4. Collects optional learning goals.
 5. Sends language and goals through `PATCH /api/auth/me`.
 6. Creates or activates the initial `UserLanguage`.
@@ -105,7 +107,8 @@ British/American English, Spanish from Spain, Brazilian and European Portuguese,
 Germany, standard Italian, standard Dutch from the Netherlands, standard Polish, contemporary Russian in Cyrillic, Japanese kanji/kana, South Korean Hangul, and Mainland
 Mandarin with simplified characters, standard Swedish from Sweden, standard Danish from Denmark,
 standard Czech from Czechia, standard Croatian from Croatia, standard Finnish from Finland,
-standard Romanian from Romania and standard Modern Greek from Greece.
+standard Romanian from Romania, standard Modern Greek from Greece, standard Slovak from Slovakia,
+standard Slovenian from Slovenia, standard Bulgarian from Bulgaria and standard Estonian from Estonia.
 
 Chat, voice, assessment, lessons, flashcards, Listening, and Reading consume these instructions where
 their prompt builders require them. There is no legacy `american`/`british` conversion contract.
@@ -203,6 +206,23 @@ spoken flashcard comparisons normalize canonically equivalent spellings to NFC w
 stress contrasts. Speech guidance covers lexical stress, vowel separation, fricatives and the
 pronunciation of αυ and ευ. OpenAI TTS, Gemini `gemini-3.8-flash-tts` and Whisper list Greek support.
 
+`sk-SK` (Slovenčina) uses `backend/app/data/sk/`, with `sk` for internal lookup and recognition.
+The Slovak package uses the Latin alphabet, visible word spacing and Slovak diacritics. It develops
+vowel length, syllabic consonants and rhythmic shortening alongside gender, case, agreement,
+verbal aspect and clitic order, then register, inference and mediation.
+
+`sl-SI` (Slovenščina) uses `backend/app/data/sl/` and ISO `sl`. Slovenian uses Latin letters with
+č, š and ž and visible word spacing. The curriculum distinguishes singular, dual and plural from
+the start and develops case selection, agreement, aspect, clitic order and pragmatic precision.
+
+`bg-BG` (Български) uses `backend/app/data/bg/` and ISO `bg`. Bulgarian uses Cyrillic, visible
+word spacing and no required romanization. Study starts with the alphabet, sound contrasts and
+agreement, then develops the postposed article, clitic order, aspect, tense and evidentiality.
+
+`et-EE` (Eesti) uses `backend/app/data/et/` and ISO `et`. Estonian uses Latin letters, including
+õ, ä, ö and ü, and visible word spacing. The curriculum develops quantity contrasts, gradation,
+case selection, object choice, impersonal forms and reported speech.
+
 Comprehension length guidance uses characters for Japanese and Mainland Chinese and words for all
 other current languages.
 
@@ -215,7 +235,7 @@ Generic `POST /api/stt` requires a user-owned `study_plan_id`, derives language 
 always passes ISO explicitly. Voice conversation passes the resolved session language. There is no
 implicit English default inside either STT adapter.
 
-TTS accepts a full BCP-47 language argument. OpenAI Realtime uses it for regional pronunciation
+TTS accepts a full BCP-47 language argument. OpenAI Realtime and Gemini use it for regional pronunciation
 guidance; without context, its instructions request language inference without imposing a regional
 accent. Kokoro ignores this argument.
 Model and voice selection remain configured independently of the target language. Provider and
@@ -228,8 +248,8 @@ mentioned in a capability rule is the configured model.
 
 ## Validation boundaries
 
-- Registration and profile update validate supported target languages.
-- Add and switch validate operator-enabled target languages.
+- Registration validates supported target languages.
+- Profile updates, add and switch validate operator-enabled target languages.
 - Both plan-creation endpoints validate the resolved operator-enabled code before any curriculum
   lookup or mutation. An explicit empty code is invalid, not an omitted selection.
 - Several static-resource language queries rely on dispatcher fallback instead of allow-list rejection.

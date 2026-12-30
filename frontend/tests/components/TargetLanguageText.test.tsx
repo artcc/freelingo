@@ -12,15 +12,29 @@ describe('TargetLanguageText', () => {
     expect(content.children).toHaveLength(0)
   })
 
-  it('preserves Cyrillic, ё, and stress marks without adding romanization', () => {
-    const text = 'Привет! Всё хорошо́.'
+  it.each([
+    ['sk-SK', 'Kôň stojí pri vŕbe neďaleko lúky.'],
+    ['sl-SI', 'Živjo! Se učiš slovenščine?'],
+    ['et-EE', 'Tere! Täna öösel on õues üsna külm.'],
+  ])('preserves diacritics and Latin typography for %s', (code, text) => {
+    render(<TargetLanguageText languageCode={code}>{text}</TargetLanguageText>)
+    const content = screen.getByText(text)
+    expect(content).toHaveAttribute('lang', code)
+    expect(content).toHaveClass('font-target-latin', 'leading-relaxed')
+    expect(content.children).toHaveLength(0)
+  })
+
+  it.each([
+    ['ru-RU', 'Привет! Всё хорошо́.'],
+    ['bg-BG', 'Здравей! Къде е къщата ѝ?'],
+  ])('preserves Cyrillic text without romanization for %s', (code, text) => {
     const { container } = render(
-      <TargetLanguageText languageCode="ru-RU">{text}</TargetLanguageText>
+      <TargetLanguageText languageCode={code}>{text}</TargetLanguageText>
     )
 
     const content = screen.getByText(text)
-    expect(content).toHaveAttribute('lang', 'ru-RU')
-    expect(content).toHaveClass('font-target-cyrillic')
+    expect(content).toHaveAttribute('lang', code)
+    expect(content).toHaveClass('font-target-cyrillic', 'leading-relaxed')
     expect(content.children).toHaveLength(0)
     expect(container.textContent).toBe(text)
   })

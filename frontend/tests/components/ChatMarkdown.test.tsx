@@ -201,6 +201,10 @@ describe('ChatMarkdown', () => {
     ['pl-PL', 'font-target-latin'],
     ['ru-RU', 'font-target-cyrillic'],
     ['el-GR', 'font-target-greek'],
+    ['sk-SK', 'font-target-latin'],
+    ['sl-SI', 'font-target-latin'],
+    ['bg-BG', 'font-target-cyrillic'],
+    ['et-EE', 'font-target-latin'],
   ])('inherits the learned-language presentation for %s', (language, font) => {
     const { container } = render(
       <TargetLanguageText as="div" languageCode={language}>

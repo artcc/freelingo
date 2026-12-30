@@ -10,149 +10,57 @@ import {
 } from '@/lib/target-languages'
 
 describe('SUPPORTED_TARGET_LANGUAGES', () => {
-  it('contains exactly 21 languages', () => {
-    expect(SUPPORTED_TARGET_LANGUAGES).toHaveLength(21)
+  it('includes the full catalog in order', () => {
+    expect(SUPPORTED_TARGET_LANGUAGES).toEqual(TARGET_LANGUAGE_CATALOG)
   })
 
-  const expectedCodes = [
-    'en-US',
-    'en-GB',
-    'es-ES',
-    'it-IT',
-    'pl-PL',
-    'nl-NL',
-    'ru-RU',
-    'sv-SE',
-    'da-DK',
-    'cs-CZ',
-    'hr-HR',
-    'fi-FI',
-    'ro-RO',
-    'el-GR',
-    'pt-BR',
-    'pt-PT',
-    'fr-FR',
-    'de-DE',
-    'ja-JP',
-    'ko-KR',
-    'zh-CN',
-  ]
-
-  it.each(expectedCodes)('%s has all required fields', (code) => {
-    const lang = SUPPORTED_TARGET_LANGUAGES.find((l) => l.code === code)
-    const catalogLang = TARGET_LANGUAGE_CATALOG.find((l) => l.code === code)
-    expect(lang).toBeDefined()
-    expect(catalogLang).toBeDefined()
-    expect(lang!.code).toBeTypeOf('string')
-    expect(lang!.name).toBeTypeOf('string')
-    expect(lang!.nameEn).toBeTypeOf('string')
-    expect(lang!.flagPath).toMatch(/^\/flags\/[a-zA-Z_]+\./)
-    expect(lang!.iso639).toMatch(/^[a-z]{2}$/)
-    expect(lang!.script).toBe(catalogLang!.script)
-    expect(lang!.fontClass).toBe(catalogLang!.fontClass)
-    expect(lang!.usesWordSpacing).toBe(catalogLang!.usesWordSpacing)
-  })
+  it.each(SUPPORTED_TARGET_LANGUAGES)(
+    '$code has all required fields and explicit capabilities',
+    (lang) => {
+      expect(lang.name).toBeTypeOf('string')
+      expect(lang.nameEn).toBeTypeOf('string')
+      expect(lang.iso639).toBe(lang.code.split('-')[0])
+      expect(TARGET_LANGUAGE_CAPABILITIES[lang.code]).toBeDefined()
+      expect(lang).toMatchObject(TARGET_LANGUAGE_CAPABILITIES[lang.code])
+    }
+  )
 
   it('every code is unique', () => {
     const codes = SUPPORTED_TARGET_LANGUAGES.map((l) => l.code)
     expect(new Set(codes).size).toBe(codes.length)
   })
-
-  it('flag paths match expected values', () => {
-    const paths = SUPPORTED_TARGET_LANGUAGES.map((l) => l.flagPath)
-    expect(paths).toContain('/flags/usa.jpg')
-    expect(paths).toContain('/flags/uk.jpg')
-    expect(paths).toContain('/flags/spain.jpg')
-    expect(paths).toContain('/flags/italy.jpg')
-    expect(paths).toContain('/flags/poland.jpg')
-    expect(paths).toContain('/flags/netherlands.jpg')
-    expect(paths).toContain('/flags/russia.jpg')
-    expect(paths).toContain('/flags/sweden.jpg')
-    expect(paths).toContain('/flags/denmark.jpg')
-    expect(paths).toContain('/flags/czech_republic.jpg')
-    expect(paths).toContain('/flags/croatia.jpg')
-    expect(paths).toContain('/flags/finland.jpg')
-    expect(paths).toContain('/flags/romania.jpg')
-    expect(paths).toContain('/flags/greece.jpg')
-    expect(paths).toContain('/flags/brazil.jpg')
-    expect(paths).toContain('/flags/portugal.jpg')
-    expect(paths).toContain('/flags/france.jpg')
-    expect(paths).toContain('/flags/germany.jpg')
-    expect(paths).toContain('/flags/japan.jpg')
-    expect(paths).toContain('/flags/south_korea.jpg')
-    expect(paths).toContain('/flags/china.jpg')
-  })
-
-  it('iso639 codes map to correct languages', () => {
-    const enLangs = SUPPORTED_TARGET_LANGUAGES.filter((l) => l.iso639 === 'en')
-    const esLangs = SUPPORTED_TARGET_LANGUAGES.filter((l) => l.iso639 === 'es')
-    const itLangs = SUPPORTED_TARGET_LANGUAGES.filter((l) => l.iso639 === 'it')
-    const plLangs = SUPPORTED_TARGET_LANGUAGES.filter((l) => l.iso639 === 'pl')
-    const ptLangs = SUPPORTED_TARGET_LANGUAGES.filter((l) => l.iso639 === 'pt')
-    const frLangs = SUPPORTED_TARGET_LANGUAGES.filter((l) => l.iso639 === 'fr')
-    const deLangs = SUPPORTED_TARGET_LANGUAGES.filter((l) => l.iso639 === 'de')
-    const jaLangs = SUPPORTED_TARGET_LANGUAGES.filter((l) => l.iso639 === 'ja')
-    const koLangs = SUPPORTED_TARGET_LANGUAGES.filter((l) => l.iso639 === 'ko')
-    const zhLangs = SUPPORTED_TARGET_LANGUAGES.filter((l) => l.iso639 === 'zh')
-    expect(enLangs).toHaveLength(2)
-    expect(esLangs).toHaveLength(1)
-    expect(itLangs).toHaveLength(1)
-    expect(plLangs).toHaveLength(1)
-    expect(
-      SUPPORTED_TARGET_LANGUAGES.filter((l) => l.iso639 === 'da')
-    ).toHaveLength(1)
-    expect(
-      SUPPORTED_TARGET_LANGUAGES.filter((l) => l.iso639 === 'cs')
-    ).toHaveLength(1)
-    expect(
-      SUPPORTED_TARGET_LANGUAGES.filter((l) => l.iso639 === 'hr')
-    ).toHaveLength(1)
-    expect(
-      SUPPORTED_TARGET_LANGUAGES.filter((l) => l.iso639 === 'fi')
-    ).toHaveLength(1)
-    expect(
-      SUPPORTED_TARGET_LANGUAGES.filter((l) => l.iso639 === 'ro')
-    ).toHaveLength(1)
-    expect(
-      SUPPORTED_TARGET_LANGUAGES.filter((l) => l.iso639 === 'nl')
-    ).toHaveLength(1)
-    expect(
-      SUPPORTED_TARGET_LANGUAGES.filter((l) => l.iso639 === 'ru')
-    ).toHaveLength(1)
-    expect(ptLangs).toHaveLength(2)
-    expect(frLangs).toHaveLength(1)
-    expect(deLangs).toHaveLength(1)
-    expect(jaLangs).toHaveLength(1)
-    expect(koLangs).toHaveLength(1)
-    expect(zhLangs).toHaveLength(1)
-  })
 })
 
 describe('TARGET_LANGUAGE_CATALOG', () => {
-  it('contains the current supported languages plus CJK catalog entries', () => {
-    expect(TARGET_LANGUAGE_CATALOG).toHaveLength(21)
-    expect(TARGET_LANGUAGE_CATALOG.map((l) => l.code)).toEqual([
-      'en-US',
-      'en-GB',
-      'es-ES',
-      'it-IT',
-      'pt-BR',
-      'pt-PT',
-      'fr-FR',
-      'de-DE',
-      'pl-PL',
-      'nl-NL',
-      'ru-RU',
-      'sv-SE',
-      'da-DK',
-      'cs-CZ',
-      'hr-HR',
-      'fi-FI',
-      'ro-RO',
-      'el-GR',
-      'ja-JP',
-      'ko-KR',
-      'zh-CN',
+  it('contains exactly the expected languages and flags in catalog order', () => {
+    expect(
+      TARGET_LANGUAGE_CATALOG.map(({ code, flagPath }) => [code, flagPath])
+    ).toEqual([
+      ['en-US', '/flags/usa.jpg'],
+      ['en-GB', '/flags/uk.jpg'],
+      ['es-ES', '/flags/spain.jpg'],
+      ['it-IT', '/flags/italy.jpg'],
+      ['pt-BR', '/flags/brazil.jpg'],
+      ['pt-PT', '/flags/portugal.jpg'],
+      ['fr-FR', '/flags/france.jpg'],
+      ['de-DE', '/flags/germany.jpg'],
+      ['pl-PL', '/flags/poland.jpg'],
+      ['nl-NL', '/flags/netherlands.jpg'],
+      ['ru-RU', '/flags/russia.jpg'],
+      ['sv-SE', '/flags/sweden.jpg'],
+      ['da-DK', '/flags/denmark.jpg'],
+      ['cs-CZ', '/flags/czech_republic.jpg'],
+      ['hr-HR', '/flags/croatia.jpg'],
+      ['fi-FI', '/flags/finland.jpg'],
+      ['ro-RO', '/flags/romania.jpg'],
+      ['el-GR', '/flags/greece.jpg'],
+      ['sk-SK', '/flags/slovakia.jpg'],
+      ['sl-SI', '/flags/slovenia.jpg'],
+      ['bg-BG', '/flags/bulgaria.jpg'],
+      ['et-EE', '/flags/estonia.jpg'],
+      ['ja-JP', '/flags/japan.jpg'],
+      ['ko-KR', '/flags/south_korea.jpg'],
+      ['zh-CN', '/flags/china.jpg'],
     ])
   })
 
@@ -173,6 +81,66 @@ describe('TARGET_LANGUAGE_CATALOG', () => {
       expect(getTargetLanguageTextClass(code)).toContain('leading-relaxed')
     }
   )
+
+  describe.each([
+    {
+      code: 'sk-SK',
+      name: 'Slovenčina',
+      nameEn: 'Slovak (Slovakia)',
+      flagPath: '/flags/slovakia.jpg',
+      iso639: 'sk',
+      script: 'latin',
+      fontClass: 'font-target-latin',
+    },
+    {
+      code: 'sl-SI',
+      name: 'Slovenščina',
+      nameEn: 'Slovenian (Slovenia)',
+      flagPath: '/flags/slovenia.jpg',
+      iso639: 'sl',
+      script: 'latin',
+      fontClass: 'font-target-latin',
+    },
+    {
+      code: 'bg-BG',
+      name: 'Български',
+      nameEn: 'Bulgarian (Bulgaria)',
+      flagPath: '/flags/bulgaria.jpg',
+      iso639: 'bg',
+      script: 'cyrillic',
+      fontClass: 'font-target-cyrillic',
+    },
+    {
+      code: 'et-EE',
+      name: 'Eesti',
+      nameEn: 'Estonian (Estonia)',
+      flagPath: '/flags/estonia.jpg',
+      iso639: 'et',
+      script: 'latin',
+      fontClass: 'font-target-latin',
+    },
+  ])('$nameEn', (language) => {
+    const { code, iso639 } = language
+    const [, region] = code.split('-')
+    const mixedCase = `${iso639.toUpperCase()}-${region.toLowerCase()}`
+
+    it.each([code, mixedCase, code.toLowerCase()])(
+      'resolves canonical metadata and typography for %s',
+      (input) => {
+        expect(getLanguageByCode(input)).toEqual({
+          ...language,
+          usesWordSpacing: true,
+        })
+        expect(getTargetLanguageCapability(input).romanization).toBeUndefined()
+        expect(getTargetLanguageTextClass(input)).toContain(language.fontClass)
+        expect(getTargetLanguageTextClass(input)).toContain('leading-relaxed')
+      }
+    )
+
+    it('requires the regional code', () => {
+      expect(getLanguageByCode(iso639)).toBeUndefined()
+    })
+  })
 
   it('keeps canonical Brazilian metadata distinct from Portugal', () => {
     expect(getLanguageByCode('PT-br')).toMatchObject({
@@ -508,7 +476,7 @@ describe('TargetLanguage interface compliance', () => {
 })
 
 describe('target language capabilities', () => {
-  it.each(['ru-RU', 'RU-ru', 'ru-ru'])(
+  it.each(['ru-RU', 'RU-ru', 'ru-ru', 'bg-BG', 'BG-bg', 'bg-bg'])(
     'keeps Cyrillic typography and word spacing for %s',
     (code) => {
       expect(getTargetLanguageCapability(code)).toEqual({
@@ -547,9 +515,6 @@ describe('target language capabilities', () => {
       fontClass: 'font-target-latin',
       usesWordSpacing: true,
     })
-    expect(SUPPORTED_TARGET_LANGUAGES.map((l) => l.code)).toEqual(
-      TARGET_LANGUAGE_CATALOG.map((l) => l.code)
-    )
   })
 
   it('returns safe Latin defaults for unknown codes', () => {

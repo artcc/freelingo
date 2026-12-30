@@ -413,4 +413,32 @@ describe('speaking example masking', () => {
       normalizeFlashcardSpeech('πότε')
     )
   })
+
+  it('accepts equivalent Slovak diacritics but preserves vowel length', () => {
+    expect(normalizeFlashcardSpeech('Su\u0301d!')).toBe('súd')
+    expect(normalizeFlashcardSpeech('sud')).not.toBe(
+      normalizeFlashcardSpeech('súd')
+    )
+  })
+
+  it('accepts equivalent Slovenian diacritics but distinguishes s and š', () => {
+    expect(normalizeFlashcardSpeech('Kos\u030c!')).toBe('koš')
+    expect(normalizeFlashcardSpeech('kos')).not.toBe(
+      normalizeFlashcardSpeech('koš')
+    )
+  })
+
+  it('accepts equivalent Bulgarian encodings of ѝ but distinguishes и', () => {
+    expect(normalizeFlashcardSpeech('и\u0300')).toBe('ѝ')
+    expect(normalizeFlashcardSpeech('и')).not.toBe(
+      normalizeFlashcardSpeech('ѝ')
+    )
+  })
+
+  it('accepts equivalent Estonian diacritics but distinguishes o and õ', () => {
+    expect(normalizeFlashcardSpeech('Ko\u0303rv!')).toBe('kõrv')
+    expect(normalizeFlashcardSpeech('korv')).not.toBe(
+      normalizeFlashcardSpeech('kõrv')
+    )
+  })
 })
