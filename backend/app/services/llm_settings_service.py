@@ -136,12 +136,13 @@ async def usage_summary(db: AsyncSession, days: int = 7) -> list[dict]:
 
 def masked(row: LLMSetting | None) -> dict:
     if row is None:
+        env_key = _effective_key(settings.LLM_PROVIDER, None)
         return {
             "provider": settings.LLM_PROVIDER,
             "base_url": getattr(settings, "OLLAMA_BASE_URL", "") if settings.LLM_PROVIDER == "ollama" else getattr(settings, "OPENAI_BASE_URL", ""),
             "model": getattr(settings, f"{settings.LLM_PROVIDER.upper()}_MODEL", ""),
-            "api_key_set": False,
-            "api_key_last4": "",
+            "api_key_set": bool(env_key),
+            "api_key_last4": env_key[-4:] if len(env_key) >= 4 else "",
             "source": "env",
         }
     return {
