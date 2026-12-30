@@ -17,6 +17,22 @@ root through the local runner; global runtimes and package-manager installations
 Write all pull request and issue titles and descriptions in English, including issue-form answers.
 Keep quoted application text, error messages, and logs in their original language when relevant.
 
+### Issue approval required
+
+**Every external pull request must link to an issue that the repository owner has approved
+before the PR is opened.** This applies to bug fixes, features, and documentation changes.
+
+1. Search existing issues for the change you want to make. If none covers it, open a new issue
+   describing the problem and your proposed change.
+2. Wait for the repository owner to apply the `accepted` label. If an existing issue already has
+   that label and covers your change, you can use it. The automatic `bug` and `enhancement`
+   labels alone do not indicate approval.
+3. Keep your PR within the approved scope and link the issue in the **Approved issue** section
+   of the PR description (for example, `Closes #123`).
+
+We recommend waiting for approval before starting work. PRs submitted without prior approval
+or without a link to the approved issue may be closed without review.
+
 ### Reporting bugs
 
 Use the [bug report form](.github/ISSUE_TEMPLATE/bug_report.yml) and give the issue a clear title.
@@ -91,7 +107,8 @@ outside the accepted scope for pull requests.
    ./scripts/local.sh frontend ./node_modules/.bin/tsc --noEmit
    ./scripts/local.sh frontend npm run test:run
    ```
-5. Open a pull request against `develop`. CI will run backend tests and frontend lint/typecheck/tests automatically.
+5. Link the [approved issue](#issue-approval-required) in your PR description and open the PR
+   against `develop`. CI will run backend tests and frontend lint/typecheck/tests automatically.
 
 Use the [pull request template](.github/PULL_REQUEST_TEMPLATE.md) for every PR, including those
 created through a CLI or API. Keep its headings, describe the changes and their purpose, and report

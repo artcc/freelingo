@@ -145,7 +145,8 @@ discovery tools; shell commands, edits, external tools, and further delegation a
 
 - Always write PR and issue titles and bodies in English, including issue-form answers. Preserve the original language of quoted application text, error messages, and logs when relevant. This does not change the language used to communicate with the user.
 
-- Read and use `.github/PULL_REQUEST_TEMPLATE.md` when drafting or creating a PR, including through a CLI or API.
+- Before opening a PR for an external contribution, including documentation, verify that an existing issue covers the proposed change and carries the repository owner's `accepted` label. Only the repository owner may grant approval. If approval is missing or cannot be verified, stop before creating the PR and report the blocker.
+- Read and use `.github/PULL_REQUEST_TEMPLATE.md` when drafting or creating a PR, including through a CLI or API. For external contributions, link the approved issue under **Approved issue** and check the confirmation box only after verifying approval.
 - Preserve the template headings. Report only validation actually performed and its results; identify pending checks explicitly. Use `N/A` for notes that do not apply.
 - For bug reports and feature requests, read the matching form in `.github/ISSUE_TEMPLATE/`. When using a CLI or API, use its field labels as Markdown headings and include the required information. Mark unknown details explicitly rather than inventing reproduction steps, versions, or results.
 - When creating an issue or PR, inspect the repository's existing labels and apply at least one appropriate label: `bug` for defects or fixes, `enhancement` for new features or improvements, and `documentation` for documentation work. Use multiple labels only when each describes a substantive part of the scope.

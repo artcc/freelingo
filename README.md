@@ -405,6 +405,10 @@ macOS and glibc-based Linux. It covers setup, focused tests, static checks, and 
 
 Bug reports, feature suggestions, documentation improvements, and code contributions are welcome.
 
+**Before opening a pull request as an external contributor**, find or create an issue for the change
+and wait for the repository owner to approve it by applying the `accepted` label. Link the approved
+issue in your pull request.
+
 - [Contribution guide](CONTRIBUTING.md) — read before opening an issue or pull request.
 - [Code of conduct](CODE_OF_CONDUCT.md) — community expectations.
 
