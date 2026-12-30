@@ -617,7 +617,10 @@ there unless a legacy section anchor identifies another destination.
 
 - `/settings/account` (Account and privacy): access and profile, followed immediately by
   account-wide memories at `#memories`, then email preferences and legal documents at `#privacy`,
-  session controls, and a separate account deletion section.
+  session controls, [account data export](data-export.instructions.md) and a separate account deletion
+  section for non-administrators. `DataExportSection` also appears beside the email preference in
+  the restricted onboarding privacy view. `lib/data-export.ts` handles the authenticated ZIP response
+  and browser download; the component guards both against cancellation and session changes.
 - `/settings/preferences` (Preferences): the Account languages card groups interface language
   (`#interface`) and native language (`#native-language`) with help for each selector and one save
   button. Theme (`#theme`) is separate and takes effect immediately.

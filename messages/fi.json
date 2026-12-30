@@ -740,6 +740,18 @@
     "termsOfService": "Käyttöehdot",
     "privacyPolicy": "Tietosuojakäytäntö",
     "contactLink": "Yhteystiedot",
+    "dataExport": {
+      "title": "Vie omat tietoni",
+      "description": "ZIP-arkiston JSON-tiedostot sisältävät profiilisi, kaikkien opiskelemiesi kielten oppimistiedot, yksityiset keskustelusi ja Lingun muistot. Myös profiilikuvasi on mukana, jos se on saatavilla.",
+      "warning": "ZIP-arkistoa ei ole salattu. Säilytä se turvallisessa paikassa, johon vain sinulla on pääsy.",
+      "password": "Nykyinen salasana",
+      "download": "Lataa ZIP-arkisto",
+      "preparing": "Valmistellaan ZIP-arkistoa…",
+      "invalidPassword": "Nykyinen salasana on väärä. Yritä uudelleen.",
+      "inProgress": "Toista vientiä valmistellaan jo. Yritä myöhemmin uudelleen.",
+      "rateLimited": "Liian monta yritystä. Yritä myöhemmin uudelleen.",
+      "failed": "ZIP-arkiston valmistelu tai lataaminen epäonnistui. Yritä uudelleen."
+    },
     "deleteAccount": "Poista tili",
     "deleteAccountTitle": "Poista tili",
     "deleteAccountMessage": "Tämä poistaa tilisi ja kaikki tietosi pysyvästi. Toimintoa ei voi perua.",
@@ -816,7 +828,7 @@
     "terms": {
       "pageTitle": "Käyttöehdot",
       "seoDescription": "Tutustu FreeLingon kieltenoppimisalustan käyttöehtoihin: käyttäjätilit, sallittu käyttö, maksuton käyttö ja maksulliset tilaukset.",
-      "updated": "Päivitetty viimeksi: 9. joulukuuta 2026",
+      "updated": "Päivitetty viimeksi: 30. joulukuuta 2026",
       "s1Title": "1. Tietoa FreeLingosta",
       "s1Body": "FreeLingo on avoimen lähdekoodin tekoälypohjainen kieltenoppimisalusta, jota voi käyttää kahdella tavalla: (1) itse ylläpidettynä omassa infrastruktuurissasi maksutta tai (2) FreeLingo-tiimin ylläpitämänä palveluna, jossa on ilmainen suunnitelma ja maksullisia tilauksia. Käyttämällä palvelua kummalla tahansa tavalla hyväksyt nämä käyttöehdot.",
       "s2Title": "2. Sallittu käyttö",
@@ -835,7 +847,7 @@
       "s6Title": "6. Tilaus ja laskutus",
       "s6Body": "Ilmainen suunnitelma tarjoaa rajoitetun pääsyn tekoälytoimintoihin ja, jos se on tarjolla, uusille käyttäjille Premium-aloituskokeilun ilman maksutapaa tililläsi ilmoitetuksi ajaksi. Premium poistaa ilmaisen suunnitelman kiintiöt; tilin yleiset rajoitukset ovat edelleen voimassa myös kokeilun aikana. Maksulliset tilaukset ovat kuukausittaisia tai vuosittaisia ja uusiutuvat automaattisesti, ellei niitä peruta etukäteen. Voit perua tilauksesi milloin tahansa Asetuksissa; peruutus tulee voimaan nykyisen kauden päättyessä. Ylläpitäjä voi myös päättää tilausten uusiutumisen tai tilaukset, jos palvelu muuttuu tai suljetaan. Jos palvelu päättyy ennen maksetun kauden loppua, kuluttajalainsäädännön vaatima hyvitys maksetaan. Peruuttamisoikeudet ja voimassa olevat hinnat näytetään ja käsitellään sovellettavan lain mukaisesti.",
       "s7Title": "7. Saatavuus",
-      "s7Body": "Ylläpidetty palvelu tarjotaan ilman takuuta jatkuvuudesta tai saatavuudesta. Ylläpitäjä voi milloin tahansa muuttaa palvelua, keskeyttää sen tai sulkea sen teknisistä, taloudellisista tai muista syistä. Suunnitelluista sulkemisista ilmoitetaan sovelluksessa tai sähköpostitse, kun se on kohtuudella mahdollista. Ilmoitetun päivän jälkeen tilit ja palvelun tiedot voidaan poistaa ilman palautusmahdollisuutta. FreeLingo ei tarjoa varmuuskopiointipalvelua eikä automaattista vientityökalua.",
+      "s7Body": "Ylläpidetty palvelu tarjotaan ilman takuuta jatkuvuudesta tai saatavuudesta. Ylläpitäjä voi milloin tahansa muuttaa palvelua, keskeyttää sen tai sulkea sen teknisistä, taloudellisista tai muista syistä. Suunnitelluista sulkemisista ilmoitetaan sovelluksessa tai sähköpostitse, kun se on kohtuudella mahdollista. Ilmoitetun päivän jälkeen tilit ja palvelun tiedot voidaan poistaa ilman palautusmahdollisuutta. Voit ladata tili- ja oppimistietosi ZIP-arkistona verkkoversion asetuksista. FreeLingo ei tarjoa varmuuskopiointipalvelua.",
       "s8Title": "8. Vastuunrajoitus",
       "s8Body": "FreeLingo ja sen kehittäjät eivät vastaa suorista, epäsuorista, satunnaisista tai välillisistä vahingoista, jotka aiheutuvat palvelun käytöstä tai siitä, ettei sitä voi käyttää. Sovellettavan lain sallimissa rajoissa kokonaisvastuu on enintään vaatimusta edeltävien kolmen kuukauden aikana maksamasi summa. Sitoudut pitämään FreeLingon ja sen kehittäjät vahingoittumattomina kolmansien osapuolten vaatimuksista, vahingoista tai kuluista, jotka aiheutuvat ehtojen vastaisesta palvelun käytöstäsi.",
       "s9Title": "9. Sovellettava laki",
@@ -852,7 +864,7 @@
     "privacy": {
       "pageTitle": "Tietosuojakäytäntö",
       "seoDescription": "Lue, miten FreeLingo käsittelee henkilötietoja, selaimen tallennustilaa ja anonyymejä tilastoja ja miten voit käyttää tietosuojaoikeuksiasi.",
-      "updated": "Päivitetty viimeksi: 20. joulukuuta 2026",
+      "updated": "Päivitetty viimeksi: 30. joulukuuta 2026",
       "s1Title": "1. Yleiskatsaus",
       "s1Body": "FreeLingo on saatavilla itse ylläpidettävänä sovelluksena ja ylläpidettynä palveluna. Itse ylläpidettävässä asennuksessa kaikki tiedot tallennetaan yksinomaan ylläpitäjän palvelimelle eikä FreeLingo-projektin tekijöillä ole pääsyä niihin. Ylläpidetyssä palvelussa FreeLingo-tiimi toimii rekisterinpitäjänä. Tässä käytännössä kuvataan, miten henkilötietojasi kerätään, käytetään ja suojataan.",
       "s2Title": "2. Keräämämme tiedot",
@@ -887,7 +899,7 @@
       "s6Firebase": "Käytämme Googlen Firebase-palveluja. Firebase Analytics tallentaa käyttötapahtumia, jotta ymmärrämme, miten sovellusta käytetään. Crashlytics kerää kaatumisraportteja ja diagnostiikkatietoja virheiden korjaamista varten. Remote Config päivittää sovelluksen ilmoituksia ja asetuksia. Palvelut voivat käsitellä asennustunnisteita, laitteen mallia sekä sovelluksen ja käyttöjärjestelmän versiotietoja.",
       "s6Purchases": "Apple käsittelee App Store -maksut. RevenueCat käsittelee FreeLingo-tilisi tunnistetta, maksutapahtumien tietoja ja tilauksesi tilaa ostosten vahvistamiseksi ja palauttamiseksi sekä Premium-käyttöoikeuden ylläpitämiseksi. FreeLingo ei saa korttitietojasi.",
       "s7Title": "7. Oikeutesi (GDPR)",
-      "s7Body": "Jos olet Euroopan talousalueella, sinulla on GDPR:n mukaiset oikeudet saada pääsy tietoihisi, oikaista ja poistaa niitä, vastustaa käsittelyä ja siirtää tietoja. Voit poistaa tilisi itse Asetuksissa. Muut pyynnöt käsitellään manuaalisesti kohdassa 9 mainittua yhteystapaa käyttäen; FreeLingo ei tarjoa automaattista vientityökalua. Käsittelemme tietoja palvelun tarjoamiseksi (GDPR:n 6 artiklan 1 kohdan b alakohta). Apple, Google, RevenueCat, OpenAI ja Stripe voivat käsitellä tietoja Yhdysvalloissa kansainvälisiin siirtoihin sovellettavien suojatoimien mukaisesti. Voit valittaa Espanjan tietosuojaviranomaiselle (aepd.es) tai oman maasi valvontaviranomaiselle.",
+      "s7Body": "Jos olet Euroopan talousalueella, sinulla on GDPR:n mukaiset oikeudet saada pääsy tietoihisi, oikaista ja poistaa niitä, vastustaa käsittelyä ja siirtää tietoja. Voit poistaa tilisi itse Asetuksissa. Verkkoversion asetuksista voit myös ladata tili- ja oppimistietosi ZIP-arkistona. Muut pyynnöt käsitellään manuaalisesti kohdassa 9 mainittua yhteystapaa käyttäen. Käsittelemme tietoja palvelun tarjoamiseksi (GDPR:n 6 artiklan 1 kohdan b alakohta). Apple, Google, RevenueCat, OpenAI ja Stripe voivat käsitellä tietoja Yhdysvalloissa kansainvälisiin siirtoihin sovellettavien suojatoimien mukaisesti. Voit valittaa Espanjan tietosuojaviranomaiselle (aepd.es) tai oman maasi valvontaviranomaiselle.",
       "s8Title": "8. Tietojen säilyttäminen ja poistaminen",
       "s8Body": "Palvelun tietoja säilytetään niin kauan kuin tilisi on olemassa ja ylläpidetty palvelu toimii. Voit poistaa muistoja, kieliä tai koko tilisi Asetuksissa. Ylläpitäjä voi myös poistaa kaikki tilit ja niiden tiedot palvelun sulkemisen yhteydessä ilmoitettuaan siitä kohtuullisesti mahdollisuuksien mukaan. Poistamista ei voi perua. Poistettuaan hallinnassaan olevat järjestelmät ja kopiot FreeLingo ei säilytä henkilötietoja. Stripe voi säilyttää maksu- ja tapahtumatietoja omien käytäntöjensä ja lakisääteisten velvoitteidensa mukaisesti.",
       "s9Title": "9. Yhteydenotto",
@@ -2334,17 +2346,21 @@
   },
   "whatsNew": {
     "title": "Uutta",
-    "version": "v1.16.0",
+    "version": "v1.17.0",
     "cta": "Selvä",
     "entry1": {
       "label": "Lingu on nyt saatavilla iPhonelle ja iPadille!",
       "desc": "Voit nyt käyttää FreeLingoa iPhonella ja iPadilla. Jatka oppitunteja, harjoittele keskustelua ja kertaa sanastoa missä tahansa. FreeLingo Cloud synkronoi edistymisesi kaikilla laitteillasi. Etsi App Storesta nimellä <bold>Lingu by FreeLingo</bold> tai lataa sovellus verkkosivustomme etusivulta."
     },
     "entry2": {
+      "label": "Tietosi aina mukana",
+      "desc": "Voit nyt ladata FreeLingo-tietosi yhtenä ZIP-tiedostona. Se sisältää profiilisi sekä kaikkien opiskelemiesi kielten opintosuunnitelmat, edistymistiedot, muistikortit, keskustelut Lingun kanssa ja paljon muuta. Löydät tämän vaihtoehdon kohdasta <bold>Asetukset → Tili ja tietosuoja</bold>."
+    },
+    "entry3": {
       "label": "Käyttöehdot ja tietosuoja",
       "desc": "Olemme päivittäneet käyttöehdot ja tietosuojakäytännön."
     },
-    "entry3": {
+    "entry4": {
       "label": "Sujuvampi käyttökokemus",
       "desc": "Korjasimme myös pieniä virheitä ja hioimme yksityiskohtia, jotta FreeLingolla oppiminen olisi joka päivä entistä mukavampaa."
     }

@@ -1,6 +1,6 @@
 # AGENTS.md — FreeLingo
 
-**Current version: 1.16.0**
+**Current version: 1.17.0**
 
 ## Project
 
@@ -66,7 +66,7 @@ Use the narrowest relevant spec first:
 - Mobile app integration, localized legal documents, and Apple Associated Domains: [`mobile.instructions.md`](specs/mobile.instructions.md).
 - Technical SEO and Search Console: `seo.instructions.md`.
 - Platform and languages: `platform.instructions.md`, `target-language.instructions.md`, `multi-language.instructions.md`, `add-target-language.instructions.md`, `add-ui-native-language.instructions.md`.
-- Account data export (proposed): [Data export](specs/data-export.instructions.md).
+- [Account data export](specs/data-export.instructions.md): access, archive layout and field selection.
 - Learning: `study-plan.instructions.md`, `learning-resources.instructions.md`, `grammar-practice.instructions.md`, `situations.instructions.md`, `listening.instructions.md`, `reading.instructions.md`, `games.instructions.md`.
 - Speech and AI: `speech-services.instructions.md`, `voice-conversation.instructions.md`, `memories.instructions.md`, `prompts.instructions.md`, `llm-error-handling.instructions.md`.
 - Access and community: `subscriptions-freemium.instructions.md`, `feedback.instructions.md`, `reviews.instructions.md`, `whats-new.instructions.md`.

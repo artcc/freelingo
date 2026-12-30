@@ -740,6 +740,18 @@
     "termsOfService": "Conditions d'utilisation",
     "privacyPolicy": "Politique de confidentialité",
     "contactLink": "Contact",
+    "dataExport": {
+      "title": "Exporter mes données",
+      "description": "L’archive ZIP contient des fichiers JSON avec votre profil, vos données d’apprentissage pour toutes vos langues, vos conversations privées et les souvenirs de Lingu. Elle inclut aussi votre photo de profil si elle est disponible.",
+      "warning": "L’archive ZIP n’est pas chiffrée. Conservez-la en lieu sûr, à l’abri des regards.",
+      "password": "Mot de passe actuel",
+      "download": "Télécharger le ZIP",
+      "preparing": "Préparation du ZIP…",
+      "invalidPassword": "Votre mot de passe actuel est incorrect. Veuillez réessayer.",
+      "inProgress": "Une autre exportation est déjà en cours de préparation. Veuillez réessayer plus tard.",
+      "rateLimited": "Trop de tentatives. Veuillez réessayer plus tard.",
+      "failed": "Impossible de préparer ou de télécharger le ZIP. Veuillez réessayer."
+    },
     "deleteAccount": "Supprimer le compte",
     "deleteAccountTitle": "Supprimer le compte",
     "deleteAccountMessage": "Cette action supprimera définitivement votre compte et toutes vos données. Cette action est irréversible.",
@@ -816,7 +828,7 @@
     "terms": {
       "pageTitle": "Conditions d'utilisation",
       "seoDescription": "Consultez les conditions de FreeLingo concernant les comptes, les usages autorisés, l'accès gratuit et les abonnements à la plateforme de langues.",
-      "updated": "Dernière mise à jour : 9 décembre 2026",
+      "updated": "Dernière mise à jour : 30 décembre 2026",
       "s1Title": "1. À propos de FreeLingo",
       "s1Body": "FreeLingo est une plateforme d'apprentissage des langues propulsée par l'IA, disponible en deux modes : (1) auto-hébergé, où vous l'exécutez sur votre propre infrastructure sans frais, et (2) comme service hébergé opéré par l'équipe FreeLingo, avec un forfait gratuit et des abonnements payants. En utilisant ce service dans l'un ou l'autre mode, vous acceptez ces Conditions d'utilisation.",
       "s2Title": "2. Utilisation acceptable",
@@ -835,7 +847,7 @@
       "s6Title": "6. Abonnement et facturation",
       "s6Body": "Le forfait gratuit offre un accès limité aux fonctions d'IA et, lorsqu'il est proposé, un essai initial de Premium pour les nouveaux utilisateurs sans moyen de paiement, pendant la période indiquée dans votre compte. Premium supprime les quotas du forfait gratuit ; les limites générales du compte restent applicables, y compris pendant l'essai. Les abonnements payants sont mensuels ou annuels et se renouvellent automatiquement sauf annulation préalable. Vous pouvez annuler depuis les paramètres, avec effet à la fin de la période en cours. L'opérateur peut aussi annuler les renouvellements ou abonnements si le service est modifié ou fermé. Si le service prend fin avant une période déjà payée, le remboursement exigé par le droit de la consommation s'applique.",
       "s7Title": "7. Disponibilité",
-      "s7Body": "Le service hébergé est fourni sans garantie de continuité ni de disponibilité. L'opérateur peut le modifier, le suspendre ou le fermer à tout moment pour des raisons techniques, économiques ou autres. Dans la mesure du raisonnable, les fermetures planifiées seront annoncées dans l'application ou par e-mail. Après la date annoncée, les comptes et données opérationnelles pourront être supprimés sans récupération. FreeLingo ne fournit ni service de sauvegarde ni outil d'exportation automatique.",
+      "s7Body": "Le service hébergé est fourni sans garantie de continuité ni de disponibilité. L'opérateur peut le modifier, le suspendre ou le fermer à tout moment pour des raisons techniques, économiques ou autres. Dans la mesure du raisonnable, les fermetures planifiées seront annoncées dans l'application ou par e-mail. Après la date annoncée, les comptes et données opérationnelles pourront être supprimés sans récupération. Depuis les Paramètres de la version web, vous pouvez télécharger une archive ZIP contenant vos données de compte et d'apprentissage. FreeLingo ne fournit pas de service de sauvegarde.",
       "s8Title": "8. Limitation de responsabilité",
       "s8Body": "FreeLingo et ses contributeurs ne sont pas responsables des dommages directs, indirects, accessoires ou consécutifs découlant de votre utilisation ou de l'impossibilité d'utiliser ce service. Dans la limite maximale autorisée par la loi applicable, la responsabilité totale ne dépassera pas le montant payé par vous au cours des trois mois précédant la réclamation. Vous acceptez d'indemniser et de dégager de toute responsabilité FreeLingo et ses contributeurs contre toute réclamation, dommage ou dépense de tiers découlant de votre utilisation du service en violation des présentes conditions.",
       "s9Title": "9. Droit applicable",
@@ -852,7 +864,7 @@
     "privacy": {
       "pageTitle": "Politique de confidentialité",
       "seoDescription": "Découvrez comment FreeLingo traite les données personnelles, le stockage du navigateur et les statistiques anonymes, ainsi que vos droits.",
-      "updated": "Dernière mise à jour : 20 décembre 2026",
+      "updated": "Dernière mise à jour : 30 décembre 2026",
       "s1Title": "1. Aperçu",
       "s1Body": "FreeLingo est disponible en tant qu'application auto-hébergée et en tant que service hébergé. Pour les déploiements auto-hébergés, toutes les données sont stockées exclusivement sur le serveur de l'opérateur et les auteurs du projet FreeLingo n'y ont pas accès. Pour le service hébergé, l'équipe FreeLingo agit en tant que responsable du traitement et cette politique décrit comment vos données personnelles sont collectées, utilisées et protégées.",
       "s2Title": "2. Données collectées",
@@ -887,7 +899,7 @@
       "s6Firebase": "Nous utilisons les services Firebase de Google. Firebase Analytics enregistre des événements pour comprendre comment vous utilisez l’application. Crashlytics recueille des rapports de plantage et des données de diagnostic pour corriger les erreurs. Remote Config met à jour les avis et les paramètres de l’application. Ces services peuvent traiter des identifiants d’installation, le modèle de votre appareil et les versions de l’application et du système d’exploitation.",
       "s6Purchases": "Apple traite les paiements sur l’App Store. RevenueCat traite votre identifiant de compte FreeLingo, les données de transaction et l’état de votre abonnement pour vérifier et restaurer vos achats et maintenir votre accès Premium. FreeLingo ne reçoit pas les données de votre carte bancaire.",
       "s7Title": "7. Vos droits (RGPD)",
-      "s7Body": "Dans l'Espace économique européen, vous disposez des droits RGPD d'accès, de rectification, de suppression, d'opposition et de portabilité. Vous pouvez supprimer votre compte depuis les Paramètres. Les autres demandes sont traitées manuellement via le contact de la section 9 ; FreeLingo ne fournit pas d'outil d'exportation automatique. Les données sont traitées pour fournir le service (art. 6(1)(b) RGPD). Apple, Google, RevenueCat, OpenAI et Stripe peuvent traiter des données aux États-Unis selon les garanties applicables aux transferts internationaux. Vous pouvez saisir votre autorité de contrôle.",
+      "s7Body": "Dans l'Espace économique européen, vous disposez des droits RGPD d'accès, de rectification, de suppression, d'opposition et de portabilité. Vous pouvez supprimer votre compte depuis les Paramètres. Depuis les Paramètres de la version web, vous pouvez aussi télécharger une archive ZIP contenant vos données de compte et d'apprentissage. Les autres demandes sont traitées manuellement via le contact de la section 9. Les données sont traitées pour fournir le service (art. 6(1)(b) RGPD). Apple, Google, RevenueCat, OpenAI et Stripe peuvent traiter des données aux États-Unis selon les garanties applicables aux transferts internationaux. Vous pouvez saisir votre autorité de contrôle.",
       "s8Title": "8. Conservation et suppression des données",
       "s8Body": "Les données opérationnelles sont conservées tant que votre compte existe et que le service hébergé reste actif. Vous pouvez supprimer des souvenirs, des langues ou tout votre compte depuis les Paramètres. À la fermeture du service, l'opérateur peut supprimer tous les comptes et leurs données après le préavis raisonnablement possible. La suppression est irréversible. Après suppression des systèmes et copies sous le contrôle de l'opérateur, FreeLingo ne conservera aucune donnée personnelle. Stripe pourra conserver les informations de paiement et de transaction selon sa propre politique et ses obligations légales.",
       "s9Title": "9. Contact",
@@ -2334,17 +2346,21 @@
   },
   "whatsNew": {
     "title": "Nouveautés",
-    "version": "v1.16.0",
+    "version": "v1.17.0",
     "cta": "Compris",
     "entry1": {
       "label": "Lingu arrive sur iPhone et iPad !",
       "desc": "Tu peux désormais profiter de FreeLingo sur ton iPhone et ton iPad. Où que tu sois, reprends tes leçons, entraîne-toi à converser et révise ton vocabulaire. FreeLingo Cloud synchronise tous tes progrès. Recherche <bold>Lingu by FreeLingo</bold> sur l’App Store ou télécharge l’app depuis la page d’accueil de notre site."
     },
     "entry2": {
+      "label": "Tes données, toujours avec toi",
+      "desc": "Tu peux désormais télécharger tes données FreeLingo dans un seul fichier ZIP. Il contient ton profil, tes plans d’étude, tes progrès, tes fiches, tes conversations avec Lingu et bien plus encore, pour toutes les langues que tu apprends. Tu trouveras cette option dans <bold>Paramètres → Compte et confidentialité</bold>."
+    },
+    "entry3": {
       "label": "Conditions d’utilisation et confidentialité",
       "desc": "Nous avons mis à jour nos conditions d’utilisation et notre politique de confidentialité."
     },
-    "entry3": {
+    "entry4": {
       "label": "Une expérience plus fluide",
       "desc": "Nous avons aussi corrigé de petits bugs et peaufiné quelques détails pour rendre ton apprentissage quotidien avec FreeLingo encore plus agréable."
     }

@@ -47,6 +47,9 @@ reads/deletes.
 - `POST /api/auth/resend-verification`: `3/minute`.
 - `POST /api/auth/forgot-password`: `5/minute`.
 - `POST /api/auth/reset-password`: `5/minute`.
+- `POST /api/auth/me/export`: `5/minute`, including incorrect password attempts. The separate
+  [per-account generation lock](data-export.instructions.md#request-and-delivery) also applies when
+  IP limits are disabled.
 - `DELETE /api/auth/me`: `5/minute`.
 - `DELETE /api/admin/users/{user_id}`: `5/minute`.
 - `DELETE /api/languages/{target_language}`: `5/minute`.

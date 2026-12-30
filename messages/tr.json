@@ -740,6 +740,18 @@
     "termsOfService": "Hizmet Koşulları",
     "privacyPolicy": "Gizlilik Politikası",
     "contactLink": "İletişim",
+    "dataExport": {
+      "title": "Verilerimi dışa aktar",
+      "description": "ZIP arşivinde profilinizi, öğrendiğiniz tüm dillere ait öğrenme verilerini, özel konuşmalarınızı ve Lingu’nun anılarını içeren JSON dosyaları bulunur. Varsa profil fotoğrafınız da arşive eklenir.",
+      "warning": "ZIP arşivi şifrelenmemiştir. Arşivi yalnızca sizin erişebileceğiniz güvenli bir yerde saklayın.",
+      "password": "Mevcut parola",
+      "download": "ZIP dosyasını indir",
+      "preparing": "ZIP dosyası hazırlanıyor…",
+      "invalidPassword": "Mevcut parolanız yanlış. Lütfen tekrar deneyin.",
+      "inProgress": "Başka bir dışa aktarma işlemi için dosya hazırlanıyor. Lütfen daha sonra tekrar deneyin.",
+      "rateLimited": "Çok fazla deneme yaptınız. Lütfen daha sonra tekrar deneyin.",
+      "failed": "ZIP dosyası hazırlanırken veya indirilirken bir hata oluştu. Lütfen tekrar deneyin."
+    },
     "deleteAccount": "Hesabı Sil",
     "deleteAccountTitle": "Hesabı Sil",
     "deleteAccountMessage": "Bu işlem hesabınızı ve tüm verilerinizi kalıcı olarak silecek. Bu işlem geri alınamaz.",
@@ -816,7 +828,7 @@
     "terms": {
       "pageTitle": "Hizmet Koşulları",
       "seoDescription": "FreeLingo dil öğrenme platformunun hesaplar, kabul edilebilir kullanım, ücretsiz erişim ve aboneliklerle ilgili hizmet koşullarını okuyun.",
-      "updated": "Son güncelleme: 9 Aralık 2026",
+      "updated": "Son güncelleme: 30 Aralık 2026",
       "s1Title": "1. FreeLingo Hakkında",
       "s1Body": "FreeLingo, iki şekilde kullanılabilen, yapay zekâ destekli açık kaynaklı bir dil öğrenme platformudur: (1) kendi altyapınızda ücretsiz olarak çalıştırdığınız, kendi kendine barındırılan kurulum ve (2) FreeLingo ekibi tarafından işletilen, ücretsiz plan ve ücretli abonelikler sunan barındırılan hizmet. Bu hizmeti her iki şekilde de kullanarak bu Hizmet Koşulları'nı kabul etmiş olursunuz.",
       "s2Title": "2. Kabul Edilebilir Kullanım",
@@ -835,7 +847,7 @@
       "s6Title": "6. Abonelik ve Faturalandırma",
       "s6Body": "Ücretsiz plan, yapay zekâ özelliklerine sınırlı erişim ve sunulduğunda yeni kullanıcılar için ödeme yöntemi gerektirmeyen, hesapta belirtilen süre boyunca geçerli bir başlangıç Premium denemesi sağlar. Premium, ücretsiz planın kotalarını kaldırır; genel hesap sınırları deneme süresinde de geçerli olmaya devam eder. Ücretli abonelikler aylık veya yıllık olarak sunulur ve önceden iptal edilmedikçe otomatik olarak yenilenir. Aboneliğinizi istediğiniz zaman Ayarlar'dan iptal edebilirsiniz; iptal, mevcut dönemin sonunda geçerli olur. İşletmeci de hizmetin değiştirilmesi veya kapatılması durumunda yenilemeleri veya abonelikleri iptal edebilir. Hizmet, ücreti ödenmiş bir dönem bitmeden sona ererse, tüketici mevzuatının gerektirdiği her türlü iade uygulanır. Cayma hakları ve geçerli fiyatlar, yürürlükteki mevzuata uygun olarak gösterilir ve işlenir.",
       "s7Title": "7. Erişilebilirlik",
-      "s7Body": "Barındırılan hizmet, süreklilik veya erişilebilirlik garantisi olmaksızın sunulur. İşletmeci, teknik, mali veya başka herhangi bir nedenle hizmeti istediği zaman değiştirebilir, askıya alabilir veya kapatabilir. Makul ölçüde mümkün olduğunda, planlanan kapanışlar uygulama üzerinden veya e-postayla duyurulur. Duyurulan tarihten sonra hesaplar ve operasyonel veriler geri getirilemeyecek şekilde silinebilir. FreeLingo bir yedekleme hizmeti veya otomatik dışa aktarma aracı sunmaz.",
+      "s7Body": "Barındırılan hizmet, süreklilik veya erişilebilirlik garantisi olmaksızın sunulur. İşletmeci, teknik, mali veya başka herhangi bir nedenle hizmeti istediği zaman değiştirebilir, askıya alabilir veya kapatabilir. Makul ölçüde mümkün olduğunda, planlanan kapanışlar uygulama üzerinden veya e-postayla duyurulur. Duyurulan tarihten sonra hesaplar ve operasyonel veriler geri getirilemeyecek şekilde silinebilir. Web sürümündeki Ayarlar bölümünden hesap ve öğrenme verilerinizi ZIP dosyası olarak indirebilirsiniz. FreeLingo bir yedekleme hizmeti sunmaz.",
       "s8Title": "8. Sorumluluğun Sınırlandırılması",
       "s8Body": "FreeLingo ve katkıda bulunanları, bu hizmeti kullanmanızdan veya kullanamamanızdan doğan hiçbir doğrudan, dolaylı, arızi veya sonuç olarak ortaya çıkan zarardan sorumlu değildir. Yürürlükteki mevzuatın izin verdiği en geniş ölçüde, toplam sorumluluk, talepten önceki üç ay içinde ödediğiniz tutarı aşamaz. Hizmeti bu koşulları ihlal ederek kullanmanızdan doğan üçüncü taraf taleplerine, zararlara veya masraflara karşı FreeLingo'yu ve katkıda bulunanlarını tazmin etmeyi ve zarardan ari tutmayı kabul edersiniz.",
       "s9Title": "9. Uygulanacak Hukuk",
@@ -852,7 +864,7 @@
     "privacy": {
       "pageTitle": "Gizlilik Politikası",
       "seoDescription": "FreeLingo'nun kişisel verileri, tarayıcı depolamasını ve anonim istatistikleri nasıl işlediğini ve gizlilik haklarınızı nasıl kullanacağınızı öğrenin.",
-      "updated": "Son güncelleme: 20 Aralık 2026",
+      "updated": "Son güncelleme: 30 Aralık 2026",
       "s1Title": "1. Genel Bakış",
       "s1Body": "FreeLingo, kendi kendine barındırılan bir uygulama ve barındırılan bir hizmet olarak kullanılabilir. Kendi kendine barındırılan kurulumlarda tüm veriler yalnızca işletmecinin sunucusunda saklanır ve FreeLingo proje yazarlarının bu verilere erişimi yoktur. Barındırılan hizmette veri sorumlusu FreeLingo ekibidir ve bu politika, kişisel verilerinizin nasıl toplandığını, kullanıldığını ve korunduğunu açıklar.",
       "s2Title": "2. Topladığımız Veriler",
@@ -887,7 +899,7 @@
       "s6Firebase": "Google’ın Firebase hizmetlerini kullanırız. Firebase Analytics, uygulamanın nasıl kullanıldığını anlamamız için kullanım olaylarını kaydeder. Crashlytics, hataları düzeltmemize yardımcı olmak için kilitlenme raporlarını ve tanılama verilerini toplar. Remote Config, uygulama duyurularını ve ayarlarını günceller. Bu hizmetler kurulum kimliklerini, cihaz modelini, uygulama ve işletim sistemi sürümlerini işleyebilir.",
       "s6Purchases": "App Store ödemelerini Apple işler. RevenueCat, satın alımları doğrulamak ve geri yüklemek, ayrıca Premium erişiminizi sürdürmek için FreeLingo hesap kimliğinizi, işlem verilerinizi ve abonelik durumunuzu işler. FreeLingo kart bilgilerinizi almaz.",
       "s7Title": "7. Haklarınız (GDPR)",
-      "s7Body": "Avrupa Ekonomik Alanı'ndaysanız GDPR kapsamında erişim, düzeltme, silme, itiraz ve veri taşınabilirliği haklarına sahipsiniz. Hesabınızı doğrudan Ayarlar'dan silebilirsiniz. Diğer talepler 9. bölümdeki iletişim kanalı üzerinden elle işlenir; FreeLingo otomatik bir dışa aktarma aracı sunmaz. Verileri hizmeti sunmak için işleriz (GDPR md. 6(1)(b)). Apple, Google, RevenueCat, OpenAI ve Stripe, uluslararası aktarımlar için geçerli güvenceler kapsamında verileri ABD'de işleyebilir. İspanya Veri Koruma Kurumu'na (aepd.es) veya bulunduğunuz yerdeki denetim makamına şikâyette bulunabilirsiniz.",
+      "s7Body": "Avrupa Ekonomik Alanı'ndaysanız GDPR kapsamında erişim, düzeltme, silme, itiraz ve veri taşınabilirliği haklarına sahipsiniz. Hesabınızı doğrudan Ayarlar'dan silebilirsiniz. Web sürümündeki Ayarlar bölümünden hesap ve öğrenme verilerinizi ZIP dosyası olarak da indirebilirsiniz. Diğer talepler 9. bölümdeki iletişim kanalı üzerinden elle işlenir. Verileri hizmeti sunmak için işleriz (GDPR md. 6(1)(b)). Apple, Google, RevenueCat, OpenAI ve Stripe, uluslararası aktarımlar için geçerli güvenceler kapsamında verileri ABD'de işleyebilir. İspanya Veri Koruma Kurumu'na (aepd.es) veya bulunduğunuz yerdeki denetim makamına şikâyette bulunabilirsiniz.",
       "s8Title": "8. Verilerin Saklanması ve Silinmesi",
       "s8Body": "Operasyonel veriler, hesabınız var olduğu ve barındırılan hizmet faaliyette olduğu sürece saklanır. Anılarınızı, dillerinizi veya hesabınızın tamamını Ayarlar'dan silebilirsiniz. İşletmeci, hizmeti kapatırken mümkün olan makul bildirimi yaptıktan sonra tüm hesapları ve verilerini de silebilir. Silme işlemi geri alınamaz. İşletmecinin denetimindeki sistemler ve kopyalar silindikten sonra FreeLingo kişisel veri saklamaz. Stripe, ödeme ve işlem bilgilerini kendi politikası ve yasal yükümlülükleri çerçevesinde saklayabilir.",
       "s9Title": "9. İletişim",
@@ -2334,17 +2346,21 @@
   },
   "whatsNew": {
     "title": "Yenilikler",
-    "version": "v1.16.0",
+    "version": "v1.17.0",
     "cta": "Anladım",
     "entry1": {
       "label": "Lingu artık iPhone ve iPad’de!",
       "desc": "Artık FreeLingo’yu iPhone ve iPad’inizde kullanabilirsiniz. Nerede olursanız olun derslerinize devam edin, konuşma pratiği yapın ve öğrendiğiniz kelimeleri tekrarlayın. FreeLingo Cloud tüm ilerlemenizi cihazlarınız arasında eşitler. App Store’da <bold>Lingu by FreeLingo</bold> adını aratın veya uygulamayı web sitemizin ana sayfasından indirin."
     },
     "entry2": {
+      "label": "Verileriniz her zaman yanınızda",
+      "desc": "Artık FreeLingo verilerinizi tek bir ZIP dosyası olarak indirebilirsiniz. Dosyada profiliniz, öğrendiğiniz tüm dillere ait çalışma planlarınız, ilerlemeniz, bilgi kartlarınız, Lingu ile sohbetleriniz ve çok daha fazlası yer alır. Bu seçeneği <bold>Ayarlar → Hesap ve gizlilik</bold> bölümünde bulabilirsiniz."
+    },
+    "entry3": {
       "label": "Hizmet koşulları ve gizlilik",
       "desc": "Hizmet koşullarımızı ve gizlilik politikamızı güncelledik."
     },
-    "entry3": {
+    "entry4": {
       "label": "Daha akıcı bir deneyim",
       "desc": "FreeLingo ile günlük öğreniminizi daha keyifli hâle getirmek için küçük hataları da düzelttik ve bazı ayrıntıları iyileştirdik."
     }

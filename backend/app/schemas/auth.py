@@ -159,6 +159,12 @@ class LoginRequest(BaseModel):
     password: str = Field(min_length=1, max_length=25)
 
 
+class DataExportRequest(BaseModel):
+    model_config = {"extra": "forbid"}
+
+    current_password: str = Field(min_length=1, max_length=25, repr=False)
+
+
 class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"  # noqa: S105

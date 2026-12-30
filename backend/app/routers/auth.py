@@ -1,8 +1,12 @@
 import base64
 import json
 import os
+import re
+import tempfile
 import uuid
 from datetime import UTC, datetime
+from functools import partial
+from typing import BinaryIO
 
 import jwt
 from fastapi import (
@@ -16,15 +20,17 @@ from fastapi import (
     UploadFile,
     status,
 )
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, StreamingResponse
+from pydantic import ValidationError
 from redis.asyncio import Redis
 from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.concurrency import run_in_threadpool
 
 from app.core.app_logger import get_logger
 from app.core.config import settings
 from app.core.database import get_db
-from app.core.deps import get_current_user, get_redis
+from app.core.deps import get_access_token_subject, get_current_user, get_redis
 from app.core.limiter import limiter
 from app.core.security import (
     create_access_token,
@@ -35,6 +41,7 @@ from app.core.security import (
 )
 from app.models.user import User
 from app.schemas.auth import (
+    DataExportRequest,
     ForgotPasswordRequest,
     LoginRequest,
     RegisterRequest,
@@ -44,7 +51,7 @@ from app.schemas.auth import (
     UserResponse,
     UserUpdateRequest,
 )
-from app.services import email_service, revenuecat_service
+from app.services import data_export, email_service, revenuecat_service
 from app.services.account_deletion_service import require_canceled_billing
 from app.services.user_language_service import add_language, get_user_languages, switch_language
 
@@ -513,6 +520,119 @@ async def delete_avatar(
     await db.commit()
     await db.refresh(current_user)
     return current_user
+
+
+def _export_avatar(reference: str | None) -> tuple[str, bytes] | None:
+    if not reference:
+        return None
+    try:
+        if reference.startswith("data:"):
+            header, _, payload = reference.partition(",")
+            if header not in {"data:image/jpeg;base64", "data:image/png;base64"}:
+                return None
+            media_type = header[5:].split(";")[0]
+            data = base64.b64decode(payload, validate=True)
+        else:
+            match = re.fullmatch(r"/api/avatars/([a-f0-9]{32}\.(jpg|png))(?:\?v=\d+)?", reference)
+            if not match:
+                return None
+            media_type = "image/png" if match[2] == "png" else "image/jpeg"
+            with open(os.path.join(_AVATARS_DIR, match[1]), "rb") as image:
+                data = image.read(_MAX_AVATAR_BYTES + 1)
+        if len(data) > _MAX_AVATAR_BYTES:
+            return None
+        _validate_avatar_bytes(media_type, data)
+        return media_type, data
+    except OSError, ValueError, HTTPException:
+        return None
+
+
+async def _export_request(request: Request) -> DataExportRequest:
+    # Avoid echoing rejected inputs in validation errors or holding a DB connection during upload.
+    invalid = HTTPException(422, "invalid_export_request")
+    media_type = request.headers.get("content-type", "").partition(";")[0].strip().lower()
+    if request.query_params or media_type != "application/json":
+        raise invalid
+    body = bytearray()
+    async for chunk in request.stream():
+        if len(body) + len(chunk) > 4096:
+            raise invalid
+        body.extend(chunk)
+    try:
+        return DataExportRequest.model_validate_json(body)
+    except ValidationError:
+        raise invalid from None
+
+
+async def _export_file():
+    # Request-scoped dependency cleanup runs even when streaming is interrupted.
+    with tempfile.SpooledTemporaryFile(max_size=4 * 1024 * 1024) as output:
+        yield output
+
+
+@router.post(
+    "/me/export",
+    response_class=StreamingResponse,
+    openapi_extra={
+        "requestBody": {
+            "required": True,
+            "content": {"application/json": {"schema": DataExportRequest.model_json_schema()}},
+        }
+    },
+    responses={
+        200: {"content": {"application/zip": {"schema": {"type": "string", "format": "binary"}}}},
+        401: {"description": "Authentication required"},
+        403: {"description": "Invalid current password"},
+        409: {"description": "Export already in progress"},
+        422: {"description": "Invalid export request"},
+        429: {"description": "Too many requests"},
+        503: {"description": "Export unavailable"},
+    },
+)
+@limiter.limit("5/minute")
+async def export_my_data(
+    request: Request,
+    user_id: int = Depends(get_access_token_subject),
+    db: AsyncSession = Depends(get_db),
+    output: BinaryIO = Depends(_export_file),
+) -> StreamingResponse:
+    data = await _export_request(request)
+    try:
+        await data_export.start_snapshot(db)
+        exported_at = datetime.now(UTC)
+        current_user = await get_current_user(user_id, db)
+        try:
+            verified = await run_in_threadpool(
+                verify_password, data.current_password, current_user.hashed_password
+            )
+        except ValueError:
+            verified = False
+        if not verified:
+            raise HTTPException(403, "invalid_current_password")
+        if not await data_export.try_export_lock(db, current_user.id):
+            raise HTTPException(409, "export_in_progress")
+        avatar = await run_in_threadpool(_export_avatar, current_user.avatar)
+        filename = await data_export.build_export(
+            db, current_user, avatar, output, exported_at, request.is_disconnected
+        )
+        await db.commit()  # Release the read-only snapshot and transaction lock before streaming.
+        length = output.tell()
+        output.seek(0)
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.error("Account export failed", error_type=type(exc).__name__)
+        raise HTTPException(503, "export_unavailable") from None
+
+    return StreamingResponse(
+        iter(partial(output.read, 64 * 1024), b""),
+        media_type="application/zip",
+        headers={
+            "Content-Disposition": f'attachment; filename="{filename}"',
+            "Content-Length": str(length),
+            "Cache-Control": "private, no-store",
+        },
+    )
 
 
 @router.delete("/me", status_code=status.HTTP_204_NO_CONTENT)

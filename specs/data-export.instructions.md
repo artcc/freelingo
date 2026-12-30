@@ -1,12 +1,9 @@
 ---
-description: "Proposed self-service account export: password confirmation, private download, JSON archive format and data ownership."
+description: "Self-service account export: password confirmation, private download, JSON archive format and data ownership."
 applyTo: "backend/app/routers/auth.py, backend/app/services/data_export*.py, frontend/src/app/(app)/settings/account/**, frontend/src/components/settings/**"
 ---
 
 # Account data export
-
-**Status: proposed for [#481](https://github.com/ArtCC/freelingo/issues/481).** The endpoint and
-settings action below are pending implementation.
 
 An active account holder can download one ZIP containing their retained account and learning data
 across all study languages. The files must be usable offline, including by someone writing a
@@ -38,9 +35,9 @@ without unlocking other settings.
 
 ## Request and delivery
 
-`POST /api/auth/me/export` requires a bearer token and `get_current_user`. Accept only a JSON object
-with `current_password` (string, same 1–25 character bounds as login). Reject extra fields. There is
-no account, language, plan, date range or format selector. Compare the unmodified value with the
+[`POST /api/auth/me/export`](api-endpoints.instructions.md#auth--apiauth) requires a bearer token and
+`get_current_user`. There is no account, language, plan, date range or format selector. Read the
+bounded body before opening the snapshot. Compare the unmodified `current_password` with the
 authenticated account's password using `verify_password` before collecting data. Do not apply new
 password strength rules, issue tokens or update `last_login`.
 
@@ -53,26 +50,25 @@ Password confirmation protects against casual access to an unlocked session. The
 update accepts a password change without the old password. Export confirmation alone therefore
 cannot protect against full session compromise. Changes to profile authentication are separate.
 
-- **200** — `Content-Type: application/zip`, `Content-Disposition: attachment; filename="freelingo-export-YYYYMMDDTHHMMSSZ.zip"`
-  using the UTC snapshot time, and the final `Content-Length`. Send `Cache-Control: private, no-store`.
+- **200** — verify the ZIP type, timestamped attachment name, response length and ZIP signatures
+  before handing the file to the browser.
 - **401** — missing or invalid session, missing account or inactive account. Follow the normal
   [session recovery rules](platform.instructions.md).
-- **403** — `{"detail":"invalid_current_password"}`. Clear the input and invite another attempt
-  without refreshing the session or logging out.
-- **422** — `{"detail":"invalid_export_request"}` for malformed or invalid input. Never echo input
-  values in validation errors. Keep passwords, request bodies and archive content out of logs.
-- **429** — proposed explicit SlowAPI limit of `5/minute` per IP, including wrong passwords, subject
-  to `RATE_LIMIT_ENABLED`. Follow [rate limiting](rate-limiting.instructions.md); honor `Retry-After`
+- **403** — clear the input and invite another attempt without refreshing the session or logging out.
+- **409** — another generation for this account is running. Permit one generation per account across
+  workers. Release the guard on success, error or cancellation and ensure a crashed worker cannot
+  block future attempts indefinitely.
+- **422** — malformed or invalid input. Never echo input values in validation errors. Keep passwords,
+  request bodies and archive content out of logs.
+- **429** — follow [rate limiting](rate-limiting.instructions.md); honor `Retry-After`
   when present. Do not automatically retry.
-- **409** — `{"detail":"export_in_progress"}` while another generation for this account is running.
-  Permit one generation per account across workers. Release the guard on success, error or cancellation
-  and ensure a crashed worker cannot block future attempts indefinitely.
-- **503** — `{"detail":"export_unavailable"}` if a consistent export cannot be prepared. Discard
-  incomplete output and allow manual retry. Never return partial collections as a successful export.
+- **503** — a consistent export cannot be prepared. Discard incomplete output and allow manual retry.
+  Never return partial collections as a successful export.
 
-Read from one consistent, read-only database snapshot. Process large collections in batches without
-UI pagination limits. Finalize the ZIP before sending response headers, using bounded memory and
-private temporary storage as needed. Release the database snapshot before network delivery. Clean up
+Read from one consistent, read-only database snapshot. A PostgreSQL transaction advisory lock
+serializes generation per account without locking the user row. Process large collections in batches
+without UI pagination limits. Finalize the ZIP before sending response headers. The temporary file
+spills to private disk storage above 4 MiB. Release the snapshot before network delivery. Clean up
 temporary resources on completion, failure and disconnect. Keep no downloadable server copy, public
 URL, email attachment or export history.
 
@@ -183,6 +179,7 @@ through verified parents. Never use the active selection or `users.target_langua
 - `lessons.json` and `exercises.json` — lesson identity, plan, slot, unit, level, title, type,
   learning material and completion state; exercise identity, `lesson_id`, type, prompt, options,
   submitted answer, answer time, score, feedback and language, corrections and revealed explanations.
+  Pronunciation exercises include the visible `target_phrase` even before submission.
 - `progress.json`, `competencies.json` and `rewards.json` — full daily history by `study_plan_id`
   and date, XP, streaks, lesson and exercise counts, skill scores, unit competencies and mastery,
   and additional XP awards by kind and date. Awards already included in daily XP must not be added
@@ -198,7 +195,7 @@ through verified parents. Never use the active selection or `users.target_langua
   attempted exercise's topic, level, passage or transcript, questions, options and revealed answers
   so that selections are understandable offline.
 - `grammar_topics.json` — saved topics with `id`, `user_language_id`, slug and selection time.
-  `grammar_sessions.json` and `game_sessions.json` — plan, topic or game type and mode, languages,
+  `grammar_sessions.json` and `game_sessions.json` — public session ID, plan, topic or game type and mode, languages,
   levels, status, timestamps, learner-visible challenges, submissions, results and applicable XP.
   Respect the reveal rules in [Grammar Practice](grammar-practice.instructions.md) and
   [Games](games.instructions.md), including for unfinished sessions.
@@ -215,7 +212,7 @@ attach planless history to the current plan or follow a reference to another use
 ## Exclusions
 
 Exclude password hashes, credentials, cookies, tokens, security and provider identifiers, checkout
-and webhook records, quota reservations, idempotency metadata, internal prompts, private solutions,
+and webhook records, quota reservations, internal request and replay records, internal prompts, private solutions,
 raw generation payloads, logs, analytics, campaign recipient lists and Redis state. Exclude device-only
 preferences, shared exercise banks, common caches, audio files and other users' records. Never
 reconstruct deleted resources or generate missing content during export.
@@ -241,7 +238,6 @@ reconstruct deleted resources or generate missing content during export.
   temporary storage and browser memory before release.
 - Verify cancellation and session replacement during both request and body decoding, accessible
   keyboard interaction, localized recovery and exactly one download on success.
-- At launch, update `legal.terms.s7Body`, `legal.privacy.s7Body` and both effective dates in every
-  `messages/{locale}.json`. Describe self-service export, retain the backup disclaimer and preserve
-  the contact channel for other rights requests. Check both public pages and the
+- The terms and privacy policy in every `messages/{locale}.json` describe web export, retain the
+  backup disclaimer and preserve the contact channel for other rights requests. Check both public pages and the
   [mobile legal documents](mobile.instructions.md#legal-documents).
