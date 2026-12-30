@@ -2373,14 +2373,18 @@
       "desc": "Artık FreeLingo’yu iPhone ve iPad’inizde kullanabilirsiniz. Nerede olursanız olun derslerinize devam edin, konuşma pratiği yapın ve öğrendiğiniz kelimeleri tekrarlayın. FreeLingo Cloud tüm ilerlemenizi cihazlarınız arasında eşitler. App Store’da <bold>Lingu by FreeLingo</bold> adını aratın veya uygulamayı web sitemizin ana sayfasından indirin."
     },
     "entry2": {
+      "label": "Artık 25 dil öğrenebilirsiniz!",
+      "desc": "Kataloğumuza beş yeni dil ekledik: <bold>Bulgarca, Estonca, Modern Yunanca, Slovakça ve Slovence</bold>. Her dil için A1’den C2’ye kadar tüm seviyeleri kapsayan çalışma planları, kelime ve dil bilgisi alıştırmaları ve Lingu ile sohbet imkânı sunuyoruz. <bold>Ayarlar → Öğrenim → Dillerim</bold> bölümünden bir dil ekleyin ve kendi hızınızda öğrenmeye başlayın."
+    },
+    "entry3": {
       "label": "Verileriniz her zaman yanınızda",
       "desc": "Artık FreeLingo verilerinizi tek bir ZIP dosyası olarak indirebilirsiniz. Dosyada profiliniz, öğrendiğiniz tüm dillere ait çalışma planlarınız, ilerlemeniz, bilgi kartlarınız, Lingu ile sohbetleriniz ve çok daha fazlası yer alır. Bu seçeneği <bold>Ayarlar → Hesap ve gizlilik</bold> bölümünde bulabilirsiniz."
     },
-    "entry3": {
+    "entry4": {
       "label": "Hizmet koşulları ve gizlilik",
       "desc": "Hizmet koşullarımızı ve gizlilik politikamızı güncelledik."
     },
-    "entry4": {
+    "entry5": {
       "label": "Daha akıcı bir deneyim",
       "desc": "FreeLingo ile günlük öğreniminizi daha keyifli hâle getirmek için küçük hataları da düzelttik ve bazı ayrıntıları iyileştirdik."
     }

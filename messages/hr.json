@@ -2373,14 +2373,18 @@
       "desc": "FreeLingo sada možeš koristiti na iPhoneu i iPadu. Nastavi s lekcijama, vježbaj razgovor i ponavljaj riječi gdje god se nalaziš. FreeLingo Cloud sinkronizira tvoj napredak na svim uređajima. Potraži <bold>Lingu by FreeLingo</bold> u App Storeu ili preuzmi aplikaciju s naslovnice naše web-stranice."
     },
     "entry2": {
+      "label": "Sada možeš učiti 25 jezika!",
+      "desc": "Dodali smo pet novih jezika: <bold>bugarski, estonski, novogrčki, slovački i slovenski</bold>. Za svaki su ti jezik dostupni cjeloviti planovi učenja od razine A1 do C2, vokabular, gramatika i razgovori s Linguom. Dodaj jezik u odjeljku <bold>Postavke → Učenje → Moji jezici</bold> i počni učiti vlastitim tempom."
+    },
+    "entry3": {
       "label": "Tvoji podaci, uvijek uz tebe",
       "desc": "Sada možeš preuzeti svoje podatke s FreeLinga u jednoj ZIP datoteci. U njoj su tvoj profil, planovi učenja, napredak, kartice, razgovori s Linguom i još mnogo toga za sve jezike koje učiš. Ovu opciju pronaći ćeš pod <bold>Postavke → Račun i privatnost</bold>."
     },
-    "entry3": {
+    "entry4": {
       "label": "Uvjeti korištenja i privatnost",
       "desc": "Ažurirali smo uvjete korištenja i pravila privatnosti."
     },
-    "entry4": {
+    "entry5": {
       "label": "Ugodnije iskustvo",
       "desc": "Ispravili smo i manje pogreške te doradili pojedinosti kako bi svakodnevno učenje uz FreeLingo bilo ugodnije."
     }

@@ -2373,14 +2373,18 @@
       "desc": "Nu kan du bruge FreeLingo på din iPhone og iPad. Fortsæt med dine lektioner, øv dig i at føre samtaler, og gentag gloser, uanset hvor du er. FreeLingo Cloud synkroniserer alle dine fremskridt. Søg efter <bold>Lingu by FreeLingo</bold> i App Store, eller hent appen fra forsiden af vores hjemmeside."
     },
     "entry2": {
+      "label": "Nu kan du lære 25 sprog!",
+      "desc": "Vi har tilføjet fem nye sprog: <bold>bulgarsk, estisk, nygræsk, slovakisk og slovensk</bold>. For hvert sprog får du komplette studieplaner fra A1 til C2, ordforråd, grammatik og samtaler med Lingu. Tilføj et sprog under <bold>Indstillinger → Studier → Mine sprog</bold>, og lær i dit eget tempo."
+    },
+    "entry3": {
       "label": "Dine data, altid lige ved hånden",
       "desc": "Nu kan du downloade dine data fra FreeLingo i én ZIP-fil. Den indeholder din profil, dine studieplaner, dine fremskridt, flashcards, samtaler med Lingu og meget mere for alle dine sprog. Du finder muligheden under <bold>Indstillinger → Konto og privatliv</bold>."
     },
-    "entry3": {
+    "entry4": {
       "label": "Vilkår og privatliv",
       "desc": "Vi har opdateret vores brugervilkår og privatlivspolitik."
     },
-    "entry4": {
+    "entry5": {
       "label": "En mere smidig oplevelse",
       "desc": "Vi har også rettet mindre fejl og forbedret nogle detaljer, så du får endnu mere glæde af din daglige læring med FreeLingo."
     }

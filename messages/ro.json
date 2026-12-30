@@ -2373,14 +2373,18 @@
       "desc": "Acum poți folosi FreeLingo pe iPhone și iPad. Continuă lecțiile, exersează conversații și recapitulează vocabularul oriunde te-ai afla. FreeLingo Cloud îți sincronizează întregul progres. Caută <bold>Lingu by FreeLingo</bold> în App Store sau descarcă aplicația de pe pagina principală a site-ului nostru."
     },
     "entry2": {
+      "label": "Acum poți învăța 25 de limbi!",
+      "desc": "Am adăugat cinci limbi noi în catalog: <bold>bulgară, estonă, greacă modernă, slovacă și slovenă</bold>. Pentru fiecare ai la dispoziție planuri de studiu complete de la A1 la C2, vocabular, gramatică și conversații cu Lingu. Adaugă o limbă din <bold>Setări → Studii → Limbile mele</bold> și începe să înveți în ritmul tău."
+    },
+    "entry3": {
       "label": "Datele tale, mereu cu tine",
       "desc": "Acum îți poți descărca datele din FreeLingo într-un singur fișier ZIP. Acesta include profilul tău, planurile de studiu, progresul, cardurile flash, conversațiile cu Lingu și multe altele, pentru toate limbile pe care le înveți. Găsești această opțiune în <bold>Setări → Cont și confidențialitate</bold>."
     },
-    "entry3": {
+    "entry4": {
       "label": "Termeni și confidențialitate",
       "desc": "Am actualizat termenii de utilizare și politica de confidențialitate."
     },
-    "entry4": {
+    "entry5": {
       "label": "O experiență mai fluidă",
       "desc": "Am corectat și mici erori și am finisat câteva detalii, ca învățarea de zi cu zi cu FreeLingo să fie și mai plăcută."
     }

@@ -2373,14 +2373,18 @@
       "desc": "FreeLingo teď můžete používat i na iPhonu a iPadu. Pokračujte v lekcích, procvičujte konverzaci a opakujte si slovíčka, ať jste kdekoli. FreeLingo Cloud synchronizuje váš pokrok na všech zařízeních. Vyhledejte v App Storu <bold>Lingu by FreeLingo</bold> nebo si aplikaci stáhněte z úvodní stránky našeho webu."
     },
     "entry2": {
+      "label": "Teď se můžete učit 25 jazyků!",
+      "desc": "Do nabídky jsme přidali pět jazyků: <bold>bulharštinu, estonštinu, novořečtinu, slovenštinu a slovinštinu</bold>. Pro každý z nich máte k dispozici kompletní studijní plány od A1 do C2, slovní zásobu, gramatiku a konverzace s Lingu. V části <bold>Nastavení → Studium → Moje jazyky</bold> si vyberte jazyk a začněte se učit vlastním tempem."
+    },
+    "entry3": {
       "label": "Vaše data vždy po ruce",
       "desc": "Teď si můžete stáhnout svá data z aplikace FreeLingo v jediném souboru ZIP. Najdete v něm svůj profil, studijní plány, pokrok, kartičky, konverzace s Lingu a spoustu dalšího pro všechny jazyky, které se učíte. Tuto možnost najdete v části <bold>Nastavení → Účet a soukromí</bold>."
     },
-    "entry3": {
+    "entry4": {
       "label": "Podmínky a soukromí",
       "desc": "Aktualizovali jsme podmínky používání a zásady ochrany osobních údajů."
     },
-    "entry4": {
+    "entry5": {
       "label": "Příjemnější učení",
       "desc": "Opravili jsme také drobné chyby a doladili několik detailů, aby se vám s FreeLingo každý den učilo příjemněji."
     }
