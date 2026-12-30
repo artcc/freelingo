@@ -11,6 +11,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) 
 - Download your account data and learning history across all languages as a ZIP from Settings → Account and privacy after confirming your password.
 - Learn Modern Greek (`el-GR`), Slovak (`sk-SK`), Slovenian (`sl-SI`), Bulgarian (`bg-BG`) and Estonian (`et-EE`) with A1–C2 study plans, placement tests, grammar references, vocabulary, phrasebooks, flashcards and voice practice with Lingu.
 
+### Fixed
+
+- Grammar Practice now re-enables the Generate button when the daily quota resets, without requiring a page reload.
+
 ## [1.16.0] - 2026-12-28
 
 ### Fixed

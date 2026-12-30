@@ -427,8 +427,8 @@ describe('grammar library and captured resource context', () => {
     })
   })
 
-  it.each([0, 1])('reconciles a confirmed midnight refill after an exhausted GET (cached=%i)', async (cached) => {
-    const quota = {
+  function grammarQuota(remaining: number) {
+    return {
       trial_active: false,
       trial_ends_at: null,
       chat_remaining: 1,
@@ -443,9 +443,45 @@ describe('grammar library and captured resource context', () => {
       games_limit: 3,
       voice_remaining_seconds: 60,
       voice_limit_seconds: 60,
-      grammar_practice_remaining: cached,
+      grammar_practice_remaining: remaining,
       grammar_practice_limit: 3,
     }
+  }
+
+  it.each([0, 3])(
+    'rechecks an exhausted catalog once when the refresh confirms a refill before render (remaining=%i)',
+    async (remaining) => {
+      const confirmRefill = async () => {
+        useFreemiumStore.setState({
+          status: grammarQuota(3),
+          lastFetch: Date.UTC(2026, 10, 17),
+        })
+      }
+      vi.mocked(useFreemiumStore.getState().fetchStatus)
+        .mockImplementationOnce(confirmRefill)
+        .mockImplementationOnce(confirmRefill)
+      vi.mocked(practiceRequest)
+        .mockResolvedValueOnce({ ...history, quota: { remaining: 0, limit: 3 } })
+        .mockResolvedValue({ ...history, quota: { remaining, limit: 3 } })
+
+      await act(async () => {
+        render(<PracticeCatalog topicId="7" />)
+      })
+
+      expect(practiceRequest).toHaveBeenCalledTimes(2)
+      const generate = screen.getByRole('button', { name: 'generate' })
+      if (remaining === 0) {
+        expect(generate).toBeDisabled()
+        expect(screen.getByText('paywall')).toBeVisible()
+      } else {
+        expect(generate).toBeEnabled()
+        expect(screen.queryByText('paywall')).not.toBeInTheDocument()
+      }
+    }
+  )
+
+  it.each([0, 1])('reconciles a confirmed midnight refill after an exhausted GET (cached=%i)', async (cached) => {
+    const quota = grammarQuota(cached)
     useFreemiumStore.setState({
       status: quota,
       lastFetch: Date.UTC(2026, 10, 16, 23, 59),
