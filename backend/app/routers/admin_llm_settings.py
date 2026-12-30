@@ -2,6 +2,8 @@
 
 Fork addition. The API key is write-only over the API: GET never returns it
 (only set/last4), PUT with an empty/missing key keeps the stored one.
+Test and model-list actions take the *form* values so an admin can validate
+a candidate config before saving; GET is read-only.
 """
 
 from __future__ import annotations
@@ -17,7 +19,7 @@ from app.core.deps import require_admin
 from app.models.llm_setting import LLMSetting
 from app.models.user import User
 from app.services import llm_settings_service
-from app.services.llm_adapter import LLMError, llm_adapter
+from app.services.llm_adapter import LLMError
 
 router = APIRouter(prefix="/api/admin/llm-settings", tags=["admin-llm-settings"])
 
@@ -31,30 +33,25 @@ class LLMSettingsUpdate(BaseModel):
     api_key: str | None = Field(default=None, max_length=512)
 
 
+class LLMSettingsProbe(BaseModel):
+    """Candidate config from the form (unsaved values allowed)."""
+
+    provider: Provider
+    base_url: str = Field(default="", max_length=500)
+    model: str = Field(default="", max_length=200)
+    api_key: str | None = Field(default=None, max_length=512)
+
+
 @router.get("")
 async def get_llm_settings(
     db: AsyncSession = Depends(get_db),
     _admin: User = Depends(require_admin),
 ) -> dict:
-    row = await llm_settings_service.load_and_apply(db)
+    # Read-only: never mutate live config from a GET.
+    row = await db.get(LLMSetting, 1)
     result = llm_settings_service.masked(row)
     result["usage_7d"] = await llm_settings_service.usage_summary(db)
     return result
-
-
-@router.get("/models")
-async def list_llm_models(
-    provider: Provider = "ollama",
-    base_url: str = "",
-    db: AsyncSession = Depends(get_db),
-    _admin: User = Depends(require_admin),
-) -> dict:
-    row = await db.get(LLMSetting, 1)
-    try:
-        models = await llm_settings_service.fetch_models(provider, base_url, row)
-    except Exception as exc:
-        raise HTTPException(status_code=502, detail=f"Model list failed: {exc}") from exc
-    return {"provider": provider, "models": models}
 
 
 @router.put("")
@@ -74,14 +71,46 @@ async def update_llm_settings(
     return llm_settings_service.masked(row)
 
 
-@router.post("/test")
-async def test_llm_settings(
+@router.delete("")
+async def reset_llm_settings(
     db: AsyncSession = Depends(get_db),
     _admin: User = Depends(require_admin),
 ) -> dict:
-    await llm_settings_service.load_and_apply(db)
+    row = await db.get(LLMSetting, 1)
+    if row is not None:
+        await db.delete(row)
+        await db.commit()
+    llm_settings_service.reset_to_env()
+    return llm_settings_service.masked(None)
+
+
+@router.post("/models")
+async def list_llm_models(
+    payload: LLMSettingsProbe,
+    db: AsyncSession = Depends(get_db),
+    _admin: User = Depends(require_admin),
+) -> dict:
+    row = await db.get(LLMSetting, 1)
     try:
-        result = await llm_adapter.chat([{"role": "user", "content": "Reply with exactly: OK"}], stream=False)
+        models = await llm_settings_service.fetch_models(
+            payload.provider, payload.base_url, row, api_key_override=payload.api_key or None
+        )
+    except Exception as exc:
+        raise HTTPException(status_code=502, detail=f"Model list failed: {exc}") from exc
+    return {"provider": payload.provider, "models": models}
+
+
+@router.post("/test")
+async def test_llm_settings(
+    payload: LLMSettingsProbe,
+    db: AsyncSession = Depends(get_db),
+    _admin: User = Depends(require_admin),
+) -> dict:
+    row = await db.get(LLMSetting, 1)
+    try:
+        provider, model, reply = await llm_settings_service.test_chat(
+            payload.provider, payload.base_url, payload.model, payload.api_key, row
+        )
     except (LLMError, ValueError) as exc:
         raise HTTPException(status_code=502, detail=f"LLM test failed: {exc}") from exc
-    return {"ok": True, "model": llm_adapter.model, "provider": llm_adapter.provider, "reply": str(result)[:80]}
+    return {"ok": True, "model": model, "provider": provider, "reply": reply}

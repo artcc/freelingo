@@ -419,3 +419,7 @@ and private prompt content must not be logged.
 - `prompts.instructions.md`: prompt ownership and composition.
 - `llm-error-handling.instructions.md`: normalized provider failures.
 - Domain specs: feature-specific rules and frontend behavior.
+
+## LLM settings service (`llm_settings_service`)
+
+Applies DB-stored settings over native env config. Because `LLMAdapter` snapshots settings via `model_copy()` at import, application must update both the global `settings` and the adapter's copy, then clear its cached client/model. Env values are snapshotted at import so blank fields and reset-to-env restore them. `OPENAI_BASE_URL` enables custom OpenAI-compatible endpoints on the native `openai` provider. Providers requiring a session routing header (opencode-go zen) receive `x-opencode-session` only when `LLM_SESSION_HEADER` is set. Model listing is server-side (`/models` on the candidate base URL) so keys never reach the frontend.

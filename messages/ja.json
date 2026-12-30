@@ -1494,6 +1494,7 @@
     "feedback": "フィードバック",
     "reviews": "レビュー",
     "system": "システム",
+    "llm": "LLM設定",
     "invites": "招待リンク",
     "createUser": "ユーザーを作成",
     "createInvite": "招待リンクを発行",

@@ -22,31 +22,62 @@ from app.services.llm_adapter import llm_adapter
 
 logger = logging.getLogger(__name__)
 
+# Snapshot of the native env configuration at import time (before any DB row
+# is applied). Blank DB fields fall back to these, and reset_to_env()
+# restores them — otherwise a once-saved override could never be cleared.
+_ENV_SNAPSHOT = {
+    "provider": settings.LLM_PROVIDER,
+    "OLLAMA_BASE_URL": settings.OLLAMA_BASE_URL,
+    "OPENAI_BASE_URL": settings.OPENAI_BASE_URL,
+    "OPENAI_API_KEY": settings.OPENAI_API_KEY,
+    "ANTHROPIC_API_KEY": settings.ANTHROPIC_API_KEY,
+    "DEEPSEEK_API_KEY": settings.DEEPSEEK_API_KEY,
+}
+_KEY_ATTR = {
+    "ollama": "OPENAI_API_KEY",
+    "openai": "OPENAI_API_KEY",
+    "anthropic": "ANTHROPIC_API_KEY",
+    "deepseek": "DEEPSEEK_API_KEY",
+}
 
-def apply_to_live(row: LLMSetting) -> None:
-    provider = row.provider.strip().lower()
+
+def _apply_values(provider: str, *, model: str, base_url: str | None, api_key: str | None) -> None:
     # NOTE: LLMAdapter holds its own model_copy() of settings taken at import,
     # so mutations must be applied to BOTH objects or the adapter keeps
     # serving the stale env values (found via a 401 against api.openai.com).
+    # base_url/api_key of None or "" restore the env snapshot for that field.
     targets = [settings, llm_adapter._settings]
     for target in targets:
         target.LLM_PROVIDER = provider  # type: ignore[assignment]
-        setattr(target, f"{provider.upper()}_MODEL", row.model.strip())
-        if row.base_url.strip():
-            if provider == "ollama":
-                target.OLLAMA_BASE_URL = row.base_url.strip()
-            elif provider == "openai":
-                target.OPENAI_BASE_URL = row.base_url.strip()
-        if row.api_key:
-            if provider in ("ollama", "openai"):
-                target.OPENAI_API_KEY = row.api_key
-            elif provider == "anthropic":
-                target.ANTHROPIC_API_KEY = row.api_key
-            elif provider == "deepseek":
-                target.DEEPSEEK_API_KEY = row.api_key
+        setattr(target, f"{provider.upper()}_MODEL", model)
+        base_attr = {"ollama": "OLLAMA_BASE_URL", "openai": "OPENAI_BASE_URL"}.get(provider)
+        if base_attr:
+            setattr(target, base_attr, base_url.strip() if base_url and base_url.strip() else _ENV_SNAPSHOT[base_attr])
+        key_attr = _KEY_ATTR.get(provider)
+        if key_attr:
+            setattr(target, key_attr, api_key if api_key else _ENV_SNAPSHOT[key_attr])
     llm_adapter.provider = provider
     llm_adapter.__dict__.pop("client", None)
     llm_adapter.__dict__.pop("model", None)
+
+
+def apply_to_live(row: LLMSetting) -> None:
+    _apply_values(
+        row.provider.strip().lower(),
+        model=row.model.strip(),
+        base_url=row.base_url,
+        api_key=row.api_key or None,
+    )
+
+
+def reset_to_env() -> None:
+    provider = str(_ENV_SNAPSHOT["provider"]).lower()
+    _apply_values(
+        provider,
+        model=getattr(settings, f"{provider.upper()}_MODEL", ""),
+        base_url=None,
+        api_key=None,
+    )
 
 
 async def load_and_apply(db: AsyncSession) -> LLMSetting | None:
@@ -95,7 +126,40 @@ def _effective_key(provider: str, row: LLMSetting | None) -> str:
     }.get(provider, "")
 
 
-async def fetch_models(provider: str, base_url: str, row: LLMSetting | None) -> list[str]:
+async def test_chat(
+    provider: str, base_url: str, model: str, api_key: str | None, row: LLMSetting | None
+) -> tuple[str, str, str]:
+    """Run a minimal chat against a *candidate* config (form values).
+
+    Falls back to the stored row / env for fields the form left blank, so an
+    admin can validate a new provider+key before saving. Uses a throwaway
+    adapter instance; live config is untouched.
+    """
+    from app.services.llm_adapter import LLMAdapter
+
+    effective_base = base_url or (row.base_url if row else "")
+    effective_model = model or (row.model if row else getattr(settings, f"{provider.upper()}_MODEL", ""))
+    effective_key = api_key or _effective_key(provider, row)
+
+    adapter = LLMAdapter()
+    adapter._settings.LLM_PROVIDER = provider  # type: ignore[assignment]
+    setattr(adapter._settings, f"{provider.upper()}_MODEL", effective_model)
+    if provider == "ollama" and effective_base:
+        adapter._settings.OLLAMA_BASE_URL = effective_base
+    if provider == "openai" and effective_base:
+        adapter._settings.OPENAI_BASE_URL = effective_base
+    key_attr = _KEY_ATTR.get(provider)
+    if key_attr and effective_key:
+        setattr(adapter._settings, key_attr, effective_key)
+    adapter.provider = provider
+    adapter.initialize()
+    reply = await adapter.chat([{"role": "user", "content": "Reply with exactly: OK"}], stream=False)
+    return provider, effective_model, str(reply)[:80]
+
+
+async def fetch_models(
+    provider: str, base_url: str, row: LLMSetting | None, api_key_override: str | None = None
+) -> list[str]:
     """List models from the provider's OpenAI-compatible /models endpoint.
 
     Server-side only; the key never leaves the backend. Anthropic uses its
@@ -107,14 +171,15 @@ async def fetch_models(provider: str, base_url: str, row: LLMSetting | None) -> 
             base = settings.OLLAMA_BASE_URL.rstrip("/")
         else:
             base = DEFAULT_BASE_URLS.get(provider, "")
-    key = _effective_key(provider, row)
+    key = api_key_override or _effective_key(provider, row)
     headers: dict[str, str] = {}
     if provider == "anthropic":
         headers = {"x-api-key": key, "anthropic-version": "2023-06-01"}
     else:
         headers = {"Authorization": f"Bearer {key}"}
-        # opencode-go zen routing header (same as chat path)
-        headers["x-opencode-session"] = "freelingo-french-stack"
+        # opencode-go zen routing header (same as chat path), only when configured
+        if settings.LLM_SESSION_HEADER:
+            headers["x-opencode-session"] = settings.LLM_SESSION_HEADER
     if not base.endswith("/v1"):
         base = f"{base}/v1"
     url = f"{base}/models"

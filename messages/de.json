@@ -1491,6 +1491,7 @@
     "feedback": "Feedback",
     "reviews": "Bewertungen",
     "system": "System",
+    "llm": "LLM-Einstellungen",
     "invites": "Einladungen",
     "createUser": "Benutzer erstellen",
     "createInvite": "Einladung erstellen",

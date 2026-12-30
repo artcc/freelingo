@@ -85,16 +85,69 @@ class TestApplyToLive:
             llm_adapter.__dict__.pop("client", None)
             llm_adapter.__dict__.pop("model", None)
 
-    def test_empty_key_keeps_existing(self, monkeypatch):
+    def test_empty_key_restores_env_snapshot(self, monkeypatch):
         from app.core.config import settings
+        from app.services import llm_settings_service as svc
         from app.services.llm_adapter import llm_adapter
-        from app.services.llm_settings_service import apply_to_live
 
-        monkeypatch.setattr(settings, "OPENAI_API_KEY", "keep-me")
-        monkeypatch.setattr(llm_adapter._settings, "OPENAI_API_KEY", "keep-me")
-        apply_to_live(_row(api_key=""))
-        assert settings.OPENAI_API_KEY == "keep-me"
-        assert llm_adapter._settings.OPENAI_API_KEY == "keep-me"
+        monkeypatch.setattr(svc, "_ENV_SNAPSHOT", {**svc._ENV_SNAPSHOT, "OPENAI_API_KEY": "env-snapshot-key"})
+        svc.apply_to_live(_row(api_key=""))
+        assert settings.OPENAI_API_KEY == "env-snapshot-key"
+        assert llm_adapter._settings.OPENAI_API_KEY == "env-snapshot-key"
+
+
+class TestClearingAndReset:
+    def test_blank_base_url_restores_env_snapshot(self, monkeypatch):
+        from app.core.config import settings
+        from app.services import llm_settings_service as svc
+        from app.services.llm_adapter import llm_adapter
+
+        monkeypatch.setattr(svc, "_ENV_SNAPSHOT", {**svc._ENV_SNAPSHOT, "OPENAI_BASE_URL": "https://env.test/v1"})
+        svc.apply_to_live(_row(base_url=""))
+        assert settings.OPENAI_BASE_URL == "https://env.test/v1"
+        assert llm_adapter._settings.OPENAI_BASE_URL == "https://env.test/v1"
+
+    def test_reset_to_env_restores_provider(self, monkeypatch):
+        from app.core.config import settings
+        from app.services import llm_settings_service as svc
+        from app.services.llm_adapter import llm_adapter
+
+        snap = dict(svc._ENV_SNAPSHOT)
+        snap["provider"] = "ollama"
+        monkeypatch.setattr(svc, "_ENV_SNAPSHOT", snap)
+        monkeypatch.setattr(settings, "OLLAMA_MODEL", "env-model")
+        svc.reset_to_env()
+        assert settings.LLM_PROVIDER == "ollama"
+        assert llm_adapter.provider == "ollama"
+        assert settings.OLLAMA_MODEL == "env-model"
+
+
+class TestTestChat:
+    @pytest.mark.asyncio
+    async def test_uses_candidate_key_not_stored(self, monkeypatch):
+        from app.services import llm_settings_service as svc
+
+        seen = {}
+
+        class FakeAdapter:
+            def __init__(self):
+                self._settings = __import__("app.core.config", fromlist=["settings"]).settings.model_copy()
+                self.provider = "openai"
+
+            def initialize(self):
+                seen["key"] = self._settings.OPENAI_API_KEY
+                seen["base"] = self._settings.OPENAI_BASE_URL
+
+            async def chat(self, messages, stream=False):
+                return "OK"
+
+        monkeypatch.setattr("app.services.llm_adapter.LLMAdapter", FakeAdapter)
+        provider, model, reply = await svc.test_chat(
+            "openai", "https://candidate.test/v1", "cand-model", "candidate-key", _row()
+        )
+        assert (provider, model, reply) == ("openai", "cand-model", "OK")
+        assert seen["key"] == "candidate-key"
+        assert seen["base"] == "https://candidate.test/v1"
 
 
 class TestFetchModels:

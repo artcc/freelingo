@@ -1491,6 +1491,7 @@
     "feedback": "Feedback",
     "reviews": "Anmeldelser",
     "system": "System",
+    "llm": "LLM-indstillinger",
     "invites": "Invitationslinks",
     "createUser": "Opret bruger",
     "createInvite": "Opret invitation",

@@ -1445,6 +1445,7 @@
     "feedback": "Feedback",
     "reviews": "Recensioni",
     "system": "Sistema",
+    "llm": "Impostazioni LLM",
     "invites": "Inviti",
     "createUser": "Crea utente",
     "createInvite": "Genera invito",

@@ -598,3 +598,9 @@ Token-usage audit trail for persisted metered LLM calls.
 - completion_tokens — Type: integer (nullable); Notes: Output token count
 - total_tokens — Type: integer (nullable); Notes: Total tokens (may differ from prompt + completion for some providers)
 - created_at — Type: datetime; Notes: Auto-set on creation
+
+## LLM settings (`llm_settings`, migration 0068)
+
+Singleton row (`id=1`): `provider`, `base_url`, `model`, `api_key`, `updated_at`, `updated_by`. Overrides env LLM config at startup (after migrations) and on admin save; deleting the row restores env. The API key is server-side only and is never returned by the API (masked as set/last4).
+
+`llm_usage.model` (migration 0069, nullable) records the serving model for chat/conversation usage rows; pre-existing rows are null and reported as `unknown`. Lesson/exercise generation does not currently write usage rows.

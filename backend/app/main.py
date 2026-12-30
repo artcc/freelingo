@@ -95,7 +95,9 @@ async def lifespan(app: FastAPI):  # noqa: ANN201
         async with AsyncSessionLocal() as _db:
             await load_and_apply(_db)
     except Exception:
-        pass
+        logging.getLogger(__name__).exception(
+            "Failed to apply DB LLM settings at startup; falling back to env config"
+        )
 
     # Ensure the avatars directory exists on startup (persisted via Docker volume)
     os.makedirs(_AVATARS_DIR, exist_ok=True)

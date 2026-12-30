@@ -1445,6 +1445,7 @@
     "feedback": "Povratne informacije",
     "reviews": "Recenzije",
     "system": "Sustav",
+    "llm": "LLM postavke",
     "invites": "Pozivnice",
     "createUser": "Stvori korisnika",
     "createInvite": "Stvori pozivnicu",

@@ -20,8 +20,9 @@ class Settings(BaseSettings):
     OPENAI_API_KEY: str = ""
     OPENAI_MODEL: str = ""
     OPENAI_BASE_URL: str = ""
-    # Session routing header value for providers that require one (opencode-go zen)
-    LLM_SESSION_HEADER: str = "freelingo-french-stack"
+    # Session routing header value for providers that require one (opencode-go zen).
+    # Empty (default) = don't send the header; set per-deployment via env.
+    LLM_SESSION_HEADER: str = ""
     OPENAI_REASONING_EFFORT: Literal[
         "", "none", "minimal", "low", "medium", "high", "xhigh", "max"
     ] = ""

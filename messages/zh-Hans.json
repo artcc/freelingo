@@ -1494,6 +1494,7 @@
     "feedback": "反馈",
     "reviews": "学员评价",
     "system": "系统",
+    "llm": "LLM 设置",
     "invites": "邀请链接",
     "createUser": "创建用户",
     "createInvite": "生成邀请链接",

@@ -1491,6 +1491,7 @@
     "feedback": "Feedback",
     "reviews": "Omdömen",
     "system": "System",
+    "llm": "LLM-inställningar",
     "invites": "Inbjudningslänkar",
     "createUser": "Skapa användare",
     "createInvite": "Skapa inbjudan",

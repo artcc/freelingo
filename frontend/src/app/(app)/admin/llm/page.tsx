@@ -49,8 +49,11 @@ export default function AdminLLMPage() {
         setBaseUrl(data.base_url)
         setModel(data.model)
         // Pre-load the provider's model list so the dropdown is populated
-        const qs = new URLSearchParams({ provider: data.provider, base_url: data.base_url })
-        apiFetch(`/api/admin/llm-settings/models?${qs}`)
+        apiFetch('/api/admin/llm-settings/models', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ provider: data.provider, base_url: data.base_url, model: data.model }),
+        })
           .then(async (r) => {
             if (!r.ok) return
             const d = await r.json()
@@ -65,11 +68,16 @@ export default function AdminLLMPage() {
     setLoadingModels(true)
     setError(null)
     try {
-      const qs = new URLSearchParams({
-        provider: overrides?.provider ?? provider,
-        base_url: overrides?.baseUrl ?? baseUrl,
+      const res = await apiFetch('/api/admin/llm-settings/models', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          provider: overrides?.provider ?? provider,
+          base_url: overrides?.baseUrl ?? baseUrl,
+          model,
+          api_key: apiKey || null,
+        }),
       })
-      const res = await apiFetch(`/api/admin/llm-settings/models?${qs}`)
       if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`)
       const data = await res.json()
       setModels(data.models ?? [])
@@ -78,6 +86,24 @@ export default function AdminLLMPage() {
       setError(e instanceof Error ? e.message : 'Failed to load models')
     } finally {
       setLoadingModels(false)
+    }
+  }
+
+  async function resetToEnv() {
+    setError(null)
+    setMessage(null)
+    try {
+      const res = await apiFetch('/api/admin/llm-settings', { method: 'DELETE' })
+      if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`)
+      const data: LLMSettings = await res.json()
+      setSettings(data)
+      setProvider(data.provider)
+      setBaseUrl(data.base_url)
+      setModel(data.model)
+      setApiKey('')
+      setMessage('Reset to environment configuration.')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Reset failed')
     }
   }
 
@@ -113,7 +139,11 @@ export default function AdminLLMPage() {
     setError(null)
     setMessage(null)
     try {
-      const res = await apiFetch('/api/admin/llm-settings/test', { method: 'POST' })
+      const res = await apiFetch('/api/admin/llm-settings/test', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider, base_url: baseUrl, model, api_key: apiKey || null }),
+      })
       if (!res.ok) throw new Error(`HTTP ${res.status}: ${await res.text()}`)
       const data = await res.json()
       setMessage(`OK — ${data.provider}/${data.model} replied: ${data.reply}`)
@@ -136,8 +166,8 @@ export default function AdminLLMPage() {
           <Loader2 className="h-4 w-4 animate-spin" /> Loading…
         </p>
       )}
-      {error && <p className="mb-4 rounded-md bg-red-500/10 px-3 py-2 text-sm text-red-400">{error}</p>}
-      {message && <p className="mb-4 rounded-md bg-green-500/10 px-3 py-2 text-sm text-green-400">{message}</p>}
+      {error && <p className="border-fl-error/40 text-fl-error mb-4 rounded-md border px-3 py-2 text-sm">{error}</p>}
+      {message && <p className="border-fl-success/40 text-fl-success mb-4 rounded-md border px-3 py-2 text-sm">{message}</p>}
       {settings && (
         <div className="flex flex-col gap-4">
           <label className="text-sm text-fl-muted">
@@ -231,6 +261,12 @@ export default function AdminLLMPage() {
               className="rounded-md border border-fl-border px-4 py-2 text-sm disabled:opacity-50"
             >
               {testing ? 'Testing…' : 'Test connection'}
+            </button>
+            <button
+              onClick={resetToEnv}
+              className="rounded-md border border-fl-border px-4 py-2 text-sm text-fl-muted disabled:opacity-50"
+            >
+              Reset to env
             </button>
           </div>
         </div>

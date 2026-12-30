@@ -627,7 +627,9 @@ class _CompatibleChatClient(AsyncOpenAI):
         super().__init__(**options)
         # The SDK reads OPENAI_CUSTOM_HEADERS even with an explicit base URL.
         # with_options() constructs the same class, so copies are isolated as well.
-        self._custom_headers = {"x-opencode-session": settings.LLM_SESSION_HEADER}
+        self._custom_headers = (
+            {"x-opencode-session": settings.LLM_SESSION_HEADER} if settings.LLM_SESSION_HEADER else {}
+        )
         self.organization = None
         self.project = None
         self.admin_api_key = None
@@ -679,7 +681,9 @@ class LLMAdapter:
                 base_url=f"{self._settings.OLLAMA_BASE_URL}/v1",
                 api_key=self._settings.OPENAI_API_KEY or "ollama",
                 # opencode-go (zen) requires a session routing header
-                default_headers={"x-opencode-session": self._settings.LLM_SESSION_HEADER},
+                default_headers={"x-opencode-session": self._settings.LLM_SESSION_HEADER}
+                if self._settings.LLM_SESSION_HEADER
+                else {},
             )
         if self.provider == "openai":
             # The SDK checks static keys before loading OPENAI_CUSTOM_HEADERS.
