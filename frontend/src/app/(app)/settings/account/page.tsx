@@ -116,37 +116,41 @@ export default function AccountSettingsPage() {
         </section>
       )}
       <PrivacySection />
-      <div className="border-fl-border bg-fl-surface border p-6">
-        <div className="border-fl-border mb-4 flex items-center gap-2 border-b pb-4">
+      <section
+        aria-label={t('cardSessionSecurity')}
+        className="border-fl-border bg-fl-surface flex flex-col gap-4 border p-6"
+      >
+        <div className="border-fl-border flex items-center gap-2 border-b pb-4">
           <span className="text-fl-label text-fl-muted-2">●</span>
           <span className="text-fl-label text-fl-muted-2 font-mono tracking-widest uppercase">
             {t('cardSessionSecurity')}
           </span>
         </div>
-        <div className="space-y-2">
-          <button
-            onClick={logoutDialog.show}
-            className="fl-btn-secondary w-full"
-          >
-            {tCommon('logout')}
-          </button>
-        </div>
-      </div>
-      {user && <DataExportSection />}
-      {user && user.role !== 'admin' && (
-        <div className="border-fl-error/40 bg-fl-surface border p-6">
-          <button
-            onClick={() => {
-              setDeleteError('')
-              setDeleteConfirm(true)
-            }}
-            disabled={deleting}
-            className="fl-btn-danger-outline w-full"
-          >
-            {t('deleteAccount')}
-          </button>
-        </div>
-      )}
+        {user && (
+          <>
+            <DataExportSection embedded />
+            <hr className="border-fl-border" />
+          </>
+        )}
+        <button onClick={logoutDialog.show} className="fl-btn-secondary w-full">
+          {tCommon('logout')}
+        </button>
+        {user && user.role !== 'admin' && (
+          <>
+            <hr className="border-fl-border" />
+            <button
+              onClick={() => {
+                setDeleteError('')
+                setDeleteConfirm(true)
+              }}
+              disabled={deleting}
+              className="fl-btn-danger-outline w-full"
+            >
+              {t('deleteAccount')}
+            </button>
+          </>
+        )}
+      </section>
 
       <ConfirmDialog
         open={logoutDialog.open}

@@ -103,20 +103,24 @@ function send({ input, submit }: ReturnType<typeof open>, value = 'a') {
 }
 
 it.each(['user', 'admin'] as const)(
-  'places export between the session controls and any deletion action for %s',
+  'groups export, logout and any deletion action in session and security for %s',
   (role) => {
     useAuthStore.getState().setUser({ ...user, role })
     renderAccount()
-    const buttons = screen.getAllByRole('button')
-    const opener = screen.getByRole('button', { name: copy.title })
+    const card = within(
+      screen.getByRole('region', { name: en.settings.cardSessionSecurity })
+    )
+    const buttons = card.getAllByRole('button')
+    const opener = card.getByRole('button', { name: copy.title })
     expect(opener).toHaveClass('fl-btn-secondary')
     expect(buttons.map((button) => button.textContent)).toEqual([
-      en.common.logout,
       copy.title,
+      en.common.logout,
       ...(role === 'admin' ? [] : [en.settings.deleteAccount]),
     ])
-    expect(screen.getByText(copy.description)).toBeVisible()
-    expect(screen.getByText(copy.warning)).toBeVisible()
+    expect(card.getAllByRole('separator')).toHaveLength(buttons.length - 1)
+    expect(card.getByText(copy.description)).toBeVisible()
+    expect(card.getByText(copy.warning)).toBeVisible()
     expect(fetch).not.toHaveBeenCalled()
   }
 )

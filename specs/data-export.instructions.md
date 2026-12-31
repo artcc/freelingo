@@ -12,8 +12,10 @@ scheduled delivery and migration between installations are outside its scope.
 
 ## Account and privacy
 
-On `/settings/account`, place **Export my data** in its own card after session controls and before
-account deletion. Use a secondary action, visible even when deletion is unavailable to administrators.
+On `/settings/account`, group **Export my data**, **Logout** and **Delete Account** in that order
+in a single **Session and security** card after privacy settings. Separate the full-width actions
+with horizontal rules. Use a secondary action for export and keep it visible to administrators,
+who do not see the deletion action.
 Expose the same action in the restricted `/settings/account#privacy` view during pending onboarding
 without unlocking other settings.
 

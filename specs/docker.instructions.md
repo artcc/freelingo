@@ -15,8 +15,8 @@ applyTo: "docker-compose*.yml, .env.example, .env.dev, backend/Dockerfile, front
   revisions, then starts Uvicorn.
 - `frontend`: published FreeLingo image; its `ports` mapping exposes HTTP and private `BACKEND_URL`
   selects backend connectivity.
-- `kokoro`: local TTS GPU image, required only when `TTS_PROVIDER=local`.
-- `whisper`: local STT GPU image, required only when `STT_PROVIDER=local`.
+- `kokoro`: local TTS GPU image, enabled by the `kokoro` profile.
+- `whisper`: local STT GPU image, enabled by the `whisper` profile.
 
 Ollama is not a Compose service. `OLLAMA_BASE_URL` selects its address; use `.env.example` and
 `backend/app/core/config.py` for the template and backend fallback. Production Compose does not
@@ -28,6 +28,7 @@ for the configured hostname; for example, a deployment using `host.docker.intern
 
 `docker-compose.dev.yml` defines PostgreSQL, Redis, a locally built backend with source mount and
 Uvicorn reload, and a locally built frontend with source/message mounts and `npm run dev`.
+Only production Compose forwards `UVICORN_WORKERS` and starts Uvicorn with `--workers`.
 
 The development Compose file's `ports` mappings define frontend and backend host access; the backend
 binding is loopback-only. Server-side frontend requests use `BACKEND_URL`; browser voice connections
@@ -35,9 +36,13 @@ use `NEXT_PUBLIC_API_URL` and the `/ws/conversation` path. Their concrete addres
 `docker-compose.dev.yml`. Next.js HTTP rewrites do not forward this WebSocket route.
 `.env.dev` supplies localhost application and billing return URLs for this topology.
 
-It does not define Kokoro or Whisper. Development must therefore select external/cloud speech
-providers or compose the missing local services separately. Its default local speech hostnames are not
-services contained in that file.
+Development Compose defines no profiles. Setting `COMPOSE_PROFILES` in `.env.dev` cannot start
+Kokoro or Whisper. Use cloud speech or run the local services separately.
+
+`run-dev.sh` resolves the backend providers with `docker compose config`, using temporary
+values for the three mandatory secrets only during that command. Before `up`, it reads those
+secrets and the selected providers' keys from macOS Keychain. Missing, empty or inaccessible
+entries prevent startup. Unused provider keys stay empty.
 
 `frontend/Dockerfile.dev` is used only by development Compose. Publishing workflows use the production
 backend and frontend Dockerfiles.
@@ -147,10 +152,15 @@ specified in `subscriptions-freemium.instructions.md`.
 
 `BACKEND_URL` is the frontend's private backend-connectivity variable.
 
-Both Compose files use the same deployment fallbacks for `AVAILABLE_TARGET_LANGUAGES`, public
-display prices and Gemini voice mappings. Explicit values in `.env` override them. An unset or
-empty variable preserves the existing Compose deployment defaults; the backend receives that
-resolved value. Direct backend launches should supply their intended values in the environment.
+Both Compose files require `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `REDIS_PASSWORD`,
+`SECRET_KEY`, `DATA_PATH` and `AVAILABLE_TARGET_LANGUAGES` during interpolation. Unset or empty
+values stop Compose before startup. Nonempty placeholders pass this check; replace them before
+deployment. The backend parses the language list as JSON and filters supported codes as described
+in `target-language.instructions.md`.
+
+Both Compose files use the same fallbacks for public display prices and Gemini voice mappings
+when variables are unset or empty. Direct backend launches should supply their intended values
+in the environment.
 
 Both Compose files forward `ACCESS_TOKEN_EXPIRE_MINUTES`, `REFRESH_TOKEN_EXPIRE_DAYS`,
 `RATE_LIMIT_ENABLED`, and `AUDIO_STORAGE_PATH` to the backend. Token lifetimes must be positive.
@@ -173,12 +183,19 @@ data-dependent upgrades of existing deployments. See `testing.instructions.md`.
 
 ## GPU and provider selection
 
-Production Compose declares NVIDIA reservations for Kokoro and Whisper. CPU-only operation requires
-an appropriate upstream CPU image and removal of the GPU reservation; exact upstream tags are not a
-stable FreeLingo contract.
+Production Compose uses `COMPOSE_PROFILES` to select the local speech containers for `docker compose up`.
+The backend selects providers independently. With the supplied service URLs, use:
 
-When TTS uses OpenAI or Gemini, Kokoro is unnecessary; when STT uses OpenAI, Whisper is unnecessary.
-Selecting a cloud provider does not automatically remove Compose service blocks or GPU reservations.
+- Empty: cloud TTS (OpenAI or Gemini) and OpenAI STT.
+- `kokoro`: local TTS and OpenAI STT.
+- `whisper`: cloud TTS and local STT.
+- `kokoro,whisper`: local TTS and local STT.
+
+The template leaves profiles empty and selects OpenAI for both speech services, requiring
+`OPENAI_API_KEY`. Check the resolved services with `docker compose config --services`.
+Each enabled speech container reserves an NVIDIA GPU. CPU-only operation is discouraged for
+real-time conversations and requires a CPU image and removal of the corresponding GPU reservation.
+
 LLM, TTS, STT, recognition-language, and provider HTTP contracts belong to `services.instructions.md` and
 `speech-services.instructions.md`.
 
