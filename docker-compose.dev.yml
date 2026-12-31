@@ -4,13 +4,13 @@ services:
     container_name: freelingo-postgres
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB}
-      POSTGRES_USER: ${POSTGRES_USER}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB is required}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER is required}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}
     volumes:
-      - ${DATA_PATH}/postgres:/var/lib/postgresql/data
+      - ${DATA_PATH:?DATA_PATH is required}/postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:?POSTGRES_USER is required} -d ${POSTGRES_DB:?POSTGRES_DB is required}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -19,11 +19,11 @@ services:
     image: redis:7-alpine
     container_name: freelingo-redis
     restart: unless-stopped
-    command: redis-server --requirepass ${REDIS_PASSWORD}
+    command: redis-server --requirepass ${REDIS_PASSWORD:?REDIS_PASSWORD is required}
     volumes:
-      - ${DATA_PATH}/redis:/data
+      - ${DATA_PATH:?DATA_PATH is required}/redis:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "--pass", "${REDIS_PASSWORD}", "ping"]
+      test: ["CMD", "redis-cli", "--pass", "${REDIS_PASSWORD:?REDIS_PASSWORD is required}", "ping"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -36,20 +36,20 @@ services:
       sh -c "cd /tmp && PYTHONPATH=/app alembic -c /app/alembic.ini upgrade head && cd /app && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
     volumes:
       - ./backend:/app
-      - ${DATA_PATH}/avatars:/app/avatars
-      - ${DATA_PATH}/audio:${AUDIO_STORAGE_PATH:-/data/audio}
-      - ${DATA_PATH}/tts_previews:/app/tts_previews
+      - ${DATA_PATH:?DATA_PATH is required}/avatars:/app/avatars
+      - ${DATA_PATH:?DATA_PATH is required}/audio:${AUDIO_STORAGE_PATH:-/data/audio}
+      - ${DATA_PATH:?DATA_PATH is required}/tts_previews:/app/tts_previews
     ports:
       - "127.0.0.1:8000:8000"
     environment:
-      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
-      REDIS_URL: redis://:${REDIS_PASSWORD}@redis:6379/0
-      SECRET_KEY: ${SECRET_KEY}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:?POSTGRES_USER is required}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${POSTGRES_DB:?POSTGRES_DB is required}
+      REDIS_URL: redis://:${REDIS_PASSWORD:?REDIS_PASSWORD is required}@redis:6379/0
+      SECRET_KEY: ${SECRET_KEY:?SECRET_KEY is required}
       ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-15}
       REFRESH_TOKEN_EXPIRE_DAYS: ${REFRESH_TOKEN_EXPIRE_DAYS:-30}
       RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
       AUDIO_STORAGE_PATH: ${AUDIO_STORAGE_PATH:-/data/audio}
-      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      LLM_PROVIDER: ${LLM_PROVIDER:-openai}
       OLLAMA_BASE_URL: ${OLLAMA_BASE_URL}
       OLLAMA_MODEL: ${OLLAMA_MODEL}
       EXERCISE_GENERATION_TIMEOUT_SECONDS: ${EXERCISE_GENERATION_TIMEOUT_SECONDS:-600}
@@ -61,7 +61,7 @@ services:
       ANTHROPIC_MAX_TOKENS: ${ANTHROPIC_MAX_TOKENS:-8192}
       DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY}
       DEEPSEEK_MODEL: ${DEEPSEEK_MODEL}
-      TTS_PROVIDER: ${TTS_PROVIDER:-local}
+      TTS_PROVIDER: ${TTS_PROVIDER:-openai}
       TTS_BASE_URL: ${TTS_BASE_URL:-http://kokoro:8880}
       TTS_VOICE: ${TTS_VOICE:-af_heart}
       OPENAI_TTS_MODEL: ${OPENAI_TTS_MODEL:-gpt-realtime-2.1-mini}
@@ -75,7 +75,7 @@ services:
       GEMINI_TTS_FEMALE_VOICE: ${GEMINI_TTS_FEMALE_VOICE:-Sulafat}
       GEMINI_TTS_MALE_VOICE: ${GEMINI_TTS_MALE_VOICE:-Achird}
       GEMINI_TTS_TIMEOUT_SECONDS: ${GEMINI_TTS_TIMEOUT_SECONDS:-50}
-      STT_PROVIDER: ${STT_PROVIDER:-local}
+      STT_PROVIDER: ${STT_PROVIDER:-openai}
       STT_BASE_URL: ${STT_BASE_URL:-http://whisper:9000}
       OPENAI_STT_MODEL: ${OPENAI_STT_MODEL:-gpt-transcribe}
       CORS_ORIGINS: ${CORS_ORIGINS:-["http://localhost:3000"]}
@@ -83,7 +83,7 @@ services:
       ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-true}
       FIRST_USER_IS_ADMIN: ${FIRST_USER_IS_ADMIN:-true}
       BLOCKED_EMAIL_DOMAINS: ${BLOCKED_EMAIL_DOMAINS:-[]}
-      AVAILABLE_TARGET_LANGUAGES: ${AVAILABLE_TARGET_LANGUAGES:-["en-US","en-GB"]}
+      AVAILABLE_TARGET_LANGUAGES: ${AVAILABLE_TARGET_LANGUAGES:?AVAILABLE_TARGET_LANGUAGES is required}
       EMAIL_ENABLED: ${EMAIL_ENABLED:-false}
       CONTACT_EMAIL: ${CONTACT_EMAIL:-}
       SMTP_HOST: ${SMTP_HOST:-localhost}
@@ -97,7 +97,6 @@ services:
       NEXT_PUBLIC_UMAMI_SCRIPT_URL: ${NEXT_PUBLIC_UMAMI_SCRIPT_URL:-}
       NEXT_PUBLIC_UMAMI_WEBSITE_ID: ${NEXT_PUBLIC_UMAMI_WEBSITE_ID:-}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
-      UVICORN_WORKERS: ${UVICORN_WORKERS:-4}
       DEFAULT_CONVERSATION_MAX_DURATION: ${DEFAULT_CONVERSATION_MAX_DURATION:-1800}
       DEFAULT_CONVERSATION_INACTIVITY_TIMEOUT: ${DEFAULT_CONVERSATION_INACTIVITY_TIMEOUT:-180}
       DEFAULT_CONVERSATION_WEEKLY_SESSIONS: ${DEFAULT_CONVERSATION_WEEKLY_SESSIONS:-0}
@@ -120,7 +119,7 @@ services:
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
       STRIPE_PRICE_MONTHLY: ${STRIPE_PRICE_MONTHLY:-}
       STRIPE_PRICE_YEARLY: ${STRIPE_PRICE_YEARLY:-}
-      STRIPE_TRIAL_DAYS: ${STRIPE_TRIAL_DAYS:-7}
+      STRIPE_TRIAL_DAYS: ${STRIPE_TRIAL_DAYS:-0}
       STRIPE_BASE_URL: ${STRIPE_BASE_URL:-http://localhost:3000}
       REVENUECAT_ENABLED: ${REVENUECAT_ENABLED:-false}
       REVENUECAT_API_KEY: ${REVENUECAT_API_KEY:-}

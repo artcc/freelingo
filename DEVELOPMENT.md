@@ -16,6 +16,10 @@ Run the commands below from the repository root.
 Edit `.env.dev`:
 
 - Set `DATA_PATH` to a writable directory for database, Redis, avatar, and audio data.
+- Keep `POSTGRES_DB`, `POSTGRES_USER` and `AVAILABLE_TARGET_LANGUAGES` set. Compose requires
+  nonempty values, including when you run `down`. Use a JSON array for the language codes.
+- Leave the `POSTGRES_PASSWORD`, `REDIS_PASSWORD` and `SECRET_KEY` placeholders in `.env.dev`
+  so the standalone `down` command can resolve the file. `run-dev.sh` replaces them at startup.
 - Select the LLM, TTS, and STT providers and their models.
 - Use `http://localhost:3000` for application and billing return URLs.
 
@@ -25,34 +29,33 @@ unless you have configured separate Kokoro or Whisper services. See
 
 ### 3. Store credentials
 
-Create the credentials in macOS Keychain from the terminal:
+Create the three required entries in macOS Keychain from the terminal:
+
+```bash
+security add-generic-password -U -a postgres  -s freelingo -w
+security add-generic-password -U -a redis     -s freelingo -w
+security add-generic-password -U -a secretkey -s freelingo -w
+```
+
+These supply `POSTGRES_PASSWORD`, `REDIS_PASSWORD`, and `SECRET_KEY` (the JWT signing secret).
+Add only the entries needed for your selected providers. Anthropic and DeepSeek are LLM options,
+Gemini is a TTS option, and one OpenAI key covers any combination of LLM, TTS and STT.
 
 ```bash
 security add-generic-password -U -a anthropic -s freelingo -w
 security add-generic-password -U -a deepseek  -s freelingo -w
 security add-generic-password -U -a gemini    -s freelingo -w
 security add-generic-password -U -a openai    -s freelingo -w
-security add-generic-password -U -a postgres  -s freelingo -w
-security add-generic-password -U -a redis     -s freelingo -w
-security add-generic-password -U -a secretkey -s freelingo -w
 ```
 
 Each command prompts for the secret. `-U` updates an existing entry, and placing `-w` last keeps
-the secret out of shell history. The account names map to these environment variables:
+the secret out of shell history. Keep these secrets out of `.env.dev`.
 
-- `anthropic`: `ANTHROPIC_API_KEY`.
-- `deepseek`: `DEEPSEEK_API_KEY`.
-- `gemini`: `GEMINI_API_KEY`.
-- `openai`: `OPENAI_API_KEY`.
-- `postgres`: `POSTGRES_PASSWORD`.
-- `redis`: `REDIS_PASSWORD`.
-- `secretkey`: `SECRET_KEY`, the application's JWT signing secret.
-
-`run-dev.sh` loads the `gemini`, `openai`, `postgres`, `redis`, and `secretkey` entries automatically and
-requires all five. Anthropic and DeepSeek have commented exports and entries in
-`required_vars`; uncomment both lines for each provider you enable. The script loads its key from
-Keychain and checks that it is present before starting Compose. Select the active providers in
-`.env.dev` and keep secret values out of that file.
+`run-dev.sh` uses Compose to resolve provider settings from `.env.dev` with shell overrides and
+Compose defaults. The initial `compose config` uses temporary values for the three required secrets.
+Before `up`, the script reads each required Keychain entry once and leaves unused provider keys empty.
+Ollama and local speech require no provider keys. If any required entry is missing, empty or
+inaccessible, the script lists the commands to set it and stops before starting containers.
 
 ### 4. Start the application
 

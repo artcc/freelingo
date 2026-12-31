@@ -7,7 +7,7 @@
 ![Next.js](https://img.shields.io/badge/next.js-16-black?style=flat-square)
 ![Python](https://img.shields.io/badge/python-3.14-blue?style=flat-square)
 [![Self-hosted](https://img.shields.io/badge/self--hosted-yes-orange?style=flat-square)](#quick-start)
-![Version](https://img.shields.io/badge/version-1.18.0-brightgreen?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.19.0-brightgreen?style=flat-square)
 
 <img src="assets/logo_large.png" alt="FreeLingo — language learning with Lingu, your voice conversation partner" width="900" />
 
@@ -175,8 +175,9 @@ Choose **[Docker Compose](#option-a--git-clone--docker-compose)** for a command-
 
 - Docker and Docker Compose; Git for the clone-based setup.
 - A supported cloud LLM API or [Ollama](https://ollama.com).
-- An NVIDIA GPU for the default local speech containers. On a CPU-only host, adapt the local services
-  for [CPU inference](#local-speech) or use [cloud speech](#cloud-speech).
+- The supplied local speech containers require an NVIDIA GPU. [CPU-only inference](#local-speech)
+  is possible but **not recommended** because delays can disrupt real-time voice conversations.
+  For servers without a compatible GPU, we recommend [cloud speech](#cloud-speech).
 - For production voice: HTTPS and reverse-proxy routing for `/ws/*`, as explained
   [below](#reverse-proxy-requirement-real-time-conversation).
 
@@ -184,9 +185,9 @@ Choose **[Docker Compose](#option-a--git-clone--docker-compose)** for a command-
 
 - Review `ALLOW_REGISTRATION` and `FIRST_USER_IS_ADMIN`. If the first registered user should become
   the administrator, keep the installation private until you have registered that account.
-- Choose your [speech providers](#configuring-tts--stt). If you use cloud TTS, remove `kokoro` from
-  your deployment Compose file; if you use cloud STT, remove `whisper`. Provider variables alone
-  do not disable either service or its GPU reservation.
+- Choose your [speech providers](#configuring-tts--stt) and set `COMPOSE_PROFILES` to match.
+  The template uses OpenAI for both TTS and STT, so supply `OPENAI_API_KEY` and leave profiles
+  empty. To run both locally, set both providers to `local` and `COMPOSE_PROFILES=kokoro,whisper`.
 
 ### Option A — Git clone + Docker Compose
 
@@ -199,7 +200,8 @@ cp .env.example .env
 ```
 
 Edit `.env`: configure `DATA_PATH`, database and Redis credentials, `SECRET_KEY`, and your LLM and
-speech providers. Review the remaining settings in [.env.example](.env.example).
+speech providers. Keep the supplied `AVAILABLE_TARGET_LANGUAGES` list or select a subset.
+Review the remaining settings in [.env.example](.env.example).
 
 **2. Prepare the model — only when using Ollama**
 
@@ -219,11 +221,11 @@ Production microphone access requires the HTTPS setup described below.
 ### Option B — Portainer (Stack)
 
 1. Open Portainer → **Stacks** → **Add stack**.
-2. Choose **Repository** if the repository contains the Compose file you intend to deploy. If you
-   need to adapt it for cloud speech or CPU inference, paste `docker-compose.yml` into the **Web editor**
-   and make those changes before deploying.
+2. Choose **Repository** to use `docker-compose.yml` as supplied. For CPU inference, paste it into
+   the **Web editor** and apply the [CPU changes](#local-speech) before deploying.
 3. Add the variables from `.env.example`. At minimum, configure `DATA_PATH`, the `POSTGRES_*` values,
-   `REDIS_PASSWORD`, `SECRET_KEY`, and the selected LLM and speech providers and credentials.
+   `REDIS_PASSWORD`, `SECRET_KEY`, `AVAILABLE_TARGET_LANGUAGES`, `COMPOSE_PROFILES`, and the selected
+   providers and credentials.
 4. Click **Deploy the stack**.
 5. Access the app at your server's address and the frontend host port published in the stack.
    Database migrations run automatically when the backend starts.
@@ -303,8 +305,9 @@ test, grammar reference, vocabulary and phrasebook.
 
 Choose your first language during onboarding, then add more from **Settings → Studies → My Languages**.
 Your plans, progress and flashcards stay separate for each language, including regional variants.
-If you self-host, `AVAILABLE_TARGET_LANGUAGES` controls which options appear. To enable more languages
-after an upgrade, add their codes to the JSON list in your `.env` or Portainer stack and redeploy.
+If you self-host, set `AVAILABLE_TARGET_LANGUAGES` to a JSON array of study language codes in your
+`.env` or Portainer stack. Compose stops if the variable is missing or empty. To enable more
+languages after an upgrade, add their codes to the list and redeploy.
 See [.env.example](.env.example) for the full list and check [speech support](#configuring-tts--stt)
 for each language you enable.
 
@@ -358,29 +361,45 @@ TTS and STT are required services, selected independently via `.env`.
 - `OPENAI_API_KEY` is required when either service uses OpenAI.
 - `GEMINI_API_KEY` is required only when `TTS_PROVIDER=gemini`.
 
+`COMPOSE_PROFILES` controls which speech containers production Compose starts. Selecting a
+provider in the backend does not activate its container. For a mixed setup, use `kokoro` for
+local TTS with cloud STT, or `whisper` for local STT with cloud TTS. Run
+`docker compose config --services` to check the selected services before starting the stack.
+
 ### Local speech
 
-The default local services in `docker-compose.yml` are configured for NVIDIA GPUs:
+To run both local speech services with an NVIDIA GPU:
 
 ```env
+COMPOSE_PROFILES=kokoro,whisper
 TTS_PROVIDER=local
 STT_PROVIDER=local
 ```
 
-`TTS_VOICE` selects one Kokoro voice for all study languages. An English-only voice cannot pronounce
-the other languages correctly. For multilingual installations, check that your chosen provider and
-model cover the languages you enable. OpenAI and Gemini TTS receive language-specific pronunciation
-guidance as described in the [speech specification](specs/speech-services.instructions.md).
+[Kokoro's voice catalogue](https://huggingface.co/hexgrad/Kokoro-82M/blob/main/VOICES.md) includes
+American and British English, Spanish, French, Italian, Brazilian Portuguese, Japanese, Mandarin
+Chinese and Hindi. This covers **8 of FreeLingo's 25 study languages and regional variants**.
+The remaining 17 have no native Kokoro voice.
 
-For CPU inference, use CPU images and remove the GPU reservations from the local speech services.
-The `kokoro` and `whisper` comments in [docker-compose.yml](docker-compose.yml) describe the changes,
-including how to select a smaller Whisper model.
+`TTS_VOICE` selects a single Kokoro voice for all study languages. An English-only voice cannot
+pronounce other languages correctly. For multilingual installations or languages outside Kokoro's
+coverage, we recommend [cloud TTS](#cloud-speech) from OpenAI or Gemini. Both receive
+[language-specific pronunciation guidance](specs/speech-services.instructions.md). You can choose
+STT independently, using local faster-whisper or OpenAI's cloud transcription service.
+
+**CPU inference is not recommended.** Kokoro and Whisper can run on CPU, but slower synthesis and
+transcription can cause long waits, request timeouts and interruptions during voice conversations.
+
+To run on CPU, switch to CPU-compatible images and remove the GPU reservations from the `kokoro`
+and `whisper` services in [docker-compose.yml](docker-compose.yml). Consider a smaller Whisper
+model to reduce transcription time.
 
 ### Cloud speech
 
 OpenAI providers require no local GPU or speech containers:
 
 ```env
+COMPOSE_PROFILES=
 TTS_PROVIDER=openai
 STT_PROVIDER=openai
 OPENAI_API_KEY=sk-...
