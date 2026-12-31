@@ -4,6 +4,25 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.19.0] - 2026-12-31
+
+### Added
+
+- Production Docker Compose now supports independent `kokoro` and `whisper` profiles. Existing local speech deployments must enable the matching profiles in `COMPOSE_PROFILES`. Set `COMPOSE_PROFILES=kokoro,whisper` to run both.
+
+### Changed
+
+- Both Compose files and environment templates now default to OpenAI for the language model, speech synthesis and transcription. The default setup requires `OPENAI_API_KEY` and runs without a local GPU.
+- Compose now stops before startup if `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `REDIS_PASSWORD`, `SECRET_KEY`, `DATA_PATH` or `AVAILABLE_TARGET_LANGUAGES` is missing or empty.
+- `run-dev.sh` now reads only the required macOS Keychain entries for the selected providers and lists missing credentials with commands to create them.
+- Both Compose files now default `STRIPE_TRIAL_DAYS` to `0`, disabling the Stripe Checkout trial unless explicitly configured.
+- The environment templates and deployment guide now explain provider options, Kokoro language coverage and the performance limitations of CPU-only speech.
+
+### Fixed
+
+- Development Compose no longer passes a worker count that Uvicorn ignores during automatic reload.
+- Corrected the Kokoro CPU image name and the Whisper model setting in the deployment instructions.
+
 ## [1.18.0] - 2026-12-31
 
 ### Changed
