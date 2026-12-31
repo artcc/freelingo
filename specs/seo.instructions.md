@@ -69,9 +69,9 @@ enforce authentication, roles, and resource ownership. SEO must not change these
 
 ## Metadata and canonical URLs
 
-Only the landing (`/`) and dashboard (`/dashboard`) opt into the
-[Cloud Smart App Banner](mobile.instructions.md#smart-app-banner) through Next.js `itunes`
-metadata (`apple-itunes-app`). The dashboard inherits the root `noindex` policy.
+Only the landing (`/`) and dashboard (`/dashboard`) are eligible for the
+[Cloud Smart App Banner](mobile.instructions.md#smart-app-banner). During Apple review, both omit
+Next.js `itunes` metadata (`apple-itunes-app`). The dashboard inherits the root `noindex` policy.
 
 Each indexable page emits:
 

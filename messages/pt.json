@@ -376,6 +376,7 @@
       "title": "Leve o Lingu com você.",
       "description": "Aprenda, pratique e converse no seu iPhone ou iPad. O FreeLingo Cloud sincroniza seu progresso. Em breve também no Android™.",
       "download": "Baixar o Lingu na App Store",
+      "appleReview": "A Apple está analisando nosso app. Em breve estará disponível!",
       "compatibility": "No momento, o app não é compatível com instalações auto-hospedadas.",
       "credits": "Apple, o logotipo da Apple, iPhone e iPad são marcas comerciais da Apple Inc., registradas nos EUA e em outros países. App Store é uma marca de serviço da Apple Inc. Android é uma marca comercial da Google LLC."
     },
@@ -2366,12 +2367,8 @@
   },
   "whatsNew": {
     "title": "Novidades",
-    "version": "v1.19.0",
+    "version": "v1.19.5",
     "cta": "Entendido",
-    "entry1": {
-      "label": "O Lingu chegou ao iPhone e ao iPad!",
-      "desc": "Já podes usar o FreeLingo no teu iPhone e no teu iPad. Continua as tuas lições, pratica a conversação e revê o vocabulário onde quer que estejas. O FreeLingo Cloud mantém todo o teu progresso sincronizado. Procura <bold>Lingu by FreeLingo</bold> na App Store ou descarrega a app a partir da página inicial do nosso site."
-    },
     "entry2": {
       "label": "Já podes aprender 25 idiomas!",
       "desc": "Acrescentámos cinco novos idiomas ao catálogo: <bold>búlgaro, eslovaco, esloveno, estónio e grego moderno</bold>. Todos incluem planos de estudo completos do nível A1 ao C2, vocabulário, gramática e conversas com o Lingu. Adiciona-os em <bold>Configurações → Estudos → Meus idiomas</bold> e começa a aprender ao teu ritmo."

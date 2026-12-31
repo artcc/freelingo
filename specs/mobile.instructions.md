@@ -10,8 +10,13 @@ navigation and presentation. `platform.instructions.md` owns authentication and 
 
 ## Smart App Banner
 
-The iOS app supports FreeLingo Cloud only. On the [eligible pages](seo.instructions.md#metadata-and-canonical-urls),
-the server includes the [Smart App Banner](https://developer.apple.com/documentation/webkit/promoting-apps-with-smart-app-banners)
+The iOS app supports FreeLingo Cloud only. During Apple review, `getSmartAppBannerMetadata()`
+returns empty metadata on every host. Once the app is available, restore the `APPLE_REVIEW`
+blocks in `frontend/src/lib/seo.ts` and `frontend/tests/seo.test.ts` alongside the
+[download links](public-site.instructions.md#apps).
+
+When enabled, the server includes the [Smart App Banner](https://developer.apple.com/documentation/webkit/promoting-apps-with-smart-app-banners)
+on the [eligible pages](seo.instructions.md#metadata-and-canonical-urls)
 only when the request `Host` matches `freelingo.app` or `freelingo.app:443` case-insensitively.
 The reverse proxy must preserve the public host. A missing or different host disables the banner;
 `X-Forwarded-Host` cannot enable it.

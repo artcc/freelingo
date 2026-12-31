@@ -122,7 +122,7 @@ afterEach(() => {
 })
 
 describe('Landing Home', () => {
-  it('links to Lingu on the App Store even when registration is closed', async () => {
+  it('shows the Apps section even when registration is closed', async () => {
     config.allow_registration = false
     render(await Home())
 
@@ -133,15 +133,23 @@ describe('Landing Home', () => {
     const apps = screen.getByRole('region', { name: 'apps.title' })
     expect(apps).toHaveAttribute('id', 'apps')
     expect(within(apps).getByText('apps.description')).toBeVisible()
+    /* APPLE_REVIEW: Restore these link assertions once published.
     expect(within(apps).getAllByRole('link')).toHaveLength(1)
     expect(within(apps).getAllByRole('button')).toHaveLength(2)
-    expect(within(apps).getAllByRole('img')).toHaveLength(1)
     const download = within(apps).getByRole('link', { name: 'apps.download' })
     expect(download).toHaveAccessibleDescription('apps.compatibility')
     expect(download).toHaveAttribute(
       'href',
       'https://apps.apple.com/us/app/id6848109210'
     )
+    */
+    expect(within(apps).queryByRole('link')).not.toBeInTheDocument()
+    const download = within(apps).getByRole('button', { name: 'apps.download' })
+    expect(download).toBeDisabled()
+    expect(download).toHaveAccessibleDescription('apps.appleReview')
+    expect(within(apps).getByText('apps.appleReview')).toBeVisible()
+    expect(within(apps).getByText('apps.compatibility')).toBeVisible()
+    expect(within(apps).getAllByRole('img')).toHaveLength(1)
     expect(within(download).getByRole('img')).toHaveAttribute(
       'src',
       '/app-store/en.svg'

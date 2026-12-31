@@ -376,6 +376,7 @@
       "title": "Vezměte si Lingu s sebou.",
       "description": "Učte se, procvičujte a konverzujte na iPhonu nebo iPadu. FreeLingo Cloud průběžně synchronizuje váš pokrok. Již brzy i pro Android™.",
       "download": "Stáhnout Lingu z App Store",
+      "appleReview": "Apple naši aplikaci právě kontroluje. Brzy bude k dispozici!",
       "compatibility": "Aplikace zatím nepodporuje instalace na vlastním serveru.",
       "credits": "Apple, logo Apple, iPhone a iPad jsou ochranné známky společnosti Apple Inc. registrované v USA a dalších zemích. App Store je známka služeb společnosti Apple Inc. Android je ochranná známka společnosti Google LLC."
     },
@@ -2366,12 +2367,8 @@
   },
   "whatsNew": {
     "title": "Co je nového",
-    "version": "v1.19.0",
+    "version": "v1.19.5",
     "cta": "Rozumím",
-    "entry1": {
-      "label": "Lingu přichází na iPhone a iPad!",
-      "desc": "FreeLingo teď můžete používat i na iPhonu a iPadu. Pokračujte v lekcích, procvičujte konverzaci a opakujte si slovíčka, ať jste kdekoli. FreeLingo Cloud synchronizuje váš pokrok na všech zařízeních. Vyhledejte v App Storu <bold>Lingu by FreeLingo</bold> nebo si aplikaci stáhněte z úvodní stránky našeho webu."
-    },
     "entry2": {
       "label": "Teď se můžete učit 25 jazyků!",
       "desc": "Do nabídky jsme přidali pět jazyků: <bold>bulharštinu, estonštinu, novořečtinu, slovenštinu a slovinštinu</bold>. Pro každý z nich máte k dispozici kompletní studijní plány od A1 do C2, slovní zásobu, gramatiku a konverzace s Lingu. V části <bold>Nastavení → Studium → Moje jazyky</bold> si vyberte jazyk a začněte se učit vlastním tempem."

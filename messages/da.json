@@ -376,6 +376,7 @@
       "title": "Tag Lingu med dig.",
       "description": "Lær, øv dig og tal med Lingu på din iPhone eller iPad. FreeLingo Cloud synkroniserer dine fremskridt. Kommer snart til Android™.",
       "download": "Hent Lingu i App Store",
+      "appleReview": "Apple gennemgår vores app. Den er snart klar!",
       "compatibility": "Appen understøtter i øjeblikket ikke installationer på egen server.",
       "credits": "Apple, Apple-logoet, iPhone og iPad er varemærker tilhørende Apple Inc., registreret i USA og andre lande. App Store er et servicemærke tilhørende Apple Inc. Android er et varemærke tilhørende Google LLC."
     },
@@ -2366,12 +2367,8 @@
   },
   "whatsNew": {
     "title": "Nyheder",
-    "version": "v1.19.0",
+    "version": "v1.19.5",
     "cta": "Forstået",
-    "entry1": {
-      "label": "Lingu er nu tilgængelig på iPhone og iPad!",
-      "desc": "Nu kan du bruge FreeLingo på din iPhone og iPad. Fortsæt med dine lektioner, øv dig i at føre samtaler, og gentag gloser, uanset hvor du er. FreeLingo Cloud synkroniserer alle dine fremskridt. Søg efter <bold>Lingu by FreeLingo</bold> i App Store, eller hent appen fra forsiden af vores hjemmeside."
-    },
     "entry2": {
       "label": "Nu kan du lære 25 sprog!",
       "desc": "Vi har tilføjet fem nye sprog: <bold>bulgarsk, estisk, nygræsk, slovakisk og slovensk</bold>. For hvert sprog får du komplette studieplaner fra A1 til C2, ordforråd, grammatik og samtaler med Lingu. Tilføj et sprog under <bold>Indstillinger → Studier → Mine sprog</bold>, og lær i dit eget tempo."

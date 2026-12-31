@@ -376,6 +376,7 @@
       "title": "Lingu’yu yanınızda götürün.",
       "description": "iPhone veya iPad’inizde öğrenin, pratik yapın ve sohbet edin. FreeLingo Cloud ilerlemenizi eşitler. Çok yakında Android™ cihazlarda da.",
       "download": "Lingu’yu App Store’dan indirin",
+      "appleReview": "Apple uygulamamızı inceliyor. Yakında kullanıma sunulacak!",
       "compatibility": "Uygulama şu anda kendi sunucunuzdaki kurulumları desteklemiyor.",
       "credits": "Apple, Apple logosu, iPhone ve iPad, Apple Inc. şirketinin ABD ve diğer ülkelerde tescilli ticari markalarıdır. App Store, Apple Inc. şirketinin hizmet markasıdır. Android, Google LLC’nin ticari markasıdır."
     },
@@ -2366,12 +2367,8 @@
   },
   "whatsNew": {
     "title": "Yenilikler",
-    "version": "v1.19.0",
+    "version": "v1.19.5",
     "cta": "Anladım",
-    "entry1": {
-      "label": "Lingu artık iPhone ve iPad’de!",
-      "desc": "Artık FreeLingo’yu iPhone ve iPad’inizde kullanabilirsiniz. Nerede olursanız olun derslerinize devam edin, konuşma pratiği yapın ve öğrendiğiniz kelimeleri tekrarlayın. FreeLingo Cloud tüm ilerlemenizi cihazlarınız arasında eşitler. App Store’da <bold>Lingu by FreeLingo</bold> adını aratın veya uygulamayı web sitemizin ana sayfasından indirin."
-    },
     "entry2": {
       "label": "Artık 25 dil öğrenebilirsiniz!",
       "desc": "Kataloğumuza beş yeni dil ekledik: <bold>Bulgarca, Estonca, Modern Yunanca, Slovakça ve Slovence</bold>. Her dil için A1’den C2’ye kadar tüm seviyeleri kapsayan çalışma planları, kelime ve dil bilgisi alıştırmaları ve Lingu ile sohbet imkânı sunuyoruz. <bold>Ayarlar → Öğrenim → Dillerim</bold> bölümünden bir dil ekleyin ve kendi hızınızda öğrenmeye başlayın."

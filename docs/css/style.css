@@ -598,6 +598,16 @@ h1 {
   vertical-align: top;
 }
 
+/* APPLE_REVIEW: Remove when the download link is restored. */
+.app-store-link:disabled {
+  margin-bottom: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 .app-store-link img {
   display: block;
   max-width: 100%;
