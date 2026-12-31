@@ -1,9 +1,4 @@
-<!-- Write the PR title and description in English. -->
-
-## Approved issue
-<!-- Required for external contributions, including documentation. Link the issue here (e.g. Closes #123). -->
-
-- [ ] The repository owner approved this change by applying the `accepted` label to the linked issue before I opened this PR.
+<!-- Pull requests are reserved for authorized collaborators. Write the title and description in English. -->
 
 ## Summary
 <!-- What changes and why. -->

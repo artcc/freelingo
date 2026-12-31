@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.18.0] - 2026-12-31
+
+### Changed
+
+- Pull requests for code and documentation are now restricted to authorized collaborators. Anyone can still report bugs and suggest improvements through GitHub Issues.
+
 ## [1.17.0] - 2026-12-30
 
 ### Added

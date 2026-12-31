@@ -7,7 +7,7 @@ body:
       value: |
         Please write the issue title and your answers in English. Keep quoted application text in its original language when relevant.
 
-        **Want to implement this improvement?** Wait for the repository owner to add the `accepted` label to this issue before opening a pull request. Link this issue in your PR.
+        Anyone can suggest improvements to FreeLingo or its documentation here. Pull requests are reserved for authorized collaborators.
   - type: textarea
     id: problem
     attributes:
