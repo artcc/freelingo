@@ -151,7 +151,7 @@ export default function PricingSection({
   const annualDiscount = getAnnualDiscount(priceMonthly, priceYearly)
   const planIcons = [Circle, CircleDot, Diamond]
 
-  const freeRows = ['f1', 'f2', 'f3', 'f4', 'f5']
+  const freeRows = ['webAndApp', 'deviceSync', 'f1', 'f2', 'f3', 'f4', 'f5']
   const limitedRows = ['lessons', 'games', 'l1', 'l2', 'l3', 'l4']
   const tableRows = [
     ...freeRows.map((k) => ({
@@ -411,7 +411,7 @@ export default function PricingSection({
               >
                 <th
                   scope="row"
-                  className="text-fl-muted-1 px-3 py-3 text-left font-mono text-xs font-normal sm:px-5"
+                  className="text-fl-muted-1 px-3 py-3 text-left font-mono text-xs font-normal wrap-anywhere sm:px-5"
                 >
                   {row.label}
                 </th>

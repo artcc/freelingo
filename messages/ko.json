@@ -374,11 +374,11 @@
     "navApps": "앱",
     "apps": {
       "title": "어디서나 Lingu와 함께하세요.",
-      "description": "iPhone이나 iPad로 배우고 연습하며 대화하세요. FreeLingo Cloud가 학습 진도를 동기화합니다. Android™ 버전도 곧 출시됩니다.",
+      "description": "iPhone이나 iPad로 배우고 연습하며 대화하세요. FreeLingo Cloud가 학습 진도를 동기화합니다.",
+      "comingSoon": "출시 예정",
       "download": "App Store에서 Lingu 다운로드",
-      "appleReview": "현재 Apple에서 앱을 심사하고 있어요. 곧 출시될 예정이에요!",
       "compatibility": "현재 앱은 셀프 호스팅 환경을 지원하지 않습니다.",
-      "credits": "Apple, Apple 로고, iPhone 및 iPad는 미국 및 기타 국가에 등록된 Apple Inc.의 상표입니다. App Store는 Apple Inc.의 서비스 상표입니다. Android는 Google LLC의 상표입니다."
+      "credits": "Apple, Apple 로고, iPhone 및 iPad는 미국 및 기타 국가에 등록된 Apple Inc.의 상표입니다. App Store는 Apple Inc.의 서비스 상표입니다. Android와 Google Play는 Google LLC의 상표입니다."
     },
     "navReviews": "이용 후기",
     "navPricing": "요금",
@@ -2190,6 +2190,8 @@
     "ctaRegister": "무료 체험 시작",
     "ctaRegisterTrialUsed": "요금제 선택",
     "freeFeature": {
+      "webAndApp": "웹 및 모바일 앱 이용",
+      "deviceSync": "기기 간 동기화",
       "situations": "음성으로 연습하는 상황별 회화",
       "f1": "레벨 테스트와 실력 평가",
       "f2": "맞춤 학습 계획",
@@ -2367,21 +2369,29 @@
   },
   "whatsNew": {
     "title": "새로운 소식",
-    "version": "v1.19.5",
+    "version": "v1.20.0",
     "cta": "확인",
     "entry1": {
+      "label": "iPhone과 iPad용 Lingu가 출시됐어요!",
+      "desc": "이제 iPhone과 iPad에서도 FreeLingo를 사용할 수 있어요. 어디서든 레슨을 이어서 듣고, 대화를 연습하고, 단어를 복습해 보세요. FreeLingo Cloud가 모든 학습 진도를 동기화해 드려요. App Store에서 <bold>Lingu by FreeLingo</bold>를 검색하거나 공식 웹사이트 첫 화면에서 앱을 다운로드하세요."
+    },
+    "entry2": {
+      "label": "Android용 Lingu가 곧 출시돼요!",
+      "desc": "Android용 Lingu 앱을 개발하고 있어요. 곧 스마트폰이나 태블릿에서 레슨을 이어서 듣고, 대화를 연습하고, 단어를 복습할 수 있어요. FreeLingo Cloud가 모든 기기에서 학습 진도를 동기화해 드려요. 앱이 출시되면 알려 드릴게요!"
+    },
+    "entry3": {
       "label": "이제 25개 언어를 배울 수 있어요!",
       "desc": "<bold>불가리아어, 슬로바키아어, 슬로베니아어, 에스토니아어, 현대 그리스어</bold>가 새로 추가됐어요. 다섯 언어 모두 A1부터 C2까지 전 레벨의 학습 계획이 준비돼 있어요. 어휘와 문법을 익히고 Lingu와 대화도 연습할 수 있어요. <bold>설정 → 학습 → 내 학습 언어</bold>에서 언어를 추가하고 내 속도에 맞춰 시작해 보세요."
     },
-    "entry2": {
+    "entry4": {
       "label": "내 데이터를 언제나 내 곁에",
       "desc": "이제 FreeLingo 데이터를 하나의 ZIP 파일로 다운로드할 수 있어요. 프로필은 물론 학습하는 모든 언어의 학습 계획, 진도, 플래시카드, Lingu와 나눈 대화 등이 담겨 있어요. <bold>설정 → 계정 및 개인정보 보호</bold>에서 다운로드할 수 있어요."
     },
-    "entry3": {
+    "entry5": {
       "label": "이용약관 및 개인정보 처리방침",
       "desc": "이용약관과 개인정보 처리방침을 업데이트했어요."
     },
-    "entry4": {
+    "entry6": {
       "label": "더 편리해진 학습 환경",
       "desc": "FreeLingo에서 매일 더 즐겁게 학습할 수 있도록 작은 오류를 수정하고 세부 기능을 다듬었어요."
     }

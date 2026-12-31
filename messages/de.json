@@ -374,11 +374,11 @@
     "navApps": "Apps",
     "apps": {
       "title": "Nimm Lingu mit.",
-      "description": "Lerne, übe und sprich mit Lingu auf deinem iPhone oder iPad. FreeLingo Cloud synchronisiert deinen Lernfortschritt. Bald auch für Android™.",
+      "description": "Lerne, übe und sprich mit Lingu auf deinem iPhone oder iPad. FreeLingo Cloud synchronisiert deinen Lernfortschritt.",
+      "comingSoon": "Bald verfügbar",
       "download": "Lingu im App Store laden",
-      "appleReview": "Apple prüft gerade unsere App. Sie ist bald verfügbar!",
       "compatibility": "Die App unterstützt derzeit keine selbst gehosteten Installationen.",
-      "credits": "Apple, das Apple-Logo, iPhone und iPad sind Marken von Apple Inc., die in den USA und weiteren Ländern eingetragen sind. App Store ist eine Dienstleistungsmarke von Apple Inc. Android ist eine Marke von Google LLC."
+      "credits": "Apple, das Apple-Logo, iPhone und iPad sind Marken von Apple Inc., die in den USA und weiteren Ländern eingetragen sind. App Store ist eine Dienstleistungsmarke von Apple Inc. Android und Google Play sind Marken von Google LLC."
     },
     "navReviews": "Bewertungen",
     "navPricing": "Preise",
@@ -2190,6 +2190,8 @@
     "ctaRegister": "Kostenlose Testphase starten",
     "ctaRegisterTrialUsed": "Plan wählen",
     "freeFeature": {
+      "webAndApp": "Zugriff über die Website und die mobile App",
+      "deviceSync": "Synchronisierung zwischen Geräten",
       "situations": "Mündliche Situationsübungen",
       "f1": "Einstufungstest & Bewertung",
       "f2": "Persönlicher Lernplan",
@@ -2367,21 +2369,29 @@
   },
   "whatsNew": {
     "title": "Neuigkeiten",
-    "version": "v1.19.5",
+    "version": "v1.20.0",
     "cta": "Verstanden",
     "entry1": {
+      "label": "Lingu gibt’s jetzt für iPhone und iPad!",
+      "desc": "Du kannst FreeLingo jetzt auf deinem iPhone und iPad nutzen. Setze deine Lektionen fort, übe Gespräche und wiederhole Vokabeln, wo immer du bist. FreeLingo Cloud synchronisiert deinen gesamten Lernfortschritt. Suche im App Store nach <bold>Lingu by FreeLingo</bold> oder lade die App über die Startseite unserer Website herunter."
+    },
+    "entry2": {
+      "label": "Lingu gibt’s bald auch für Android!",
+      "desc": "Wir arbeiten an der Lingu-App für Android. Bald kannst du auf deinem Smartphone oder Tablet deine Lektionen fortsetzen, Gespräche üben und Vokabeln wiederholen. FreeLingo Cloud synchronisiert deinen Lernfortschritt auf allen Geräten. Wir geben dir Bescheid, sobald die App verfügbar ist!"
+    },
+    "entry3": {
       "label": "Jetzt kannst du 25 Sprachen lernen!",
       "desc": "Fünf neue Sprachen sind dazugekommen: <bold>Bulgarisch, Estnisch, Neugriechisch, Slowakisch und Slowenisch</bold>. Für jede Sprache gibt es vollständige Lernpläne von A1 bis C2, Wortschatz, Grammatik und Gespräche mit Lingu. Füge unter <bold>Einstellungen → Lernen → Meine Sprachen</bold> eine Sprache hinzu und lerne in deinem eigenen Tempo."
     },
-    "entry2": {
+    "entry4": {
       "label": "Deine Daten, immer dabei",
       "desc": "Du kannst deine FreeLingo-Daten jetzt in einer einzigen ZIP-Datei herunterladen. Sie enthält dein Profil, deine Lernpläne, deine Fortschritte, Karteikarten, Gespräche mit Lingu und vieles mehr für alle Sprachen, die du lernst. Du findest die Option unter <bold>Einstellungen → Konto und Datenschutz</bold>."
     },
-    "entry3": {
+    "entry5": {
       "label": "Nutzungsbedingungen und Datenschutz",
       "desc": "Wir haben unsere Nutzungsbedingungen und unsere Datenschutzerklärung aktualisiert."
     },
-    "entry4": {
+    "entry6": {
       "label": "Ein flüssigeres Erlebnis",
       "desc": "Außerdem haben wir kleine Fehler behoben und an einigen Details gefeilt, damit dir das tägliche Lernen mit FreeLingo noch mehr Freude macht."
     }

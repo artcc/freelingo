@@ -374,11 +374,11 @@
     "navApps": "Aplikacije",
     "apps": {
       "title": "Ponesi Lingu sa sobom.",
-      "description": "Uči, vježbaj i razgovaraj na iPhoneu ili iPadu. FreeLingo Cloud sinkronizira tvoj napredak. Uskoro i za Android™.",
+      "description": "Uči, vježbaj i razgovaraj na iPhoneu ili iPadu. FreeLingo Cloud sinkronizira tvoj napredak.",
+      "comingSoon": "Uskoro",
       "download": "Preuzmi Lingu u trgovini App Store",
-      "appleReview": "Apple trenutačno pregledava našu aplikaciju. Uskoro će biti dostupna!",
       "compatibility": "Aplikacija trenutačno ne podržava instalacije na vlastitom poslužitelju.",
-      "credits": "Apple, logotip Apple, iPhone i iPad zaštitni su znakovi tvrtke Apple Inc. registrirani u SAD-u i drugim zemljama. App Store uslužni je znak tvrtke Apple Inc. Android je zaštitni znak tvrtke Google LLC."
+      "credits": "Apple, logotip Apple, iPhone i iPad zaštitni su znakovi tvrtke Apple Inc. registrirani u SAD-u i drugim zemljama. App Store uslužni je znak tvrtke Apple Inc. Android i Google Play zaštitni su znakovi tvrtke Google LLC."
     },
     "navReviews": "Recenzije",
     "navPricing": "Cijene",
@@ -2190,6 +2190,8 @@
     "ctaRegister": "Započni besplatno probno razdoblje",
     "ctaRegisterTrialUsed": "Odaberi plan",
     "freeFeature": {
+      "webAndApp": "Pristup putem weba i mobilne aplikacije",
+      "deviceSync": "Sinkronizacija između uređaja",
       "situations": "Glasovne vježbe situacija",
       "f1": "Test i procjena razine",
       "f2": "Personalizirani plan učenja",
@@ -2367,21 +2369,29 @@
   },
   "whatsNew": {
     "title": "Novosti",
-    "version": "v1.19.5",
+    "version": "v1.20.0",
     "cta": "Razumijem",
     "entry1": {
+      "label": "Lingu je stigao na iPhone i iPad!",
+      "desc": "FreeLingo sada možeš koristiti na iPhoneu i iPadu. Nastavi s lekcijama, vježbaj razgovor i ponavljaj riječi gdje god se nalaziš. FreeLingo Cloud sinkronizira tvoj napredak na svim uređajima. Potraži <bold>Lingu by FreeLingo</bold> u App Storeu ili preuzmi aplikaciju s naslovnice naše web-stranice."
+    },
+    "entry2": {
+      "label": "Lingu uskoro stiže na Android!",
+      "desc": "Radimo na aplikaciji Lingu za Android. Uskoro ćeš na mobitelu ili tabletu moći nastaviti s lekcijama, vježbati razgovor i ponavljati riječi. FreeLingo Cloud sinkronizirat će tvoj napredak na svim uređajima. Javit ćemo ti čim aplikacija bude dostupna!"
+    },
+    "entry3": {
       "label": "Sada možeš učiti 25 jezika!",
       "desc": "Dodali smo pet novih jezika: <bold>bugarski, estonski, novogrčki, slovački i slovenski</bold>. Za svaki su ti jezik dostupni cjeloviti planovi učenja od razine A1 do C2, vokabular, gramatika i razgovori s Linguom. Dodaj jezik u odjeljku <bold>Postavke → Učenje → Moji jezici</bold> i počni učiti vlastitim tempom."
     },
-    "entry2": {
+    "entry4": {
       "label": "Tvoji podaci, uvijek uz tebe",
       "desc": "Sada možeš preuzeti svoje podatke s FreeLinga u jednoj ZIP datoteci. U njoj su tvoj profil, planovi učenja, napredak, kartice, razgovori s Linguom i još mnogo toga za sve jezike koje učiš. Ovu opciju pronaći ćeš pod <bold>Postavke → Račun i privatnost</bold>."
     },
-    "entry3": {
+    "entry5": {
       "label": "Uvjeti korištenja i privatnost",
       "desc": "Ažurirali smo uvjete korištenja i pravila privatnosti."
     },
-    "entry4": {
+    "entry6": {
       "label": "Ugodnije iskustvo",
       "desc": "Ispravili smo i manje pogreške te doradili pojedinosti kako bi svakodnevno učenje uz FreeLingo bilo ugodnije."
     }

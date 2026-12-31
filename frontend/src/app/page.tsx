@@ -24,8 +24,7 @@ import { TargetLanguageText } from '@/components/TargetLanguageText'
 import { LandingReviewsCarousel } from '@/components/reviews/LandingReviewsCarousel'
 import type { ReviewPublic, ReviewPublicSummary } from '@/types/api'
 import {
-  // APPLE_REVIEW: Restore with the download link below.
-  // APP_STORE_ID,
+  APP_STORE_ID,
   createPublicMetadata,
   getSmartAppBannerMetadata,
   SITE_URL,
@@ -431,43 +430,49 @@ export default async function Home() {
               >
                 {t('apps.compatibility')}
               </p>
-              {/* APPLE_REVIEW: Replace the disabled badge and notice with this link once published.
-              <a
-                href={`https://apps.apple.com/us/app/id${APP_STORE_ID}`}
-                aria-describedby="apps-compatibility"
-                className="focus-visible:outline-fl-accent mt-6 inline-block max-w-full rounded-xl align-top focus-visible:outline-2 focus-visible:outline-offset-4"
-              >
-                <Image
-                  src={`/app-store/${locale}.svg`}
-                  alt={t('apps.download')}
-                  width={192}
-                  height={64}
-                  className="h-16 w-auto object-contain"
-                  unoptimized
-                />
-              </a>
-              */}
-              <button
-                type="button"
-                disabled
-                aria-describedby="apps-review"
-                className="mt-6 max-w-full cursor-not-allowed align-top opacity-50"
-              >
-                <Image
-                  src={`/app-store/${locale}.svg`}
-                  alt={t('apps.download')}
-                  width={192}
-                  height={64}
-                  className="h-16 w-auto object-contain"
-                  unoptimized
-                />
-              </button>
-              <p
-                id="apps-review"
-                className="text-fl-muted-1 mt-2 text-sm leading-relaxed"
-              >
-                {t('apps.appleReview')}
-              </p>
+              <div className="mt-6 flex flex-wrap items-start justify-center gap-4 md:justify-start">
+                <a
+                  href={`https://apps.apple.com/us/app/id${APP_STORE_ID}`}
+                  aria-describedby="apps-compatibility"
+                  className="focus-visible:outline-fl-accent max-w-full rounded-xl focus-visible:outline-2 focus-visible:outline-offset-4"
+                >
+                  <Image
+                    src={`/app-store/${locale}.svg`}
+                    alt={t('apps.download')}
+                    width={192}
+                    height={64}
+                    className="h-16 w-auto object-contain"
+                    unoptimized
+                  />
+                </a>
+                <div className="w-48 max-w-full text-center">
+                  <button
+                    type="button"
+                    disabled
+                    aria-describedby="android-coming-soon"
+                    className="flex min-h-16 w-full cursor-not-allowed items-center justify-center gap-3 rounded-xl border border-white/40 bg-black/80 text-white/80"
+                  >
+                    <Image
+                      src="/android-head_flat.svg"
+                      alt=""
+                      width={152}
+                      height={89}
+                      className="h-auto w-10 shrink-0"
+                      unoptimized
+                    />
+                    <span className="text-left text-xl font-medium">
+                      <span className="block text-xs font-normal">Android™</span>
+                      Google Play
+                    </span>
+                  </button>
+                  <p
+                    id="android-coming-soon"
+                    className="text-fl-muted-1 mt-2 text-sm"
+                  >
+                    {t('apps.comingSoon')}
+                  </p>
+                </div>
+              </div>
             </div>
             <LandingDevices />
           </div>
@@ -624,7 +629,18 @@ export default async function Home() {
           </div>
         </div>
         <p className="text-fl-muted-2 mx-auto mt-8 max-w-6xl px-6 font-sans text-xs leading-relaxed">
-          {t('apps.credits')}
+          {t('apps.credits')}{' '}
+          <span lang="en">
+            The Android robot is reproduced or modified from work created and
+            shared by Google and used according to terms described in the{' '}
+            <a
+              href="https://creativecommons.org/licenses/by/3.0/"
+              className="underline underline-offset-2"
+            >
+              Creative Commons 3.0 Attribution License
+            </a>
+            .
+          </span>
         </p>
       </footer>
     </div>

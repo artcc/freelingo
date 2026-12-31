@@ -591,21 +591,17 @@ h1 {
   color: var(--fl-muted-1);
 }
 
-.app-store-link {
-  display: inline-block;
-  max-width: 100%;
+.app-stores {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1rem;
   margin-top: 0.625rem;
-  vertical-align: top;
 }
 
-/* APPLE_REVIEW: Remove when the download link is restored. */
-.app-store-link:disabled {
-  margin-bottom: 0.5rem;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  opacity: 0.5;
-  cursor: not-allowed;
+.app-store-link,
+.android-preview {
+  max-width: 100%;
 }
 
 .app-store-link img {
@@ -614,6 +610,46 @@ h1 {
   width: auto;
   height: 4rem;
   object-fit: contain;
+}
+
+.android-preview {
+  width: 12rem;
+  text-align: center;
+}
+
+.android-preview button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 4rem;
+  padding: 0;
+  border: 1px solid rgb(255 255 255 / 40%);
+  border-radius: 0.75rem;
+  background: rgb(0 0 0 / 80%);
+  color: rgb(255 255 255 / 80%);
+  text-align: left;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.4;
+  cursor: not-allowed;
+}
+
+.android-preview img {
+  width: 2.5rem;
+  height: auto;
+  flex-shrink: 0;
+}
+
+.android-preview small {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.android-preview p {
+  margin: 0.5rem 0 0;
 }
 
 .app-screens {
@@ -807,6 +843,10 @@ footer {
   .apps-panel {
     text-align: center;
     padding-block: 2rem;
+  }
+
+  .app-stores {
+    justify-content: center;
   }
 
   .source-panel {
