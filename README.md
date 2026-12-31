@@ -7,7 +7,7 @@
 ![Next.js](https://img.shields.io/badge/next.js-16-black?style=flat-square)
 ![Python](https://img.shields.io/badge/python-3.14-blue?style=flat-square)
 [![Self-hosted](https://img.shields.io/badge/self--hosted-yes-orange?style=flat-square)](#quick-start)
-![Version](https://img.shields.io/badge/version-1.17.0-brightgreen?style=flat-square)
+![Version](https://img.shields.io/badge/version-1.18.0-brightgreen?style=flat-square)
 
 <img src="assets/logo_large.png" alt="FreeLingo — language learning with Lingu, your voice conversation partner" width="900" />
 
@@ -416,16 +416,14 @@ macOS and glibc-based Linux. It covers setup, focused tests, static checks, and 
 
 ## Contributing
 
-Bug reports, feature suggestions, documentation improvements, and code contributions are welcome.
+Anyone can [report a bug or suggest an improvement](https://github.com/artcc/freelingo/issues/new/choose)
+through GitHub Issues, including suggestions for the documentation.
 
-**Before opening a pull request as an external contributor**, find or create an issue for the change
-and wait for the repository owner to approve it by applying the `accepted` label. Link the approved
-issue in your pull request.
+**Pull requests are reserved for authorized collaborators.** FreeLingo is not currently accepting
+external pull requests for code or documentation.
 
-- [Contribution guide](CONTRIBUTING.md) — read before opening an issue or pull request.
+- [Feedback guidelines](CONTRIBUTING.md#feedback) — what to include in an issue.
 - [Code of conduct](CODE_OF_CONDUCT.md) — community expectations.
-
-By opening a pull request you accept the [Contributor License Agreement](CONTRIBUTOR_LICENSE_AGREEMENT.md).
 
 ## License
 

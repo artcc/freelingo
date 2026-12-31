@@ -1,59 +1,45 @@
 # Contributing to FreeLingo
 
-Thank you for your interest in contributing. **The preferred way to contribute to FreeLingo is
-by reporting bugs and suggesting improvements through issues.** The repository owner generally
-handles implementation. External pull requests are only welcome for issues the repository owner
-has explicitly marked as `accepted`.
+> [!IMPORTANT]
+> Anyone can [report bugs and suggest improvements](#feedback) through GitHub Issues.
+> **Pull requests are reserved for authorized collaborators.** FreeLingo is not currently accepting
+> external pull requests for code or documentation.
 
 ## Code of Conduct
 
 This project follows the [Contributor Covenant Code of Conduct](CODE_OF_CONDUCT.md). By participating you agree to abide by its terms. Report unacceptable behavior privately to the repository owner using one of the contact methods available on their [GitHub profile](https://github.com/artcc). Do not report Code of Conduct violations through public issues.
 
-## Development setup
+## Feedback
 
-Follow [DEVELOPMENT.md](DEVELOPMENT.md) and run `./scripts/bootstrap.sh` to prepare the repository-local
-Python/Node toolchain before making code changes. Run the validation commands below from the repository
-root through the local runner; global runtimes and package-manager installations are not used.
+[Search open and closed issues](https://github.com/artcc/freelingo/issues?q=is%3Aissue) first.
+If you find a match, add any new details there. Otherwise, use one of the forms below.
 
-## How to contribute
-
-Write all pull request and issue titles and descriptions in English, including issue-form answers.
-Keep quoted application text, error messages, and logs in their original language when relevant.
-
-### Issue approval required
-
-**Every external pull request must link to an issue that the repository owner has approved
-before the PR is opened.** This applies to bug fixes, features, and documentation changes.
-
-1. Search existing issues for the change you want to make. If none covers it, open a new issue
-   describing the problem and your proposed change.
-2. Wait for the repository owner to apply the `accepted` label. If an existing issue already has
-   that label and covers your change, you can use it. The automatic `bug` and `enhancement`
-   labels alone do not indicate approval.
-3. Keep your PR within the approved scope and link the issue in the **Approved issue** section
-   of the PR description (for example, `Closes #123`).
-
-We recommend waiting for approval before starting work. PRs submitted without prior approval
-or without a link to the approved issue may be closed without review.
+Write the issue title and your answers in English. Keep quoted application text, error messages,
+and logs in their original language. Remove credentials and personal information before posting.
 
 ### Reporting bugs
 
-Use the [bug report form](.github/ISSUE_TEMPLATE/bug_report.yml) and give the issue a clear title.
+Use the [bug report form](https://github.com/artcc/freelingo/issues/new?template=bug_report.yml).
 Describe the problem, steps to reproduce, expected and actual behavior, and deployment environment.
 Include the FreeLingo version or commit, browser details, screenshots, and relevant logs when available.
 
-If work on the issue has an associated branch, link that branch in the issue's GitHub Development section so the implementation can be tracked from the issue.
+### Suggesting improvements
 
-### Suggesting features
-
-Use the [feature request form](.github/ISSUE_TEMPLATE/feature_request.yml) to describe the problem or
-need, proposed improvement, and expected outcome. Alternatives and additional context are optional.
-The repository owner will review it. Check existing issues and the relevant domain
-specification first.
+Use the [feature request form](https://github.com/artcc/freelingo/issues/new?template=feature_request.yml)
+to describe the problem or need, proposed improvement, and expected outcome. For documentation
+suggestions, link to the relevant page or section and explain what could be clearer.
 
 When opening a bug report or feature request through a CLI or API, read the corresponding form and
 use its field labels as Markdown headings. Include the required information and mark unknown details
 explicitly rather than guessing.
+
+## Authorized collaborators
+
+### Development setup
+
+Follow [DEVELOPMENT.md](DEVELOPMENT.md) and run `./scripts/bootstrap.sh` to prepare the repository-local
+Python/Node toolchain before making code changes. Run the validation commands below from the repository
+root through the local runner; global runtimes and package-manager installations are not used.
 
 ### Labeling issues and pull requests
 
@@ -82,18 +68,15 @@ FreeLingo follows the Git Flow branching model:
 - **`release/<version>`** — maintainer-managed release preparation branches created from `develop` and merged into both `main` and `develop`.
 - **`hotfix/<short-description>`** — maintainer-managed urgent production fixes created from `main` and merged into both `main` and `develop`.
 
-Contributors must not open PRs directly against `main`; create branches from `develop` and target `develop` instead.
+If work on an issue has an associated branch, link it in the issue's GitHub Development section.
 
 ### Submitting a pull request
 
-Pull requests that add new interface languages or new study languages are not accepted.
-Adding an interface language is complex and requires coordinated changes across the entire project;
-submissions have not consistently accounted for that full scope. New study languages are also
-outside the accepted scope for pull requests.
+Pull requests that add new interface languages or study languages remain out of scope.
 
-1. Fork the repository and create a branch from `develop`:
+1. Create a branch from `develop`:
    ```bash
-   git checkout -b feature/short-description
+   git checkout -b feature/short-description develop
    ```
 2. Follow the coding standards below.
 3. Add or update tests. Coverage must remain ≥ 70 %.
@@ -110,15 +93,15 @@ outside the accepted scope for pull requests.
    ./scripts/local.sh frontend ./node_modules/.bin/tsc --noEmit
    ./scripts/local.sh frontend npm run test:run
    ```
-5. Link the [approved issue](#issue-approval-required) in your PR description and open the PR
-   against `develop`. CI will run backend tests and frontend lint/typecheck/tests automatically.
+5. Open the PR against `develop`. Write the title and description in English and link any related
+   issues. CI will run backend tests and frontend lint/typecheck/tests automatically.
 
 Use the [pull request template](.github/PULL_REQUEST_TEMPLATE.md) for every PR, including those
 created through a CLI or API. Keep its headings, describe the changes and their purpose, and report
 only checks actually run with their results. Identify pending checks explicitly and use `N/A` for
 notes that do not apply.
 
-## Coding standards
+### Coding standards
 
 | Layer | Standard |
 |-------|----------|
@@ -129,7 +112,7 @@ S and ANN rules are disabled in `tests/`.
 
 The canonical formatter entry point is `./scripts/format.sh`. It uses `backend/pyproject.toml`, `frontend/.prettierrc`, and `frontend/eslint.config.mjs`; do not run equivalent long commands from arbitrary directories.
 
-## Running tests locally
+### Running tests locally
 
 The backend test suite uses SQLite in-memory and mocked Redis — no Docker services required.
 
@@ -153,7 +136,7 @@ Frontend tests run locally and in CI:
 `./scripts/local.sh frontend npm ...` for approved dependency updates; bootstrap uses `npm ci`
 to reproduce the committed lockfile.
 
-## DB migrations
+### DB migrations
 
 If you change a SQLAlchemy model, generate a migration. These commands must be run on the remote server where Docker is available:
 
@@ -162,6 +145,6 @@ docker compose exec backend alembic revision --autogenerate -m "short descriptio
 docker compose exec backend alembic upgrade head
 ```
 
-## Contributor License Agreement
+### Contributor License Agreement
 
 By opening a pull request you accept the [Contributor License Agreement](CONTRIBUTOR_LICENSE_AGREEMENT.md). You retain any rights you hold in your contribution while granting the repository owner permission to use, modify, distribute, and relicense it. Contributing does not grant ownership, control, or decision-making rights over FreeLingo.

@@ -21,7 +21,7 @@ The project owner's private **Proyectos** Postman workspace contains the **FreeL
 the **FreeLingo — Development** environment for backend exploration, manual testing, and native
 iOS/Android integration. These resources belong to the project owner and are not publicly accessible
 or included with the open-source repository. The identifiers below are maintainer references, not
-public access links. External contributors can use the backend contract and this specification
+public access links. Developers and integrators can use the backend contract and this specification
 without access to the owner's Postman account.
 
 Maintainers with authorized account access maintain these templates through the Postman MCP
