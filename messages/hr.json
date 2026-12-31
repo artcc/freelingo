@@ -2369,19 +2369,19 @@
     "title": "Novosti",
     "version": "v1.19.5",
     "cta": "Razumijem",
-    "entry2": {
+    "entry1": {
       "label": "Sada možeš učiti 25 jezika!",
       "desc": "Dodali smo pet novih jezika: <bold>bugarski, estonski, novogrčki, slovački i slovenski</bold>. Za svaki su ti jezik dostupni cjeloviti planovi učenja od razine A1 do C2, vokabular, gramatika i razgovori s Linguom. Dodaj jezik u odjeljku <bold>Postavke → Učenje → Moji jezici</bold> i počni učiti vlastitim tempom."
     },
-    "entry3": {
+    "entry2": {
       "label": "Tvoji podaci, uvijek uz tebe",
       "desc": "Sada možeš preuzeti svoje podatke s FreeLinga u jednoj ZIP datoteci. U njoj su tvoj profil, planovi učenja, napredak, kartice, razgovori s Linguom i još mnogo toga za sve jezike koje učiš. Ovu opciju pronaći ćeš pod <bold>Postavke → Račun i privatnost</bold>."
     },
-    "entry4": {
+    "entry3": {
       "label": "Uvjeti korištenja i privatnost",
       "desc": "Ažurirali smo uvjete korištenja i pravila privatnosti."
     },
-    "entry5": {
+    "entry4": {
       "label": "Ugodnije iskustvo",
       "desc": "Ispravili smo i manje pogreške te doradili pojedinosti kako bi svakodnevno učenje uz FreeLingo bilo ugodnije."
     }

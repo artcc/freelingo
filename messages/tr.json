@@ -2369,19 +2369,19 @@
     "title": "Yenilikler",
     "version": "v1.19.5",
     "cta": "Anladım",
-    "entry2": {
+    "entry1": {
       "label": "Artık 25 dil öğrenebilirsiniz!",
       "desc": "Kataloğumuza beş yeni dil ekledik: <bold>Bulgarca, Estonca, Modern Yunanca, Slovakça ve Slovence</bold>. Her dil için A1’den C2’ye kadar tüm seviyeleri kapsayan çalışma planları, kelime ve dil bilgisi alıştırmaları ve Lingu ile sohbet imkânı sunuyoruz. <bold>Ayarlar → Öğrenim → Dillerim</bold> bölümünden bir dil ekleyin ve kendi hızınızda öğrenmeye başlayın."
     },
-    "entry3": {
+    "entry2": {
       "label": "Verileriniz her zaman yanınızda",
       "desc": "Artık FreeLingo verilerinizi tek bir ZIP dosyası olarak indirebilirsiniz. Dosyada profiliniz, öğrendiğiniz tüm dillere ait çalışma planlarınız, ilerlemeniz, bilgi kartlarınız, Lingu ile sohbetleriniz ve çok daha fazlası yer alır. Bu seçeneği <bold>Ayarlar → Hesap ve gizlilik</bold> bölümünde bulabilirsiniz."
     },
-    "entry4": {
+    "entry3": {
       "label": "Hizmet koşulları ve gizlilik",
       "desc": "Hizmet koşullarımızı ve gizlilik politikamızı güncelledik."
     },
-    "entry5": {
+    "entry4": {
       "label": "Daha akıcı bir deneyim",
       "desc": "FreeLingo ile günlük öğreniminizi daha keyifli hâle getirmek için küçük hataları da düzelttik ve bazı ayrıntıları iyileştirdik."
     }

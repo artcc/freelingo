@@ -2369,19 +2369,19 @@
     "title": "Novità",
     "version": "v1.19.5",
     "cta": "Capito",
-    "entry2": {
+    "entry1": {
       "label": "Ora puoi imparare 25 lingue!",
       "desc": "Abbiamo aggiunto cinque nuove lingue al catalogo: <bold>bulgaro, estone, greco moderno, slovacco e sloveno</bold>. Per ciascuna trovi piani di studio completi dal livello A1 al C2, vocabolario, grammatica e conversazioni con Lingu. Aggiungi una lingua da <bold>Impostazioni → Studio → Le mie lingue</bold> e inizia a imparare al tuo ritmo."
     },
-    "entry3": {
+    "entry2": {
       "label": "I tuoi dati, sempre con te",
       "desc": "Ora puoi scaricare i tuoi dati di FreeLingo in un unico file ZIP. Include il tuo profilo, i piani di studio, i progressi, le schede, le conversazioni con Lingu e molto altro per tutte le lingue che studi. Trovi questa opzione in <bold>Impostazioni → Account e privacy</bold>."
     },
-    "entry4": {
+    "entry3": {
       "label": "Termini di servizio e privacy",
       "desc": "Abbiamo aggiornato i termini di servizio e l’informativa sulla privacy."
     },
-    "entry5": {
+    "entry4": {
       "label": "Un'esperienza più fluida",
       "desc": "Abbiamo anche corretto piccoli errori e curato alcuni dettagli per rendere ancora più piacevole imparare ogni giorno con FreeLingo."
     }

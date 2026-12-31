@@ -2369,19 +2369,19 @@
     "title": "Nyheter",
     "version": "v1.19.5",
     "cta": "Jag förstår",
-    "entry2": {
+    "entry1": {
       "label": "Nu kan du lära dig 25 språk!",
       "desc": "Vi har lagt till fem nya språk: <bold>bulgariska, estniska, nygrekiska, slovakiska och slovenska</bold>. För varje språk finns kompletta studieplaner från A1 till C2, ordförråd, grammatik och samtal med Lingu. Lägg till ett språk under <bold>Inställningar → Studier → Mina språk</bold> och börja lära dig i din egen takt."
     },
-    "entry3": {
+    "entry2": {
       "label": "Dina data, alltid nära till hands",
       "desc": "Nu kan du ladda ner dina data från FreeLingo i en enda ZIP-fil. Den innehåller din profil, dina studieplaner, dina framsteg, gloskort, samtal med Lingu och mycket mer för alla språk du lär dig. Du hittar alternativet under <bold>Inställningar → Konto och integritet</bold>."
     },
-    "entry4": {
+    "entry3": {
       "label": "Villkor och integritet",
       "desc": "Vi har uppdaterat våra användarvillkor och vår integritetspolicy."
     },
-    "entry5": {
+    "entry4": {
       "label": "En smidigare upplevelse",
       "desc": "Vi har också rättat mindre fel och förbättrat några detaljer så att det blir ännu roligare att lära sig med FreeLingo varje dag."
     }
