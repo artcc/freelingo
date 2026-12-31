@@ -24,7 +24,7 @@ import { useAuthStore } from '@/store/auth'
 
 type Status = 'closed' | 'ready' | 'preparing' | ExportError
 
-export function DataExportSection() {
+export function DataExportSection({ embedded = false }: { embedded?: boolean }) {
   const t = useTranslations('settings.dataExport')
   const tCommon = useTranslations('common')
   const id = useId()
@@ -115,7 +115,11 @@ export function DataExportSection() {
   return (
     <section
       aria-label={t('title')}
-      className="border-fl-border bg-fl-surface space-y-3 border p-6"
+      className={
+        embedded
+          ? 'space-y-3'
+          : 'border-fl-border bg-fl-surface space-y-3 border p-6'
+      }
     >
       <p className="text-fl-muted-1 text-sm leading-relaxed">
         {t('description')}
