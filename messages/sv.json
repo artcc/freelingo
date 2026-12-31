@@ -376,6 +376,7 @@
       "title": "Ta med dig Lingu.",
       "description": "Lär dig, öva och prata på din iPhone eller iPad. FreeLingo Cloud synkroniserar dina framsteg. Snart även på Android™.",
       "download": "Hämta Lingu på App Store",
+      "appleReview": "Apple granskar vår app. Den blir snart tillgänglig!",
       "compatibility": "Appen stöder för närvarande inte installationer på egen server.",
       "credits": "Apple, Apples logotyp, iPhone och iPad är varumärken som tillhör Apple Inc. och är registrerade i USA och andra länder. App Store är ett tjänstemärke som tillhör Apple Inc. Android är ett varumärke som tillhör Google LLC."
     },
@@ -2366,25 +2367,21 @@
   },
   "whatsNew": {
     "title": "Nyheter",
-    "version": "v1.19.0",
+    "version": "v1.19.5",
     "cta": "Jag förstår",
     "entry1": {
-      "label": "Nu finns Lingu för iPhone och iPad!",
-      "desc": "Nu kan du använda FreeLingo på din iPhone och iPad. Fortsätt med dina lektioner, öva på samtal och repetera glosor var du än är. FreeLingo Cloud synkroniserar alla dina framsteg. Sök efter <bold>Lingu by FreeLingo</bold> i App Store eller ladda ner appen från startsidan på vår webbplats."
-    },
-    "entry2": {
       "label": "Nu kan du lära dig 25 språk!",
       "desc": "Vi har lagt till fem nya språk: <bold>bulgariska, estniska, nygrekiska, slovakiska och slovenska</bold>. För varje språk finns kompletta studieplaner från A1 till C2, ordförråd, grammatik och samtal med Lingu. Lägg till ett språk under <bold>Inställningar → Studier → Mina språk</bold> och börja lära dig i din egen takt."
     },
-    "entry3": {
+    "entry2": {
       "label": "Dina data, alltid nära till hands",
       "desc": "Nu kan du ladda ner dina data från FreeLingo i en enda ZIP-fil. Den innehåller din profil, dina studieplaner, dina framsteg, gloskort, samtal med Lingu och mycket mer för alla språk du lär dig. Du hittar alternativet under <bold>Inställningar → Konto och integritet</bold>."
     },
-    "entry4": {
+    "entry3": {
       "label": "Villkor och integritet",
       "desc": "Vi har uppdaterat våra användarvillkor och vår integritetspolicy."
     },
-    "entry5": {
+    "entry4": {
       "label": "En smidigare upplevelse",
       "desc": "Vi har också rättat mindre fel och förbättrat några detaljer så att det blir ännu roligare att lära sig med FreeLingo varje dag."
     }

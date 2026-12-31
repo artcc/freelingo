@@ -376,6 +376,7 @@
       "title": "Zabierz Lingu ze sobą.",
       "description": "Ucz się, ćwicz i rozmawiaj na iPhonie lub iPadzie. FreeLingo Cloud synchronizuje Twoje postępy. Wkrótce także na urządzeniach z systemem Android™.",
       "download": "Pobierz Lingu z App Store",
+      "appleReview": "Apple sprawdza naszą aplikację. Już wkrótce będzie dostępna!",
       "compatibility": "Aplikacja obecnie nie obsługuje instalacji na własnym serwerze.",
       "credits": "Apple, logo Apple, iPhone i iPad są znakami towarowymi Apple Inc. zarejestrowanymi w USA i innych krajach. App Store jest znakiem usługowym Apple Inc. Android jest znakiem towarowym Google LLC."
     },
@@ -2366,25 +2367,21 @@
   },
   "whatsNew": {
     "title": "Co nowego",
-    "version": "v1.19.0",
+    "version": "v1.19.5",
     "cta": "Rozumiem",
     "entry1": {
-      "label": "Lingu już na iPhonie i iPadzie!",
-      "desc": "Teraz możesz korzystać z FreeLingo na iPhonie i iPadzie. Kontynuuj lekcje, ćwicz rozmowy i powtarzaj słówka, gdziekolwiek jesteś. FreeLingo Cloud synchronizuje wszystkie Twoje postępy. Wyszukaj <bold>Lingu by FreeLingo</bold> w App Store lub pobierz aplikację z naszej strony głównej."
-    },
-    "entry2": {
       "label": "Teraz możesz uczyć się 25 języków!",
       "desc": "Do naszej oferty dołączyło pięć nowych języków: <bold>bułgarski, estoński, nowogrecki, słowacki i słoweński</bold>. Dla każdego z nich przygotowaliśmy pełne plany nauki od A1 do C2, słownictwo, gramatykę i rozmowy z Lingu. Dodaj język w sekcji <bold>Ustawienia → Nauka → Moje języki</bold> i zacznij naukę we własnym tempie."
     },
-    "entry3": {
+    "entry2": {
       "label": "Twoje dane zawsze pod ręką",
       "desc": "Teraz możesz pobrać swoje dane z FreeLingo w jednym pliku ZIP. Znajdziesz w nim swój profil, plany nauki, postępy, fiszki, rozmowy z Lingu i wiele więcej ze wszystkich języków, których się uczysz. Ta opcja jest dostępna w sekcji <bold>Ustawienia → Konto i prywatność</bold>."
     },
-    "entry4": {
+    "entry3": {
       "label": "Regulamin i prywatność",
       "desc": "Zaktualizowaliśmy regulamin i politykę prywatności."
     },
-    "entry5": {
+    "entry4": {
       "label": "Płynniejsze korzystanie",
       "desc": "Poprawiliśmy też drobne błędy i dopracowaliśmy kilka szczegółów, aby codzienna nauka z FreeLingo była jeszcze przyjemniejsza."
     }

@@ -376,6 +376,7 @@
       "title": "Take Lingu with you.",
       "description": "Learn, practice and chat on your iPhone or iPad. FreeLingo Cloud keeps your progress in sync. Coming soon to Android™.",
       "download": "Download Lingu on the App Store",
+      "appleReview": "Our app is under review by Apple. Coming soon!",
       "compatibility": "The app currently doesn’t support self-hosted installations.",
       "credits": "Apple, the Apple logo, iPhone and iPad are trademarks of Apple Inc., registered in the U.S. and other countries. App Store is a service mark of Apple Inc. Android is a trademark of Google LLC."
     },
@@ -2366,25 +2367,21 @@
   },
   "whatsNew": {
     "title": "What's New",
-    "version": "v1.19.0",
+    "version": "v1.19.5",
     "cta": "Got it",
     "entry1": {
-      "label": "Lingu is here for iPhone and iPad!",
-      "desc": "You can now use FreeLingo on your iPhone and iPad. Pick up where you left off in your lessons, practice conversations and review vocabulary wherever you are. FreeLingo Cloud keeps all your progress in sync. Search for <bold>Lingu by FreeLingo</bold> on the App Store or download the app from our homepage."
-    },
-    "entry2": {
       "label": "You can now learn 25 languages!",
       "desc": "We’ve added five new languages: <bold>Bulgarian, Estonian, Modern Greek, Slovak and Slovenian</bold>. Each comes with complete study plans from A1 to C2, vocabulary, grammar and conversations with Lingu. Add a language in <bold>Settings → Studies → My Languages</bold> and start learning at your own pace."
     },
-    "entry3": {
+    "entry2": {
       "label": "Your data, always with you",
       "desc": "You can now download your FreeLingo data in a single ZIP file. It includes your profile, study plans, progress, flashcards, conversations with Lingu and more across all your languages. You’ll find this option under <bold>Settings → Account and privacy</bold>."
     },
-    "entry4": {
+    "entry3": {
       "label": "Terms and privacy",
       "desc": "We’ve updated our Terms of Service and Privacy Policy."
     },
-    "entry5": {
+    "entry4": {
       "label": "A smoother experience",
       "desc": "We've also fixed minor bugs and polished a few details to make your everyday learning with FreeLingo more enjoyable."
     }

@@ -376,6 +376,7 @@
       "title": "Ota Lingu mukaasi.",
       "description": "Opiskele, harjoittele ja keskustele iPhonella tai iPadilla. FreeLingo Cloud synkronoi edistymisesi. Tulossa pian myös Android™-laitteille.",
       "download": "Lataa Lingu App Storesta",
+      "appleReview": "Apple tarkistaa parhaillaan sovellustamme. Se on pian saatavilla!",
       "compatibility": "Sovellus ei tällä hetkellä tue omalle palvelimelle asennettua FreeLingoa.",
       "credits": "Apple, Apple-logo, iPhone ja iPad ovat Apple Inc:n Yhdysvalloissa ja muissa maissa rekisteröityjä tavaramerkkejä. App Store on Apple Inc:n palvelumerkki. Android on Google LLC:n tavaramerkki."
     },
@@ -2366,25 +2367,21 @@
   },
   "whatsNew": {
     "title": "Uutta",
-    "version": "v1.19.0",
+    "version": "v1.19.5",
     "cta": "Selvä",
     "entry1": {
-      "label": "Lingu on nyt saatavilla iPhonelle ja iPadille!",
-      "desc": "Voit nyt käyttää FreeLingoa iPhonella ja iPadilla. Jatka oppitunteja, harjoittele keskustelua ja kertaa sanastoa missä tahansa. FreeLingo Cloud synkronoi edistymisesi kaikilla laitteillasi. Etsi App Storesta nimellä <bold>Lingu by FreeLingo</bold> tai lataa sovellus verkkosivustomme etusivulta."
-    },
-    "entry2": {
       "label": "Nyt voit opiskella 25 kieltä!",
       "desc": "Lisäsimme viisi uutta kieltä: <bold>bulgaria, nykykreikka, slovakki, sloveeni ja viro</bold>. Jokaiselle kielelle on kattavat opintosuunnitelmat tasolta A1 tasolle C2. Voit myös harjoitella sanastoa ja kielioppia sekä keskustella Lingun kanssa. Lisää kieli kohdassa <bold>Asetukset → Opinnot → Omat kielet</bold> ja aloita omaan tahtiisi."
     },
-    "entry3": {
+    "entry2": {
       "label": "Tietosi aina mukana",
       "desc": "Voit nyt ladata FreeLingo-tietosi yhtenä ZIP-tiedostona. Se sisältää profiilisi sekä kaikkien opiskelemiesi kielten opintosuunnitelmat, edistymistiedot, muistikortit, keskustelut Lingun kanssa ja paljon muuta. Löydät tämän vaihtoehdon kohdasta <bold>Asetukset → Tili ja tietosuoja</bold>."
     },
-    "entry4": {
+    "entry3": {
       "label": "Käyttöehdot ja tietosuoja",
       "desc": "Olemme päivittäneet käyttöehdot ja tietosuojakäytännön."
     },
-    "entry5": {
+    "entry4": {
       "label": "Sujuvampi käyttökokemus",
       "desc": "Korjasimme myös pieniä virheitä ja hioimme yksityiskohtia, jotta FreeLingolla oppiminen olisi joka päivä entistä mukavampaa."
     }

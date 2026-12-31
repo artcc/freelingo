@@ -376,6 +376,7 @@
       "title": "帶著 Lingu，隨時隨地學。",
       "description": "用 iPhone 或 iPad 學習、練習和對話。FreeLingo Cloud 會同步你的學習進度。Android™ 版也即將推出。",
       "download": "在 App Store 下載 Lingu",
+      "appleReview": "Apple 正在審核我們的 App。即將上架，敬請期待！",
       "compatibility": "App 目前不支援自行架設的 FreeLingo。",
       "credits": "Apple、Apple 標誌、iPhone 和 iPad 是 Apple Inc. 在美國及其他國家和地區註冊的商標。App Store 是 Apple Inc. 的服務商標。Android 是 Google LLC 的商標。"
     },
@@ -2366,25 +2367,21 @@
   },
   "whatsNew": {
     "title": "更新內容",
-    "version": "v1.19.0",
+    "version": "v1.19.5",
     "cta": "知道了",
     "entry1": {
-      "label": "Lingu 在 iPhone 和 iPad 上推出了！",
-      "desc": "現在你可以在 iPhone 和 iPad 上使用 FreeLingo 了。無論身在何處，你都可以繼續上課、練習對話、複習單字。FreeLingo Cloud 會同步你所有的學習進度。請在 App Store 搜尋 <bold>Lingu by FreeLingo</bold>，或到我們的網站首頁下載 App。"
-    },
-    "entry2": {
       "label": "現在可以學習 25 種語言了！",
       "desc": "我們新增了五種語言：<bold>保加利亞語、現代希臘語、斯洛伐克語、斯洛維尼亞語和愛沙尼亞語</bold>。每種語言都有從 A1 到 C2 的完整學習計畫，你可以學習詞彙和文法，還能和 Lingu 練習對話。前往<bold>設定 → 學習 → 我的語言</bold>新增語言，按照自己的步調開始學習吧。"
     },
-    "entry3": {
+    "entry2": {
       "label": "你的資料，隨時帶著走",
       "desc": "現在，你可以將 FreeLingo 的資料打包成一個 ZIP 檔下載。檔案包含你的個人資料，以及所學各語言的學習計畫、學習進度、字卡、與 Lingu 的對話等內容。你可以在<bold>設定 → 帳號與隱私</bold>中找到這個選項。"
     },
-    "entry4": {
+    "entry3": {
       "label": "服務條款與隱私權政策",
       "desc": "我們已更新服務條款及隱私權政策。"
     },
-    "entry5": {
+    "entry4": {
       "label": "使用起來更順暢",
       "desc": "我們也修正了一些小問題、調整了幾個細節，讓你每天用 FreeLingo 學習時更順手。"
     }

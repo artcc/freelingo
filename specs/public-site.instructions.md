@@ -55,11 +55,18 @@ through FreeLingo Cloud. A note below the description explains that the app curr
 does not support self-hosted installations. The section remains visible regardless of session,
 registration, billing or review availability.
 
-The download link points to `https://apps.apple.com/us/app/id6848109210`. Serve the unmodified
+While Apple reviews the app, both sites show the App Store badge in a disabled button at reduced
+opacity with no download link. `aria-describedby` points to the visible review notice below the
+badge (`landing.apps.appleReview` on the landing). Keep the screenshots and navigation available.
+
+Once the app is available on the App Store, restore the links to
+`https://apps.apple.com/us/app/id6848109210` and remove the temporary buttons and notices.
+Search for `APPLE_REVIEW` in `frontend/` and `docs/` to find the original links, styles, tests and
+[Smart App Banner](mobile.instructions.md#smart-app-banner). Serve the unmodified
 black [App Store badge](https://developer.apple.com/app-store/marketing/guidelines/) from
 `frontend/public/app-store/{locale}.svg` in each interface language. Keep its proportions and
 clear space below the compatibility note. The description mentions upcoming Android availability.
-The App Store is the only download link. The footer includes Apple and Android trademark credits.
+The footer includes Apple and Android trademark credits.
 
 The manual carousel sits to the right of the copy on wide screens and below the badge on narrow
 screens. It cycles through eight iPhone screenshots, initially showing voice conversation between
@@ -134,13 +141,14 @@ never raw server error details.
 `docs/index.html` is a separate English project site, not another application route. It presents a
 general overview, feature cards, native app, deployment comparison, and open-source/licensing section. It shares
 the landing's Cloud/self-hosted terminology, learning journey, and operational distinctions without
-duplicating dynamic prices or trial durations. Its CTAs lead to FreeLingo Cloud, the App Store and
-the repository installation guide.
+duplicating dynamic prices or trial durations. Its CTAs lead to FreeLingo Cloud and the repository
+installation guide.
 
 The navigation links to `#apps` between Features and the deployment comparison. This section introduces
-Lingu by FreeLingo for iPhone and iPad, explains Cloud sync and the self-hosting limitation, and links
-to the [same App Store listing](#apps) using `assets/app_store_en.svg`. The footer repeats the
-download link and includes Apple trademark credits.
+Lingu by FreeLingo for iPhone and iPad, explains Cloud sync and the self-hosting limitation, and uses
+`assets/app_store_en.svg` with the [same availability rules](#apps). During review, the Cloud card
+and footer describe the app as coming soon. The footer retains Apple trademark credits and displays
+the app name as plain text until the download link is restored.
 
 The decorative iPhone screenshots show voice conversation in front of Home and chat. They sit beside
 the copy on wide screens and below the badge on narrow screens. Load them lazily from

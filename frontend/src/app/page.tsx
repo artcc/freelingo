@@ -24,7 +24,8 @@ import { TargetLanguageText } from '@/components/TargetLanguageText'
 import { LandingReviewsCarousel } from '@/components/reviews/LandingReviewsCarousel'
 import type { ReviewPublic, ReviewPublicSummary } from '@/types/api'
 import {
-  APP_STORE_ID,
+  // APPLE_REVIEW: Restore with the download link below.
+  // APP_STORE_ID,
   createPublicMetadata,
   getSmartAppBannerMetadata,
   SITE_URL,
@@ -430,6 +431,7 @@ export default async function Home() {
               >
                 {t('apps.compatibility')}
               </p>
+              {/* APPLE_REVIEW: Replace the disabled badge and notice with this link once published.
               <a
                 href={`https://apps.apple.com/us/app/id${APP_STORE_ID}`}
                 aria-describedby="apps-compatibility"
@@ -444,6 +446,28 @@ export default async function Home() {
                   unoptimized
                 />
               </a>
+              */}
+              <button
+                type="button"
+                disabled
+                aria-describedby="apps-review"
+                className="mt-6 max-w-full cursor-not-allowed align-top opacity-50"
+              >
+                <Image
+                  src={`/app-store/${locale}.svg`}
+                  alt={t('apps.download')}
+                  width={192}
+                  height={64}
+                  className="h-16 w-auto object-contain"
+                  unoptimized
+                />
+              </button>
+              <p
+                id="apps-review"
+                className="text-fl-muted-1 mt-2 text-sm leading-relaxed"
+              >
+                {t('apps.appleReview')}
+              </p>
             </div>
             <LandingDevices />
           </div>
