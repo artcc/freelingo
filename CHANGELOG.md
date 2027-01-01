@@ -4,6 +4,19 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.20.0] - 2027-01-01
+
+### Added
+
+- Announced Lingu for Android in What’s New and marked Google Play as coming soon on the landing page and project site.
+- The pricing table now highlights web and mobile app access and cross-device sync across the Free, Monthly and Annual plans.
+
+### Changed
+
+- Restored App Store download links for Lingu on the landing page and project site, including the site footer.
+- Re-enabled Safari’s Smart App Banner on the FreeLingo Cloud landing page and dashboard.
+- Restored the iPhone and iPad announcement in What’s New across all 20 interface languages.
+
 ## [1.19.5] - 2026-12-31
 
 ### Changed

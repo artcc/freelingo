@@ -374,11 +374,11 @@
     "navApps": "Apps",
     "apps": {
       "title": "Neem Lingu overal mee naartoe.",
-      "description": "Leer, oefen en praat op je iPhone of iPad. FreeLingo Cloud synchroniseert je voortgang. Binnenkort ook op Android™.",
+      "description": "Leer, oefen en praat op je iPhone of iPad. FreeLingo Cloud synchroniseert je voortgang.",
+      "comingSoon": "Binnenkort beschikbaar",
       "download": "Download Lingu in de App Store",
-      "appleReview": "Apple beoordeelt onze app. Binnenkort beschikbaar!",
       "compatibility": "De app ondersteunt momenteel geen zelfgehoste installaties.",
-      "credits": "Apple, het Apple logo, iPhone en iPad zijn handelsmerken van Apple Inc., geregistreerd in de VS en andere landen. App Store is een dienstmerk van Apple Inc. Android is een handelsmerk van Google LLC."
+      "credits": "Apple, het Apple logo, iPhone en iPad zijn handelsmerken van Apple Inc., geregistreerd in de VS en andere landen. App Store is een dienstmerk van Apple Inc. Android en Google Play zijn handelsmerken van Google LLC."
     },
     "navReviews": "Reviews",
     "navPricing": "Prijzen",
@@ -2190,6 +2190,8 @@
     "ctaRegister": "Gratis proefperiode starten",
     "ctaRegisterTrialUsed": "Kies plan",
     "freeFeature": {
+      "webAndApp": "Toegang via de website en de mobiele app",
+      "deviceSync": "Synchronisatie tussen apparaten",
       "situations": "Situaties hardop oefenen",
       "f1": "Niveautest & beoordeling",
       "f2": "Persoonlijk leerplan",
@@ -2367,21 +2369,29 @@
   },
   "whatsNew": {
     "title": "Nieuw",
-    "version": "v1.19.5",
+    "version": "v1.20.0",
     "cta": "Begrepen",
     "entry1": {
+      "label": "Lingu is er nu voor iPhone en iPad!",
+      "desc": "Je kunt FreeLingo nu gebruiken op je iPhone en iPad. Ga verder met je lessen, oefen gesprekken en herhaal woordjes, waar je ook bent. FreeLingo Cloud houdt je voortgang op al je apparaten synchroon. Zoek in de App Store naar <bold>Lingu by FreeLingo</bold> of download de app via de startpagina van onze website."
+    },
+    "entry2": {
+      "label": "Lingu komt binnenkort naar Android!",
+      "desc": "We werken aan de Lingu-app voor Android. Binnenkort kun je op je telefoon of tablet verdergaan met je lessen, gesprekken oefenen en woordjes herhalen. FreeLingo Cloud houdt je voortgang op al je apparaten synchroon. We laten het je weten zodra de app beschikbaar is!"
+    },
+    "entry3": {
       "label": "Je kunt nu 25 talen leren!",
       "desc": "We hebben vijf nieuwe talen toegevoegd: <bold>Bulgaars, Estisch, Modern Grieks, Sloveens en Slowaaks</bold>. Voor elke taal krijg je volledige studieplannen van A1 tot en met C2, woordenschat, grammatica en gesprekken met Lingu. Voeg een taal toe via <bold>Instellingen → Studie → Mijn talen</bold> en leer in je eigen tempo."
     },
-    "entry2": {
+    "entry4": {
       "label": "Je gegevens, altijd bij de hand",
       "desc": "Je kunt je FreeLingo-gegevens nu in één ZIP-bestand downloaden. Het bevat je profiel, studieplannen, voortgang, flashcards, gesprekken met Lingu en nog veel meer voor alle talen die je leert. Je vindt deze optie onder <bold>Instellingen → Account en privacy</bold>."
     },
-    "entry3": {
+    "entry5": {
       "label": "Gebruiksvoorwaarden en privacy",
       "desc": "We hebben onze gebruiksvoorwaarden en ons privacybeleid bijgewerkt."
     },
-    "entry4": {
+    "entry6": {
       "label": "Een soepelere ervaring",
       "desc": "We hebben ook kleine fouten opgelost en een paar details verbeterd, zodat je elke dag met nog meer plezier leert met FreeLingo."
     }

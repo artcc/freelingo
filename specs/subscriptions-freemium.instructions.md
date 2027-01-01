@@ -656,7 +656,10 @@ The anonymous free-signup notes describe initial no-card Premium access when the
 With the flag off, they describe limited free access directly. No fixed signup-trial duration is
 promised because public config does not expose `FREEMIUM_TRIAL_DAYS`. The public landing shows
 Free, Monthly and Annual cards, followed by a feature comparison table and an annual signup or
-checkout action. Paid cards show the configured price per period and a crossed-out reference price
+checkout action. The first two comparison rows show web and mobile app access and cross-device
+sync as included in all three plans. The table is the same on every deployment. The
+[Apps section](public-site.instructions.md#apps) explains that the mobile app requires FreeLingo Cloud.
+Paid cards show the configured price per period and a crossed-out reference price
 only when it exceeds the positive current price and both are finite.
 The landing rechecks the account on each visit and shares an in-flight lookup with its navigation.
 The pricing link and offer both reflect profile updates, including a subscription confirmed by

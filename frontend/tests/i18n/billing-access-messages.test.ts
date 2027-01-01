@@ -69,6 +69,8 @@ const billingKeys = [
   'billing.paywallDesc',
   'billing.paywallDescTrialUsed',
   'billing.paywallChatTitle',
+  'billing.freeFeature.webAndApp',
+  'billing.freeFeature.deviceSync',
   'billing.planFeature.feature1',
   'billing.successLabel',
   'billing.successDesc',
