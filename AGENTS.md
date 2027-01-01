@@ -1,6 +1,6 @@
 # AGENTS.md — FreeLingo
 
-**Current version: 1.19.5**
+**Current version: 1.20.0**
 
 ## Project
 
@@ -65,6 +65,7 @@ Use the narrowest relevant spec first:
 - Public landing and static project site: `public-site.instructions.md`.
 - Mobile app integration, localized legal documents, and Apple Associated Domains: [`mobile.instructions.md`](specs/mobile.instructions.md).
 - Technical SEO and Search Console: `seo.instructions.md`.
+- When asked for an external audit of FreeLingo, follow [External audits](specs/external-audits.instructions.md) one check at a time.
 - Platform and languages: `platform.instructions.md`, `target-language.instructions.md`, `multi-language.instructions.md`, `add-target-language.instructions.md`, `add-ui-native-language.instructions.md`.
 - [Account data export](specs/data-export.instructions.md): access, archive layout and field selection.
 - Learning: `study-plan.instructions.md`, `learning-resources.instructions.md`, `grammar-practice.instructions.md`, `situations.instructions.md`, `listening.instructions.md`, `reading.instructions.md`, `games.instructions.md`.

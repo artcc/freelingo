@@ -71,19 +71,15 @@ describe('Smart App Banner', () => {
   })
 
   it.each(['freelingo.app', 'FREELINGO.APP:443'])(
-    'omits the Smart App Banner during Apple review at %s',
+    'promotes the app on the landing and dashboard at %s',
     async (host) => {
       state.headers.set('host', host)
-      /* APPLE_REVIEW: Restore the Cloud banner assertions once published.
       const banner = {
         appId: '6848109210',
         appArgument: 'https://freelingo.app/dashboard',
       }
       expect((await homeMetadata()).itunes).toEqual(banner)
       expect(await dashboardMetadata()).toEqual({ itunes: banner })
-      */
-      expect((await homeMetadata()).itunes).toBeUndefined()
-      expect((await dashboardMetadata()).itunes).toBeUndefined()
       expect(rootMetadata.itunes).toBeUndefined()
       expect((await privacyMetadata()).itunes).toBeUndefined()
       expect((await termsMetadata()).itunes).toBeUndefined()

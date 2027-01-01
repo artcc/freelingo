@@ -374,11 +374,11 @@
     "navApps": "Uygulamalar",
     "apps": {
       "title": "Lingu’yu yanınızda götürün.",
-      "description": "iPhone veya iPad’inizde öğrenin, pratik yapın ve sohbet edin. FreeLingo Cloud ilerlemenizi eşitler. Çok yakında Android™ cihazlarda da.",
+      "description": "iPhone veya iPad’inizde öğrenin, pratik yapın ve sohbet edin. FreeLingo Cloud ilerlemenizi eşitler.",
+      "comingSoon": "Çok yakında",
       "download": "Lingu’yu App Store’dan indirin",
-      "appleReview": "Apple uygulamamızı inceliyor. Yakında kullanıma sunulacak!",
       "compatibility": "Uygulama şu anda kendi sunucunuzdaki kurulumları desteklemiyor.",
-      "credits": "Apple, Apple logosu, iPhone ve iPad, Apple Inc. şirketinin ABD ve diğer ülkelerde tescilli ticari markalarıdır. App Store, Apple Inc. şirketinin hizmet markasıdır. Android, Google LLC’nin ticari markasıdır."
+      "credits": "Apple, Apple logosu, iPhone ve iPad, Apple Inc. şirketinin ABD ve diğer ülkelerde tescilli ticari markalarıdır. App Store, Apple Inc. şirketinin hizmet markasıdır. Android ve Google Play, Google LLC’nin ticari markalarıdır."
     },
     "navReviews": "Yorumlar",
     "navPricing": "Fiyatlandırma",
@@ -2190,6 +2190,8 @@
     "ctaRegister": "Ücretsiz denemeyi başlat",
     "ctaRegisterTrialUsed": "Plan seç",
     "freeFeature": {
+      "webAndApp": "Web sitesi ve mobil uygulama üzerinden erişim",
+      "deviceSync": "Cihazlar arası senkronizasyon",
       "situations": "Sesli durum pratiği",
       "f1": "Seviye testi ve seviye tespiti",
       "f2": "Kişiselleştirilmiş çalışma planı",
@@ -2367,21 +2369,29 @@
   },
   "whatsNew": {
     "title": "Yenilikler",
-    "version": "v1.19.5",
+    "version": "v1.20.0",
     "cta": "Anladım",
     "entry1": {
+      "label": "Lingu artık iPhone ve iPad’de!",
+      "desc": "Artık FreeLingo’yu iPhone ve iPad’inizde kullanabilirsiniz. Nerede olursanız olun derslerinize devam edin, konuşma pratiği yapın ve öğrendiğiniz kelimeleri tekrarlayın. FreeLingo Cloud tüm ilerlemenizi cihazlarınız arasında eşitler. App Store’da <bold>Lingu by FreeLingo</bold> adını aratın veya uygulamayı web sitemizin ana sayfasından indirin."
+    },
+    "entry2": {
+      "label": "Lingu çok yakında Android’de!",
+      "desc": "Android için Lingu uygulamasını geliştiriyoruz. Yakında telefonunuzdan veya tabletinizden derslerinize devam edebilecek, konuşma pratiği yapabilecek ve öğrendiğiniz kelimeleri tekrarlayabileceksiniz. FreeLingo Cloud ilerlemenizi tüm cihazlarınızda eşitleyecek. Uygulama kullanıma sunulduğunda size haber vereceğiz!"
+    },
+    "entry3": {
       "label": "Artık 25 dil öğrenebilirsiniz!",
       "desc": "Kataloğumuza beş yeni dil ekledik: <bold>Bulgarca, Estonca, Modern Yunanca, Slovakça ve Slovence</bold>. Her dil için A1’den C2’ye kadar tüm seviyeleri kapsayan çalışma planları, kelime ve dil bilgisi alıştırmaları ve Lingu ile sohbet imkânı sunuyoruz. <bold>Ayarlar → Öğrenim → Dillerim</bold> bölümünden bir dil ekleyin ve kendi hızınızda öğrenmeye başlayın."
     },
-    "entry2": {
+    "entry4": {
       "label": "Verileriniz her zaman yanınızda",
       "desc": "Artık FreeLingo verilerinizi tek bir ZIP dosyası olarak indirebilirsiniz. Dosyada profiliniz, öğrendiğiniz tüm dillere ait çalışma planlarınız, ilerlemeniz, bilgi kartlarınız, Lingu ile sohbetleriniz ve çok daha fazlası yer alır. Bu seçeneği <bold>Ayarlar → Hesap ve gizlilik</bold> bölümünde bulabilirsiniz."
     },
-    "entry3": {
+    "entry5": {
       "label": "Hizmet koşulları ve gizlilik",
       "desc": "Hizmet koşullarımızı ve gizlilik politikamızı güncelledik."
     },
-    "entry4": {
+    "entry6": {
       "label": "Daha akıcı bir deneyim",
       "desc": "FreeLingo ile günlük öğreniminizi daha keyifli hâle getirmek için küçük hataları da düzelttik ve bazı ayrıntıları iyileştirdik."
     }

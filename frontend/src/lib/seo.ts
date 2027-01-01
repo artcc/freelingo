@@ -10,11 +10,10 @@ export async function getSmartAppBannerMetadata(): Promise<Metadata> {
   if (host !== cloudHost && host !== `${cloudHost}:443`) return {}
 
   return {
-    // APPLE_REVIEW: Restore the Smart App Banner on the landing and dashboard once published.
-    // itunes: {
-    //   appId: APP_STORE_ID,
-    //   appArgument: `${SITE_URL}/dashboard`,
-    // },
+    itunes: {
+      appId: APP_STORE_ID,
+      appArgument: `${SITE_URL}/dashboard`,
+    },
   }
 }
 
